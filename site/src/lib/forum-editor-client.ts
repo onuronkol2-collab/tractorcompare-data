@@ -2,6 +2,7 @@ import {forumBlocks} from "./forum-format.mjs";
 import {forumSpreadsheetMarkdown} from "./forum-discovery.mjs";
 import type {ForumEditorCopy,ForumWritingCopy} from "./forum-editor-i18n.ts";
 import {forumBlockInsertion} from "./forum-writing-tools.mjs";
+import {forumLanguageTag,forumMetricText} from "./forum-language-metrics.mjs";
 
 type Config={url:string;key:string};
 type Photo={
@@ -80,11 +81,14 @@ export function initForumEditor(
  let photos:Photo[]=[],processing=0;
  let lastSubmittedId="",lastMode:"topic"|"reply"="topic";
  const setStatus=(text:string)=>{if(status)status.textContent=text};
+ const sourceLocale=postForm.querySelector<HTMLSelectElement>('select[name="source_locale"]');
  function renderCounter(){
+  const selected=sourceLocale?.value??root.dataset.editorLocale;
+  const tag=forumLanguageTag(selected);
+  if(tag)textarea.lang=tag;
+  else textarea.removeAttribute("lang");
   if(!counter)return;
-  const words=textarea.value.trim()?textarea.value.trim().split(/\s+/u).length:0;
-  counter.textContent=copy.words+": "+words+" · "+copy.characters+": "+textarea.value.length+
-   "/"+textarea.maxLength;
+  counter.textContent=forumMetricText(textarea.value,textarea.maxLength,selected,root.dataset.editorLocale,copy);
  }
  const drawSegments=(parts:{type:string;text:string}[],into:HTMLElement)=>{
   for(const piece of parts){
@@ -208,6 +212,7 @@ export function initForumEditor(
   if(!previewPanel)return;
   setPreview(previewPanel.hidden);
  });
+ sourceLocale?.addEventListener("change",renderCounter);
  textarea.addEventListener("input",()=>{renderCounter();if(previewPanel&&!previewPanel.hidden)drawPreview()});
  renderCounter();
  function paintPhotos(){
