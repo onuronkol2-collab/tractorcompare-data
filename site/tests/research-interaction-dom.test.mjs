@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {stripTypeScriptTypes} from "node:module";
 import vm from "node:vm";
 import {normalizeTractorQuery,matchesTractorTerms} from "../src/lib/search.ts";
+import {bindCommittedSearch} from "../src/lib/committed-search.mjs";
 
 function component(name) {
   const source=readFileSync(new URL("../src/components/"+name+".astro",import.meta.url),"utf8");
@@ -29,7 +30,7 @@ class Element {
   get dataset(){this.reads++;return this.data;}
   querySelectorAll(){this.queries++;return this.members;}
   addEventListener(name,handler){this.handlers.set(name,handler);}
-  emit(name){assert.ok(this.handlers.has(name));this.handlers.get(name)();}
+  emit(name,event={}){assert.ok(this.handlers.has(name));this.handlers.get(name)(event);}
   focus(){this.focused=true;}
 }
 const writes=(...nodes)=>nodes.reduce((sum,node)=>sum+node.writes,0);
@@ -67,9 +68,13 @@ test("editorial multiword filtering, language selection, reset, focus and counts
   const sharedImport='import {normalizeTractorQuery,matchesTractorTerms} from "../lib/search";';
   assert.ok(script.includes(sharedImport));
   const window=new Element();
-  execute(script.replace(sharedImport,""),{normalizeTractorQuery,matchesTractorTerms,window,document:{documentElement:{lang:"tr"},querySelector:id=>ids[id],querySelectorAll:selector=>selector==="[data-editorial-card]"?[a,b]:selector===".editorial-section"?sections:[all,local,other]}});
+  const bindingImport='import {bindCommittedSearch} from "../lib/committed-search.mjs";';
+  assert.ok(script.includes(bindingImport));
+  execute(script.replace(sharedImport,"").replace(bindingImport,""),{normalizeTractorQuery,matchesTractorTerms,bindCommittedSearch,window,document:{documentElement:{lang:"tr"},querySelector:id=>ids[id],querySelectorAll:selector=>selector==="[data-editorial-card]"?[a,b]:selector===".editorial-section"?sections:[all,local,other]}});
   assert.equal(discovery.hidden,false);assert.equal(status.textContent,"2 / 2");
-  field.value="CAFE guide isik";field.emit("input");
+  field.emit("compositionstart");field.value="CAFE guide isik";field.emit("input",{isComposing:true});
+  assert.equal(status.textContent,"2 / 2");
+  field.emit("compositionend");field.emit("input");
   assert.equal(a.hidden,false);assert.equal(b.hidden,true);assert.equal(status.textContent,"1 / 2");
   assert.equal(countA.textContent,"01");assert.equal(countB.textContent,"00");
   assert.equal(shortcuts.hidden,true);

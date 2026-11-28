@@ -3,6 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import TractorPhoto from "./TractorPhoto.astro";
 import { getPublicCatalog } from "../lib/catalog";
 import { localizedPath, type Locale } from "../lib/locales";
+import {formatResultCount} from "../lib/committed-search.mjs";
 import { compareText } from "../lib/compare-ux";
 import { t } from "../lib/ui";
 import { marketDisplayName } from "../lib/market-display";
@@ -81,7 +82,7 @@ const pricePayload = JSON.stringify({
         <div class="catalog-search-feedback">
           <span id="catalog-visible-count" role="status" aria-live="polite"
             data-count-template={filterCopy.shown}>
-            {filterCopy.shown.replace("{visible}",String(catalog.tractors.length)).replace("{total}",String(catalog.tractors.length))}
+            {formatResultCount(filterCopy.shown,catalog.tractors.length,catalog.tractors.length,lang)}
           </span>
           <button id="catalog-search-clear" type="button" hidden>{filterCopy.clear}</button>
         </div>
@@ -132,7 +133,7 @@ const pricePayload = JSON.stringify({
           </label>
         </div>
         <a class="catalog-results-jump" href="#tractor-card-grid">
-          <span data-facet-result-count>{filterCopy.shown.replace("{visible}",String(catalog.tractors.length)).replace("{total}",String(catalog.tractors.length))}</span>
+          <span data-facet-result-count>{formatResultCount(filterCopy.shown,catalog.tractors.length,catalog.tractors.length,lang)}</span>
           <span aria-hidden="true">↓</span>
         </a>
       </aside>
@@ -218,6 +219,7 @@ const pricePayload = JSON.stringify({
 <script>
   import type { MarketCountry } from "../lib/market-prices";
   import { matchesTractorTerms, normalizeTractorQuery } from "../lib/search";
+  import {bindCommittedSearch,formatResultCount} from "../lib/committed-search.mjs";
   import {normalizedFacetState,matchesCatalogueFacet,compareCatalogueRows} from "../lib/catalog-facets.mjs";
   import { countryAwareCatalogUrl } from "../lib/catalog-country-url.mjs";
   const dataNode=document.getElementById("catalog-price-payload");
@@ -340,8 +342,7 @@ const pricePayload = JSON.stringify({
     if (noResults && noResults.hidden === empty) noResults.hidden = !empty;
     if (emptyReset && emptyReset.hidden === empty) emptyReset.hidden = !empty;
     if (visibleCount) {
-      const countText=(visibleCount.dataset.countTemplate||"")
-        .replace("{visible}",String(visible)).replace("{total}",String(cards.length));
+      const countText=formatResultCount(visibleCount.dataset.countTemplate||"",visible,cards.length,document.documentElement.lang);
       if(visibleCount.textContent!==countText) visibleCount.textContent=countText;
       if(jumpCount && jumpCount.textContent!==countText) jumpCount.textContent=countText;
     }
@@ -384,13 +385,10 @@ const pricePayload = JSON.stringify({
     // Shared navigation handles other dynamic route state consistently.
     if(routeChanged)window.dispatchEvent(new Event("tractorvs:route-state-changed"));
   };
-  search?.addEventListener("input", () => {
-    filterCatalog(search.value);
-    syncSearchURL(search.value);
-  });
+  const searchBinding=search?bindCommittedSearch(search,(value:string)=>{filterCatalog(value);syncSearchURL(value);}):null;
   const clearQueryFromURL = () => syncSearchURL("");
   for(const control of [brandFacet,powerFacet,yearFacet,marketFacet,sortFacet]) {
-    control?.addEventListener("change",()=>{if(control===sortFacet)sortCards();filterCatalog(search?.value||"");syncSearchURL(search?.value||"");});
+    control?.addEventListener("change",()=>{if(control===sortFacet)sortCards();filterCatalog(searchBinding?.value()??"");syncSearchURL(searchBinding?.value()??"");});
   }
   const resetFilters=()=>{
     if(brandFacet)brandFacet.value="";
@@ -398,7 +396,7 @@ const pricePayload = JSON.stringify({
     if(yearFacet)yearFacet.value="";
     if(marketFacet)marketFacet.value="";
     if(sortFacet)sortFacet.value="brand";
-    if(search)search.value="";
+    if(search){search.value="";searchBinding?.reset();}
     sortCards();filterCatalog("");syncSearchURL("");
     search?.focus();
   };
@@ -406,7 +404,7 @@ const pricePayload = JSON.stringify({
   emptyReset?.addEventListener("click",resetFilters);
   clearSearch?.addEventListener("click", () => {
     if (!search) return;
-    search.value="";
+    search.value="";searchBinding?.reset();
     filterCatalog("");
     clearQueryFromURL();
     search.focus();
@@ -414,7 +412,7 @@ const pricePayload = JSON.stringify({
   // Brand anchors must not target a hidden result after filtering.
   for(const link of document.querySelectorAll<HTMLAnchorElement>("[data-catalog-brand-jump]")){
     link.addEventListener("click",()=>{
-      if(search)search.value="";
+      if(search){search.value="";searchBinding?.reset();}
       if(brandFacet)brandFacet.value="";
       if(powerFacet)powerFacet.value="";
       if(yearFacet)yearFacet.value="";
@@ -429,7 +427,7 @@ const pricePayload = JSON.stringify({
   const requested = new URLSearchParams(window.location.search).get("q")?.trim().slice(0,100);
   sortCards();
   if (search && requested) {
-    search.value = requested;
+    search.value = requested;searchBinding?.reset();
     filterCatalog(requested);
     requestAnimationFrame(() => search.scrollIntoView({block:"start"}));
   } else {

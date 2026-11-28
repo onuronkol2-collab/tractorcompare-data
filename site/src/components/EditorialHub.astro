@@ -245,6 +245,7 @@ const schema={
 </SiteLayout>
 <script>
   import {normalizeTractorQuery,matchesTractorTerms} from "../lib/search";
+  import {bindCommittedSearch} from "../lib/committed-search.mjs";
   const discovery=document.querySelector<HTMLElement>("#editorial-discovery");
   const field=document.querySelector<HTMLInputElement>("#editorial-query");
   const clear=document.querySelector<HTMLButtonElement>("#editorial-clear");
@@ -276,7 +277,7 @@ const schema={
     const number=new Intl.NumberFormat(document.documentElement.lang);
     const sectionNumber=new Intl.NumberFormat(document.documentElement.lang,{minimumIntegerDigits:2});
     const paint=()=>{
-      const terms=normalizeTractorQuery(field.value).split(/\s+/).filter(Boolean);
+      const terms=normalizeTractorQuery(committed.value()).split(/\s+/).filter(Boolean);
       const reading=languages.find(input=>input.checked)?.value||"all";
       // Shortcuts are unfiltered by design; hide them while users narrow the library.
       const hideShortcuts=terms.length>0||reading!=="all";
@@ -297,10 +298,10 @@ const schema={
       if(status.textContent!==message)status.textContent=message;
       if(empty.hidden!==(visible!==0))empty.hidden=visible!==0;
     };
+    const committed=bindCommittedSearch(field,paint);
     languages.forEach(input=>input.addEventListener("change",paint));
-    reset.addEventListener("click",()=>{field.value="";languages.forEach(input=>{input.checked=input.value==="all";});paint();field.focus();});
-    field.addEventListener("input",paint);
-    clear.addEventListener("click",()=>{field.value="";paint();field.focus();});
+    reset.addEventListener("click",()=>{field.value="";committed.reset();languages.forEach(input=>{input.checked=input.value==="all";});paint();field.focus();});
+    clear.addEventListener("click",()=>{field.value="";committed.reset();paint();field.focus();});
     window.addEventListener("pageshow",paint);
     paint();
   }
