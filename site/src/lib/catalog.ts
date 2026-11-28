@@ -2583,6 +2583,22 @@ const approvedManufacturerHosts: Record<string, string[]> = {
 // The original German F36 brochure is served from TYM's named Umbraco media
 // tenant. Only THIS reviewed exact PDF is permitted, never the shared CDN root.
 const approvedExactManufacturerDocuments: Record<string, string[]> = {
+  // Original Türkiye Stage V technical charts, pages 13 and 15; exact reviewed PDF only.
+  "deutz-fahr": [
+    "https://www.deutz-fahr.com/media/5D_Keyline_Faz_5_TRK.pdf",
+  ],
+  // Exact manufacturer product pages, checked against model and market.
+  "bobcat": [
+    "https://www.bobcat.com/na/en/equipment/tractors/compact-tractors/2000-platform-compact-tractors/ct2035",
+    "https://www.bobcat.com/na/en/equipment/tractors/compact-tractors/4000-platform-compact-tractors/ct4058",
+  ],
+  "irum": [
+    "https://www.irum.ro/lista-de-utilaje/tagro-102/",
+  ],
+  // Yanmar Turkey manufactures Solis locally; exact S50 2WD/4WD chart only.
+  "solis": [
+    "https://www.yanmar.com/tr/agri/products/solis_tractor/s50/",
+  ],
   // YTO International original technical table; no whole-domain or other document approval.
   "yto": ["https://ytocorp.com/5-5-2-90-110hp-tractor-nlx-nly-series.html"],
   "belarus": [
