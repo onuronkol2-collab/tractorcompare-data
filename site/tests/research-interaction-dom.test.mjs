@@ -41,9 +41,14 @@ test("glossary preserves Turkish normalization, grouped results, empty state and
   const ids={"glossary-query":input,"glossary-empty":empty,"glossary-search-status":status};
   const document={documentElement:{lang:"tr"},getElementById:id=>ids[id],
     querySelectorAll:selector=>selector==="[data-glossary-term]"?[a,b]:[ga,gb]};
-  execute(component("TractorGlossary"),{document,HTMLInputElement:Element});
+  const script=component("TractorGlossary");
+  const bindingImport='import {bindCommittedSearch} from "../lib/committed-search.mjs";';
+  assert.ok(script.includes(bindingImport));
+  execute(script.replace(bindingImport,""),{document,HTMLInputElement:Element,bindCommittedSearch});
   const nodes=[a,b,ga,gb,empty,status];
-  input.value="isik";input.emit("input");
+  input.emit("compositionstart");input.value="isik";input.emit("input",{isComposing:true});
+  assert.equal(b.hidden,false);
+  input.emit("compositionend");input.emit("input");
   assert.deepEqual(nodes.slice(0,5).map(n=>n.hidden),[false,true,false,true,true]);
   assert.equal(status.textContent,"1 açıklama gösteriliyor");
   const count=writes(...nodes),reads=a.reads+b.reads;

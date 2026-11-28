@@ -12,6 +12,7 @@ import { brand } from "../config/brand";
 import {farmCostText} from "../lib/farm-cost-i18n";
 import { LOCALES, LOCALE_NAMES, LOCALE_TAGS, localizedPath, unlocalizedPath, type Locale } from "../lib/locales";
 import { t } from "../lib/ui";
+import {languageRouteSuffix} from "../lib/language-route-state.mjs";
 import { verifiedReleaseSha } from "../lib/release-provenance.mjs";
 import { reviewedTechnicalGuideMetadataTitle } from "../lib/editorial-seo-title.mjs";
 import { advisorText as tx } from "../lib/advisor-i18n";
@@ -86,7 +87,7 @@ const languageChoices = availableLocales.map((locale) => ({
   label: LOCALE_NAMES[locale],
   // Keep a direct comparison deep-link functional even before hydration.
   // Canonical and hreflang metadata above intentionally remain query-free.
-  url: localizedPath(locale, plainPath) + (plainPath === "/compare/" ? Astro.url.search : ""),
+  url: localizedPath(locale, plainPath) + languageRouteSuffix(Astro.url.pathname,Astro.url.search),
 }));
 const openGraphLocale: Record<Locale, string> = {
   en:"en_US", tr:"tr_TR", zh:"zh_CN", hi:"hi_IN", "pt-br":"pt_BR",
@@ -324,29 +325,30 @@ const openGraphLocale: Record<Locale, string> = {
   </body>
 </html>
 <script>
+  import {translatedLanguageHref,isComposingNavigation} from "../lib/language-route-state.mjs";
   // The comparison updates the URL with history.replaceState() after model
   // changes. Language links must track the CURRENT selection, not the selection
   // at initial page load. The custom event also supports future client routes.
   const languageLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-language-choice]")];
-  let lastSyncedSearch: string | null = null;
+  let lastSyncedLocation: string | null = null;
   const syncLanguageLinks = () => {
-    // Pointer, keyboard and context-menu events often arrive together.
-    // Static language choices only need rewriting when route state changes.
-    if (lastSyncedSearch === window.location.search) return;
-    for (const link of languageLinks) {
-      if (!link.dataset.languageCode) continue;
-      const destination = new URL(link.href, window.location.origin);
-      destination.search = window.location.search;
-      const next = destination.pathname + destination.search;
-      if (link.getAttribute("href") !== next) link.href = next;
-      // Canonical locale anchors remain crawlable; visitor state is not a new page.
-      link.relList.toggle("nofollow",Boolean(destination.search));
+    // Preserve only documented state; never propagate auth fragments or unknown parameters.
+    const current=window.location.href;
+    if(lastSyncedLocation===current)return;
+    for(const link of languageLinks){
+      if(!link.dataset.languageCode)continue;
+      const next=translatedLanguageHref(link.href,current);
+      if(next===null)continue;
+      if(link.getAttribute("href")!==next)link.href=next;
+      link.relList.toggle("nofollow",next.includes("?"));
     }
-    lastSyncedSearch = window.location.search;
+    lastSyncedLocation=current;
   };
   syncLanguageLinks();
   window.addEventListener("tractorvs:route-state-changed", syncLanguageLinks);
   window.addEventListener("popstate", syncLanguageLinks);
+  window.addEventListener("hashchange",syncLanguageLinks);
+  window.addEventListener("pageshow",syncLanguageLinks);
   // Also refresh on direct interaction, including new-tab and keyboard usage,
   // if some other client component changes history without emitting the event.
   for (const link of languageLinks) {
@@ -363,7 +365,7 @@ const openGraphLocale: Record<Locale, string> = {
     // into link disclosures without turning ordinary navigation into an ARIA menu.
     const summary = disclosure.querySelector<HTMLElement>("summary");
     summary?.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      if (isComposingNavigation(event)||(event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
       const links = [...disclosure.querySelectorAll<HTMLAnchorElement>("a[href]")];
       if (!links.length) return;
       event.preventDefault();
@@ -379,7 +381,7 @@ const openGraphLocale: Record<Locale, string> = {
     });
   }
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
+    if (isComposingNavigation(event)||event.key !== "Escape") return;
     const active = disclosures.find((item) => item.open);
     if (!active) return;
     if (active.contains(document.activeElement))
