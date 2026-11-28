@@ -209,6 +209,7 @@ const labelsPayload = JSON.stringify({
             <button type="button" id="tc-shared" aria-pressed={String(initiallySharedOnly)}>{cx(lang,"shared")}</button>
             <button type="button" id="tc-different" aria-pressed="false" hidden>{cx(lang,"different")}</button>
             <button type="button" id="tc-print" class="tc-print" hidden disabled>{printLabel[lang]}</button>
+            <button type="button" id="tc-export-csv" class="tc-print" aria-describedby="tc-export-format tc-comparison-caveat" data-retry={cx(lang,"retry")} hidden disabled>{t(lang,"compareHeading")} <span lang="en">(CSV)</span></button>
             <button type="button" id="tc-share" class="tc-share" aria-controls="tc-share-panel" hidden disabled>{cx(lang,"shareLink")}</button>
           </div>
         </div>
@@ -219,7 +220,9 @@ const labelsPayload = JSON.stringify({
         </div>
         <p id="tc-different-note" class="tc-note" hidden>{cx(lang,"differentNote")}</p>
         <p id="tc-no-shared" class="tc-no-shared" role="status" hidden>{cx(lang,"noShared")}</p>
-        <p class="tc-note">{t(lang,"comparisonCaveat")}</p>
+        <p id="tc-comparison-caveat" class="tc-note">{t(lang,"comparisonCaveat")}</p>
+        <p id="tc-export-format" class="tc-note" lang="en" hidden>CSV · English column names</p>
+        <p id="tc-export-status" class="tc-note" role="status" aria-live="polite"></p>
         <aside id="tc-data-warning" class="tc-data-warning" role="note" hidden={initialNotices.length === 0}>
           {initialNotices.map((notice)=><p>{notice}</p>)}
         </aside>
@@ -267,6 +270,7 @@ const labelsPayload = JSON.stringify({
   import {prepareComparisonSearch,selectComparisonMatches} from "../lib/comparison-selector-search.mjs";
   import { differentPublishedEntries, isPublishedSpecList, comparisonShareUrl } from "../lib/compare-display.mjs";
   import { nextComboboxOption } from "../lib/combobox-navigation.mjs";
+  import {comparisonEvidenceCsv} from "../lib/comparison-evidence-export.mjs";
   import { requiresConditionCaution, requiresTransmissionCaution } from "../lib/compare-conditions";
   type Spec = { key:string; label:string; value:string; unit:string|null; context:string|null; rpm:number|null; source:string|null; independent:boolean; notice:string|null };
   type Model = { id:string; title:string; brand:string; modelName:string;
@@ -454,7 +458,35 @@ const labelsPayload = JSON.stringify({
       });
       shareInput.addEventListener("click",()=>shareInput.select());
     }
+    const exportButton=document.querySelector<HTMLButtonElement>("#tc-export-csv");
+    const exportFormat=document.querySelector<HTMLElement>("#tc-export-format");
+    const exportStatus=document.querySelector<HTMLElement>("#tc-export-status");
+    let exportCurrent:(()=>string)|null=null;
+    if(exportButton){
+      exportButton.hidden=false;
+      if(exportFormat)exportFormat.hidden=false;
+      exportButton.addEventListener("click",()=>{
+        if(exportButton.disabled||!exportCurrent)return;
+        let objectUrl:string|null=null;
+        let anchor:HTMLAnchorElement|null=null;
+        try{
+          const blob=new Blob([exportCurrent()],{type:"text/csv;charset=utf-8"});
+          objectUrl=URL.createObjectURL(blob);
+          anchor=document.createElement("a");anchor.href=objectUrl;anchor.download="tractorvs-comparison.csv";
+          document.body.append(anchor);anchor.click();
+          if(exportStatus)exportStatus.textContent="";
+        }catch{
+          if(exportStatus)exportStatus.textContent="CSV — "+(exportButton.dataset.retry??"");
+        }finally{
+          anchor?.remove();
+          if(objectUrl){const cleanup=objectUrl;window.setTimeout(()=>URL.revokeObjectURL(cleanup),30000);}
+        }
+      });
+    }
     async function render(){
+      exportCurrent=null;
+      if(exportButton)exportButton.disabled=true;
+      if(exportStatus)exportStatus.textContent="";
       resetShare();
       if(printButton)printButton.disabled=true;
       const current = ++revision;
@@ -533,6 +565,17 @@ const labelsPayload = JSON.stringify({
       tbody.replaceChildren(fragment);
       tbody.setAttribute("aria-busy","false");
       if(printButton)printButton.disabled=visible.length===0;
+      if(exportButton&&visible.length>0&&left.id!==right.id){
+        const exportView=differentOnly?"different":commonOnly?"shared":"all";
+        exportCurrent=()=>comparisonEvidenceCsv({locale:lang,view:exportView,
+          models:[left,right].map(m=>({id:m.id,title:columnTitles.get(m.id)??m.title,url:m.detailsUrl,
+            brand:m.brand,modelName:m.modelName,variantFull:m.variantFull,rawMarket:m.rawMarket,year:m.year,
+            notices:m.specs.map(s=>s.notice).filter(Boolean)})),
+          rows:visible.map(key=>({key,label:label(key),left:find(left,key),right:find(right,key),
+            caution:[requiresConditionCaution(key,find(left,key),find(right,key))?l10n.conditionCaution:null,
+              requiresTransmissionCaution(key,find(left,key),find(right,key))?l10n.transmissionCaution:null].filter(Boolean).join(" ")}))});
+        exportButton.disabled=false;
+      }
       shareHref=comparisonShareUrl(window.location.href,left.id,right.id,differentOnly?"different":commonOnly?"shared":"all");
       if(shareButton)shareButton.disabled=!shareHref;
       const summary=document.querySelector<HTMLElement>("#tc-summary");

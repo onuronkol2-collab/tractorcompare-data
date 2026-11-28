@@ -148,12 +148,12 @@ test("synthetic source CSS keeps mobile comparison model columns and readable ci
 // just because CI intentionally builds without a public catalogue.
 const fixtureSpec=(key,label,value)=>({key,label,value,unit:null,context:null,rpm:null,source:null,independent:false,notice:null});
 const fixtureModels=[
-  {title:"QA Tractor A",variant:null,power:null,specsCount:3,detailsUrl:"/tr/tractors/",photo:null,specs:[
+  {title:"QA Tractor A",brand:"QA Tractor",modelName:"A",variantFull:null,rawMarket:"Turkey",year:2026,market:"Türkiye",variant:null,power:null,specsCount:3,detailsUrl:"/tr/tractors/qa-a/",photo:null,specs:[
     fixtureSpec("fixture_equal","QA Equal","1"),fixtureSpec("fixture_difference","QA Difference","2"),
     fixtureSpec("fixture_missing","QA Missing","3")]},
-  {title:"QA Tractor B",variant:null,power:null,specsCount:2,detailsUrl:"/tr/tractors/",photo:null,specs:[
+  {title:"QA Tractor B",brand:"QA Tractor",modelName:"B",variantFull:null,rawMarket:"Turkey",year:2026,market:"Türkiye",variant:null,power:null,specsCount:2,detailsUrl:"/tr/tractors/qa-b/",photo:null,specs:[
     fixtureSpec("fixture_equal","QA Equal","1"),fixtureSpec("fixture_difference","QA Difference","4")]},
-  {title:"QA Tractor C",variant:null,power:null,specsCount:1,detailsUrl:"/tr/tractors/",photo:null}
+  {title:"QA Tractor C",brand:"QA Tractor",modelName:"C",variantFull:null,rawMarket:"Turkey",year:2026,market:"Türkiye",variant:null,power:null,specsCount:1,detailsUrl:"/tr/tractors/qa-c/",photo:null}
 ];
 function replacePayload(html,id,data){
   const pattern=new RegExp('(<script\\b[^>]*\\bid="'+id+'"[^>]*>)[\\s\\S]*?(</script>)');
@@ -164,7 +164,7 @@ const fixturePicker=()=>{
   const controls=["left","right"].map((side,index)=>
     '<div class="tc-picker-side"><div class="tc-searchbox"><input class="tc-combo-input" id="tc-'+side+'-search" aria-label="'+side+'" role="combobox" aria-expanded="false" aria-controls="tc-'+side+'-results" aria-autocomplete="list"><div class="tc-picker-results" id="tc-'+side+'-results" role="listbox" hidden></div></div><select class="tc-native-select" id="tc-'+side+'"><option value="qa-a" '+(index===0?"selected":"")+'>QA Tractor A</option><option value="qa-b" '+(index===1?"selected":"")+'>QA Tractor B</option><option value="qa-c">QA Tractor C</option></select></div>'
   ).join("");
-  return '<section class="tc-section"><div id="tc-picker" class="tc-picker" data-directory="/comparison-data/tr/">'+controls+'</div><div class="tc-table-bar"><div class="tc-table-bar-title"><h2>QA comparison</h2></div><div class="tc-filters" role="group" aria-label="Comparison filters"><button id="tc-all" type="button" aria-pressed="true">All</button><button id="tc-shared" type="button" aria-pressed="false">Shared</button><button id="tc-different" type="button" aria-pressed="false" hidden>Different</button><button id="tc-print" type="button" hidden disabled>Print</button><button id="tc-share" type="button" aria-controls="tc-share-panel" hidden disabled>Copy</button></div></div><div id="tc-share-panel" hidden><label for="tc-share-url">Link</label><input id="tc-share-url" readonly><p id="tc-share-status" role="status"></p></div><p id="tc-different-note" hidden>Different published entries only</p><p id="tc-no-shared" hidden></p><p id="tc-summary"></p><p id="tc-load-error" role="alert" hidden></p><button type="button" id="tc-retry" hidden>Retry</button><table class="tc-table"><tbody id="tc-rows"></tbody></table></section>';
+  return '<section class="tc-section"><div id="tc-picker" class="tc-picker" data-directory="/comparison-data/tr/">'+controls+'</div><div class="tc-table-bar"><div class="tc-table-bar-title"><h2>QA comparison</h2></div><div class="tc-filters" role="group" aria-label="Comparison filters"><button id="tc-all" type="button" aria-pressed="true">All</button><button id="tc-shared" type="button" aria-pressed="false">Shared</button><button id="tc-different" type="button" aria-pressed="false" hidden>Different</button><button id="tc-print" type="button" hidden disabled>Print</button><button id="tc-export-csv" type="button" data-retry="Retry" hidden disabled>CSV</button><button id="tc-share" type="button" aria-controls="tc-share-panel" hidden disabled>Copy</button></div></div><div id="tc-share-panel" hidden><label for="tc-share-url">Link</label><input id="tc-share-url" readonly><p id="tc-share-status" role="status"></p></div><p id="tc-export-format" hidden>CSV</p><p id="tc-export-status" role="status"></p><p id="tc-different-note" hidden>Different published entries only</p><p id="tc-no-shared" hidden></p><p id="tc-summary"></p><p id="tc-load-error" role="alert" hidden></p><button type="button" id="tc-retry" hidden>Retry</button><table class="tc-table"><tbody id="tc-rows"></tbody></table></section>';
 };
 test("comparison combobox retains input focus and differing-data view is shareable",async({page})=>{
   await page.addInitScript(()=>{
@@ -221,6 +221,21 @@ test("comparison combobox retains input focus and differing-data view is shareab
     await expect(page.locator("#tc-rows th")).toHaveText(["QA Difference"]);
   }
   await expect.poll(()=>new URL(page.url()).searchParams.get("view")).toBe("different");
+  const exportButton=page.locator("#tc-export-csv");
+  await expect(exportButton).toBeEnabled();
+  if(fixture){
+    const event=page.waitForEvent("download");
+    await exportButton.click();
+    const file=await event;
+    expect(file.suggestedFilename()).toBe("tractorvs-comparison.csv");
+    const csv=readFileSync(await file.path(),"utf8");
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(csv).toContain('"different","left","qa-a"');
+    expect(csv).toContain('"fixture_difference"');
+    expect(csv).not.toContain('"fixture_equal"');
+    expect(csv).not.toContain('"fixture_missing"');
+    expect(csv).toContain('"QA Tractor","A","","Turkey","2026"');
+  }
   const share=page.locator("#tc-share");
   await expect(share).toBeEnabled();
   await share.click();
@@ -261,6 +276,7 @@ test("comparison combobox retains input focus and differing-data view is shareab
     await expect(page.locator("#tc-load-error")).toBeVisible();
     await expect(page.locator("#tc-share")).toBeDisabled();
     await expect(page.locator("#tc-print")).toBeDisabled();
+    await expect(page.locator("#tc-export-csv")).toBeDisabled();
     await expect(page.locator("#tc-rows")).toHaveAttribute("aria-busy","false");
     await expect(page.locator("#tc-rows tr")).toHaveCount(0);
     await page.locator("#tc-retry").click();
@@ -270,6 +286,7 @@ test("comparison combobox retains input focus and differing-data view is shareab
     await expect(page.locator("#tc-rows")).toContainText("5");
     await expect(page.locator("#tc-share")).toBeEnabled();
     await expect(page.locator("#tc-print")).toBeEnabled();
+    await expect(page.locator("#tc-export-csv")).toBeEnabled();
     await page.evaluate(()=>{window.print=()=>{document.body.dataset.printRequested="true";};});
     await page.locator("#tc-print").click();
     await expect(page.locator("body")).toHaveAttribute("data-print-requested","true");
