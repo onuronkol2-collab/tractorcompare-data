@@ -112,7 +112,8 @@ test("non-intrusive locale hint uses browser language, not guessed country",()=>
   assert.match(layout,/url: localizedPath\(locale, plainPath\)/,
     "Language menu must link to canonical locale paths, not redirect endpoints");
   assert.doesNotMatch(layout,/url: "\/language\/" \+ locale/);
-  assert.match(layout,/destination.search = window.location.search/);
+  assert.match(layout,/translatedLanguageHref\(link\.href,current\)/);
+  assert.doesNotMatch(layout,/destination\.search = window\.location\.search/);
   assert.match(layout,/lang==="en" && Astro.url.pathname==="\/" && <LocaleSuggestion/);
   assert.match(prompt,/locale-suggestion\[hidden\]\{display:none\}/);
   assert.match(prompt,/sessionStorage/);
