@@ -1,0 +1,30 @@
+name: TractorVS Argos staging TEST (no secrets or installation)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/tractorvs-argos-staging-test.yml'
+      - 'site/scripts/prepare-argos-models.py'
+      - 'site/scripts/argos-model-manifest.json'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.repository == 'onuronkol2-collab/tractorcompare-data' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'test/argos-model-staging-20261128'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        locale: [de, fr, es, pt-br, zh, hi, ru, ja]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Offline archive validation fixtures
+        run: python3 site/scripts/prepare-argos-models.py --selftest
+      - name: Stage exact direct package and inspect metadata (no install)
+        env:
+          LOCALE: ${{ matrix.locale }}
+        run: python3 site/scripts/prepare-argos-models.py --locale "$LOCALE"

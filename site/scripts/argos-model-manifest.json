@@ -1,0 +1,55 @@
+{
+  "indexBlobSha": "c64b1a1664df1a3dd1c213b693fbfe18de2efebb",
+  "library": "argostranslate==1.11.1",
+  "reviewed": false,
+  "models": [
+    {
+      "locale": "de",
+      "code": "de",
+      "version": "1.3",
+      "url": "https://argos-net.com/v1/translate-en_de-1_3.argosmodel"
+    },
+    {
+      "locale": "fr",
+      "code": "fr",
+      "version": "1.9",
+      "url": "https://argos-net.com/v1/translate-en_fr-1_9.argosmodel"
+    },
+    {
+      "locale": "es",
+      "code": "es",
+      "version": "1.0",
+      "url": "https://argos-net.com/v1/translate-en_es-1_0.argosmodel"
+    },
+    {
+      "locale": "pt-br",
+      "code": "pb",
+      "version": "1.9",
+      "url": "https://argos-net.com/v1/translate-en_pb-1_9.argosmodel"
+    },
+    {
+      "locale": "zh",
+      "code": "zh",
+      "version": "1.9",
+      "url": "https://argos-net.com/v1/translate-en_zh-1_9.argosmodel"
+    },
+    {
+      "locale": "hi",
+      "code": "hi",
+      "version": "1.1",
+      "url": "https://argos-net.com/v1/translate-en_hi-1_1.argosmodel"
+    },
+    {
+      "locale": "ru",
+      "code": "ru",
+      "version": "1.9",
+      "url": "https://argos-net.com/v1/translate-en_ru-1_9.argosmodel"
+    },
+    {
+      "locale": "ja",
+      "code": "ja",
+      "version": "1.1",
+      "url": "https://argos-net.com/v1/translate-en_ja-1_1.argosmodel"
+    }
+  ]
+}
