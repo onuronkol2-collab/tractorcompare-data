@@ -124,8 +124,10 @@ test("homepage prioritizes four real research tasks directly inside the hero",()
  assert.doesNotMatch(home,/class="home-tractor-art"|<section class="home-choices"/);
  assert.ok(home.indexOf('class="home-find"')<home.indexOf('class="home-task-panel"'));
  assert.ok(home.indexOf('class="home-task-panel"')<home.indexOf('class="home-models"'));
- assert.match(home,/\{count\}/);
- assert.match(home,/\{brandCounts.size\}/);
+ assert.match(home,/const count = catalogue\.tractors\.length/);
+ assert.match(home,/\{homeNumber\.format\(count\)\}/);
+ assert.match(home,/\{homeNumber\.format\(brandCounts\.size\)\}/);
+ assert.match(home,/new Intl\.NumberFormat\(LOCALE_TAGS\[lang\]\)/);
  assert.match(home,/<TractorPhoto tractor=\{tractor\}/);
  assert.equal(HOME_DISCOVERY.costCardBody.length,10);
  assert.match(css,/\.home-task-panel \.home-action-grid/);
