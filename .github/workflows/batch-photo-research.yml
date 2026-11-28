@@ -25,8 +25,9 @@ concurrency:
 jobs:
   research_all_models:
     if: github.ref == 'refs/heads/main'
+    environment: photo-private-archive
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     env:
       TRACTORVS_COMMONS_BUDGET_FILE: research-state/commons-budget.json
       TRACTORVS_REQUIRE_SHARED_COMMONS_BUDGET: '1'
@@ -38,11 +39,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.23.4"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned private archive decoder before credential steps
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps Pillow==12.3.0
       - name: Restore latest trusted shared checkpoint
         id: restore
         env:
           GH_TOKEN: ${{ github.token }}
           BOOTSTRAP: ${{ inputs.mode == 'bootstrap' }}
+          TRACTORVS_ARCHIVE_EMAIL: ${{ secrets.TRACTORVS_ARCHIVE_EMAIL }}
+          TRACTORVS_ARCHIVE_PASSWORD: ${{ secrets.TRACTORVS_ARCHIVE_PASSWORD }}
+          TRACTORVS_ARCHIVE_PUBLISHABLE_KEY: sb_publishable_7hOOPc_u0sELakklInSwow_0iB8blFr
         run: bash site/scripts/photo-restore-research-state.sh
       - name: Apply recorded operator-reviewed Commons cooldown before provider requests
         id: recorded_hold
@@ -123,6 +133,15 @@ jobs:
             research-state/checkpoint.json
           retention-days: 90
           if-no-files-found: error
+      - name: Seal private backup and import already-registered original evidence
+        id: private_sync
+        if: always() && steps.seal.outcome == 'success' && steps.persist.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRACTORVS_ARCHIVE_EMAIL: ${{ secrets.TRACTORVS_ARCHIVE_EMAIL }}
+          TRACTORVS_ARCHIVE_PASSWORD: ${{ secrets.TRACTORVS_ARCHIVE_PASSWORD }}
+          TRACTORVS_ARCHIVE_PUBLISHABLE_KEY: sb_publishable_7hOOPc_u0sELakklInSwow_0iB8blFr
+        run: python site/scripts/photo-private-research-sync.py sync "$GITHUB_RUN_ID" research-state
       - name: Guard public research artifact boundary
         id: public_guard
         if: always() && steps.mode.outputs.mode == 'research'
@@ -161,6 +180,7 @@ jobs:
           INDEPENDENT_OUTCOME: ${{ steps.independent.outcome }}
           SEAL_OUTCOME: ${{ steps.seal.outcome }}
           PERSIST_OUTCOME: ${{ steps.persist.outcome }}
+          PRIVATE_SYNC_OUTCOME: ${{ steps.private_sync.outcome }}
           PUBLIC_GUARD_OUTCOME: ${{ steps.public_guard.outcome }}
           PUBLIC_REPORT_OUTCOME: ${{ steps.public_report.outcome }}
         run: |
@@ -169,6 +189,7 @@ jobs:
           test "$MODE_OUTCOME" = "success"
           test "$SEAL_OUTCOME" = "success"
           test "$PERSIST_OUTCOME" = "success"
+          test "$PRIVATE_SYNC_OUTCOME" = "success"
           case "$MODE" in
             bootstrap|restore) exit 0 ;;
             deferred) echo "Research deferred by active Commons cooldown; checkpoint preserved"; exit 0 ;;
