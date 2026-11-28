@@ -52,4 +52,30 @@ class ResearchPrivateSync(unittest.TestCase):
         row=json.loads(m.CONFIG.read_text())["items"][0]
         d=json.loads(m.historical_manifest(row))
         self.assertFalse(d["publicationAuthorized"]);self.assertFalse(d["acquisition_head"])
+    def test_reviewed_mpo_profile_is_digest_and_identity_bound(self):
+        c=json.loads(m.CONFIG.read_text())
+        row=next(r for r in c["items"] if r["sha256"]==m.MPO_SHA)
+        self.assertEqual(m.historical_image_profile(row),("MPO",((7008,3944),(1920,1080))))
+        changed=dict(row,registry=dict(row["registry"],fileId="wrong-model"))
+        with self.assertRaises(ValueError):m.historical_image_profile(changed)
+        self.assertEqual(m.historical_image_profile(dict(row,sha256="a"*64)),("JPEG",((7008,3944),)))
+    def test_mpo_requires_both_exact_decodable_frames(self):
+        from unittest.mock import MagicMock
+        row=next(r for r in json.loads(m.CONFIG.read_text())["items"] if r["sha256"]==m.MPO_SHA)
+        def image(second=(1920,1080),count=2):
+            im=MagicMock();im.__enter__.return_value=im
+            im.format="MPO";im.n_frames=count;im.size=(7008,3944)
+            def seek(i):im.size=((7008,3944),second)[i]
+            im.seek.side_effect=seek
+            return im
+        first,decoded=image(),image()
+        with patch.object(m.Image,"open",side_effect=[first,decoded]):
+            m.verify_historical_image(b"fixture",row)
+        self.assertEqual(decoded.load.call_count,2)
+        with patch.object(m.Image,"open",side_effect=[image(),image(second=(1921,1080))]):
+            with self.assertRaises(ValueError):m.verify_historical_image(b"fixture",row)
+        with patch.object(m.Image,"open",return_value=image(count=3)):
+            with self.assertRaises(ValueError):m.verify_historical_image(b"fixture",row)
+        with patch.object(m.Image,"open",return_value=image()):
+            with self.assertRaises(ValueError):m.verify_historical_image(b"fixture",dict(row,sha256="a"*64))
 if __name__=="__main__":unittest.main()
