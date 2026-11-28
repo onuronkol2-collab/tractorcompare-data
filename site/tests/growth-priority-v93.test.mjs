@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {growthPriority} from '../scripts/growth-priority-v93.mjs';
+const a='https://tractorvs.com/tr/tractors/a/',b='https://tractorvs.com/hi/tractors/b/';
+const row=(url,impressions=20,clicks=0,position=8)=>({url,impressions,clicks,position});
+const snap=rows=>({property:'sc-domain:tractorvs.com',dimension:'page',searchType:'web',startDate:'2026-11-19',endDate:'2026-11-26',rows});
+const graph={complete:true,unassessedPages:[],reviewCandidates:[{url:b,observedContextIncoming:0,sameLocaleDepth:4,mainOnlyDepth:null}]};
+test('exact canonical join; weak links rank for review, not as cause of zero clicks',()=>{const r=growthPriority(snap([row(a,80),row(b)]),graph);assert.equal(r.review[0].url,b);assert.equal(r.review[0].locale,'hi');assert.equal(r.review[1].contextualReview,'not-established');});
+test('incomplete graph never supplies negative conclusions',()=>{const r=growthPriority(snap([row(b)]),{...graph,complete:false});assert.equal(r.completeGraphEvidence,false);assert.equal(r.review[0].contextualEvidence,null);});
+test('only observed rows above review threshold with zero clicks',()=>{const r=growthPriority(snap([row(a,14),row(b,100,1)]));assert.deepEqual(r.review,[]);});
+test('invalid and duplicate URLs or metrics are rejected',()=>{for(const rows of [[row(a),row(a)],[row(a+'?x=1')],[row('https://example.com/')],[row(a,10,11)],[row(a,20,0,NaN)]])assert.throws(()=>growthPriority(snap(rows)));});
+test('ranking groups are editorial heuristics; no forecast fields',()=>{const r=growthPriority(snap([row(a,30,0,8),row(b,50,0,35)]));assert.equal(r.review[0].searchReview,'snippet-and-intent-review');assert.equal(r.review[1].searchReview,'intent-and-coverage-research');assert.equal('estimatedClicks' in r.review[0],false);});
+test('date and property scope validated',()=>{for(const x of [{startDate:'2026-02-31'},{property:'sc-domain:other.example'},{dimension:'query'}])assert.throws(()=>growthPriority({...snap([row(a)]),...x}));});
