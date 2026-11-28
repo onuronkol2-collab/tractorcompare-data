@@ -50,6 +50,24 @@ test("homepage index caches public normalized strings only and never stores visi
  assert.match(src,/cached\.rawBrand === item\.brand/);
  assert.match(src,/cached\.rawModel === item\.model/);
  assert.match(src,/cached\.rawVariant === item\.variant/);
- assert.match(src,/const \{brand, model, fullName, target\} = indexedSuggestion\(item\)/);
+ assert.match(src,/const \{brand, model, fullName, target, modelCode\} = indexedSuggestion\(item\)/);
+ // The additional cached values must derive from public record fields, never query input.
+ assert.match(src,/modelCode:compactModelCode\(model\)/);
+ assert.match(src,/marketSearchText\(item\.market\)/);
+ const market=readFileSync(new URL("../src/lib/market-search.ts",import.meta.url),"utf8");
+ assert.match(market,/aliases\.set\(raw,result\)/);
+ assert.match(market,/const raw=market\.trim\(\)/);
+ assert.match(market,/if\(aliases\.size>=512\)aliases\.clear\(\)/);
+ assert.doesNotMatch(market,/localStorage|sessionStorage|fetch\(|sendBeacon|document\.cookie/);
  assert.doesNotMatch(src,/localStorage|sessionStorage|fetch\(|sendBeacon|document\.cookie/);
+});
+
+test("public market cache invalidates edited records and never carries visitor query text",()=>{
+ const record={...item("TAFE","6028 M"),market:"Brazil"};
+ assert.deepEqual(findTractorSuggestions([record],"TAFE Brasil"),[record]);
+ assert.deepEqual(findTractorSuggestions([record],"private query 91327"),[]);
+ record.market="India";
+ assert.deepEqual(findTractorSuggestions([record],"TAFE Brasil"),[]);
+ assert.deepEqual(findTractorSuggestions([record],"TAFE भारत"),[record]);
+ assert.deepEqual(findTractorSuggestions([record],"private query 91327"),[]);
 });

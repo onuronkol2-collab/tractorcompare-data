@@ -1,4 +1,7 @@
 import { normalizeModelSearch } from "./farm-model-search.mjs";
+import {marketSearchText} from "./market-search.ts";
+import {compactModelCode,matchesModelCode} from "./model-code-search.mjs";
+import {hindiBrandQuery} from "./hindi-brand-search.mjs";
 
 /**
  * Share the farm-model selector's Latin-only accent folding. NFC preserves
@@ -40,6 +43,7 @@ interface IndexedSuggestion {
   brand: string;
   model: string;
   fullName: string;
+  modelCode: string | null;
   target: string;
 }
 const suggestionKeyCache = new WeakMap<TractorSuggestion, IndexedSuggestion>();
@@ -57,8 +61,8 @@ function indexedSuggestion(item: TractorSuggestion): IndexedSuggestion {
   const indexed = {
     rawBrand: item.brand, rawModel: item.model, rawVariant: item.variant,
     rawMarket: item.market, rawEngine: item.engine,
-    brand, model, fullName,
-    target: [fullName,item.variant || "",item.market || "",item.engine || ""].map(normalizeTractorQuery).join(" "),
+    brand, model, fullName, modelCode:compactModelCode(model),
+    target: [fullName,item.variant || "",marketSearchText(item.market),item.engine || ""].map(normalizeTractorQuery).join(" "),
   };
   suggestionKeyCache.set(item,indexed);
   return indexed;
@@ -83,9 +87,13 @@ export function findTractorSuggestions(
   const bounded=capacity<=32;
   const hits:Hit[]=[];
   for (const item of models) {
-    const {brand, model, fullName, target} = indexedSuggestion(item);
-    if (!matchesTractorTerms(target, parts)) continue;
-    const rank = fullName === q ? 0 : model === q ? 1
+    const {brand, model, fullName, target, modelCode} = indexedSuggestion(item);
+    const literal=matchesTractorTerms(target,parts);
+    const compact=matchesModelCode(q,brand,modelCode);
+    const native=!literal&&!compact?hindiBrandQuery(q,brand):null;
+    const nativeMatch=native!==null&&(matchesTractorTerms(target,native.split(/\s+/))||matchesModelCode(native,brand,modelCode));
+    if (!literal&&!compact&&!nativeMatch) continue;
+    const rank = nativeMatch ? 8 : !literal ? 7 : fullName === q ? 0 : model === q ? 1
       : fullName.startsWith(q) ? 2 : model.startsWith(q) ? 3
       : brand.startsWith(q) ? 4 : fullName.includes(q) ? 5 : 6;
     const hit={item,rank};
