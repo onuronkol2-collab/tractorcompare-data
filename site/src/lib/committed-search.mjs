@@ -17,6 +17,6 @@ export function bindCommittedSearch(input,apply){
  const commit=()=>{const next=input.value;if(next===last)return;last=next;apply(next);};
  input.addEventListener("compositionstart",()=>{composing=true;});
  input.addEventListener("compositionend",()=>{composing=false;commit();});
- input.addEventListener("input",event=>{if(!composing&&!event.isComposing)commit();});
+ input.addEventListener("input",event=>{if(!composing&&!event?.isComposing)commit();});
  return {value:()=>last,isComposing:()=>composing,reset(){composing=false;last=input.value;}};
 }
