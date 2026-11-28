@@ -1,6 +1,5 @@
 ---
-import { LOCALE_TAGS, type Locale } from "../lib/locales.ts";
-import {formatRecordedDate} from "../lib/localized-evidence-format.mjs";
+import type { Locale } from "../lib/locales.ts";
 import type { TractorRecord } from "../lib/catalog.ts";
 import { modelSourceIndex, MODEL_SOURCE_COPY } from "../lib/model-source-index.ts";
 
@@ -8,7 +7,6 @@ interface Props { tractor: TractorRecord; lang: Locale; }
 const { tractor, lang } = Astro.props;
 const sources = modelSourceIndex(tractor);
 const copy = MODEL_SOURCE_COPY[lang];
-const number=new Intl.NumberFormat(LOCALE_TAGS[lang]);
 ---
 {sources.documents.length > 0 && (
   <section class="model-sources" aria-labelledby="model-source-index-title">
@@ -18,8 +16,8 @@ const number=new Intl.NumberFormat(LOCALE_TAGS[lang]);
         <h2 id="model-source-index-title">{copy.title}</h2>
         <p>{copy.introduction}</p>
       </div>
-      <div class="model-sources-count" aria-label={number.format(sources.linkedSpecifications) + " " + copy.linked}>
-        <strong>{number.format(sources.linkedSpecifications)}</strong>
+      <div class="model-sources-count" aria-label={sources.linkedSpecifications + " " + copy.linked}>
+        <strong>{sources.linkedSpecifications}</strong>
         <span>{copy.linked}</span>
       </div>
     </div>
@@ -31,9 +29,9 @@ const number=new Intl.NumberFormat(LOCALE_TAGS[lang]);
             <strong>{source.publisher}</strong>
             <span>{source.hostname} <span aria-hidden="true">↗</span></span>
           </a>
-          <small>{number.format(source.specificationCount)} {copy.linked}</small>
+          <small>{source.specificationCount} {copy.linked}</small>
           {source.latestRecordVerification && <small class="model-source-reviewed">
-            {copy.recordReviewed}: <time datetime={source.latestRecordVerification}>{formatRecordedDate(source.latestRecordVerification,LOCALE_TAGS[lang]) ?? source.latestRecordVerification}</time>
+            {copy.recordReviewed}: <time datetime={source.latestRecordVerification}>{source.latestRecordVerification}</time>
           </small>}
         </li>
       ))}

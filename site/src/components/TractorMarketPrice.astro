@@ -3,8 +3,7 @@ import type { TractorRecord } from "../lib/catalog";
 import { advisorText as t } from "../lib/advisor-i18n";
 import { COUNTRIES_BY_LOCALE } from "../lib/farm-advisor";
 import { MARKET_COUNTRIES, matchingPrice, formatMarketPriceRange } from "../lib/market-prices";
-import {LOCALE_TAGS,type Locale} from "../lib/locales";
-import {formatRecordedDate} from "../lib/localized-evidence-format.mjs";
+import type { Locale } from "../lib/locales";
 import { localizedCountryName } from "../lib/country-display";
 interface Props {tractor:TractorRecord;lang:Locale}
 const {tractor,lang} = Astro.props;
@@ -30,10 +29,10 @@ const payload=JSON.stringify({
       </label>
     </div>
     <div class="model-market-price-value" data-model-price-value>
-      {price?formatMarketPriceRange(price,LOCALE_TAGS[lang]):t(lang,"priceUnknown")}
+      {price?formatMarketPriceRange(price,lang):t(lang,"priceUnknown")}
     </div>
     <p class="model-market-price-details" data-model-price-details>
-      {price?price.configuration+" · "+t(lang,"date")+": "+(formatRecordedDate(price.observedOn,LOCALE_TAGS[lang])??price.observedOn):""}
+      {price?price.configuration+" · "+t(lang,"date")+": "+price.observedOn:""}
     </p>
     <p><a href={price?.sourceUrl||"#"} data-model-price-source
       target="_blank" rel="noopener noreferrer" hidden={!price}>
@@ -47,8 +46,7 @@ const payload=JSON.stringify({
   import { matchingPrice, formatMarketPriceRange, MARKET_COUNTRIES } from "../lib/market-prices";
   import type { MarketCountry } from "../lib/market-prices";
   import { advisorText } from "../lib/advisor-i18n";
-  import {LOCALE_TAGS,type Locale} from "../lib/locales";
-  import {formatRecordedDate} from "../lib/localized-evidence-format.mjs";
+  import type { Locale } from "../lib/locales";
   document.querySelectorAll<HTMLElement>("[data-market-price-block]").forEach((block) => {
     const raw=block.querySelector<HTMLElement>("[data-price-model-payload]");
     const select=block.querySelector<HTMLSelectElement>("[data-model-price-country]");
@@ -64,8 +62,8 @@ const payload=JSON.stringify({
     const refresh=(country:MarketCountry)=>{
       select.value=country;
       const p=matchingPrice(tractor,country);
-      value.textContent=p?formatMarketPriceRange(p,LOCALE_TAGS[tractor.lang]):advisorText(tractor.lang,"priceUnknown");
-      details.textContent=p?p.configuration+" · "+advisorText(tractor.lang,"date")+": "+(formatRecordedDate(p.observedOn,LOCALE_TAGS[tractor.lang])??p.observedOn):"";
+      value.textContent=p?formatMarketPriceRange(p,tractor.lang):advisorText(tractor.lang,"priceUnknown");
+      details.textContent=p?p.configuration+" · "+advisorText(tractor.lang,"date")+": "+p.observedOn:"";
       link.hidden=!p;
       link.href=p?.sourceUrl||"#";
       link.textContent=p?advisorText(tractor.lang,"source")+": "+p.sourceName+" ↗":"";
