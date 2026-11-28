@@ -10,6 +10,8 @@ import {investmentPlanningText} from "../lib/farm-investment-planning-i18n";
 import FarmScenarioTools from "./FarmScenarioTools.astro";
 import {farmExtrasText} from "../lib/farm-extras-i18n";
 import {farmWorkedExample} from "../lib/farm-worked-example";
+import {fieldCapacityReference} from "../lib/field-capacity-reference.mjs";
+import {FIELD_REFERENCE_CSV_PATH} from "../lib/field-reference-export.mjs";
 import {localizedPath,LOCALE_TAGS,RELATED_PAGES_LABELS,BREADCRUMB_LABELS,type Locale} from "../lib/locales";
 import {farmCostText} from "../lib/farm-cost-i18n";
 import {farmDecisionText} from "../lib/farm-decision-i18n";
@@ -25,6 +27,8 @@ const fields=[
 const initial=farmCost(Object.fromEntries(fields.map(([key,value])=>[key,value])));
 const metrics=["capacity","time","litres","hourly","perHa","perDekar","fieldCost","operatingPerHa","operatingField","annualFuel","annualTotal"] as const;
 const number=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDigits:6});
+const referenceRows=fieldCapacityReference();
+const referenceNumber=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumFractionDigits:2});
 const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmToolPageData(lang,"/guides/farm-cost-calculator/",Astro.site,c.title,c.description):null;
 ---
 <SiteLayout lang={lang} title={editorialSearchTitle(c.title)} description={c.description} structuredData={schema}>
@@ -46,7 +50,16 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
    </dl>
   </div>
   <button data-copy-cost type="button" disabled>{d.copyResult}</button><p data-cost-copy-status role="status"></p>
-  <section class="farm-example"><h2>{example[0]}</h2><p>{example[1]}</p></section>
+  <section class="farm-example" id="field-capacity-reference" aria-labelledby="field-reference-heading">
+   <h2 id="field-reference-heading">{example[0]}</h2><p>{example[1]}</p>
+   <div class="field-reference-table" role="region" aria-labelledby="field-reference-heading" tabindex="0">
+    <table>
+     <thead><tr><th scope="col">{c.efficiency}</th><th scope="col">{c.capacity}</th><th scope="col">{c.time}</th><th scope="col">{c.litres}</th></tr></thead>
+     <tbody>{referenceRows.map(row=><tr><th scope="row">{referenceNumber.format(row.efficiency)}</th><td>{referenceNumber.format(row.capacity)}</td><td>{referenceNumber.format(row.time)}</td><td>{referenceNumber.format(row.litres)}</td></tr>)}</tbody>
+    </table>
+   </div>
+   <p><a href={FIELD_REFERENCE_CSV_PATH} download="field-capacity-reference.csv">{example[0]} — CSV <span lang="en">(English)</span></a></p>
+  </section>
   <FarmScenarioTools lang={lang} />
   <FarmDecisionTools lang={lang} />
   <FarmInvestmentPlanning lang={lang} />
@@ -109,7 +122,12 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
  .cost-page p{max-width:78ch;line-height:1.7}
  .farm-tool-jump{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1.25rem}
  .farm-tool-jump a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .75rem;border:1px solid #708478;border-radius:.5rem;box-sizing:border-box;max-width:100%}
- .farm-example{border-inline-start:3px solid currentColor;padding-inline-start:1rem;margin-block:1.5rem}
+ .farm-example{border-inline-start:3px solid currentColor;padding-inline-start:1rem;margin-block:1.5rem;scroll-margin-top:6rem;min-width:0}
+ .field-reference-table{overflow-x:auto;max-width:100%;padding-block:.25rem}
+ .field-reference-table:focus-visible,.farm-example a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+ .field-reference-table table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+ .field-reference-table th,.field-reference-table td{padding:.65rem;text-align:start;border-bottom:1px solid currentColor;overflow-wrap:anywhere}
+ .farm-example a{display:inline-flex;flex-wrap:wrap;gap:.25em;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
  #farm-cost-form{scroll-margin-top:6rem}
  button:disabled{opacity:.55;cursor:default}
  @media print{.cost-page:has(#farm-used) > :not([data-farm-decisions]){display:none!important}}
