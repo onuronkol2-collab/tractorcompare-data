@@ -8,6 +8,7 @@ import { marketDisplayName } from "./market-display.ts";
 import {primaryTractorPhoto,tractorPhotoAlt} from "./tractor-photos.ts";
 import {matchedHeadlinePowerSource,nominalManufacturerSnippet} from "./model-evidence-answers.ts";
 import {reviewedLongTitleRow} from "./reviewed-long-model-title-identities.ts";
+import {reviewedPowerSearchTitle} from "./model-search-title-v147.mjs";
 
 /** The original manufacturer identity, equipment and market are never inferred. */
 /** Editorial microcopy for actual, published model facts.
@@ -503,10 +504,11 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
 
   // Full live audit 45594475241: four ES/PT-BR titles exceed the guidance
   // only because of the generic technical noun. Keep every exact qualifier.
-  const title=needsLocalizedLongNoun && fullReviewedTitle.length>105
+  const baseTitle=needsLocalizedLongNoun && fullReviewedTitle.length>105
     ? fullReviewedTitle.replace(model+" "+CONCISE_SPECS_TITLE[lang]+" — ",model+" "+(lang==="es"?"Datos":"Ficha")+" — ")
     : fullReviewedTitle;
 
+  const title=reviewedPowerSearchTitle(baseTitle,tractor,lang,officialManufacturerSourceUrl);
   const copy = MODEL_COPY[lang];
   const sourceCount = new Set(tractor.specifications.map(spec =>
     officialManufacturerSourceUrl(spec, tractor.brand_name)).filter(Boolean)).size;

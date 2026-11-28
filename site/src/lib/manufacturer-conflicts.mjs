@@ -36,19 +36,19 @@ export const OEM_SOURCE_CONFLICT_COPY = {
   },
   "fr": {
     "tigre": "La page italienne du constructeur indique 1 331 cm³ pour le TIGRE 3800 F, contre 1 642 cm³ sur la page anglaise. La cylindrée reste non confirmée et ne doit pas être comparée comme un fait établi.",
-    "mach": "La fiche technique du MACH 2 R 8900 R indique 74,2 ch à 2 400 tr/min, tandis que le texte du constructeur mentionne 98 ch. La variante et la norme de mesure ne sont pas clarifiées.",
+    "mach": "La fiche technique du MACH 2 R 8900 R indique 74,2 hp à 2 400 tr/min, tandis que le texte du constructeur mentionne 98 hp. La variante et la norme de mesure ne sont pas clarifiées.",
     "sonalika": "Le titre du Sonalika GT 22 4WD indique 4WD, mais le tableau de variantes de la même page indique 2WD. Vérifiez la transmission et le marché avant toute comparaison.",
     "basakLength": "La page officielle du Başak 2075 BK 4WD indique 3 830 mm de longueur totale AVEC masses avant, tandis que la brochure officielle 4WD indique 3 930 mm pour cette même mesure. La configuration reste incertaine : aucun des deux chiffres ne doit être tenu pour définitif dans les comparaisons."
   },
   "de": {
     "tigre": "Die italienische Herstellerseite nennt für den TIGRE 3800 F 1.331 cm³, die englische Seite jedoch 1.642 cm³. Der Hubraum ist ungeklärt und darf nicht als gesicherter Vergleichswert gelten.",
-    "mach": "Für den MACH 2 R 8900 R nennt das technische Datenfeld 74,2 PS bei 2.400 U/min, der Herstellertext dagegen 98 PS. Variante und Messstandard sind nicht geklärt.",
+    "mach": "Für den MACH 2 R 8900 R nennt das technische Datenfeld 74,2 hp bei 2.400 U/min, der Herstellertext dagegen 98 hp. Variante und Messstandard sind nicht geklärt.",
     "sonalika": "Der Produkttitel des Sonalika GT 22 4WD nennt 4WD, die Variantentabelle derselben Seite jedoch 2WD. Antrieb und Marktversion müssen vor dem Vergleich geprüft werden.",
     "basakLength": "Die offizielle Produktseite des Başak 2075 BK 4WD nennt 3.830 mm Gesamtlänge EINSCHLIESSLICH Frontgewichten, die offizielle 4WD-Broschüre für dieselbe Angabe jedoch 3.930 mm. Die Konfiguration ist ungeklärt; beide Werte sind nicht als gesicherte Vergleichsmaße zu behandeln."
   },
   "ru": {
     "tigre": "На итальянской странице производителя для TIGRE 3800 F указан объём 1 331 см³, а на английской — 1 642 см³. Объём не подтверждён; не используйте эти значения как окончательные при сравнении.",
-    "mach": "В техническом блоке MACH 2 R 8900 R указано 74,2 л. с. при 2 400 об/мин, но в тексте производителя — 98 л. с. Версия и стандарт измерения пока не уточнены.",
+    "mach": "В техническом блоке MACH 2 R 8900 R указано 74,2 hp при 2 400 об/мин, но в тексте производителя — 98 hp Версия и стандарт измерения пока не уточнены.",
     "sonalika": "В заголовке Sonalika GT 22 4WD указан полный привод 4WD, а в таблице вариантов на той же странице — 2WD. Уточните привод и рыночную версию до сравнения.",
     "basakLength": "На официальной странице Başak 2075 BK 4WD полная длина С передними грузами составляет 3 830 мм, а в официальной брошюре 4WD для того же измерения указано 3 930 мм. Различие комплектаций не подтверждено; ни одно значение нельзя считать окончательным при сравнении."
   },

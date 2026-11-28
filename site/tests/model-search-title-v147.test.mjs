@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reviewedPowerSearchTitle} from '../src/lib/model-search-title-v147.mjs';
+import {officialManufacturerSourceUrl} from '../src/lib/catalog.ts';
+const source='https://www.tumosan.com.tr/tr/urunler/8095';
+const title='Tümosan 8095 teknik özellikleri — Türkiye | TractorVS';
+const spec={canonical_key:'engine_rated_power',spec_value:'95',unit:'hp',measurement_standard:null,rated_rpm:null,source_url:source,source_type:'manufacturer_specification',verified_at:'2026-11-18T00:00:00Z',evidence_text:'Nominal motor gücü 95'};
+const tractor={tractor_id:'163f043b-3592-4fd8-8d71-a2a6fc5d6a7a',slug:'tumosan-8095-163f043b',brand_name:'Tümosan',model_name:'8095',market:'Türkiye',variant:null,model_year:null,specifications:[spec]};
+const run=(t=tractor,l='tr',s=officialManufacturerSourceUrl,b=title)=>reviewedPowerSearchTitle(b,t,l,s);
+test('exact published record gets the reviewed title with actual manufacturer gate',()=>assert.equal(run(),'Tümosan 8095 (95 HP) teknik özellikleri — Türkiye | TractorVS'));
+test('non-target locale unchanged',()=>assert.equal(run(tractor,'de'),title));
+test('identity drift unchanged',()=>{for(const [k,v] of Object.entries({tractor_id:'other',slug:'other',brand_name:'Other',model_name:'8095B',market:'Europe',variant:'4WD',model_year:2026}))assert.equal(run({...tractor,[k]:v}),title)});
+test('base title drift unchanged',()=>assert.equal(run(tractor,'tr',officialManufacturerSourceUrl,'New title'),'New title'));
+test('unapproved URL unchanged',()=>assert.equal(run(tractor,'tr',()=>null),title));
+test('source, value and unit drift unchanged',()=>{for(const [k,v] of Object.entries({spec_value:'96',unit:'PS',source_url:'https://example.com/',source_type:'third_party',measurement_standard:'ECE R120',rated_rpm:2200}))assert.equal(run({...tractor,specifications:[{...spec,[k]:v}]}),title)});
+test('missing evidence and malformed or future date unchanged',()=>{for(const [k,v] of [['evidence_text',' '],['verified_at',null],['verified_at','bad'],['verified_at','2999-01-01T00:00:00Z']])assert.equal(run({...tractor,specifications:[{...spec,[k]:v}]}),title)});
+test('multiple claims block, even when equal',()=>{assert.equal(run({...tractor,specifications:[spec,{...spec}]}),title);assert.equal(run({...tractor,specifications:[spec,{...spec,canonical_key:'engine_max_power',spec_value:'100'}]}),title)});
+test('missing power row or array unchanged',()=>{assert.equal(run({...tractor,specifications:[]}),title);assert.equal(run({...tractor,specifications:null}),title)});
