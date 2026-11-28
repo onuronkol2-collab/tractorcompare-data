@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "plan_verified_at": 1795890581,
+  "plan_lease_seconds": 2592000,
+  "archive_cap_bytes": 134217728,
+  "items": [
+    {
+      "artifact": 15022230406,
+      "entry": "candidate-1.jpg",
+      "sha256": "982ca09f42e48ed526e484452231c3bfc35aebaca5280744151dfe48287a45c5",
+      "sha1": "7dd2eeea51b879a081bef0f396e1fcbd63f95326",
+      "bytes": 3529921,
+      "registry": {
+        "fileId": "solis-s26-hst-sebleouf-2019",
+        "tractorId": "45b7ce31-c2d1-492d-a2eb-8b081fc89c7f",
+        "brand": "Solis",
+        "model": "S 26 HST",
+        "path": "7/70/Sommet_de_l%27%C3%89levage_2019_-_Tracteur_Solis_26_HST.jpg",
+        "photographer": "Sebleouf",
+        "license": "CC BY-SA 4.0",
+        "width": 4032,
+        "height": 3016
+      }
+    },
+    {
+      "artifact": 15022230406,
+      "entry": "candidate-2.jpg",
+      "sha256": "3d0ff88dfa21ca7bf68872320096e1258daa2817e05e54a6d7f61064efd18120",
+      "sha1": "a0d4fd75bee0f1aedee57d8ef2b3d1adfa708489",
+      "bytes": 9328525,
+      "registry": {
+        "fileId": "solis-75-dt-mr-archive-3d0ff88dfa21",
+        "tractorId": "39a48550-4804-4700-9a81-ebb5a37ccacd",
+        "brand": "Solis",
+        "model": "75 DT MR",
+        "path": "a/a7/Solis_75_Allrad-Traktor.jpg",
+        "photographer": "JoachimKohler-HB",
+        "license": "CC BY-SA 4.0",
+        "width": 4000,
+        "height": 3500
+      }
+    },
+    {
+      "artifact": 15022230406,
+      "entry": "candidate-4.jpg",
+      "sha256": "232c7d9cd9c9933fa92fa3a64c550ddc375b11be8f90874dd59a29b6dcd2277a",
+      "sha1": "b4ed72b5939e626575ff714f4b97e7ab604b2884",
+      "bytes": 13179061,
+      "registry": {
+        "fileId": "solis-s90-shuttle-xl-cabin-marcelx42-2025",
+        "tractorId": "8760f728-4121-4f22-85c5-dbf5c99ab64b",
+        "brand": "Solis",
+        "model": "90 HVAC Stage V",
+        "path": "9/90/Solis_S90_Shuttle_XL_Cabin_Agritechnica_2025_%28DSC04064%29.jpg",
+        "photographer": "MarcelX42",
+        "license": "CC BY-SA 4.0",
+        "width": 5847,
+        "height": 4385
+      }
+    },
+    {
+      "artifact": 15022230406,
+      "entry": "candidate-5.jpg",
+      "sha256": "5152f3bd10033c25bc942affcdd781f0906f8362102003438384be108a25172b",
+      "sha1": "8dd7d3608ccae027ada98a646384c5c7676094b3",
+      "bytes": 13046657,
+      "registry": {
+        "fileId": "tym-t3047-t475c-marcelx42-2023",
+        "tractorId": "8f3833e6-7eea-4a5c-a7eb-caa01b065cd5",
+        "brand": "TYM",
+        "model": "T3047",
+        "path": "7/77/TYM_T475C_Agritechnica_2023_%28DSC03513%29.jpg",
+        "photographer": "MarcelX42",
+        "license": "CC BY-SA 4.0",
+        "width": 6738,
+        "height": 3792
+      }
+    },
+    {
+      "artifact": 15034494127,
+      "entry": "candidate-1.jpg",
+      "sha256": "39e75e351c608eaaac23a37dd74045c2485307f7a8a866684502db25f13734b6",
+      "sha1": "f8a4e8a5f400263c1714219667401d686f31265b",
+      "bytes": 9546739,
+      "registry": {
+        "fileId": "hattat-b3105-matti-blume-2023",
+        "tractorId": "5b745a3d-b5f6-4635-b90a-b77c61709cfe",
+        "brand": "Hattat",
+        "model": "B 3105",
+        "path": "e/e4/Hattat_B_3105%2C_Agritechnica_2023%2C_Hanover_%28P1160245%29.jpg",
+        "photographer": "Matti Blume",
+        "license": "CC BY-SA 4.0",
+        "width": 4608,
+        "height": 3456
+      }
+    },
+    {
+      "artifact": 15034494127,
+      "entry": "candidate-2.jpg",
+      "sha256": "05d3307c6a28d42292cc389709636240805558e1369abca8d83f2352488a4ee5",
+      "sha1": "324a4760f41b1fe0a243c7d899556423f1bb7079",
+      "bytes": 14471867,
+      "registry": {
+        "fileId": "hattat-b3105-marcelx42-2023",
+        "tractorId": "5b745a3d-b5f6-4635-b90a-b77c61709cfe",
+        "brand": "Hattat",
+        "model": "B 3105",
+        "path": "c/ce/Hattat_B3105_Agritechnica_2023_%28DSC04248%29.jpg",
+        "photographer": "MarcelX42",
+        "license": "CC BY-SA 4.0",
+        "width": 7008,
+        "height": 3944
+      }
+    },
+    {
+      "artifact": 15034494127,
+      "entry": "candidate-3.jpg",
+      "sha256": "63dd78d2b4f045cb4befe370073bd53f74351805fa7a4160052e6ceb46dd2118",
+      "sha1": "66fef0f9eb34f01ffa4032d647ee17b9d2693fd4",
+      "bytes": 8617508,
+      "registry": {
+        "fileId": "tafe-7515-cab-advanced-representative-marcelx42-2023",
+        "tractorId": "2009a1ab-5c09-4484-8356-0ce5b957ae27",
+        "brand": "TAFE",
+        "model": "7515 CAB Advanced",
+        "path": "a/a6/TAFE_7515_Cab_Agritechnica_2023_%28DSC06665%29.jpg",
+        "photographer": "MarcelX42",
+        "license": "CC BY-SA 4.0",
+        "width": 7008,
+        "height": 3944
+      }
+    },
+    {
+      "artifact": 14934029449,
+      "entry": "candidate-4.jpg",
+      "sha256": "1020fab948f7505de2899160ea819cd7f11793bfe653cc5132ab5683bce95180",
+      "sha1": "31bfe1396bb2df40edfeb48b75b868b499573a96",
+      "bytes": 1419345,
+      "registry": {
+        "fileId": "mf-4708-platform-pere-igor-2016",
+        "tractorId": "5727a834-a31d-4d85-9d0a-22468b2fa6c7",
+        "brand": "Massey Ferguson",
+        "model": "4708 Standard",
+        "path": "a/a8/Lanouaille_Massey_Ferguson_4708.jpg",
+        "photographer": "Père Igor",
+        "license": "CC BY-SA 4.0",
+        "width": 2996,
+        "height": 2247
+      }
+    },
+    {
+      "artifact": 14934029449,
+      "entry": "candidate-5.jpg",
+      "sha256": "36aadf37489ec747954a277831487cd200ee5ae4ac18138cd9e541220cf9b53b",
+      "sha1": "6dd12d11affe5b8028b4238a257418324083e179",
+      "bytes": 6320573,
+      "registry": {
+        "fileId": "zetor-major-cl80-jj7777",
+        "tractorId": "755e44bc-8043-4d41-9e08-f40e818ac00b",
+        "brand": "Zetor",
+        "model": "MAJOR",
+        "path": "6/6a/ZETOR_MAJOR.jpg",
+        "photographer": "JJ7777",
+        "license": "CC BY-SA 4.0",
+        "width": 4969,
+        "height": 3313
+      }
+    }
+  ]
+}

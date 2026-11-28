@@ -12,15 +12,24 @@ if [[ -n "$prev" ]]; then
   count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$prev/artifacts?per_page=100" --jq '[.artifacts[] | select(.name=="tractorvs-shared-photo-state")] | length')
   if [[ "$count" == 1 ]]; then
     [[ "${BOOTSTRAP:-false}" != true ]] # existing state cannot be bootstrapped again
-    gh run download "$prev" --repo "$GITHUB_REPOSITORY" --name tractorvs-shared-photo-state --dir research-state
-    test -s research-state/commons-budget.json
-    test -s research-state/checkpoint.json
-    # A digest manifest prevents inadvertent partial/mixed restoration; trust comes from the selected workflow.
-    python site/scripts/photo-research-checkpoint.py verify research-state "$prev"
+    if gh run download "$prev" --repo "$GITHUB_REPOSITORY" --name tractorvs-shared-photo-state --dir research-state && python site/scripts/photo-research-checkpoint.py verify research-state "$prev"; then
+      exit 0
+    fi
+    # Never recover an older run or silently reset after an interrupted provider run.
+    # Failed public restore may have left partial files; move them aside, not into the private checkpoint.
+    failed=$(mktemp -d)
+    mv research-state "$failed/partial"
+    mkdir -m 700 research-state
+    python site/scripts/photo-private-research-sync.py restore "$prev" research-state
     exit 0
   fi
   # Never reset if any previous checkpoint-bearing run exists. Migration is a separate explicit decision.
   [[ "$count" == 0 ]]
+  if [[ "${BOOTSTRAP:-false}" != true ]]; then
+    # The exact prior run must already have a verified immutable private index entry.
+    python site/scripts/photo-private-research-sync.py restore "$prev" research-state
+    exit 0
+  fi
   [[ "${BOOTSTRAP:-false}" == true && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
   older=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=tractorvs-shared-photo-state&per_page=1" --jq '.total_count')
   [[ "$older" == 0 ]]
