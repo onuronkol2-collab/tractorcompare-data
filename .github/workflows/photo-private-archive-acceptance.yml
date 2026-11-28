@@ -1,0 +1,47 @@
+name: TractorVS private archive acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      free_capacity_confirmed:
+        description: 'I verified at least 32 MiB unused FREE storage and the archive is dedicated to this acceptance pilot'
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tractorvs-private-archive-single-writer
+  cancel-in-progress: false
+jobs:
+  private_archive_acceptance:
+    if: github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main' && github.actor == 'onuronkol2-collab' && inputs.free_capacity_confirmed
+    environment: photo-private-archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned image decoder before secrets are available
+        run: python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps Pillow==12.3.0
+      - name: Recover fixed historical licensed evidence (no provider requests)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          gh api repos/onuronkol2-collab/tractorcompare-data/actions/artifacts/15034494127/zip > "$RUNNER_TEMP/tractorvs-archive-pilot.zip"
+      - name: Verify dedicated login, immutable write, byte-identical restore, public denial
+        env:
+          TRACTORVS_ARCHIVE_EMAIL: ${{ secrets.TRACTORVS_ARCHIVE_EMAIL }}
+          TRACTORVS_ARCHIVE_PASSWORD: ${{ secrets.TRACTORVS_ARCHIVE_PASSWORD }}
+          TRACTORVS_ARCHIVE_PUBLISHABLE_KEY: sb_publishable_7hOOPc_u0sELakklInSwow_0iB8blFr
+          ARCHIVE_FREE_CAPACITY_CONFIRMED: ${{ inputs.free_capacity_confirmed }}
+        run: python site/scripts/photo-private-archive-pilot.py
+      - name: Remove temporary evidence
+        if: always()
+        run: rm -f "$RUNNER_TEMP/tractorvs-archive-pilot.zip"
