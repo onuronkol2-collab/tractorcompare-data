@@ -271,6 +271,7 @@ const labelsPayload = JSON.stringify({
   import { differentPublishedEntries, isPublishedSpecList, comparisonShareUrl } from "../lib/compare-display.mjs";
   import { nextComboboxOption } from "../lib/combobox-navigation.mjs";
   import {comparisonEvidenceCsv} from "../lib/comparison-evidence-export.mjs";
+  import {bindCommittedSearch} from "../lib/committed-search.mjs";
   import { requiresConditionCaution, requiresTransmissionCaution } from "../lib/compare-conditions";
   type Spec = { key:string; label:string; value:string; unit:string|null; context:string|null; rpm:number|null; source:string|null; independent:boolean; notice:string|null };
   type Model = { id:string; title:string; brand:string; modelName:string;
@@ -640,10 +641,10 @@ const labelsPayload = JSON.stringify({
         popup.hidden=false;input.setAttribute("aria-expanded","true");
       };
       input.value=byId(select.value)?.title||"";
-      input.addEventListener("focus",()=>{input.select();paint("");});
-      input.addEventListener("input",()=>paint(input.value));
+      const committed=bindCommittedSearch(input,paint);
+      input.addEventListener("focus",()=>{committed.reset();input.select();paint("");});
       input.addEventListener("keydown",event=>{
-        if(event.isComposing||event.keyCode===229)return;
+        if(committed.isComposing()||event.isComposing||event.keyCode===229)return;
         if(event.key==="Tab"){if(!popup.hidden)close();return;}
         if(event.key==="Escape"){if(!popup.hidden){event.preventDefault();close();}return;}
         if(event.key==="ArrowDown"||event.key==="ArrowUp"){
