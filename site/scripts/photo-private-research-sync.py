@@ -152,11 +152,34 @@ def historical_bytes(zpath,row):
         if len(items)!=1 or items[0].file_size!=row["bytes"]:raise ValueError("historic artifact entry mismatch")
         with z.open(items[0]) as f:raw=f.read(row["bytes"]+1)
     if len(raw)!=row["bytes"] or store.digest(raw)!=row["sha256"] or hashlib.sha1(raw,usedforsecurity=False).hexdigest()!=row["sha1"]:raise ValueError("historical original integrity mismatch")
-    with Image.open(io.BytesIO(raw)) as im:
-        if im.format!="JPEG" or im.size!=(row["registry"]["width"],row["registry"]["height"]) or getattr(im,"n_frames",1)!=1:raise ValueError("historical image format mismatch")
-        im.verify()
-    with Image.open(io.BytesIO(raw)) as im:im.load()
+    verify_historical_image(raw,row)
     return raw
+
+# Exact previously reviewed MPO original; not a general multi-frame admission rule.
+# Evidence: site/docs/photo-evidence-hattat-tafe-three-20261125.json.
+MPO_SHA="63dd78d2b4f045cb4befe370073bd53f74351805fa7a4160052e6ceb46dd2118"
+def historical_image_profile(row):
+    size=(row["registry"]["width"],row["registry"]["height"])
+    if row["sha256"]==MPO_SHA:
+        if row["registry"]["fileId"]!="tafe-7515-cab-advanced-representative-marcelx42-2023" or size!=(7008,3944) or row["bytes"]!=8617508 or row["sha1"]!="66fef0f9eb34f01ffa4032d647ee17b9d2693fd4":
+            raise ValueError("reviewed MPO binding mismatch")
+        return "MPO",((7008,3944),(1920,1080))
+    return "JPEG",(size,)
+
+def verify_historical_image(raw,row):
+    fmt,sizes=historical_image_profile(row)
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.format!=fmt or im.size!=sizes[0] or getattr(im,"n_frames",1)!=len(sizes):
+            raise ValueError("historical image format mismatch")
+        if fmt=="JPEG":im.verify()
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.format!=fmt or getattr(im,"n_frames",1)!=len(sizes):raise ValueError("historical image frame count mismatch")
+        for index,size in enumerate(sizes):
+            im.seek(index)
+            if im.size!=size:raise ValueError("historical image frame dimensions mismatch")
+            im.load()
+            if im.size!=size:raise ValueError("historical decoded frame dimensions mismatch")
+
 
 def historical_manifest(row):
     return store.encode({"version":1,"kind":"historic_original","sha256":row["sha256"],"sha1":row["sha1"],"bytes":row["bytes"],"artifact":row["artifact"],"entry":row["entry"],"registry":row["registry"],"publicationAuthorized":False,"acquisition_head":False})
@@ -189,7 +212,12 @@ def sync_historical(client,inventory,items):
             if row["artifact"] not in archives:
                 path=Path(tmp)/(str(row["artifact"])+".zip")
                 download_artifact(row["artifact"],path);archives[row["artifact"]]=path
-            raw=historical_bytes(archives[row["artifact"]],row)
+            try:
+                raw=historical_bytes(archives[row["artifact"]],row)
+            except (ValueError,OSError,zipfile.BadZipFile):
+                # Only fixed registry identifier and stage; no private source, token or response body.
+                print("PRIVATE_HISTORICAL_VALIDATION_FAILED "+row["registry"]["fileId"])
+                raise
             client.ensure(name,raw,inventory)
             client.store_indexed("historic_original",row["sha256"],raw_manifest,inventory)
             imported+=1
