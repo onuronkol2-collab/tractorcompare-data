@@ -65,12 +65,14 @@ test("official price never leaks across variants, markets or countries",()=>{
   assert.equal(MARKET_PRICES.every(p=>p.sourceUrl.startsWith("https:")),true);
 });
 
-test("Indian aggregator price is only for same known model",()=>{
-  const found=matchingPrice(tractors[1],"IN");
-  assert.equal(found?.min,583000);
-  assert.equal(found?.max,618000);
-  assert.equal(found?.quoteKind,"aggregator_range");
-  assert.equal(matchingPrice({...tractors[1],variant:"4WD deluxe"},"IN"),null);
+test("Indian aggregator evidence remains recorded but cannot price an uncertain variant or year",()=>{
+  const evidence=MARKET_PRICES.find(p=>p.brand==="Swaraj"&&p.model==="735 FE"&&p.country==="IN");
+  assert.equal(evidence?.min,583000);
+  assert.equal(evidence?.max,618000);
+  assert.equal(evidence?.quoteKind,"aggregator_range");
+  assert.equal(matchingPrice(tractors[1],"IN"),null);
+  assert.equal(matchingPrice({...tractors[1],variant:"4WD deluxe",model_year:2026},"IN"),null);
+  assert.equal(matchingPrice({...tractors[1],market:"India",model_year:2026},"IN"),null);
 });
 
 test("published catalog input is respected, foreign market records excluded",()=>{
@@ -174,7 +176,7 @@ test("new equipment and clean-result labels are translated across ten locales",(
 
 test("2026 country list ranges remain scoped to exact variants and tax basis", () => {
   const nh={brand_name:"New Holland",model_name:"T5.110",
-    variant:"Dual Command", market:"Turkey",model_year:null};
+    variant:"Dual Command", market:"Turkey",model_year:2026};
   const quote=matchingPrice(nh,"TR");
   assert.equal(quote?.min,6610095);
   assert.equal(quote?.max,6686197);
@@ -183,11 +185,16 @@ test("2026 country list ranges remain scoped to exact variants and tax basis", (
   assert.equal(matchingPrice({...nh,variant:"Bluemaster MasterDrive"},"TR")?.min,6464891);
   assert.equal(matchingPrice({...nh,variant:"Dual Command LE"},"TR"),null);
   assert.equal(matchingPrice({...nh,model_year:2024},"TR"),null);
+  assert.equal(matchingPrice({...nh,model_year:null},"TR"),null);
+  assert.equal(matchingPrice({...nh,market:null},"TR"),null);
   assert.equal(matchingPrice({...nh,market:"South Africa"},"TR"),null);
   const basak={brand_name:"Başak Traktör",model_name:"5120",variant:null,
     market:"global",model_year:null};
-  assert.equal(matchingPrice(basak,"TR")?.min,5099345);
-  assert.equal(matchingPrice(basak,"TR")?.max,5114548);
+  const evidence=MARKET_PRICES.find(p=>p.brand==="Başak Traktör"&&p.model==="5120"&&p.country==="TR");
+  assert.equal(evidence?.min,5099345);
+  assert.equal(evidence?.max,5114548);
+  assert.equal(matchingPrice(basak,"TR"),null);
+  assert.equal(matchingPrice({...basak,market:"Turkey",model_year:2026},"TR"),null);
   assert.equal(matchingPrice({...basak,variant:"unknown overseas trim"},"TR"),null);
   assert.equal(matchingPrice({...basak,model_name:"2075 BK"},"TR"),null);
   assert.equal(matchingPrice(basak,"DE"),null);
