@@ -1,0 +1,45 @@
+name: TractorVS translation provider diagnostic (one-time public sample)
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/tractorvs-translation-provider-diagnostic.yml'
+permissions:
+  contents: read
+concurrency:
+  group: tractorvs-translation-provider-diagnostic-20261128
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.repository == 'onuronkol2-collab/tractorcompare-data' && github.actor == 'onuronkol2-collab' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'test/translation-provider-diagnostic-20261128' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: One authenticated request, no checkout, no retries
+        env:
+          DIAGNOSTIC_JWT: ${{ secrets.TRACTORVS_SUPABASE_ANON_JWT }}
+          DIAGNOSTIC_SECRET: ${{ secrets.TRACTORVS_QUEUE_SECRET }}
+        run: |
+          node --input-type=module <<'JS'
+          const jwt=process.env.DIAGNOSTIC_JWT, secret=process.env.DIAGNOSTIC_SECRET;
+          if (!jwt || !secret) { console.error('Required repository credentials unavailable'); process.exit(1); }
+          if (Date.now() >= Date.parse('2026-11-29T00:00:00Z')) { console.error('Free-plan diagnostic window expired'); process.exit(1); }
+          try {
+            const res=await fetch('https://aaufxtcvnzgavtlintiv.supabase.co/functions/v1/tractor-translation-diagnostic-20261128',{
+              method:'POST',redirect:'error',signal:AbortSignal.timeout(45000),
+              headers:{Authorization:'Bearer '+jwt,apikey:jwt,'x-queue-secret':secret,'x-translation-diagnostic':'fixed-public-text-20261128'}
+            });
+            console.log('HTTP status: '+res.status);
+            if(!res.ok){process.exitCode=1;}
+            else {
+              const d=await res.json();
+              if(!Array.isArray(d.results)||d.results.length!==2){throw Error('Unexpected result');}
+              const allowedNames=new Set(['Gemini 3.8 Flash','M2M100']);
+              for(const x of d.results){
+                if(!allowedNames.delete(x.name))throw Error('Unexpected provider');
+                console.log(JSON.stringify({name:x.name,ok:x.ok===true,status:Number.isInteger(x.status)?x.status:null,reason:['secret-missing','secret-missing-or-invalid','request-failed','unexpected-output'].includes(x.reason)?x.reason:null,translation:x.ok===true&&typeof x.translation==='string'?x.translation.slice(0,250):null}));
+              }
+              if(d.results.some(x=>x.ok!==true))process.exitCode=1;
+            }
+          }catch{console.error('Diagnostic transport or response failed (no retry)');process.exitCode=1;}
+          JS
