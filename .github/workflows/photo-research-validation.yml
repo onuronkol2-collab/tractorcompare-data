@@ -4,6 +4,7 @@ on:
     paths:
       - ".github/workflows/batch-photo-research.yml"
       - ".github/workflows/photo-research-validation.yml"
+      - ".github/workflows/photo-private-archive-acceptance.yml"
       - "site/scripts/photo-*.mjs"
       - "site/scripts/photo-*.py"
       - "site/scripts/batch-photo-discovery.mjs"
@@ -36,5 +37,17 @@ jobs:
       - name: Install pinned fixture-only image decoder
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps Pillow==12.3.0
+      - name: Parse photo workflow YAML before publication
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps PyYAML==6.0.2
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          for path in (Path('.github/workflows') / name for name in ('photo-private-archive-acceptance.yml', 'photo-research-validation.yml', 'batch-photo-research.yml')):
+              data = yaml.load(path.read_text(encoding='utf-8'), Loader=yaml.BaseLoader)
+              if not isinstance(data, dict) or not data.get('on') or not data.get('jobs'):
+                  raise SystemExit(f'Invalid workflow structure: {path}')
+              print(f'YAML parsed: {path.name}')
+          PY
       - name: Validate original acquisition, image processing and checkpoint restore with local fixtures
         run: python site/scripts/photo-run-python-regressions.py
