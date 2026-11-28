@@ -26,14 +26,23 @@ def inspect(path, model):
         if (m.get("from_code"),m.get("to_code"),m.get("package_version"))!=("en",model["code"],model["version"]):
             raise ValueError("Incorrect model identity")
         return [i.filename for i in entries if "licen" in i.filename.lower() or "copying" in i.filename.lower()][:30]
-def stage(model, directory):
+def stage(model, directory, alternate=False):
     u=urlparse(model["url"])
     expected="/v1/translate-en_"+model["code"]+"-"+model["version"].replace(".","_")+".argosmodel"
     if (u.scheme,u.netloc,u.path,u.query,u.fragment)!=("https","argos-net.com",expected,"",""):
         raise ValueError("Unexpected upstream URL")
+    url=model["url"]
+    if alternate:
+        import re
+        cid=model.get("upstreamIpfsCid","")
+        if not re.fullmatch(r"Qm[1-9A-HJ-NP-Za-km-z]{44}",cid):
+            raise ValueError("No upstream alternate CID")
+        url="https://ipfs.io/ipfs/"+cid
+    elif model.get("primaryHold"):
+        raise ValueError("Upstream HTTP 403 hold; do not retry automatically")
     path=directory/Path(expected).name
     h=hashlib.sha256(); total=0; deadline=time.monotonic()+180
-    with build_opener(NoRedirect).open(model["url"],timeout=30) as response,path.open("xb") as out:
+    with build_opener(NoRedirect).open(url,timeout=30) as response,path.open("xb") as out:
         if response.status!=200: raise ValueError("Unexpected HTTP status")
         while True:
             if time.monotonic()>deadline: raise TimeoutError("Model download deadline")
@@ -43,7 +52,7 @@ def stage(model, directory):
             if total>MAX_BYTES: raise ValueError("Download size limit")
             h.update(chunk); out.write(chunk)
     licences=inspect(path,model)
-    return {"locale":model["locale"],"sha256Observed":h.hexdigest(),"bytes":total,"licenceEntries":licences,"reviewed":False,"installed":False}
+    return {"locale":model["locale"],"sha256Observed":h.hexdigest(),"bytes":total,"licenceEntries":licences,"reviewed":False,"installed":False,"transport":"upstream-listed IPFS gateway (CID verification pending)" if alternate else "primary HTTPS"}
 def selftest():
     model={"code":"de","version":"1.3"}
     with tempfile.TemporaryDirectory() as td:
@@ -59,13 +68,13 @@ def selftest():
     print("3 fixture cases passed; no linguistic inference")
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--locale");p.add_argument("--selftest",action="store_true")
+    p.add_argument("--alternate",action="store_true");p.add_argument("--locale");p.add_argument("--selftest",action="store_true")
     a=p.parse_args()
     if a.selftest: selftest();return
     manifest=json.loads(Path(__file__).with_name("argos-model-manifest.json").read_text())
     models=[m for m in manifest["models"] if m["locale"]==a.locale]
     if len(models)!=1: raise ValueError("Unknown locale")
     with tempfile.TemporaryDirectory() as td:
-        result=stage(models[0],Path(td))
+        result=stage(models[0],Path(td),a.alternate)
         print(json.dumps(result,ensure_ascii=True))
 if __name__=="__main__": main()
