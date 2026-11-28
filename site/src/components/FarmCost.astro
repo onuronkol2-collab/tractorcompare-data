@@ -6,6 +6,7 @@ import {catalogEditorialLinks} from "../lib/catalog-editorial-links.ts";
 import {editorialSearchTitle} from "../lib/editorial-seo-title.mjs";
 import FarmDecisionTools from "./FarmDecisionTools.astro";
 import FarmInvestmentPlanning from "./FarmInvestmentPlanning.astro";
+import FarmOwnershipAlternatives from "./FarmOwnershipAlternatives.astro";
 import {investmentPlanningText} from "../lib/farm-investment-planning-i18n";
 import FarmScenarioTools from "./FarmScenarioTools.astro";
 import {farmExtrasText} from "../lib/farm-extras-i18n";
@@ -63,6 +64,7 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
   <FarmScenarioTools lang={lang} />
   <FarmDecisionTools lang={lang} />
   <FarmInvestmentPlanning lang={lang} />
+  <FarmOwnershipAlternatives lang={lang} />
   <h2>{c.method}</h2>
   <p>{c.formula}</p>
   <h2>{c.sources}</h2>

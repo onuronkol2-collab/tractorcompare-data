@@ -16,7 +16,7 @@ const policies=new Map([
 ]);
 const homeAnchors=new Set(["#platform","#data","#approach"]);
 const forumAnchors=new Set(["#forum-compose","#forum-register-heading","#forum-signin","#forum-members"]);
-const calculatorAnchors=new Set(["#farm-cost-form","#farm-scenarios","#farm-service","#farm-finance","#farm-ownership-plan","#farm-field-plan","#farm-units","#farm-equipment","#farm-used","#farm-journal"]);
+const calculatorAnchors=new Set(["#farm-cost-form","#farm-scenarios","#farm-service","#farm-finance","#farm-ownership-plan","#farm-ownership-alternatives","#farm-field-plan","#farm-units","#farm-equipment","#farm-used","#farm-journal"]);
 export function languageRouteSuffix(path,search="",hash=""){
  const plain=plainLocalePath(path);
  if(plain===null)return "";
