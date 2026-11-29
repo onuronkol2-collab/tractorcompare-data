@@ -1,4 +1,5 @@
 name: Supabase Edge Functions typecheck
+# Keep strict Deno type-checking active for both deployed functions.
 
 on:
   workflow_dispatch:
