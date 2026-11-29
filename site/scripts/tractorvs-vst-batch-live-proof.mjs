@@ -4,22 +4,22 @@ import {resolve} from "node:path";
 export const VST_LOCALES = Object.freeze(["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]);
 const localeTags = Object.freeze({en:"en",tr:"tr",zh:"zh-Hans",hi:"hi","pt-br":"pt-BR",fr:"fr",de:"de",ru:"ru",ja:"ja",es:"es"});
 export const VST_MODELS = Object.freeze([
-  {name:"929 FENTM EX",drive:"2WD",slug:"vst-929-fentm-ex-89a944b0",tokens:["27","1590","87","24","750","980","24.87"]},
-  {name:"929 FENTM EX",drive:"4WD",slug:"vst-929-fentm-ex-cc5c18b2",tokens:["27","1590","87","24","750","980","24.87"]},
-  {name:"929 FENTM VX",drive:"2WD",slug:"vst-929-fentm-vx-65732d20",tokens:["30","1590","91","26","750","860","24.87"]},
-  {name:"929 FENTM VX",drive:"4WD",slug:"vst-929-fentm-vx-11497977",tokens:["30","1590","91","26","750","860","24.87"]},
-  {name:"932 DI",drive:"2WD",slug:"vst-932-di-1dd2b867",tokens:["32","1642","109.4","24","1250","1240","2.08","22.3"]},
-  {name:"932 DI",drive:"4WD",slug:"vst-932-di-c5c3e58d",tokens:["32","1642","109.4","24","1250","1240","2.08","25.65"]},
-  {name:"939 DI",drive:"2WD",slug:"vst-939-di-651a8b32",tokens:["39","1642","107.2","28.85","1250","1260","2.28","28.05"]},
-  {name:"939 DI",drive:"4WD",slug:"vst-939-di-8f7851c3",tokens:["39","1642","107.2","28.85","1250","1260","2.28","28.05"]},
-  {name:"MT 180 FENTM",drive:"2WD",slug:"vst-mt-180-fentm-669955ec",tokens:["19","1193","65","16.56","750","840","22"]},
-  {name:"MT 180 FENTM",drive:"4WD",slug:"vst-mt-180-fentm-15d6246c",tokens:["19","1193","65","16.56","750","840","22"]},
-  {name:"MT 180 HS FENTM",drive:"2WD",slug:"vst-mt-180-hs-fentm-479a9d5a",tokens:["19","1193","65","16.56","750","840","22"]},
-  {name:"MT 180 HS FENTM",drive:"4WD",slug:"vst-mt-180-hs-fentm-a9a6f1ad",tokens:["19","1193","65","16.56","750","840","22"]},
-  {name:"MT 224 1D FENTM",drive:"2WD",slug:"vst-mt-224-1d-fentm-2fe886ac",tokens:["23","1193","68","19.52","750","860","25.79"]},
-  {name:"MT 224 1D FENTM",drive:"4WD",slug:"vst-mt-224-1d-fentm-82f64f31",tokens:["23","1193","68","19.52","750","860","25.79"]},
-  {name:"MT 225 1D FENTM",drive:"2WD",slug:"vst-mt-225-1d-fentm-c6fcbc8e",tokens:["23","1193","68","19.52","750","860","25.79"]},
-  {name:"MT 225 1D FENTM",drive:"4WD",slug:"vst-mt-225-1d-fentm-5597687f",tokens:["23","1193","68","19.52","750","860","25.79"]}
+  {name:"929 FENTM EX",drive:"2WD",slug:"vst-929-fentm-ex-2wd-technical-specification-india-89a944b0ee174806a71992d77377be1e",tokens:["27","1590","87","24","750","980","24.87"]},
+  {name:"929 FENTM EX",drive:"4WD",slug:"vst-929-fentm-ex-4wd-technical-specification-india-cc5c18b258d04ffcb952553d7fce8570",tokens:["27","1590","87","24","750","980","24.87"]},
+  {name:"929 FENTM VX",drive:"2WD",slug:"vst-929-fentm-vx-2wd-technical-specification-india-65732d20e99b4990a88afc743dd409e1",tokens:["30","1590","91","26","750","860","24.87"]},
+  {name:"929 FENTM VX",drive:"4WD",slug:"vst-929-fentm-vx-4wd-technical-specification-india-11497977814f4a68911fc6a69d26f306",tokens:["30","1590","91","26","750","860","24.87"]},
+  {name:"932 DI",drive:"2WD",slug:"vst-932-di-2wd-power-series-technical-specification-india-1dd2b867cd6248ef8a1ae597b130d8e7",tokens:["32","1642","109.4","24","1250","1240","2.08","22.3"]},
+  {name:"932 DI",drive:"4WD",slug:"vst-932-di-4wd-power-series-technical-specification-india-c5c3e58d5f364631a61ec8c3a0307703",tokens:["32","1642","109.4","24","1250","1240","2.08","25.65"]},
+  {name:"939 DI",drive:"2WD",slug:"vst-939-di-2wd-power-series-technical-specification-india-651a8b32fb4b424385f3728734dc4883",tokens:["39","1642","107.2","28.85","1250","1260","2.28","28.05"]},
+  {name:"939 DI",drive:"4WD",slug:"vst-939-di-4wd-power-series-technical-specification-india-8f7851c3ff694b5b8619904b413fa879",tokens:["39","1642","107.2","28.85","1250","1260","2.28","28.05"]},
+  {name:"MT 180 FENTM",drive:"2WD",slug:"vst-mt-180-fentm-2wd-technical-specification-india-669955ec063c4e72a53a8ae4f1407d19",tokens:["19","1193","65","16.56","750","840","22"]},
+  {name:"MT 180 FENTM",drive:"4WD",slug:"vst-mt-180-fentm-4wd-technical-specification-india-15d6246c482144c18dc67b7defd543d6",tokens:["19","1193","65","16.56","750","840","22"]},
+  {name:"MT 180 HS FENTM",drive:"2WD",slug:"vst-mt-180-hs-fentm-2wd-technical-specification-india-479a9d5a471f45c297578df64fd1301e",tokens:["19","1193","65","16.56","750","840","22"]},
+  {name:"MT 180 HS FENTM",drive:"4WD",slug:"vst-mt-180-hs-fentm-4wd-technical-specification-india-a9a6f1ad6c7f41bf89b89386dc3988f1",tokens:["19","1193","65","16.56","750","840","22"]},
+  {name:"MT 224 1D FENTM",drive:"2WD",slug:"vst-mt-224-1d-fentm-2wd-technical-specification-india-2fe886aca36a427fa3aca4cfc3fe2c3b",tokens:["23","1193","68","19.52","750","860","25.79"]},
+  {name:"MT 224 1D FENTM",drive:"4WD",slug:"vst-mt-224-1d-fentm-4wd-technical-specification-india-82f64f3124564e609a38d8fcd7b6022a",tokens:["23","1193","68","19.52","750","860","25.79"]},
+  {name:"MT 225 1D FENTM",drive:"2WD",slug:"vst-mt-225-1d-fentm-2wd-technical-specification-india-c6fcbc8eb34f4e658d4fcbcec5d7e112",tokens:["23","1193","68","19.52","750","860","25.79"]},
+  {name:"MT 225 1D FENTM",drive:"4WD",slug:"vst-mt-225-1d-fentm-4wd-technical-specification-india-5597687ff2ca4d788d404c8bdd62283f",tokens:["23","1193","68","19.52","750","860","25.79"]}
 ]);
 
 export function vstModelPageUrl(locale,slug,origin="https://tractorvs.com"){

@@ -198,7 +198,7 @@ test("full-size failure prefers existing exact local 960 bytes over further netw
  assert.deepEqual(calls,[upstream1920]);
 });
 
-test("all 72 legacy approvals retain exact local 480 on full-size failure and provider hold",async()=>{
+test("all legacy approvals retain exact local 480 on full-size failure and provider hold",async()=>{
  const {readFileSync,existsSync}=await import("node:fs");
  const {APPROVED_TRACTOR_PHOTOS}=await import("../src/lib/tractor-photos.ts");
  const legacy=APPROVED_TRACTOR_PHOTOS.filter(p=>!p.localOnly480&&[960,1920].some(n=>!existsSync(new URL("../public/images/tractors/"+p.fileId+"-"+n+".jpg",import.meta.url))));

@@ -46,7 +46,8 @@
         "variant": "2WD / technical specification",
         "modelYear": null,
         "tractorId": "89a944b0-ee17-4806-a719-92d77377be1e",
-        "slug": "vst-929-fentm-ex-89a944b0"
+        "slug": "vst-929-fentm-ex-89a944b0",
+        "pageSlug": "vst-929-fentm-ex-2wd-technical-specification-india-89a944b0ee174806a71992d77377be1e"
       },
       "claims": [
         {
@@ -834,7 +835,8 @@
         "variant": "4WD / technical specification",
         "modelYear": null,
         "tractorId": "cc5c18b2-58d0-4ffc-b952-553d7fce8570",
-        "slug": "vst-929-fentm-ex-cc5c18b2"
+        "slug": "vst-929-fentm-ex-cc5c18b2",
+        "pageSlug": "vst-929-fentm-ex-4wd-technical-specification-india-cc5c18b258d04ffcb952553d7fce8570"
       },
       "claims": [
         {
@@ -1622,7 +1624,8 @@
         "variant": "2WD / technical specification",
         "modelYear": null,
         "tractorId": "65732d20-e99b-4990-a88a-fc743dd409e1",
-        "slug": "vst-929-fentm-vx-65732d20"
+        "slug": "vst-929-fentm-vx-65732d20",
+        "pageSlug": "vst-929-fentm-vx-2wd-technical-specification-india-65732d20e99b4990a88afc743dd409e1"
       },
       "claims": [
         {
@@ -2410,7 +2413,8 @@
         "variant": "4WD / technical specification",
         "modelYear": null,
         "tractorId": "11497977-814f-4a68-911f-c6a69d26f306",
-        "slug": "vst-929-fentm-vx-11497977"
+        "slug": "vst-929-fentm-vx-11497977",
+        "pageSlug": "vst-929-fentm-vx-4wd-technical-specification-india-11497977814f4a68911fc6a69d26f306"
       },
       "claims": [
         {
@@ -3198,7 +3202,8 @@
         "variant": "2WD / Power Series technical specification",
         "modelYear": null,
         "tractorId": "1dd2b867-cd62-48ef-8a1a-e597b130d8e7",
-        "slug": "vst-932-di-1dd2b867"
+        "slug": "vst-932-di-1dd2b867",
+        "pageSlug": "vst-932-di-2wd-power-series-technical-specification-india-1dd2b867cd6248ef8a1ae597b130d8e7"
       },
       "claims": [
         {
@@ -4168,7 +4173,8 @@
         "variant": "4WD / Power Series technical specification",
         "modelYear": null,
         "tractorId": "c5c3e58d-5f36-4631-a61e-c8c3a0307703",
-        "slug": "vst-932-di-c5c3e58d"
+        "slug": "vst-932-di-c5c3e58d",
+        "pageSlug": "vst-932-di-4wd-power-series-technical-specification-india-c5c3e58d5f364631a61ec8c3a0307703"
       },
       "claims": [
         {
@@ -5138,7 +5144,8 @@
         "variant": "2WD / Power Series technical specification",
         "modelYear": null,
         "tractorId": "651a8b32-fb4b-4243-85f3-728734dc4883",
-        "slug": "vst-939-di-651a8b32"
+        "slug": "vst-939-di-651a8b32",
+        "pageSlug": "vst-939-di-2wd-power-series-technical-specification-india-651a8b32fb4b424385f3728734dc4883"
       },
       "claims": [
         {
@@ -6108,7 +6115,8 @@
         "variant": "4WD / Power Series technical specification",
         "modelYear": null,
         "tractorId": "8f7851c3-ff69-4b5b-8619-904b413fa879",
-        "slug": "vst-939-di-8f7851c3"
+        "slug": "vst-939-di-8f7851c3",
+        "pageSlug": "vst-939-di-4wd-power-series-technical-specification-india-8f7851c3ff694b5b8619904b413fa879"
       },
       "claims": [
         {
@@ -7078,7 +7086,8 @@
         "variant": "2WD / technical specification",
         "modelYear": null,
         "tractorId": "669955ec-063c-4e72-a53a-8ae4f1407d19",
-        "slug": "vst-mt-180-fentm-669955ec"
+        "slug": "vst-mt-180-fentm-669955ec",
+        "pageSlug": "vst-mt-180-fentm-2wd-technical-specification-india-669955ec063c4e72a53a8ae4f1407d19"
       },
       "claims": [
         {
@@ -7866,7 +7875,8 @@
         "variant": "4WD / technical specification",
         "modelYear": null,
         "tractorId": "15d6246c-4821-44c1-8dc6-7b7defd543d6",
-        "slug": "vst-mt-180-fentm-15d6246c"
+        "slug": "vst-mt-180-fentm-15d6246c",
+        "pageSlug": "vst-mt-180-fentm-4wd-technical-specification-india-15d6246c482144c18dc67b7defd543d6"
       },
       "claims": [
         {
@@ -8654,7 +8664,8 @@
         "variant": "2WD / technical specification",
         "modelYear": null,
         "tractorId": "479a9d5a-471f-45c2-9757-8df64fd1301e",
-        "slug": "vst-mt-180-hs-fentm-479a9d5a"
+        "slug": "vst-mt-180-hs-fentm-479a9d5a",
+        "pageSlug": "vst-mt-180-hs-fentm-2wd-technical-specification-india-479a9d5a471f45c297578df64fd1301e"
       },
       "claims": [
         {
@@ -9442,7 +9453,8 @@
         "variant": "4WD / technical specification",
         "modelYear": null,
         "tractorId": "a9a6f1ad-6c7f-41bf-89b8-9386dc3988f1",
-        "slug": "vst-mt-180-hs-fentm-a9a6f1ad"
+        "slug": "vst-mt-180-hs-fentm-a9a6f1ad",
+        "pageSlug": "vst-mt-180-hs-fentm-4wd-technical-specification-india-a9a6f1ad6c7f41bf89b89386dc3988f1"
       },
       "claims": [
         {
@@ -10230,7 +10242,8 @@
         "variant": "2WD / technical specification",
         "modelYear": null,
         "tractorId": "2fe886ac-a36a-427f-a3ac-a4cfc3fe2c3b",
-        "slug": "vst-mt-224-1d-fentm-2fe886ac"
+        "slug": "vst-mt-224-1d-fentm-2fe886ac",
+        "pageSlug": "vst-mt-224-1d-fentm-2wd-technical-specification-india-2fe886aca36a427fa3aca4cfc3fe2c3b"
       },
       "claims": [
         {
@@ -11018,7 +11031,8 @@
         "variant": "4WD / technical specification",
         "modelYear": null,
         "tractorId": "82f64f31-2456-4e60-9a38-d8fcd7b6022a",
-        "slug": "vst-mt-224-1d-fentm-82f64f31"
+        "slug": "vst-mt-224-1d-fentm-82f64f31",
+        "pageSlug": "vst-mt-224-1d-fentm-4wd-technical-specification-india-82f64f3124564e609a38d8fcd7b6022a"
       },
       "claims": [
         {
@@ -11806,7 +11820,8 @@
         "variant": "2WD / technical specification",
         "modelYear": null,
         "tractorId": "c6fcbc8e-b34f-4e65-8d4f-cbcec5d7e112",
-        "slug": "vst-mt-225-1d-fentm-c6fcbc8e"
+        "slug": "vst-mt-225-1d-fentm-c6fcbc8e",
+        "pageSlug": "vst-mt-225-1d-fentm-2wd-technical-specification-india-c6fcbc8eb34f4e658d4fcbcec5d7e112"
       },
       "claims": [
         {
@@ -12594,7 +12609,8 @@
         "variant": "4WD / technical specification",
         "modelYear": null,
         "tractorId": "5597687f-f2ca-4d78-8d40-4c8bdd62283f",
-        "slug": "vst-mt-225-1d-fentm-5597687f"
+        "slug": "vst-mt-225-1d-fentm-5597687f",
+        "pageSlug": "vst-mt-225-1d-fentm-4wd-technical-specification-india-5597687ff2ca4d788d404c8bdd62283f"
       },
       "claims": [
         {

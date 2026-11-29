@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {VST_LOCALES,VST_MODELS,proveVstBatchLivePages,vstModelPageUrl} from "../scripts/tractorvs-vst-batch-live-proof.mjs";
+const manifest=JSON.parse(readFileSync(new URL("../docs/evidence-quality/vst-16-models-automated-review-20261129.json",import.meta.url),"utf8"));
 
 function responseFor(model,locale,url,omitToken=null){
   const tokens=model.tokens.filter(token=>token!==omitToken);
@@ -12,17 +14,18 @@ test("VST production proof covers 16 exact variants in all ten locales",()=>{
   assert.equal(VST_MODELS.length,16);
   assert.equal(new Set(VST_MODELS.map(model=>model.slug)).size,16);
   assert.deepEqual(VST_MODELS.map(model=>model.slug),[
-    "vst-929-fentm-ex-89a944b0","vst-929-fentm-ex-cc5c18b2",
-    "vst-929-fentm-vx-65732d20","vst-929-fentm-vx-11497977",
-    "vst-932-di-1dd2b867","vst-932-di-c5c3e58d",
-    "vst-939-di-651a8b32","vst-939-di-8f7851c3",
-    "vst-mt-180-fentm-669955ec","vst-mt-180-fentm-15d6246c",
-    "vst-mt-180-hs-fentm-479a9d5a","vst-mt-180-hs-fentm-a9a6f1ad",
-    "vst-mt-224-1d-fentm-2fe886ac","vst-mt-224-1d-fentm-82f64f31",
-    "vst-mt-225-1d-fentm-c6fcbc8e","vst-mt-225-1d-fentm-5597687f"
+    "vst-929-fentm-ex-2wd-technical-specification-india-89a944b0ee174806a71992d77377be1e","vst-929-fentm-ex-4wd-technical-specification-india-cc5c18b258d04ffcb952553d7fce8570",
+    "vst-929-fentm-vx-2wd-technical-specification-india-65732d20e99b4990a88afc743dd409e1","vst-929-fentm-vx-4wd-technical-specification-india-11497977814f4a68911fc6a69d26f306",
+    "vst-932-di-2wd-power-series-technical-specification-india-1dd2b867cd6248ef8a1ae597b130d8e7","vst-932-di-4wd-power-series-technical-specification-india-c5c3e58d5f364631a61ec8c3a0307703",
+    "vst-939-di-2wd-power-series-technical-specification-india-651a8b32fb4b424385f3728734dc4883","vst-939-di-4wd-power-series-technical-specification-india-8f7851c3ff694b5b8619904b413fa879",
+    "vst-mt-180-fentm-2wd-technical-specification-india-669955ec063c4e72a53a8ae4f1407d19","vst-mt-180-fentm-4wd-technical-specification-india-15d6246c482144c18dc67b7defd543d6",
+    "vst-mt-180-hs-fentm-2wd-technical-specification-india-479a9d5a471f45c297578df64fd1301e","vst-mt-180-hs-fentm-4wd-technical-specification-india-a9a6f1ad6c7f41bf89b89386dc3988f1",
+    "vst-mt-224-1d-fentm-2wd-technical-specification-india-2fe886aca36a427fa3aca4cfc3fe2c3b","vst-mt-224-1d-fentm-4wd-technical-specification-india-82f64f3124564e609a38d8fcd7b6022a",
+    "vst-mt-225-1d-fentm-2wd-technical-specification-india-c6fcbc8eb34f4e658d4fcbcec5d7e112","vst-mt-225-1d-fentm-4wd-technical-specification-india-5597687ff2ca4d788d404c8bdd62283f"
   ]);
   assert.equal(VST_LOCALES.length,10);
   assert.equal(VST_MODELS.length*VST_LOCALES.length,160);
+  assert.deepEqual(VST_MODELS.map(model=>model.slug),manifest.models.map(item=>item.model.pageSlug),"Live proof must use the exact Supabase tc_tractor_seo slugs, not shortened IDs.");
   assert.equal(vstModelPageUrl("en",VST_MODELS[0].slug),"https://tractorvs.com/tractors/"+VST_MODELS[0].slug+"/");
   assert.equal(vstModelPageUrl("tr",VST_MODELS[0].slug),"https://tractorvs.com/tr/tractors/"+VST_MODELS[0].slug+"/");
 });

@@ -14,7 +14,7 @@ const tractor=(brand_name,model_name)=>({
   engine:null,transmission:null,drivetrain:null,weight_kg:null,specifications:[]
 });
 test("only exact matching tractor model identity receives a verified photo",()=>{
-  assert.equal(APPROVED_TRACTOR_PHOTOS.length,175);
+  assert.equal(APPROVED_TRACTOR_PHOTOS.length,177);
   assert.equal(tractorPhotos(tractor("Belarus","82.1")).length,4);
   assert.equal(tractorPhotos(tractor("Belarus","80.1")).length,1);
   assert.equal(tractorPhotos(tractor("Belarus","132N")).length,1);
@@ -681,7 +681,9 @@ test("source-backed copyright notices cover approved Google warning images in al
  // Commons source pages independently checked 2026-11-26: own work, author self-license, matching original SHA-1.
  expected.add("jcb-6260-marcelx42-2025");
  expected.add("jcb-6300-marcelx42-2025");
- assert.equal(expected.size,34);
+ expected.add("vst-932-di-marcelx42-agritechnica-2025");
+ expected.add("vst-939-di-4wd-marcelx42-agritechnica-2025");
+ assert.equal(expected.size,36);
  const actual=APPROVED_TRACTOR_PHOTOS.filter(p=>p.copyrightOwner);
  assert.deepEqual(new Set(actual.map(p=>p.fileId)),expected,
    "Unexpected ownership claims must undergo separate review before publication");
@@ -1456,4 +1458,78 @@ test("Seven additional explicit OEM-family targets reuse four verified front-qua
    }
   }
  }
+});
+
+
+test("VST 932 DI and 939 DI Commons photographs retain exact UUID scopes, CC BY-SA rights and ten-locale metadata",()=>{
+  const cases=[
+    {model:"932 DI",fileId:"vst-932-di-marcelx42-agritechnica-2025",depicted:"932 DI with VST Fieldtrac C404 front loader",
+     targets:[["1dd2b867-cd62-48ef-8a1a-e597b130d8e7","illustrative"],["c5c3e58d-5f36-4631-a61e-c8c3a0307703","illustrative"]]},
+    {model:"939 DI",fileId:"vst-939-di-4wd-marcelx42-agritechnica-2025",depicted:"939 DI 4WD",
+     targets:[["651a8b32-fb4b-4243-85f3-728734dc4883","illustrative"],["8f7851c3-ff69-4b5b-8619-904b413fa879","exact"]]}
+  ];
+  for(const row of cases){
+    for(const [id,scope] of row.targets){
+      const target={...tractor("VST",row.model),tractor_id:id};
+      const matches=tractorPhotos(target).filter(p=>p.fileId===row.fileId);
+      assert.equal(matches.length,1,row.model+" "+scope+" "+id);
+      const p=matches[0];
+      assert.equal(p.depictedModel,row.depicted);
+      assert.equal(p.configurationExact,false);
+      assert.equal(p.resizedDerivative,true);
+      assert.equal(p.photographer,"MarcelX42");
+      assert.equal(p.copyrightOwner,"MarcelX42");
+      assert.equal(p.copyrightEvidence,"commons-own-work-self-license");
+      assert.equal(p.licenseName,"CC BY-SA 4.0");
+      assert.equal(p.licenseUrl,"https://creativecommons.org/licenses/by-sa/4.0/");
+      assert.match(p.sourcePage,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      assert.match(p.originThumbUrl,/\/500px-/);
+      assert.match(p.originDisplayUrl,/\/960px-/);
+      assert.match(p.originFullUrl,/\/1920px-/);
+      for(const size of [480,960,1920]){
+        const path="/images/tractors/"+p.fileId+"-"+size+".jpg";
+        const origin=resolveApprovedPhotoSource(path);
+        assert.ok(origin,path);
+        assert.ok(isSupportedCommonsPhotoOrigin(origin),origin);
+      }
+      for(const locale of LOCALES){
+        const image=modelStructuredData(target,locale,"https://tractorvs.com/")[ "@graph" ]
+          .find(x=>x["@type"]==="ImageObject");
+        assert.ok(image,row.model+" "+locale);
+        assert.equal(image.creator.name,p.photographer);
+        assert.equal(image.license,p.licenseUrl);
+        assert.equal(image.acquireLicensePage,p.sourcePage);
+        assert.equal(image.contentUrl,"https://tractorvs.com"+p.fullUrl);
+      }
+      assert.equal(tractorPhotos({...target,tractor_id:"00000000-0000-4000-8000-000000000000"}).some(p=>p.fileId===row.fileId),false);
+      assert.equal(tractorPhotos({...target,model_name:"unrelated"}).some(p=>p.fileId===row.fileId),false);
+    }
+  }
+  for(const model of ["929 FENTM EX","929 FENTM VX","MT 180 FENTM","MT 180 HS FENTM","MT 224 1D FENTM","MT 225 1D FENTM"])
+    assert.equal(tractorPhotos(tractor("VST",model)).length,0,"Do not substitute 929 HST/EGT or another VST model for "+model);
+});
+
+
+test("VST Commons JPEG derivatives match the imported SHA-256 byte ledger",()=>{
+  const ledger=JSON.parse(readFileSync(new URL("../docs/photo-evidence-vst-two-commons-20261129.json",import.meta.url),"utf8"));
+  assert.equal(ledger.originalBinaryHttpVerified,true);
+  assert.equal(ledger.jpegContentVerified,true);
+  assert.equal(ledger.firstPartyProxyHttpVerified,false);
+  assert.equal(ledger.importProof.length,2);
+  for(const source of ledger.sources){
+    const photo=APPROVED_TRACTOR_PHOTOS.find(p=>p.fileId===source.fileId);
+    assert.ok(photo,source.fileId);
+    const sizes=ledger.sha256[source.fileId];
+    assert.deepEqual(Object.keys(sizes).sort(),["1920","480","960"]);
+    for(const size of [480,960,1920]){
+      const record=sizes[String(size)];
+      const path="../public/images/tractors/"+source.fileId+"-"+size+".jpg";
+      const bytes=readFileSync(new URL(path,import.meta.url));
+      assert.equal(bytes.length,record.bytes,source.fileId+" "+size+" bytes");
+      assert.equal(createHash("sha256").update(bytes).digest("hex"),record.sha256,source.fileId+" "+size+" sha256");
+      assert.equal(bytes.readUInt16BE(0),0xffd8);
+      assert.equal(bytes.readUInt16BE(bytes.length-2),0xffd9);
+      assert.equal(resolveApprovedPhotoSource("/images/tractors/"+source.fileId+"-"+size+".jpg"),record.url);
+    }
+  }
 });

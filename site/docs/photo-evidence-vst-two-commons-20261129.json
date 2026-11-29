@@ -1,0 +1,194 @@
+{
+  "generatedAt": "2026-11-29",
+  "scope": "VST 16-model release photo batch",
+  "rightsPolicy": "Only exact Commons file-page CC BY-SA 4.0 own-work evidence is accepted; representative family use is explicitly scoped by tractor UUID and caption.",
+  "photos": [
+    {
+      "brand": "VST",
+      "model": "932 DI",
+      "depictedModel": "VST Fieldtrac 932DI with VST Fieldtrac C404 front loader",
+      "tractorIds": [
+        "1dd2b867-cd62-48ef-8a1a-e597b130d8e7",
+        "c5c3e58d-5f36-4631-a61e-c8c3a0307703"
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
+      "pageId": 184117161,
+      "photographer": "MarcelX42",
+      "source": "Own work",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceSha1": "f2a952dfc7a09d79b37519be1035a11cc5b66adf",
+      "sourceBytes": 13830731,
+      "width": 5973,
+      "height": 4480,
+      "format": "image/jpeg",
+      "originalCapture": "2025-11-09T17:43:06",
+      "sourceDescription": "Front-quarter view of VST Fieldtrac 932DI with VST Fieldtrac C404 front loader at Agritechnica 2025.",
+      "identityScope": "Same OEM 932 DI model family only; drivetrain is not asserted. Representative image for both database variants, with equipment-difference notice.",
+      "modelEvidence": "https://www.vsttractors.com/in/wp-content/uploads/2024/09/VST%20932%20%26%20939%202WD%20%26%204WD_High_Res.pdf",
+      "rightsEvidence": "Commons API reports Credit=Own work, Artist=MarcelX42, LicenseShortName=CC BY-SA 4.0, canonical license URL and empty Restrictions."
+    },
+    {
+      "brand": "VST",
+      "model": "939 DI",
+      "depictedModel": "VST Fieldtrac 939 DI 4WD",
+      "tractorIds": [
+        "651a8b32-fb4b-4243-85f3-728734dc4883",
+        "8f7851c3-ff69-4b5b-8619-904b413fa879"
+      ],
+      "exactVariantTractorId": "8f7851c3-ff69-4b5b-8619-904b413fa879",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg",
+      "pageId": 189205544,
+      "photographer": "MarcelX42",
+      "source": "Own work",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceSha1": "edec6314731e44100461cc2b2d5b71bf13511083",
+      "sourceBytes": 11851236,
+      "width": 5985,
+      "height": 4489,
+      "format": "image/jpeg",
+      "originalCapture": "2025-11-11T16:17:30",
+      "sourceDescription": "Front-quarter view of VST Fieldtrac 939 DI 4WD at Agritechnica 2025.",
+      "identityScope": "Exact for the 939 DI 4WD UUID; representative-family use on the 939 DI 2WD UUID only, with equipment-difference notice.",
+      "modelEvidence": "https://www.vsttractors.com/in/wp-content/uploads/2024/09/VST%20932%20%26%20939%202WD%20%26%204WD_High_Res.pdf",
+      "rightsEvidence": "Commons API reports Credit=Own work, Artist=MarcelX42, LicenseShortName=CC BY-SA 4.0, canonical license URL and empty Restrictions."
+    }
+  ],
+  "notCovered": "No rights-cleared exact or OEM-family-supported photo was found for the other six VST model families. 929 HST and 929 EGT are distinct from 929 FENTM EX/VX and are deliberately excluded.",
+  "sources": [
+    {
+      "brand": "VST",
+      "model": "932 DI",
+      "fileId": "vst-932-di-marcelx42-agritechnica-2025",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+      "originalFilename": "VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+      "photographer": "MarcelX42",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "width": 5973,
+      "height": 4480,
+      "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
+      "modelIdentityEvidence": "The Commons file title and own-work description identify VST Fieldtrac 932DI; the photo shows a C404 front loader. VST's official 932/939 2WD/4WD technical PDF confirms the base 932 DI family and both drivetrain records; the photograph does not establish which drivetrain is pictured.",
+      "variantExact": false,
+      "sourceSha1": "f2a952dfc7a09d79b37519be1035a11cc5b66adf",
+      "sourceBytes": 13830731
+    },
+    {
+      "brand": "VST",
+      "model": "939 DI",
+      "fileId": "vst-939-di-4wd-marcelx42-agritechnica-2025",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+      "originalFilename": "VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+      "photographer": "MarcelX42",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "width": 5985,
+      "height": 4489,
+      "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg",
+      "modelIdentityEvidence": "The Commons file title and own-work description identify VST Fieldtrac 939 DI 4WD. VST's official 932/939 2WD/4WD technical PDF confirms the same 939 DI base-model family; exact drivetrain is asserted only for the 4WD UUID, while 2WD use is explicitly representative.",
+      "variantExact": false,
+      "sourceSha1": "edec6314731e44100461cc2b2d5b71bf13511083",
+      "sourceBytes": 11851236
+    }
+  ],
+  "importStatus": "Source title, author, license and original dimensions rechecked against Commons API; six first-party JPEG derivative files staged on the PR branch.",
+  "originalBinaryHttpVerified": true,
+  "jpegContentVerified": true,
+  "firstPartyProxyHttpVerified": false,
+  "sha256": {
+    "vst-932-di-marcelx42-agritechnica-2025": {
+      "480": {
+        "bytes": 73086,
+        "sha256": "80a36105778bc608692d53e5f2a71c3ead77a53774859481693fa3400b50cc0c",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/500px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+      },
+      "960": {
+        "bytes": 200152,
+        "sha256": "6fa53b043f10f9b7cd47f139c82389105ae166e15712b5df244c3601c897ca80",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/960px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+      },
+      "1920": {
+        "bytes": 588884,
+        "sha256": "1f0e6f36368309bd99df5b048722cc05854d848ffa319ec4a606ad874db34f77",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/1920px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+      }
+    },
+    "vst-939-di-4wd-marcelx42-agritechnica-2025": {
+      "480": {
+        "bytes": 65369,
+        "sha256": "95c904c19801e3fd347d9c469510c2a0a5a747cc4930e39de4e863ee2880f2b9",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/500px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+      },
+      "960": {
+        "bytes": 180836,
+        "sha256": "33ee97d3ead04ecbadfc91f8d90ae6f2f0f8db7e49f627fe46c91805c9b9044f",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/960px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+      },
+      "1920": {
+        "bytes": 514364,
+        "sha256": "bc826af2725a3df8df0ff6139d60fd76a9d5f97492e829fed5eba00f83ab6096",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/1920px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+      }
+    }
+  },
+  "importProof": [
+    {
+      "fileId": "vst-932-di-marcelx42-agritechnica-2025",
+      "commonsSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+      "photographer": "MarcelX42",
+      "license": "CC BY-SA 4.0",
+      "artistVerified": "MarcelX42",
+      "originalWidth": 5973,
+      "originalHeight": 4480,
+      "derivatives": {
+        "480": {
+          "bytes": 73086,
+          "sha256": "80a36105778bc608692d53e5f2a71c3ead77a53774859481693fa3400b50cc0c",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/500px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+        },
+        "960": {
+          "bytes": 200152,
+          "sha256": "6fa53b043f10f9b7cd47f139c82389105ae166e15712b5df244c3601c897ca80",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/960px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+        },
+        "1920": {
+          "bytes": 588884,
+          "sha256": "1f0e6f36368309bd99df5b048722cc05854d848ffa319ec4a606ad874db34f77",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/1920px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+        }
+      }
+    },
+    {
+      "fileId": "vst-939-di-4wd-marcelx42-agritechnica-2025",
+      "commonsSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+      "photographer": "MarcelX42",
+      "license": "CC BY-SA 4.0",
+      "artistVerified": "MarcelX42",
+      "originalWidth": 5985,
+      "originalHeight": 4489,
+      "derivatives": {
+        "480": {
+          "bytes": 65369,
+          "sha256": "95c904c19801e3fd347d9c469510c2a0a5a747cc4930e39de4e863ee2880f2b9",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/500px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+        },
+        "960": {
+          "bytes": 180836,
+          "sha256": "33ee97d3ead04ecbadfc91f8d90ae6f2f0f8db7e49f627fe46c91805c9b9044f",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/960px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+        },
+        "1920": {
+          "bytes": 514364,
+          "sha256": "bc826af2725a3df8df0ff6139d60fd76a9d5f97492e829fed5eba00f83ab6096",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/1920px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+        }
+      }
+    }
+  ],
+  "releaseStatus": "PR JPEG assets staged, requires CI, first-party HTTP and release approval"
+}
