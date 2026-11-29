@@ -1,4 +1,4 @@
-// Device-local research state. Never sent to a server or analytics provider.
+// Device-local research state. This module does not transmit stored records.
 export const RESEARCH_KEY = "tractorvs_research_v1";
 export const HISTORY_KEY = "tractorvs_research_history_v1";
 export function historyEnabled(storage) { return storage.getItem(HISTORY_KEY) === "on"; }
@@ -78,4 +78,27 @@ export function availableResearch(state, publishedIds) {
   return {...clean, favorites:clean.favorites.filter(x=>publishedIds.has(x)),
     recent:clean.recent.filter(x=>publishedIds.has(x)),
     comparisons:clean.comparisons.filter(x=>publishedIds.has(x.left)&&publishedIds.has(x.right))};
+}
+
+
+// Only canonical local model and comparison routes can become research links.
+// Validate protocol, exact origin, credentials, route and query separately.
+export function safeResearchHref(raw,origin,kind){
+ if(typeof raw!=="string"||!raw||!["model","compare"].includes(kind))return null;
+ let url;try{url=new URL(raw,origin);}catch{return null;}
+ if((url.protocol!=="https:"&&url.protocol!=="http:")||url.origin!==origin||url.username||url.password||url.hash)return null;
+ const prefix="/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)/)?";
+ if(kind==="model"){
+  if(url.search||!new RegExp("^"+prefix+"tractors/[a-z0-9-]+/$").test(url.pathname))return null;
+ }else{
+  if(!new RegExp("^"+prefix+"compare/$").test(url.pathname))return null;
+  const keys=new Set();
+  for(const [key,value] of url.searchParams){
+   if(keys.has(key)||!["left","right","view"].includes(key))return null;
+   if(key==="view"?!views.has(value):!id(value))return null;
+   keys.add(key);
+  }
+  if((keys.has("right")||keys.has("view"))&&!keys.has("left"))return null;
+ }
+ return url.pathname+url.search;
 }

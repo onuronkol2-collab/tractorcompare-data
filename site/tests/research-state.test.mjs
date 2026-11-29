@@ -31,7 +31,7 @@ test("storage corruption and blocked writes are handled without storing unrelate
  storage.set(RESEARCH_KEY,"not JSON");assert.deepEqual(readResearch(adapter),normalizeResearch(null));
  writeResearch(adapter,{favorites:["a"],recent:[],comparisons:[],email:"never stored"});
  assert.deepEqual(readResearch(adapter),{favorites:["a"],recent:[],comparisons:[]});
- assert.throws(()=>writeResearch({setItem(){throw Error("blocked")}},null));
+ assert.throws(()=>writeResearch({getItem(){return null;},setItem(){throw Error("blocked")}},null),/blocked/);
 });
 test("all ten locales have complete research controls",()=>{
  for(const lang of LOCALES){const copy=researchText(lang);for(const key of Object.keys(researchText("en")))assert.ok(copy[key].trim(),lang+" "+key);}
@@ -66,4 +66,14 @@ test("revoked history cannot be read or persisted by a stale tab or resurrected 
  assert.deepEqual(readResearch(storage).favorites,["a"]);
  map.set(HISTORY_KEY,"unknown");map.set(RESEARCH_KEY,JSON.stringify(stale));
  assert.deepEqual(readResearch(storage).recent,[]);
+});
+
+
+test("research links reject executable, external, malformed or unapproved destinations",async()=>{
+ const {safeResearchHref}=await import("../src/lib/research-state.mjs");
+ const origin="https://tractorvs.com";
+ assert.equal(safeResearchHref(origin+"/tr/tractors/model-123/ ",origin,"model"),"/tr/tractors/model-123/");
+ assert.equal(safeResearchHref("/ja/compare/?left=a&right=b&view=shared",origin,"compare"),"/ja/compare/?left=a&right=b&view=shared");
+ for(const raw of ["javascript:alert(1)","data:text/html,x","//example.com/tractors/model/","https://tractorvs.com.evil.example/tractors/model/","https://user@tractorvs.com/tractors/model/","/tractors/model/?x=1","/tractors/model/#x","/tractors/%2f/","/login/"])assert.equal(safeResearchHref(raw,origin,"model"),null);
+ for(const raw of ["/compare/?left=a&left=b","/compare/?right=a","/compare/?view=unknown","/compare/?left=javascript%3Aalert%281%29","/compare/?next=https%3A%2F%2Fevil.example","//evil.example/compare/?left=a"])assert.equal(safeResearchHref(raw,origin,"compare"),null);
 });

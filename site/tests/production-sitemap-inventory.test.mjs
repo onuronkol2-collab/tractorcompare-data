@@ -166,3 +166,14 @@ test("sitemap comments cannot masquerade as published pages or children, and tru
   x=>x.replace("</urlset>","<urlset></urlset></urlset>")
  ]){const f=fixture();f.children[f.childUrls[0]]=bad(f.children[f.childUrls[0]]);assert.throws(()=>parseProductionSitemapInventory(f));}
 });
+
+
+test("comments cannot splice a malformed tag or canonical URL into valid inventory",()=>{
+ const f=fixture(),key=f.childUrls[0];
+ f.children[key]=f.children[key].replace("<url><loc>","<ur<!-- hidden -->l><loc>");
+ assert.throws(()=>parseProductionSitemapInventory(f));
+ const g=fixture();g.children[key]=g.children[key].replace("https://tractorvs.com/","https://tract<!-- hidden -->orvs.com/");
+ assert.throws(()=>parseProductionSitemapInventory(g));
+ const h=fixture();h.children[key]=h.children[key].replace("</urlset>","<!-- malformed -- inside --></urlset>");
+ assert.throws(()=>parseProductionSitemapInventory(h),/malformed comment/);
+});

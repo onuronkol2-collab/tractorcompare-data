@@ -58,7 +58,19 @@ function entries(xml,tag){
  const root=tag==="sitemap"?"sitemapindex":"urlset";
  // Comments are not entries. Never allow a DTD, entity declaration, CDATA,
  // nested root or incomplete document to create false inventory evidence.
- const clean=xml.replace(/<!--[\s\S]*?-->/g,"").replace(/^\uFEFF/,"").trim()
+ // Scan comments once, without joining text on either side of a comment.
+ // This is evidence parsing, not HTML/XML sanitization for rendering.
+ const fragments=[];
+ let cursor=0;
+ for(;;){
+  const start=xml.indexOf("<!--",cursor);
+  if(start<0){fragments.push(xml.slice(cursor));break;}
+  const end=xml.indexOf("-->",start+4);
+  if(end<0||xml.slice(start+4,end).includes("--"))invalid("Unsupported XML declaration or malformed comment");
+  fragments.push(xml.slice(cursor,start)," ");
+  cursor=end+3;
+ }
+ const clean=fragments.join("").replace(/^\uFEFF/,"").trim()
    .replace(/^<\?xml\s[^?]*\?>\s*/,"");
  if(/<!|<\?/.test(clean))invalid("Unsupported XML declaration or malformed comment");
  const wrapper=new RegExp("^<"+root+"(?:\\s[^<>]*)?>([\\s\\S]*?)<\\/"+root+"\\s*>$");

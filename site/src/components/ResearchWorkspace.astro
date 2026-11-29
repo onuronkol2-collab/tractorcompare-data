@@ -34,7 +34,7 @@ const copy=JSON.stringify(c).replace(/</g,"\\u003c");
 </section>
 <script>
   import {RESEARCH_KEY,readResearch,writeResearch,normalizeResearch,toggleFavorite,
-    saveComparison,removeComparison,availableResearch,HISTORY_KEY,historyEnabled,setHistoryEnabled,rememberIfEnabled} from "../lib/research-state.mjs";
+    saveComparison,removeComparison,availableResearch,HISTORY_KEY,historyEnabled,setHistoryEnabled,rememberIfEnabled,safeResearchHref} from "../lib/research-state.mjs";
   const root=document.querySelector<HTMLElement>("#research-workspace");
   const target=root?.dataset.mode==="model"?document.querySelector(".model-compare-action"):
     root?.dataset.mode==="catalog"?document.querySelector(".catalog-price-filter"):
@@ -73,7 +73,8 @@ const copy=JSON.stringify(c).replace(/</g,"\\u003c");
       const link=card.querySelector<HTMLAnchorElement>(".tractor-card-main");
       const name=card.querySelector("h2")?.textContent;
       const context=card.querySelector(".tractor-card-meta")?.textContent?.trim();
-      if(key&&link&&name)models.set(key,{name:[name,context].filter(Boolean).join(" · "),href:link.href});
+      const href=link?safeResearchHref(link.href,window.location.origin,"model"):null;
+      if(key&&href&&name)models.set(key,{name:[name,context].filter(Boolean).join(" · "),href});
     }
     if(left)for(const option of left.options)models.set(option.value,{name:option.text,href:""});
     const published=new Set(models.keys());
@@ -81,7 +82,8 @@ const copy=JSON.stringify(c).replace(/</g,"\\u003c");
       const p=new URLSearchParams({left:a});
       if(b)p.set("right",b);
       if(view!=="all")p.set("view",view);
-      return (root.dataset.comparePath||"/compare/")+"?"+p.toString();
+      const base=safeResearchHref(root.dataset.comparePath,window.location.origin,"compare")||"/compare/";
+      return base.split("?")[0]+"?"+p.toString();
     };
     function currentPair(){
       if(!left||!right||!share||share.disabled||left.value===right.value||
@@ -90,8 +92,16 @@ const copy=JSON.stringify(c).replace(/</g,"\\u003c");
         document.querySelector("#tc-shared")?.getAttribute("aria-pressed")==="true"?"shared":"all";
       return {left:left.value,right:right.value,view};
     }
-    const makeLink=(name:string,href:string)=>{
-      const a=document.createElement("a");a.textContent=name;a.href=href;return a;
+    const setLocalLink=(a:HTMLAnchorElement,href:string,kind:"model"|"compare")=>{
+      const safe=safeResearchHref(href,window.location.origin,kind);
+      // A leading single slash plus this exact route grammar is required at the sink.
+      if(!safe||!/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?(?:tractors\/[a-z0-9-]+\/|compare\/)(?:\?[^#]*)?$/.test(safe)){
+        a.removeAttribute("href");return;
+      }
+      a.setAttribute("href",safe);
+    };
+    const makeLink=(name:string,href:string,kind:"model"|"compare"="compare")=>{
+      const a=document.createElement("a");a.textContent=name;setLocalLink(a,href,kind);return a;
     };
     function makeRemove(label:string,action:()=>void){
       const button=document.createElement("button");button.type="button";button.textContent=c.remove;
@@ -112,13 +122,13 @@ const copy=JSON.stringify(c).replace(/</g,"\\u003c");
         const rows=visible[kind].map(id=>{
           const item=document.createElement("li"), model=models.get(id)!;
           const compare=makeLink(c.compare,compareHref(id));compare.setAttribute("aria-label",c.compare+": "+model.name);
-          item.append(makeLink(model.name,model.href),compare);
+          item.append(makeLink(model.name,model.href,"model"),compare);
           if(kind==="favorites")item.append(makeRemove(model.name,()=>mutate(s=>toggleFavorite(s,id))));
           return item;
         });
         list(kind,rows);
       }
-      if(compareTwo){compareTwo.hidden=visible.favorites.length<2;if(!compareTwo.hidden)compareTwo.href=compareHref(visible.favorites[0],visible.favorites[1]);else compareTwo.removeAttribute("href");}
+      if(compareTwo){compareTwo.hidden=visible.favorites.length<2;if(!compareTwo.hidden)setLocalLink(compareTwo,compareHref(visible.favorites[0],visible.favorites[1]),"compare");else compareTwo.removeAttribute("href");}
       if(clearRecent)clearRecent.disabled=!storage||state.recent.length===0;
       if(clear)clear.disabled=!storage||!(historyChoice?.checked||state.recent.length||state.favorites.length||state.comparisons.length);
       list("comparisons",visible.comparisons.map(pair=>{
