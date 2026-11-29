@@ -692,7 +692,7 @@ async function fetchOfficialHtmlText(url: string, officialHost = hostOf(url)): P
   const links: Array<{ url: string; text: string }> = [];
   const linkSet = new Set<string>();
   const addHtmlLink = (hrefInput: string, rawText: string) => {
-    const href = String(hrefInput ?? "").trim().replace(/&amp;/gi, "&").replace(/&#38;/gi, "&");
+    const href = String(hrefInput ?? "").trim().replace(/&(?:amp|#38);/gi, "&");
     if (!href || /^(?:javascript:|mailto:|tel:|#|data:)/i.test(href)) return;
     try {
       const absolute = new URL(href, finalUrl);
@@ -703,8 +703,7 @@ async function fetchOfficialHtmlText(url: string, officialHost = hostOf(url)): P
       linkSet.add(urlValue);
       const label = String(rawText ?? "")
         .replace(/<[^>]+>/g, " ")
-        .replace(/&nbsp;/gi, " ")
-        .replace(/&amp;/gi, "&")
+        .replace(/&(?:nbsp|amp);/gi, (entity) => entity.toLowerCase() === "&nbsp;" ? " " : "&")
         .replace(/\s+/g, " ").trim().slice(0, 240);
       links.push({ url: urlValue, text: label });
     } catch { /* invalid or unsupported URL */ }
@@ -744,9 +743,12 @@ async function fetchOfficialHtmlText(url: string, officialHost = hostOf(url)): P
     .replace(/<(script|style|svg|noscript|iframe|header|footer|nav|form)[^>]*>[\s\S]*?<\/\1>/gi, " ")
     .replace(/<(br|\/p|\/div|\/li|\/tr|\/td|\/th|\/h[1-6])\b[^>]*>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&(?:nbsp|amp|quot|#39|apos|lt|gt|ndash|mdash|deg|sup3|times|rsquo|lsquo|rdquo|ldquo);/gi, (entity) => entities[entity.toLowerCase()] ?? " ")
-    .replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(Math.min(0x10ffff, Number(n))))
-    .replace(/&#x([0-9a-f]+);/gi, (_m, n) => String.fromCodePoint(Math.min(0x10ffff, parseInt(n, 16))))
+    .replace(/&(?:nbsp|amp|quot|apos|lt|gt|ndash|mdash|deg|sup3|times|rsquo|lsquo|rdquo|ldquo|#\d+|#x[0-9a-f]+);/gi, (entity) => {
+      const normalized = entity.toLowerCase();
+      if (entities[normalized] !== undefined) return entities[normalized];
+      const point = normalized.startsWith("&#x") ? parseInt(normalized.slice(3, -1), 16) : Number(normalized.slice(2, -1));
+      return Number.isInteger(point) && point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff) ? String.fromCodePoint(point) : "\uFFFD";
+    })
     .replace(/[ \t\f\v]+/g, " ").replace(/\s*\n\s*/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   if (visible.length < 80) throw new Error("Ürün sayfasından yeterli görünür metin çıkarılamadı; sayfa JavaScript ile yükleniyor veya erişim engellenmiş olabilir.");
   return {
@@ -2258,7 +2260,8 @@ async function processQueue(targetTractorId?: string) {
     // Recover only this exact claim. The claim's updated_at is a lease token:
     // the atomic open-run RPC changes it when last_run_id is persisted, so a
     // later worker/run cannot be overwritten by this recovery path.
-    const message = error instanceof Error ? error.message : String(error);
+    const message = "queue_worker_exception";
+    console.error("[queue-recovery] worker exception");
     const now = new Date().toISOString();
     const attempts = Number(item.attempt_count ?? 0);
     const maxAttempts = Number(item.max_attempts ?? 30);
@@ -2297,7 +2300,7 @@ async function processQueue(targetTractorId?: string) {
       run_id: item.last_run_id ?? null,
       error: message.slice(0, 1200),
       recovery: recovered ?? null,
-      recovery_error: recoveryError?.message ?? null,
+      recovery_error: recoveryError ? "queue_recovery_failed" : null,
       message: recovered
         ? "Kuyruk çalışanında beklenmeyen hata yakalandı; aynı claim güvenli biçimde retry durumuna alındı."
         : "Kuyruk claim zamanı değişmiş; daha yeni bir worker'ın kaydı ezilmedi.",
@@ -2352,7 +2355,8 @@ async function processQueueForTractors(body: AnyRow) {
         message: payload.message ?? null,
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = "queue_worker_exception";
+      console.error("[queue-batch] worker exception");
       results.push({
         success: false,
         queue_claimed: false,
@@ -2400,7 +2404,8 @@ async function processQueueBatch(body: AnyRow) {
       response = await processQueue();
       payload = await response.json().catch(() => ({}));
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = "queue_worker_exception";
+      console.error("[queue-batch] worker exception");
       results.push({ success: false, error: message.slice(0, 1200) });
       stopReason = "worker_exception";
       break;
@@ -2603,7 +2608,8 @@ async function startResearch(body: AnyRow, callerUserId: string | null = null) {
   try {
     packets = await discoverOfficialSources(brand, modelInput, source, variantInput);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = "official_source_discovery_failed";
+    console.error("[research] official source discovery failed");
     await db.from("ai_research_runs").update({ status: "failed", error_message: message.slice(0, 2000), result_meta: { phase: "official_source_discovery", diagnostic: message.slice(0, 2000) }, completed_at: new Date().toISOString() }).eq("id", run.id);
     return json(422, { success: false, error: "Resmî kaynak taraması tamamlanamadı.", details: message, run_id: run.id });
   }
@@ -2937,7 +2943,8 @@ Return the exact requested JSON object. For each specification, source_url MUST 
   try {
     gemini = await callGeminiWithRetry(geminiPayload);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = "gemini_connection_failed";
+    console.error("[research] provider connection failed");
     await db.from("ai_research_runs").update({ status: "failed", error_message: message.slice(0, 2000), completed_at: new Date().toISOString() }).eq("id", run.id);
     return json(502, { success: false, error: "Gemini bağlantı isteği başarısız oldu.", details: message, run_id: run.id });
   }
@@ -2982,7 +2989,8 @@ Return the exact requested JSON object. For each specification, source_url MUST 
         retry_attempts: attempts,
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = "research_completion_failed";
+      console.error("[research] completion failed");
       await db.from("ai_research_runs").update({ status: "failed", error_message: message.slice(0, 2000), completed_at: new Date().toISOString() }).eq("id", run.id);
       return json(500, { success: false, run_id: run.id, status: "failed", error: message, interaction_id: geminiBody.id });
     }
@@ -4140,8 +4148,8 @@ async function pollResearch(body: AnyRow, callerUserId: string | null = null, ca
     const result = await completeResearch(run, interaction);
     return json(200, result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`[complete] run=${run.id} error=${message}`);
+    const message = "research_completion_failed";
+    console.error("[research] completion failed");
     await db.from("ai_research_runs").update({
       status: "failed",
       error_message: message.slice(0, 2000),
@@ -4205,9 +4213,8 @@ Deno.serve(async (req: Request) => {
     if (action === "diagnose") return await diagnoseResearch(body, String(user.id), admin);
     return json(400, { success: false, error: "Geçersiz action." });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`[request] ${message}`);
-    return json(500, { success: false, error: message });
+    console.error("[request] unexpected internal error");
+    return json(500, { success: false, error: "internal_error" });
   }
 });
 
