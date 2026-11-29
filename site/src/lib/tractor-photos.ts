@@ -629,7 +629,64 @@ export const BULK_FAMILY_PHOTO_SCOPES: readonly {fileId:string;depictedModel:str
     ]
   }
 ];
-const bulkFamilyByPhoto = new Map(BULK_FAMILY_PHOTO_SCOPES.map(group=>[group.fileId,group]));
+// Additional OEM-confirmed scopes; existing approved first-party JPEGs only.
+// McCormick X4: 2023 brochure 6736280A1; Versatile official timeline Nemesis/DeltaTrack;
+// TAFE Agritechnica 2023 press release explicitly groups 6020 M and 6028 M.
+export const ADDITIONAL_FAMILY_PHOTO_SCOPES: typeof BULK_FAMILY_PHOTO_SCOPES = [
+  {
+    "fileId": "mccormick-x4-080-archive-7bb98e41006e",
+    "depictedModel": "X4.080 (2023 exhibition, cab)",
+    "targets": [
+      {
+        "model": "X4.060",
+        "tractorId": "85f008e8-85c8-4b8d-9c62-7bc98c318ed8"
+      },
+      {
+        "model": "X4.070",
+        "tractorId": "ff83e2b9-239b-429c-9a31-15348c9c94e0"
+      }
+    ]
+  },
+  {
+    "fileId": "versatile-nemesis-175-archive-0c48c04eb611",
+    "depictedModel": "Nemesis 175 (front loader fitted)",
+    "targets": [
+      {
+        "model": "Nemesis 195",
+        "tractorId": "d08c8b2b-ee79-4e9c-82e5-8edbe2a5cc5e"
+      },
+      {
+        "model": "Nemesis 210",
+        "tractorId": "3bff2a8e-275a-4252-ba03-104b7a2ed0cc"
+      }
+    ]
+  },
+  {
+    "fileId": "versatile-620dt-archive-9273fbc5b4da",
+    "depictedModel": "620DT (DeltaTrack exhibition configuration)",
+    "targets": [
+      {
+        "model": "530DT",
+        "tractorId": "47837e65-4f8a-4478-83f1-ee8125d7375e"
+      },
+      {
+        "model": "580DT",
+        "tractorId": "636f2708-d1a5-44b3-ade9-febed45eda56"
+      }
+    ]
+  },
+  {
+    "fileId": "tafe-6028-m-826b548b",
+    "depictedModel": "6028 M (open station)",
+    "targets": [
+      {
+        "model": "6020 M",
+        "tractorId": "46f5fd77-7b3e-4954-868d-80e90a5b9e19"
+      }
+    ]
+  }
+];
+const bulkFamilyByPhoto = new Map([...BULK_FAMILY_PHOTO_SCOPES,...ADDITIONAL_FAMILY_PHOTO_SCOPES].map(group=>[group.fileId,group]));
 /** Stable, first-party indexable image URLs; a fixed Worker allowlist proxies only approved photos. */
 export const APPROVED_TRACTOR_PHOTOS:readonly TractorPhoto[]=PHOTO_ORIGINS.map(source=>({
   ...source,

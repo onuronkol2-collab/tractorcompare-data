@@ -1423,3 +1423,37 @@ test("Six archived source photographs retain scoped identity, exact JPEG hashes 
  if(e.localOnly480){assert.equal(p.width,480);assert.equal(p.height,377);assert.equal(p.fullUrl,p.thumbUrl);assert.equal(p.displayUrl,p.thumbUrl);for(const w of [960,1920]){assert.equal(resolveApprovedPhotoSource("/images/tractors/"+p.fileId+"-"+w+".jpg"),null);assert.ok(!existsSync(new URL("../public/images/tractors/"+p.fileId+"-"+w+".jpg",import.meta.url)));}}
  }
 });
+
+test("Seven additional explicit OEM-family targets reuse four verified front-quarter JPEGs with ten-locale credits",async()=>{
+ const {ADDITIONAL_FAMILY_PHOTO_SCOPES}=await import("../src/lib/tractor-photos.ts");
+ const targets=ADDITIONAL_FAMILY_PHOTO_SCOPES.flatMap(g=>g.targets);
+ assert.equal(targets.length,7);assert.equal(new Set(targets.map(t=>t.tractorId)).size,7);
+ assert.equal(ADDITIONAL_FAMILY_PHOTO_SCOPES.length,4);
+ const old=new Set(BULK_FAMILY_PHOTO_SCOPES.flatMap(g=>g.targets.map(t=>t.tractorId)));
+ const known={
+ "mccormick-x4-080-archive-7bb98e41006e":"ca8de6ff62749854eeb82661aa605e467ada3334",
+ "versatile-nemesis-175-archive-0c48c04eb611":"69ee50a8946f00e4655d5a851f831c760d7fefef",
+ "versatile-620dt-archive-9273fbc5b4da":"11ab35bc3d5c86d497890b3420903415e697767a",
+ "tafe-6028-m-826b548b":"be81c55938d2dc93c267eac06c1e5300d9ae02e5"
+ };
+ for(const group of ADDITIONAL_FAMILY_PHOTO_SCOPES){
+  const donor=APPROVED_TRACTOR_PHOTOS.find(p=>p.fileId===group.fileId);
+  assert.ok(donor);assert.equal(donor.configurationExact,false);assert.equal(donor.depictedModel,group.depictedModel);
+  const bytes=readFileSync(new URL("../public/images/tractors/"+group.fileId+"-480.jpg",import.meta.url));
+  assert.equal(bytes.readUInt16BE(0),0xffd8);assert.equal(bytes.readUInt16BE(bytes.length-2),0xffd9);
+  assert.equal(createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),known[group.fileId]);
+  for(const target of group.targets){
+   assert.ok(!old.has(target.tractorId));
+   const candidate={...tractor(donor.brand,target.model),tractor_id:target.tractorId};
+   assert.ok(tractorPhotos(candidate).some(p=>p.fileId===group.fileId));
+   assert.ok(!tractorPhotos({...candidate,tractor_id:"wrong"}).some(p=>p.fileId===group.fileId));
+   assert.ok(!tractorPhotos({...candidate,model_name:"unrelated"}).some(p=>p.fileId===group.fileId));
+   assert.ok(!tractorPhotos({...candidate,brand_name:"unrelated"}).some(p=>p.fileId===group.fileId));
+   for(const locale of LOCALES){
+    const images=modelStructuredData(candidate,locale,"https://tractorvs.com/")["@graph"].filter(x=>x["@type"]==="ImageObject");
+    assert.ok(images.some(x=>x.license===donor.licenseUrl&&x.acquireLicensePage===donor.sourcePage&&x.creator?.name===donor.photographer));
+    assert.ok(photoText(locale,"representative").length>10);
+   }
+  }
+ }
+});
