@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {assessProductionBarrier,assertProductionSettled,waitForProductionBarrier,PRODUCTION_REQUIRED_JOBS} from "../../scripts/tractorvs-production-barrier.mjs";
+import {assessProductionBarrier,inspectProductionBarrier,assertProductionSettled,waitForProductionBarrier,PRODUCTION_REQUIRED_JOBS} from "../../scripts/tractorvs-production-barrier.mjs";
 const base="a".repeat(40),repo="onuronkol2-collab/tractorcompare-data",at="2026-11-27T17:00:00Z",end="2026-11-27T17:10:00Z";
 function fixture(){
  const run={id:12,run_attempt:1,path:".github/workflows/tractorvs-compare-live-browser-qa.yml",head_sha:base,head_branch:"main",repository:{full_name:repo},head_repository:{full_name:repo},event:"check_run",status:"completed",conclusion:"success",run_started_at:at};
@@ -45,4 +45,38 @@ test("both protected publishers share serialization and barrier changes trigger 
  assert.ok(owner.indexOf("await assertProductionSettled(api,base);",owner.indexOf("const result=await withAppToken"))<owner.indexOf('const m=(await write("/pulls/"+number+"/merge"'));
  assert.ok(machine.indexOf("await productionBarrier(api,base);")<machine.indexOf("const merged=await getResult"));
  for(const file of ["tractorvs-owner-test-release","tractorvs-protected-release-executor"]){const w=readFileSync(new URL("../../.github/workflows/"+file+".yml",import.meta.url),"utf8");assert.ok(w.includes("tractorvs-protected-candidate-release"));assert.match(w,/cancel-in-progress: false/);}
+});
+
+
+test("production proof selects the exact Cloudflare check on the server, not hundreds of unrelated main checks",async()=>{
+ const f=fixture(),calls=[];
+ const api=async path=>{
+  calls.push(path);
+  if(path==="/git/ref/heads/main")return {data:{object:{sha:base}}};
+  const url=new URL(path,"https://api.github.com");
+  const q=url.searchParams;
+  if(url.pathname.endsWith("/check-runs")){
+   assert.equal(q.get("filter"),"all");assert.equal(q.get("check_name"),"Workers Builds: tractorvs-site");assert.equal(q.get("app_id"),"85455");
+   if(q.get("page")==="1")return {data:{check_runs:[{...f.build,id:16,conclusion:"failure"}]},more:true};
+   return {data:{check_runs:[f.build]},more:false};
+  }
+  if(url.pathname.endsWith("/runs")){assert.equal(q.get("head_sha"),base);assert.equal(q.get("branch"),"main");return {data:{workflow_runs:f.runs},more:false};}
+  if(url.pathname.endsWith("/jobs"))return {data:{jobs:f.jobsByRun.get(12)},more:false};
+  throw Error("Unexpected API "+path);
+ };
+ assert.deepEqual(await inspectProductionBarrier(api,base),{state:"ready",runId:12,buildId:17});
+ assert.equal(calls.filter(x=>x.includes("/check-runs")).length,2);
+});
+
+test("filtered proof inventory still fails closed on real pagination overflow, foreign provider or latest failed build",async()=>{
+ const f=fixture();const makeApi=(checks,more=false)=>async path=>{
+  if(path==="/git/ref/heads/main")return {data:{object:{sha:base}}};
+  if(path.includes("/check-runs?"))return {data:{check_runs:checks},more};
+  if(path.includes("/runs?"))return {data:{workflow_runs:f.runs},more:false};
+  if(path.includes("/jobs?"))return {data:{jobs:f.jobsByRun.get(12)},more:false};
+  throw Error("Unexpected API "+path);
+ };
+ await assert.rejects(inspectProductionBarrier(makeApi([f.build],true),base),/Production proof pagination limit/);
+ assert.equal((await inspectProductionBarrier(makeApi([{...f.build,app:{id:1}}]),base)).state,"pending");
+ assert.equal((await inspectProductionBarrier(makeApi([f.build,{...f.build,id:18,conclusion:"failure"}]),base)).state,"pending");
 });
