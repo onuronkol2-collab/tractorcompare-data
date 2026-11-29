@@ -1,5 +1,5 @@
 import { isLocale, localizedPath, unlocalizedPath } from "../src/lib/locales.ts";
-import {resolveApprovedPhotoSource} from "../src/lib/tractor-photos.ts";
+import {resolveApprovedPhotoSource,isLocalOnly480PhotoRoute} from "../src/lib/tractor-photos.ts";
 import {approvedLocalMobileAsset} from "../src/lib/approved-mobile-photo-assets.mjs";
 
 const cookieName = "tractorvs_locale";
@@ -119,6 +119,8 @@ const routes = {
           }
         });
       }
+      // A deliberately small approved local-only photo is never sent to a remote size fallback.
+      if(isLocalOnly480PhotoRoute(url.pathname))return new Response("Verified local photo unavailable",{status:502,headers:{"Cache-Control":"no-store"}});
       // Commons thumbnails can be temporarily unavailable at 1920px even
       // when the same, approved image is available at 960px. Never redirect
       // to an unreviewed image or another model; the fallback goes through

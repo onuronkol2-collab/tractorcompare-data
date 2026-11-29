@@ -7,6 +7,7 @@
  * never trusted. This module does not approve image ownership or licenses.
  */
 import {editorialImagePages} from "../src/lib/editorial-photos.ts";
+import {isLocalOnly480PhotoRoute} from "../src/lib/tractor-photos.ts";
 
 export const TRACTORVS_ORIGIN="https://tractorvs.com";
 export const PUBLIC_FORUM_MEDIA_ENDPOINT=
@@ -47,8 +48,8 @@ export function classifyPublicImageSitemap(xml,{htmlPages,forumPages}){
     const approvedEditorial=editorialImagePages.get(path)?.some(photo=>new URL(photo.fullUrl,TRACTORVS_ORIGIN).href===imageUrl);
     if(!htmlPages.has(page)||(!approvedEditorial&&!/^\/(?:tr\/|zh\/|hi\/|pt-br\/|fr\/|de\/|ru\/|ja\/|es\/)?tractors\/[^/]+\/$/.test(path)))
      invalid("Tractor photo listed outside an approved model or matching guide page "+page);
-    const match=/^https:\/\/tractorvs\.com\/images\/tractors\/([a-z0-9-]+)-1920\.jpg$/.exec(imageUrl);
-    if(!match)invalid("Invalid first-party tractor JPEG URL "+imageUrl);
+    const match=/^https:\/\/tractorvs\.com\/images\/tractors\/([a-z0-9-]+)-(1920|480)\.jpg$/.exec(imageUrl);
+    if(!match||(match[2]==="480"&&!isLocalOnly480PhotoRoute(new URL(imageUrl).pathname))||(match[2]==="1920"&&isLocalOnly480PhotoRoute("/images/tractors/"+match[1]+"-480.jpg")))invalid("Invalid first-party tractor JPEG URL "+imageUrl);
     models.add(match[1]);
     continue;
    }

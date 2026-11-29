@@ -28,18 +28,16 @@ export function inspectModelImageRights(html, photos, origin="https://tractorvs.
   // model cannot silently drop its structured data while keeping a photo.
   if (!String(html).includes("/images/tractors/")) return { hasPhoto:false, issues, notice:false };
   const obj=photoObject(html);
-  const rights=imageLicenseMetadataIssues(html,{siteOrigin:origin});
+  const approvedSmallRoute=path=>photos.some(p=>p.localOnly480===true && p.fullUrl===path);
+  const rights=imageLicenseMetadataIssues(html,{siteOrigin:origin,approvedSmallRoute});
   issues.push(...rights.issues);
   if (!obj || rights.count!==1) return {hasPhoto:true,issues:[...new Set([...issues,"Missing exactly one model ImageObject"])],notice:false};
 
-  const fileId=typeof rights.contentUrl==="string"
-    ? /^\/images\/tractors\/([a-z0-9-]+)-1920\.jpg$/.exec((()=>{
-        try{return new URL(rights.contentUrl).pathname;}catch{return "";}
-      })())?.[1] : null;
-  const photo=photos.find(item=>item.fileId===fileId);
+  const photo=photos.find(item=>new URL(item.fullUrl,origin).toString()===rights.contentUrl);
+  const fileId=photo?.fileId??null;
   if (!photo) return {hasPhoto:true,issues:[...new Set([...issues,"ImageObject references an unapproved photo"])],notice:false};
   const expectedUrl=new URL(photo.fullUrl,origin).toString();
-  if (rights.contentUrl!==expectedUrl)issues.push("ImageObject image URL differs from the approved 1920 URL");
+  if (rights.contentUrl!==expectedUrl)issues.push("ImageObject image URL differs from the approved full image URL");
   if (rights.license!==photo.licenseUrl)issues.push("ImageObject license differs from the verified photo register");
   if (rights.acquireLicensePage!==photo.sourcePage)issues.push("ImageObject reuse page differs from the original photo source");
   if (obj.creator?.["@type"]!=="Person" || obj.creator?.name!==photo.photographer)

@@ -62,3 +62,12 @@ test("blocks dropped markup, unknown first-party photo ID and out-of-registry im
  assert.match(inspectModelImageRights(html(photo,{contentUrl:origin+"/images/tractors/unknown-1920.jpg"}),[photo],origin).issues.join(" "),/unapproved/);
  assert.equal(inspectModelImageRights('<html>No photo yet</html>',[photo],origin).hasPhoto,false);
 });
+
+
+test("built image gate accepts exact registry-backed small image in every locale and rejects size or rights substitution",()=>{
+ const small={...photo,localOnly480:true,fullUrl:photo.fullUrl.replace("-1920.jpg","-480.jpg")};
+ for(const locale of MODEL_PHOTO_LOCALES){assert.deepEqual(inspectModelImageRights(html(small),[small],origin).issues,[],locale);}
+ for(const contentUrl of [origin+photo.fullUrl,origin+small.fullUrl.replace("-480.jpg","-960.jpg"),origin+small.fullUrl+"?x=1",origin+"/images/tractors/unknown-480.jpg"])assert.notEqual(inspectModelImageRights(html(small,{contentUrl}),[small],origin).issues.length,0);
+ assert.notEqual(inspectModelImageRights(html(small,{license:"https://creativecommons.org/licenses/by/2.0/"}),[small],origin).issues.length,0);
+ assert.notEqual(inspectModelImageRights(html(small),[{...small,localOnly480:false}],origin).issues.length,0);
+});

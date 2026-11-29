@@ -3,10 +3,20 @@
  * Google image metadata associates the real image with contentUrl and the
  * specific Commons File page with acquireLicensePage.
  */
+import { isLocalOnly480PhotoRoute } from "../src/lib/tractor-photos.ts";
+
+/** A 480 route is valid only if the exact registered photo explicitly declares that size. */
+export function isApprovedImageContentPath(path, approvedSmallRoute=isLocalOnly480PhotoRoute) {
+  return /^\/images\/tractors\/[a-z0-9-]+-1920\.jpg$/.test(path)
+    ? !approvedSmallRoute(path.replace(/-1920\.jpg$/, "-480.jpg"))
+    : /^\/images\/tractors\/[a-z0-9-]+-480\.jpg$/.test(path) && approvedSmallRoute(path);
+}
+
 export function imageLicenseMetadataIssues(html, {
   siteOrigin = "https://tractorvs.com",
   expectedCopyrightOwner = null,
-  prohibitCopyrightNotice = false
+  prohibitCopyrightNotice = false,
+  approvedSmallRoute = isLocalOnly480PhotoRoute
 } = {}) {
   const issues = [];
   const photoObjects = [];
@@ -31,7 +41,12 @@ export function imageLicenseMetadataIssues(html, {
         && !url.username && !url.password && pathnamePattern.test(url.pathname);
     } catch { return false; }
   };
-  if (!safe(photo.contentUrl, new URL(siteOrigin).hostname, /^\/images\/tractors\/[a-z0-9-]+-1920\.jpg$/))
+  let exactContentPath="";
+  try {
+    const url=new URL(photo.contentUrl);
+    if(url.origin===new URL(siteOrigin).origin && !url.search && !url.hash && !url.username && !url.password)exactContentPath=url.pathname;
+  } catch {}
+  if (!isApprovedImageContentPath(exactContentPath,approvedSmallRoute))
     issues.push("Unrecognised public first-party ImageObject.contentUrl");
   if (!safe(photo.license, "creativecommons.org", /^\/(?:licenses\/by(?:-sa)?\/(?:2|3|4)\.0\/|publicdomain\/zero\/1\.0\/)$/))
     issues.push("Missing or unapproved Creative Commons ImageObject.license");
