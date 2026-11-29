@@ -90,7 +90,7 @@
       "variantExact": false
     }
   ],
-  "importStatus": "Pending original-byte verification and local derivative staging by the curated Commons importer.",
+  "importStatus": "Source title, author, license and original dimensions rechecked against Commons API; six first-party JPEG derivative files staged on the PR branch.",
   "originalBinaryHttpVerified": true,
   "jpegContentVerified": true,
   "firstPartyProxyHttpVerified": false,
@@ -186,5 +186,5 @@
       }
     }
   ],
-  "releaseStatus": "PR JPEG assets staged, requires CI, first-party HTTP and release approval"
+  "releaseStatus": "Six original Commons JPEG derivatives downloaded, validated and SHA-256 recorded; PR tests and first-party HTTP proof pending."
 }
