@@ -7,6 +7,7 @@ on:
       - "site/tests/tractorvs-vst-batch-live-proof.test.mjs"
       - ".github/workflows/tractorvs-vst-batch-live-proof.yml"
       - ".github/workflows/playwright-accessibility.yml"
+      - ".github/workflows/tractorvs-sitemap-history.yml"
   push:
     branches: [main]
     paths:
@@ -21,22 +22,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  offline-contract:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22.23.4"
-      - name: Test all 160 locale/model proof cases and fail-closed behavior
-        run: node --test site/tests/tractorvs-vst-batch-live-proof.test.mjs
-
-  production-proof:
-    if: github.event_name == 'push' && github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main'
+  proof:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -47,11 +34,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.23.4"
+      - name: Test all 160 locale/model proof cases and fail-closed behavior
+        if: github.event_name == 'pull_request'
+        run: node --test site/tests/tractorvs-vst-batch-live-proof.test.mjs
       - name: Wait for the exact Cloudflare production release
+        if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TRACTORVS_REQUIRE_WORKERS_BUILD: "true"
           TRACTORVS_REQUIRE_EXACT_TARGET: "true"
         run: node site/scripts/live-release-readiness.mjs "$GITHUB_SHA" / /tr/ /zh/ /hi/ /pt-br/ /fr/ /de/ /ru/ /ja/ /es/
       - name: Verify all 16 VST variants and all ten actual production locales
+        if: github.event_name == 'push'
         run: node site/scripts/tractorvs-vst-batch-live-proof.mjs
