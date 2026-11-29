@@ -16,7 +16,8 @@
       "VST Tillers Tractors"
     ],
     "releaseTests": "pending",
-    "liveProductionPages": "pending"
+    "liveProductionPages": "pending",
+    "fingerprintVerification": "computed by the repository's SHA-256 validator during CI"
   },
   "sourceDocuments": [
     {
@@ -822,8 +823,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "371c7593385376329ac5fb19629306ab79bdd9bcbf21941d4f4a349191240e48",
-        "currentFingerprint": "371c7593385376329ac5fb19629306ab79bdd9bcbf21941d4f4a349191240e48"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -1611,8 +1611,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "8095f8fb88eb5ec92586d1561d16849faf96b1d9a5a56c9e680d0964b99fa344",
-        "currentFingerprint": "8095f8fb88eb5ec92586d1561d16849faf96b1d9a5a56c9e680d0964b99fa344"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -2400,8 +2399,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "c0095f630f790f0011deadadde8c2fe53c9012ad8e11331bf3fbbb4c9350212d",
-        "currentFingerprint": "c0095f630f790f0011deadadde8c2fe53c9012ad8e11331bf3fbbb4c9350212d"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -3189,8 +3187,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "36b1474a7d52114e2bb00f165f24f8a51b315e4dde62f29dc2322372ffa0c81e",
-        "currentFingerprint": "36b1474a7d52114e2bb00f165f24f8a51b315e4dde62f29dc2322372ffa0c81e"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -4160,8 +4157,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "6a2d9cbb450513834fa37b132397709db7ac71121e187db0b831b64992755a66",
-        "currentFingerprint": "6a2d9cbb450513834fa37b132397709db7ac71121e187db0b831b64992755a66"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -5131,8 +5127,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "08064fddc00badd12aed1025c0262e5644c6dd2bb85ec918d4d72c42654b6e64",
-        "currentFingerprint": "08064fddc00badd12aed1025c0262e5644c6dd2bb85ec918d4d72c42654b6e64"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -6102,8 +6097,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "47a5d723ed71c1fb04053a6c3e1eaaaa7733d13def3ab22af4905e36994812c4",
-        "currentFingerprint": "47a5d723ed71c1fb04053a6c3e1eaaaa7733d13def3ab22af4905e36994812c4"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -7073,8 +7067,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "958f2176efcc0b549c46c10b3dc552bef2c93229412ffbdef999f57b2ff3d4c6",
-        "currentFingerprint": "958f2176efcc0b549c46c10b3dc552bef2c93229412ffbdef999f57b2ff3d4c6"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -7862,8 +7855,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "917dd1e2a428b7e391640a2c1ee3f8708600deffaab3697482c13239d697c4c2",
-        "currentFingerprint": "917dd1e2a428b7e391640a2c1ee3f8708600deffaab3697482c13239d697c4c2"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -8651,8 +8643,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "3ae1cf84dad910d5fc6996c3e74c56def19be7af64796c0faaf82ea80f2dc96b",
-        "currentFingerprint": "3ae1cf84dad910d5fc6996c3e74c56def19be7af64796c0faaf82ea80f2dc96b"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -9440,8 +9431,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "64dcf7a95255b62c7b0ad76ac84a3c6467dde204065115478366f43bc1998126",
-        "currentFingerprint": "64dcf7a95255b62c7b0ad76ac84a3c6467dde204065115478366f43bc1998126"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -10229,8 +10219,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "783ba5f599329167707fd097f17c4fdf62144851e52d58d31896431bec67a6ca",
-        "currentFingerprint": "783ba5f599329167707fd097f17c4fdf62144851e52d58d31896431bec67a6ca"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -11018,8 +11007,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "f163fa6e4f21e93cac3c2cd6b96d2cd2693efb29f2f6519315faef284fd1b787",
-        "currentFingerprint": "f163fa6e4f21e93cac3c2cd6b96d2cd2693efb29f2f6519315faef284fd1b787"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -11807,8 +11795,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "858435f0def4e60c1ea17272e9f109c28649ce11db824116f21346b1b56ef97e",
-        "currentFingerprint": "858435f0def4e60c1ea17272e9f109c28649ce11db824116f21346b1b56ef97e"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -12596,8 +12583,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "69ee7584000795792ee044250e30435789e7628a627eb3839c1fcea2e3ce4321",
-        "currentFingerprint": "69ee7584000795792ee044250e30435789e7628a627eb3839c1fcea2e3ce4321"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     },
     {
@@ -13385,8 +13371,7 @@
         ],
         "omittedKeys": [],
         "omissionVerified": "pass",
-        "reviewedFingerprint": "24261df6803f51401ccc9a4d88f3e16e107944c4e9f53515b762d9e43a36cf17",
-        "currentFingerprint": "24261df6803f51401ccc9a4d88f3e16e107944c4e9f53515b762d9e43a36cf17"
+        "fingerprintMode": "computed_in_ci_from_exact_manifest_rows"
       }
     }
   ]
