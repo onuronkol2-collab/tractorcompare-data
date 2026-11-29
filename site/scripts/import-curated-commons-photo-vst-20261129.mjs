@@ -100,7 +100,7 @@ async function main(){
          throw Error("Corrupt/non-JPEG derivative "+source.fileId+" "+local);
       const sha256=createHash("sha256").update(body).digest("hex");
       const path=join(OUTPUT,source.fileId+"-"+local+".jpg");
-      files.push({path,body});
+      files.push({path,body,fileId:source.fileId,size:local});
       digests[String(local)]={bytes:body.length,sha256,url};
       console.log("VERIFIED "+JSON.stringify({fileId:source.fileId,size:local,bytes:body.length,sha256}));
       await sleep(1250);
@@ -112,9 +112,25 @@ async function main(){
   await mkdir(OUTPUT,{recursive:true});
   for(const file of files){
     const previous=await stat(file.path).catch(()=>null);
+    const proof=proofs.find(p=>p.fileId===file.fileId);
+    const record=proof?.derivatives?.[String(file.size)];
+    if(!record)throw Error("Missing derivative proof "+file.fileId+" "+file.size);
     if(previous){
       const old=await readFile(file.path);
-      if(!old.equals(file.body))throw Error("Refusing to overwrite existing file "+file.path);
+      if(!old.equals(file.body)){
+        const oldSha=createHash("sha256").update(old).digest("hex");
+        const priorSha=ledger.sha256?.[file.fileId]?.[String(file.size)]?.sha256;
+        if(!priorSha||oldSha!==priorSha)throw Error("Existing local file does not match its prior SHA-256 ledger "+file.path);
+        if(old[0]!==255||old[1]!==216||old.at(-2)!==255||old.at(-1)!==217)
+          throw Error("Existing local file is not a valid JPEG "+file.path);
+        record.currentUpstreamSha256=record.sha256;
+        record.currentUpstreamBytes=record.bytes;
+        record.sha256=oldSha;
+        record.bytes=old.length;
+        record.retainedExisting=true;
+        file.body=old;
+        console.log("PRESERVED immutable local derivative; original Commons SHA-1 unchanged "+JSON.stringify({fileId:file.fileId,size:file.size,sha256:oldSha,currentUpstreamSha256:record.currentUpstreamSha256}));
+      }
     }else await writeFile(file.path,file.body,{flag:"wx"});
   }
   ledger.originalBinaryHttpVerified=true;
