@@ -11,6 +11,16 @@ function responseFor(model,locale,url,omitToken=null){
 test("VST production proof covers 16 exact variants in all ten locales",()=>{
   assert.equal(VST_MODELS.length,16);
   assert.equal(new Set(VST_MODELS.map(model=>model.slug)).size,16);
+  assert.deepEqual(VST_MODELS.map(model=>model.slug),[
+    "vst-929-fentm-ex-89a944b0","vst-929-fentm-ex-cc5c18b2",
+    "vst-929-fentm-vx-65732d20","vst-929-fentm-vx-11497977",
+    "vst-932-di-1dd2b867","vst-932-di-c5c3e58d",
+    "vst-939-di-651a8b32","vst-939-di-8f7851c3",
+    "vst-mt-180-fentm-669955ec","vst-mt-180-fentm-15d6246c",
+    "vst-mt-180-hs-fentm-479a9d5a","vst-mt-180-hs-fentm-a9a6f1ad",
+    "vst-mt-224-1d-fentm-2fe886ac","vst-mt-224-1d-fentm-82f64f31",
+    "vst-mt-225-1d-fentm-c6fcbc8e","vst-mt-225-1d-fentm-5597687f"
+  ]);
   assert.equal(VST_LOCALES.length,10);
   assert.equal(VST_MODELS.length*VST_LOCALES.length,160);
   assert.equal(vstModelPageUrl("en",VST_MODELS[0].slug),"https://tractorvs.com/tractors/"+VST_MODELS[0].slug+"/");
