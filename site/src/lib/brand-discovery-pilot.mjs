@@ -11,6 +11,18 @@ export const BRAND_DISCOVERY_PILOTS=Object.freeze([
   Object.freeze({name:"TAFE",slug:"tafe",minimumSourceRecords:10}),
   Object.freeze({name:"Sonalika",slug:"sonalika",minimumSourceRecords:10}),
   Object.freeze({name:"Swaraj",slug:"swaraj",minimumSourceRecords:10}),
+  Object.freeze({name:"Steyr",slug:"steyr",minimumSourceRecords:10}),
+  Object.freeze({name:"Antonio Carraro",slug:"antonio-carraro",minimumSourceRecords:10}),
+  Object.freeze({name:"Belarus",slug:"belarus",minimumSourceRecords:10}),
+  Object.freeze({name:"TYM",slug:"tym",minimumSourceRecords:10}),
+  Object.freeze({name:"Zetor",slug:"zetor",minimumSourceRecords:10}),
+  Object.freeze({name:"Mahindra",slug:"mahindra",minimumSourceRecords:10}),
+  Object.freeze({name:"Kioti",slug:"kioti",minimumSourceRecords:10}),
+  Object.freeze({name:"Versatile",slug:"versatile",minimumSourceRecords:10}),
+  Object.freeze({name:"Bobcat",slug:"bobcat",minimumSourceRecords:10}),
+  Object.freeze({name:"Yanmar",slug:"yanmar",minimumSourceRecords:10}),
+  Object.freeze({name:"Solis",slug:"solis",minimumSourceRecords:10}),
+  Object.freeze({name:"Iseki",slug:"iseki",minimumSourceRecords:10}),
 ]);
 export const MIN_PUBLISHED_BRAND_MODELS=10;
 
@@ -19,9 +31,13 @@ export function getBrandDiscoveryPilot(slug){
 }
 
 export function listedBrandCollections(publicCatalog){
+ return collectBrands(publicCatalog,BRAND_DISCOVERY_PILOTS);
+}
+
+function collectBrands(publicCatalog,pilots){
   const records=Array.isArray(publicCatalog)?publicCatalog:[];
   const collections=[];
-  for(const pilot of BRAND_DISCOVERY_PILOTS){
+  for(const pilot of pilots){
     const models=records.filter(item=>
       item && item.brand_name===pilot.name &&
       (!Object.hasOwn(item,"status") || item.status==="published") &&
@@ -43,13 +59,21 @@ export function listedBrandCollections(publicCatalog){
   return collections;
 }
 
+// The exact same public collection gate used by static paths, directory and catalogue.
+export function brandCollectionForModel(model,publicCatalog){
+ const pilot=BRAND_DISCOVERY_PILOTS.find(p=>p.name===model.brand_name);
+ if(!pilot)return null;
+ // A model backlink needs only its own collection, not all seventeen source scans.
+ const collection=collectBrands(publicCatalog,[pilot])[0];
+ return collection?.models.some(t=>t.tractor_id===model.tractor_id&&t.slug===model.slug)?collection:null;
+}
 export function verifiedModelSources(model){
   const sources=new Map();
   for(const spec of Array.isArray(model?.specifications)?model.specifications:[]){
-    if(!spec?.verified_at || typeof spec.source_url!=="string")continue;
+    if(typeof spec?.verified_at!=="string" || !Number.isFinite(Date.parse(spec.verified_at)) || Date.parse(spec.verified_at)>Date.now() || typeof spec.source_url!=="string")continue;
     try{
       const url=new URL(spec.source_url);
-      if(!["https:","http:"].includes(url.protocol)||url.username||url.password)continue;
+      if(!["https:","http:"].includes(url.protocol)||url.username||url.password||url.port)continue;
       if(!sources.has(url.href)){
         sources.set(url.href,{url:url.href,publisher:typeof spec.source_publisher==="string"?spec.source_publisher.trim()||null:null});
       }

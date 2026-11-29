@@ -115,16 +115,62 @@ const CONCISE_SPECS_TITLE:Record<Locale,string>={
 // Bounded search-intent pilot: only the reviewed landing pages. The actual
 // compare action already exists on TractorDetail, including without hydration.
 // Preserve every existing evidence/identity sentence; add a cue only if it fits.
+// Reviewed landing pages from observed search demand. No new indexed routes.
 const COMPARE_SEARCH_PILOT: Partial<Record<Locale, readonly string[]>> = {
-  tr:["tafe-6028-m-9686ae98","tumosan-8095-163f043b","landini-5-085-afbb2f1e","valtra-a85-70571d3c"],
-  de:["ls-tractor-j27-e424cd0c","ls-tractor-j27-19685234","valtra-n175-caa65b80"],
-  hi:["sonalika-125-812d14fd","swaraj-735-fe-7c7b069f"],
-  en:["swaraj-735-fe-7c7b069f","swaraj-744-xt-c16bdd6d"],
-  "pt-br":["tafe-6028-m-9686ae98"],
+  "tr": [
+    "tafe-6028-m-9686ae98",
+    "tumosan-8095-163f043b",
+    "landini-5-085-afbb2f1e",
+    "valtra-a85-70571d3c",
+    "basak-traktor-2075-bt-ddb654b6",
+    "massey-ferguson-4708-standard-5727a834",
+    "steyr-6440-cervus-cvt-d9af6dd9",
+    "same-dorado-natural-65-5d0ce062",
+    "antonio-carraro-trx-7800-s-b678b91d",
+    "tafe-7515-cab-advanced-2009a1ab",
+    "fendt-724-vario-191d10b4",
+    "mccormick-x5-120-a02c4df2"
+  ],
+  "de": [
+    "ls-tractor-j27-e424cd0c",
+    "ls-tractor-j27-19685234",
+    "valtra-n175-caa65b80",
+    "steyr-6200-impuls-15383bd8",
+    "steyr-4055-kompakt-s-2f46a702"
+  ],
+  "hi": [
+    "sonalika-125-812d14fd",
+    "swaraj-735-fe-7c7b069f"
+  ],
+  "en": [
+    "swaraj-735-fe-7c7b069f",
+    "swaraj-744-xt-c16bdd6d",
+    "valtra-t195-ba5a9ad1",
+    "steyr-6440-cervus-cvt-d9af6dd9",
+    "valtra-n175-caa65b80",
+    "belarus-80-1-ca3d18f9",
+    "fendt-724-vario-191d10b4",
+    "mahindra-novo-605-di-ps-4wd-v1-f6267c8d",
+    "swaraj-843-xt-d22fd896",
+    "belarus-510-2b4a5d7e"
+  ],
+  "pt-br": [
+    "tafe-6028-m-9686ae98"
+  ],
+  "es": [
+    "sonalika-26-709b7d78",
+    "steyr-6440-cervus-cvt-d9af6dd9",
+    "sonalika-75-rx-aca8ec18",
+    "sonalika-90-n-fc849f5f"
+  ],
+  "fr": [
+    "steyr-6440-cervus-cvt-d9af6dd9"
+  ]
 };
 const COMPARE_SEARCH_CUE: Partial<Record<Locale,string>> = {
   tr:"Modelleri karşılaştırın.",de:"Modelle vergleichen.",
   hi:"मॉडल की तुलना करें।",en:"Compare models.","pt-br":"Compare modelos.",
+  es:"Compara modelos.",fr:"Comparez les modèles.",
 };
 
 /** Append only an honest navigation benefit, not a technical or ranking claim. */
@@ -529,7 +575,7 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
   const powerSentence=tractor.horsepower == null ? null : (hasInternationalSonalikaContext(tractor)
     ? SONALIKA_EXPORT_COPY[lang].hpDescription(tractor.horsepower)
     : headlinePower ? copy.power(tractor.horsepower) : null);
-  const nominalSentence=nominalManufacturerSnippet(tractor,lang);
+  const nominalSentence=nominalManufacturerSnippet(tractor,lang,COMPARE_SEARCH_PILOT[lang]?.includes(tractor.slug)===true);
   const manufacturerSentence=sourceCount ? copy.withSources : (independentCount ? null : copy.withoutSources);
   const independentSentence=independentCount ? INDEPENDENT_SOURCE_COPY[lang].seoOnlyIndependent : null;
   const noteSentence=variantContext && lang === "en" ? copy.note(variantContext.replace(/[.。।]+$/u, "")) : null;

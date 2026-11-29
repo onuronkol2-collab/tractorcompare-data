@@ -16,6 +16,7 @@ import { localizedCountryName } from "../lib/country-display";
 import {catalogBrandIndex,BRAND_NAV_COPY,CATALOG_SEARCH_TITLES,CATALOG_FILTER_COPY} from "../lib/catalog-brand-index.mjs";
 import {CATALOG_FACET_COPY,CATALOG_MARKET_COPY} from "../lib/catalog-facets.mjs";
 import {listedBrandCollections} from "../lib/brand-discovery-pilot.mjs";
+import {brandDirectoryText} from "../lib/brand-directory-i18n.ts";
 import {catalogEditorialLinks} from "../lib/catalog-editorial-links.ts";
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
@@ -146,9 +147,9 @@ const pricePayload = JSON.stringify({
           <a href={"#"+brand.anchorId} data-catalog-brand-jump>
             <span>{brand.name}</span><small>{brand.count} {brandNavCopy.models}</small>
           </a>
-          {(lang==="en"||lang==="tr")&&brandGuides.get(brand.name)&&
+          {brandGuides.get(brand.name)&&
             <a class="catalog-brand-guide" href={localizedPath(lang,"/brands/"+brandGuides.get(brand.name)+"/")}>
-              {lang==="tr"?"Kaynaklı marka rehberi":"Source-backed brand guide"}
+              {brandDirectoryText(lang)[10]}
             </a>}
         </li>)}</ul>
         </details>

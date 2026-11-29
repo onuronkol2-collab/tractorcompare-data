@@ -1,0 +1,17 @@
+---
+import type {TractorRecord} from '../lib/catalog.ts';
+import {LOCALES, LOCALE_TAGS, localizedPath, type Locale} from '../lib/locales.ts';
+import {reviewedFamilyFor} from '../lib/reviewed-family-comparisons.ts';
+import {intelligenceCopy} from '../lib/tractor-intelligence-i18n.ts';
+interface Props {lang:Locale; tractor:TractorRecord; tractors:TractorRecord[]; prepared?:ReturnType<typeof reviewedFamilyFor>}
+const {lang,tractor,tractors,prepared}=Astro.props;
+const data=prepared===undefined?reviewedFamilyFor(tractor,tractors):prepared;
+const c=intelligenceCopy(lang),fmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDigits:15});
+const index=LOCALES.indexOf(lang);
+---
+{data&&<section class="reviewed-family" aria-labelledby="reviewed-family-heading">
+ <h2 id="reviewed-family-heading">{data.family.copy[lang][0]}</h2><p>{data.family.copy[lang][1]}</p><p>{c.researchNotice}</p>
+ <div class="family-scroll" tabindex="0" role="region" aria-labelledby="reviewed-family-heading"><table><thead><tr><th scope="col">{c.variants}</th>{data.models.map(t=><th scope="col"><a href={localizedPath(lang,`/tractors/${t.slug}/`)}>{t.brand_name} {t.model_name} · {t.variant}</a></th>)}</tr></thead><tbody>{data.rows.map(({field,cells})=><tr><th scope="row">{field.label[index]} ({field.unit})</th>{cells.map(cell=><td>{fmt.format(Number(cell!.value))}<br/><span translate="no">{cell!.context || c.unknown}{cell!.rpm!==null&&` · ${cell!.rpm} rpm`}</span><br/><a href={cell!.url} rel="noopener noreferrer">{c.source}</a></td>)}</tr>)}</tbody></table></div>
+ <p>{c.source}: {data.family.sources.map((url,i)=><a class="reviewed-source" href={url} rel="noopener noreferrer">{data.family.brand} {i+1}</a>)}</p>
+</section>}
+<style>.reviewed-family{margin-block:1.5rem;max-width:100%;overflow-wrap:anywhere}.family-scroll{overflow-x:auto}.family-scroll:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:.65rem;border-bottom:1px solid currentColor;vertical-align:top}.reviewed-source{margin-inline-end:1rem}</style>

@@ -6,12 +6,12 @@ function fixture({slug="valtra",prefix="",n=12,badCanonical=false,
   extraLang=false,missingSource=false}={}){
   const path="/"+prefix+"brands/"+slug+"/";
   const prefixDetail="/"+prefix+"tractors/";
-  return '<!doctype html><html><head>'
+  return '<!doctype html><html lang="'+["en","tr","zh-Hans","hi","pt-BR","fr","de","ru","ja","es"][PREFIXES.indexOf(prefix)]+'"><head>'
     +'<meta name="robots" content="index,follow,max-image-preview:large">'
     +'<link rel="canonical" href="'+BASE+(badCanonical?"/wrong/":path)+'">'
-    +'<link rel="alternate" hreflang="en" href="'+BASE+"/brands/"+slug+'/">'
-    +'<link rel="alternate" hreflang="tr" href="'+BASE+"/tr/brands/"+slug+'/">'
-    +(extraLang?'<link rel="alternate" hreflang="de" href="'+BASE+"/de/brands/"+slug+'/">':"")
+    +["en","tr","zh-Hans","hi","pt-BR","fr","de","ru","ja","es"].map((tag,i)=>'<link rel="alternate" hreflang="'+tag+'" href="'+BASE+"/"+PREFIXES[i]+"brands/"+slug+'/">').join("")
+    +'<link rel="alternate" hreflang="x-default" href="'+BASE+"/brands/"+slug+'/">'
+    +(extraLang?'<link rel="alternate" hreflang="it" href="'+BASE+"/it/brands/"+slug+'/">':"")
     +'</head><body>'
     +Array.from({length:n},(_,i)=>'<article class="brand-model"><h3><a href="'
       +prefixDetail+slug+"-"+i+'/">Model</a></h3>'
@@ -20,9 +20,9 @@ function fixture({slug="valtra",prefix="",n=12,badCanonical=false,
     +'</body></html>';
 }
 
-test("four expected bilingual pages, no unreviewed mass-language pages",()=>{
- assert.deepEqual(SLUGS,["mccormick","valtra"]);
- assert.deepEqual(PREFIXES,["","tr/"]);
+test("all ten locale prefixes and established required brand pages",()=>{
+ assert.deepEqual(SLUGS,["mccormick","valtra","tafe","sonalika","swaraj"]);
+ assert.deepEqual(PREFIXES,["","tr/","zh/","hi/","pt-br/","fr/","de/","ru/","ja/","es/"]);
 });
 test("real, crawlable, canonical published models and source links pass",()=>{
  for(const prefix of PREFIXES){
@@ -50,4 +50,20 @@ test("duplicate or wrong-language model links are never accepted",()=>{
  assert.equal(auditPilotHtml(duplicated,{slug:"valtra",prefix:""}).passed,false);
  const wrongLocale=good.replace('href="/tractors/valtra-0/"','href="/tr/tractors/valtra-0/"');
  assert.equal(auditPilotHtml(wrongLocale,{slug:"valtra",prefix:""}).passed,false);
+});
+
+test("missing, duplicated and wrong-target hreflang fail closed",()=>{
+ const good=fixture();
+ const de='<link rel="alternate" hreflang="de" href="'+BASE+'/de/brands/valtra/">';
+ for(const html of [good.replace(de,""),good.replace(de,de+de),good.replace(de,de.replace("/de/brands/","/fr/brands/"))])assert.equal(auditPilotHtml(html,{slug:"valtra",prefix:""}).passed,false);
+});
+
+test("wrong HTML language, second canonical, path traversal and noindex fail closed",()=>{
+ const good=fixture();
+ for(const html of [good.replace('lang="en"','lang="fr"'),good.replace('</head>','<link rel="canonical" href="'+BASE+'/brands/valtra/"></head>'),good.replace('/tractors/valtra-0/','/tractors/../valtra-0/'),good.replace('</head>','<meta name="googlebot" content="noindex"></head>')])assert.equal(auditPilotHtml(html,{slug:"valtra",prefix:""}).passed,false);
+});
+test("new collections require their configured source floor",()=>{
+ const good=fixture({slug:"tafe"});
+ const sparse=good.replace(/<div class="brand-model-links">[\s\S]*?<\/div>/g,(m,offset)=>offset>0?"":m);
+ assert.equal(auditPilotHtml(sparse,{slug:"tafe",prefix:""}).passed,false);
 });

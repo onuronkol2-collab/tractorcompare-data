@@ -1,0 +1,103 @@
+---
+import type { TractorRecord } from '../lib/catalog.ts';
+import { localizedPath, LOCALE_TAGS, type Locale } from '../lib/locales.ts';
+import { marketDisplayName } from '../lib/market-display';
+import { intelligenceCopy, intelligenceNotices } from '../lib/tractor-intelligence-i18n.ts';
+import { researchRows } from '../lib/tractor-intelligence.ts';
+import { farmDecisionText } from '../lib/farm-decision-i18n';
+import { farmCostText } from '../lib/farm-cost-i18n';
+import type { ThresholdKey } from '../lib/tractor-intelligence-core.ts';
+interface Props {lang:Locale; tractors?:TractorRecord[]; mode:'thresholds'|'investment';}
+const {lang,tractors=[],mode}=Astro.props;
+const d=farmDecisionText(lang), common=farmCostText(lang);
+const c=intelligenceCopy(lang), notice=intelligenceNotices(lang);
+const keys:ThresholdKey[]=['power','width','height','wheelbase'];
+// Pass an explicit documented market/family scope from parent; do not guess regional availability.
+// A bounded, explicitly scoped set; never silently truncate the catalogue.
+const scopeOk=tractors.length>0&&tractors.length<=80&&new Set(tractors.map(t=>t.tractor_id)).size===tractors.length&&new Set(tractors.map(t=>t.slug)).size===tractors.length&&tractors.every(t=>t.tractor_id&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t.slug))&&!!tractors[0]?.market?.trim()&&tractors.every(t=>t.market===tractors[0].market);
+const rows=mode==='thresholds'&&scopeOk?researchRows(tractors):[];
+const numberFormat=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDigits:15});
+---
+<section class="tractor-research-tools" data-research-root data-pass={c.pass} data-fail={c.fail} data-unknown={c.unknownEvidence} data-no-payback={c.noPayback} data-locale={LOCALE_TAGS[lang]} data-invalid={common.invalid}>
+  <noscript><p>{d.enableJs}</p></noscript>
+  {mode==='thresholds' && <><h2>{c.thresholds}</h2>
+  <p>{c.researchNotice}</p><p>{notice.original}</p>
+  {rows.length===0?<p>{c.noResult}</p>:<><fieldset data-thresholds disabled>
+    <legend>{c.thresholds}</legend>
+    <div class="inputs">{keys.map(k=><label>{c[k]}<input data-threshold={k} type="number" min="0.01" step="any" inputmode="decimal" /></label>)}</div>
+  </fieldset>
+  <p data-summary aria-live="polite"></p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label={c.thresholds}>
+    <table><thead><tr><th scope="col">{c.variants}</th>{keys.map(k=><th scope="col">{notice.metrics[k]}</th>)}<th scope="col">{c.thresholds}</th></tr></thead>
+    <tbody>{rows.map(({tractor,metrics})=><tr data-research-row data-power={metrics.power?.value} data-width={metrics.width?.value} data-height={metrics.height?.value} data-wheelbase={metrics.wheelbase?.value}>
+      <th scope="row"><a href={localizedPath(lang,`/tractors/${tractor.slug}/`)}>{tractor.brand_name} {tractor.model_name}</a><br/><span translate="no">{tractor.variant}</span> · {marketDisplayName(tractor.market,lang)||c.unknown}</th>
+      {keys.map(k=><td>{metrics[k]?<><strong>{numberFormat.format(metrics[k]!.value)}</strong><details><summary>{c.source}</summary><span translate="no">{metrics[k]!.evidence.context}</span>{metrics[k]!.evidence.rpm!==null&&` · ${numberFormat.format(metrics[k]!.evidence.rpm!)} rpm`} · <a href={metrics[k]!.evidence.url} rel="noopener noreferrer">{c.source}</a></details></>:c.unknown}</td>)}
+      <td data-status>—</td>
+    </tr>)}</tbody></table>
+  </div></>}</>}
+  {mode==='investment' && <><h2>{c.investment}</h2><p>{c.financeNotice}</p><p>{notice.scope}</p>
+  <fieldset data-investment disabled data-clarity-mask="true">
+    <legend>{c.investment}</legend>
+    <div class="inputs">{[1,2].map(n=><fieldset><legend>{c.area} {n}</legend><label>{c.area}<input name={`area${n}`} type="number" min="0" max="10000000" step="any" required={n===1}/></label><label>{c.litres}<input name={`litres${n}`} type="number" min="-10000" max="10000" step="any" required={n===1}/></label></fieldset>)}</div>
+    <div class="inputs"><label>{c.fuelPrice}<input name="price" type="number" min="0" max="1000000000" step="any" required/></label><label>{c.netInvestment}<input name="investment" type="number" min="0" max="1000000000000000" step="any" required/></label><label>{c.otherSavings}<input name="other" type="number" min="-1000000000000000" max="1000000000000000" step="any" required/></label></div>
+    <p data-investment-error role="status" hidden>{common.invalid}</p><dl aria-live="polite" aria-atomic="true" data-clarity-mask="true"><dt>{notice.annualLitres}</dt><dd data-result="annualLitres">—</dd><dt>{c.annualSavings}</dt><dd data-result="annualSavings">—</dd><dt>{c.payback}</dt><dd data-result="payback">—</dd><dt>{c.fiveYear}</dt><dd data-result="fiveYear">—</dd></dl>
+  </fieldset></>}
+</section>
+<script>
+  import { classify, investmentScenario, type ThresholdKey, type Thresholds } from '../lib/tractor-intelligence-core.ts';
+  const keys:ThresholdKey[]=['power','width','height','wheelbase'];
+  function mount(){
+    for(const root of document.querySelectorAll<HTMLElement>('[data-research-root]')){
+      if(root.dataset.mounted==='true')continue;root.dataset.mounted='true';
+      const labels={pass:root.dataset.pass||'',fail:root.dataset.fail||'',unknownEvidence:root.dataset.unknown||''};
+      const inputs=[...root.querySelectorAll<HTMLInputElement>('[data-threshold]')];
+      const rows=[...root.querySelectorAll<HTMLElement>('[data-research-row]')];
+      const summary=root.querySelector<HTMLElement>('[data-summary]');
+      const fmt=new Intl.NumberFormat(root.dataset.locale||'en',{maximumFractionDigits:2});
+      const refresh=()=>{
+        const limits:Thresholds={};let invalid=false;
+        for(const input of inputs){if(input.validity.badInput||!input.validity.valid){invalid=true;break;}if(input.value.trim())limits[input.dataset.threshold as ThresholdKey]=input.valueAsNumber;}
+        const counts={pass:0,fail:0,unknownEvidence:0};
+        const active=!invalid&&Object.keys(limits).length>0;
+        for(const row of rows){const cell=row.querySelector('[data-status]');if(!cell)continue;
+          if(!active){cell.textContent='—';row.hidden=false;continue;}
+          const metrics=Object.fromEntries(keys.map(k=>{const raw=row.dataset[k];return [k,raw&&Number.isFinite(Number(raw))?{value:Number(raw)}:null];})) as Record<ThresholdKey,{value:number}|null>;
+          const status=classify(metrics,limits);counts[status]++;cell.textContent=labels[status];
+          // Keep all outcomes visible; do not conceal failed or unknown candidates.
+          row.hidden=false;
+        }
+        if(summary)summary.textContent=invalid?(root.dataset.invalid||labels.unknownEvidence):active?`${labels.pass}: ${fmt.format(counts.pass)} · ${labels.unknownEvidence}: ${fmt.format(counts.unknownEvidence)} · ${labels.fail}: ${fmt.format(counts.fail)}`:'';
+      };
+      inputs.forEach(i=>i.addEventListener('input',refresh));
+      const form=root.querySelector<HTMLFieldSetElement>('[data-investment]');
+      const thresholdControls=root.querySelector<HTMLFieldSetElement>('[data-thresholds]');
+      if(thresholdControls)thresholdControls.disabled=false;
+      if(form)form.disabled=false;
+      const calculate=()=>{
+        if(!form)return;
+        const read=(name:string)=>{const i=form.querySelector<HTMLInputElement>(`input[name="${name}"]`);return i instanceof HTMLInputElement&&i.value.trim()&&i.validity.valid?i.valueAsNumber:null;};
+        const a1=read('area1'), l1=read('litres1'), a2=read('area2'), l2=read('litres2'), price=read('price'), investment=read('investment'), other=read('other');
+        const i2=form.querySelector<HTMLInputElement>('input[name=area2]');const j2=form.querySelector<HTMLInputElement>('input[name=litres2]');
+        if(!i2||!j2)return;
+        const secondBlank=!i2.value.trim()&&!j2.value.trim()&&!i2.validity.badInput&&!j2.validity.badInput;
+        const valid=[a1,l1,price,investment,other].every(x=>x!==null)&&(secondBlank||(a2!==null&&l2!==null));
+        const result=valid?investmentScenario([{area:a1!,litresSavedPerHa:l1!},...(!secondBlank?[{area:a2!,litresSavedPerHa:l2!}]:[])],price!,investment!,other!):null;
+        const error=form.querySelector<HTMLElement>('[data-investment-error]');
+        const attempted=[...form.querySelectorAll<HTMLInputElement>('input')].some(i=>i.value.trim()||i.validity.badInput);
+        if(error)error.hidden=!attempted||!!result;
+        for(const k of ['annualLitres','annualSavings','payback','fiveYear'] as const){const out=form.querySelector(`[data-result="${k}"]`);if(out)out.textContent=!result?'—':result[k]===null?(root.dataset.noPayback||'—'):fmt.format(result[k]!);}
+      };
+      form?.addEventListener('input',calculate);
+      refresh();calculate();
+    }
+  }
+  mount();document.addEventListener('astro:page-load',mount);
+</script>
+<style>
+  [hidden]{display:none!important}
+  .tractor-research-tools{max-width:100%;margin-block:1.5rem;overflow-wrap:anywhere}
+  .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.8rem;margin-block:.5rem}
+  label{display:flex;flex-direction:column;gap:.3rem}input{min-height:44px;max-width:100%;font-size:1rem;padding:.45rem;border:1px solid currentColor;border-radius:.35rem}
+  fieldset{min-width:0;border:1px solid currentColor;padding:.6rem}legend{font-weight:600}table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:.6rem;border-bottom:1px solid currentColor;vertical-align:top}.table-scroll{overflow-x:auto;max-width:100%}
+  :focus-visible{outline:2px solid currentColor;outline-offset:3px}dd{font-weight:700;font-variant-numeric:tabular-nums;margin-inline-start:0;margin-block-end:.75rem}
+</style>

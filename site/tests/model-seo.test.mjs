@@ -924,3 +924,33 @@ test("German LS J27 GEAR and HST retain separate exact identities while exposing
   assert.equal(addReviewedCompareSearchCue("LS Tractor J27.",row,"en"),"LS Tractor J27.");
  }
 });
+
+test("exact cc engine volume supplies a localized nominal snippet without rounding or fake facts",()=>{
+ const spec={...tractor.specifications[0],canonical_key:"engine_displacement",spec_name:"Engine displacement",spec_value:"2734",unit:"cm³",measurement_standard:null,rated_rpm:null};
+ const row={...tractor,variant:null,market:null,horsepower:null,specifications:[spec]};
+ assert.match(modelSeoMetadata(row,"tr").searchDescription,/2,734 L motor hacmi/);
+ assert.match(modelSeoMetadata(row,"en").searchDescription,/2.734 L engine displacement/);
+ assert.doesNotMatch(modelSeoMetadata({...row,specifications:[spec,{...spec,spec_value:"2800"}]},"en").searchDescription,/2.734 L/);
+});
+
+test("expanded search-demand landing pages keep identity, existing evidence and localized compare navigation",async()=>{
+ const {addReviewedCompareSearchCue}=await import("../src/lib/model-seo.ts");
+ const cases={"tr":["tafe-6028-m-9686ae98","tumosan-8095-163f043b","landini-5-085-afbb2f1e","valtra-a85-70571d3c","basak-traktor-2075-bt-ddb654b6","massey-ferguson-4708-standard-5727a834","steyr-6440-cervus-cvt-d9af6dd9","same-dorado-natural-65-5d0ce062","antonio-carraro-trx-7800-s-b678b91d","tafe-7515-cab-advanced-2009a1ab","fendt-724-vario-191d10b4","mccormick-x5-120-a02c4df2"],"de":["ls-tractor-j27-e424cd0c","ls-tractor-j27-19685234","valtra-n175-caa65b80","steyr-6200-impuls-15383bd8","steyr-4055-kompakt-s-2f46a702"],"hi":["sonalika-125-812d14fd","swaraj-735-fe-7c7b069f"],"en":["swaraj-735-fe-7c7b069f","swaraj-744-xt-c16bdd6d","valtra-t195-ba5a9ad1","steyr-6440-cervus-cvt-d9af6dd9","valtra-n175-caa65b80","belarus-80-1-ca3d18f9","fendt-724-vario-191d10b4","mahindra-novo-605-di-ps-4wd-v1-f6267c8d","swaraj-843-xt-d22fd896","belarus-510-2b4a5d7e"],"pt-br":["tafe-6028-m-9686ae98"],"es":["sonalika-26-709b7d78","steyr-6440-cervus-cvt-d9af6dd9","sonalika-75-rx-aca8ec18","sonalika-90-n-fc849f5f"],"fr":["steyr-6440-cervus-cvt-d9af6dd9"]};
+ for(const [lang,slugs] of Object.entries(cases))for(const slug of slugs){
+  const row={...tractor,slug};const base="Exact technical identity.";
+  const result=addReviewedCompareSearchCue(base,row,lang);
+  assert.ok(result.startsWith(base+" "),lang+" "+slug);
+  assert.equal(addReviewedCompareSearchCue(result,row,lang),result);
+  assert.equal(addReviewedCompareSearchCue("x".repeat(160),row,lang),"x".repeat(160));
+ }
+});
+test("optional source-backed wheelbase snippet is scoped and never hides inconsistent records",async()=>{
+ const {nominalManufacturerSnippet}=await import("../src/lib/model-evidence-answers.ts");
+ const row={...tractor,variant:null,market:null,horsepower:null,specifications:[tractor.specifications[0]]};
+ assert.equal(nominalManufacturerSnippet(row,"en"),null);
+ assert.match(nominalManufacturerSnippet(row,"en",true),/2,355 mm wheelbase/);
+ assert.match(nominalManufacturerSnippet(row,"tr",true),/2.355 mm dingil mesafesi/);
+ assert.equal(nominalManufacturerSnippet({...row,specifications:[row.specifications[0],{...row.specifications[0],spec_id:"other",verified_at:null}]},"en",true),null);
+ for(const patch of [{measurement_standard:"Optional configuration"},{rated_rpm:2000},{source_url:null},{verified_at:"2099-01-01"},{unit:"in"}])assert.equal(nominalManufacturerSnippet({...row,specifications:[{...row.specifications[0],...patch}]},"en",true),null);
+ assert.equal(nominalManufacturerSnippet({...row,specifications:[row.specifications[0],{...row.specifications[0],spec_id:"other",spec_value:"2400"}]},"en",true),null);
+});

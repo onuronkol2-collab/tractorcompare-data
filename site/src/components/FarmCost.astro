@@ -5,6 +5,9 @@ import {practicalGuideLinks} from "../lib/practical-guide-links.ts";
 import {catalogEditorialLinks} from "../lib/catalog-editorial-links.ts";
 import {editorialSearchTitle} from "../lib/editorial-seo-title.mjs";
 import FarmDecisionTools from "./FarmDecisionTools.astro";
+import TractorResearchTools from "./TractorResearchTools.astro";
+import TractorMarketResearch from "./TractorMarketResearch.astro";
+import { getPublicCatalog } from "../lib/catalog.ts";
 import FarmInvestmentPlanning from "./FarmInvestmentPlanning.astro";
 import FarmOwnershipAlternatives from "./FarmOwnershipAlternatives.astro";
 import {investmentPlanningText} from "../lib/farm-investment-planning-i18n";
@@ -13,6 +16,7 @@ import {farmExtrasText} from "../lib/farm-extras-i18n";
 import {farmWorkedExample} from "../lib/farm-worked-example";
 import {fieldCapacityReference} from "../lib/field-capacity-reference.mjs";
 import {FIELD_REFERENCE_CSV_PATH} from "../lib/field-reference-export.mjs";
+import {fieldReferenceCitation} from "../lib/field-reference-citation.ts";
 import {localizedPath,LOCALE_TAGS,RELATED_PAGES_LABELS,BREADCRUMB_LABELS,type Locale} from "../lib/locales";
 import {farmCostText} from "../lib/farm-cost-i18n";
 import {farmDecisionText} from "../lib/farm-decision-i18n";
@@ -20,6 +24,7 @@ import {farmModelText} from "../lib/farm-model-context-i18n";
 import {farmCost} from "../lib/farm-cost.mjs";
 interface Props {lang:Locale}
 const {lang}=Astro.props;
+const marketResearchCatalog=(await getPublicCatalog()).tractors;
 const c=farmCostText(lang), d=farmDecisionText(lang), m=farmModelText(lang), x=farmExtrasText(lang), example=farmWorkedExample[lang];
 const fields=[
  ["area",10,0.0001,1000000],["width",3,0.01,100],["speed",6,0.01,100],["efficiency",75,0.01,100],
@@ -29,6 +34,7 @@ const initial=farmCost(Object.fromEntries(fields.map(([key,value])=>[key,value])
 const metrics=["capacity","time","litres","hourly","perHa","perDekar","fieldCost","operatingPerHa","operatingField","annualFuel","annualTotal"] as const;
 const number=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDigits:6});
 const referenceRows=fieldCapacityReference();
+const referenceCitation=fieldReferenceCitation(lang);
 const referenceNumber=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumFractionDigits:2});
 const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmToolPageData(lang,"/guides/farm-cost-calculator/",Astro.site,c.title,c.description):null;
 ---
@@ -60,9 +66,12 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
     </table>
    </div>
    <p><a href={FIELD_REFERENCE_CSV_PATH} download="field-capacity-reference.csv">{example[0]} — CSV <span lang="en">(English)</span></a></p>
+   <details class="field-reference-citation"><summary>{referenceCitation.label}</summary><p>{referenceCitation.note}</p><p><a href={referenceCitation.url}>{referenceCitation.text}</a></p></details>
   </section>
   <FarmScenarioTools lang={lang} />
   <FarmDecisionTools lang={lang} />
+  <TractorResearchTools mode="investment" lang={lang} />
+  <TractorMarketResearch lang={lang} tractors={marketResearchCatalog} market="Türkiye" />
   <FarmInvestmentPlanning lang={lang} />
   <FarmOwnershipAlternatives lang={lang} />
   <h2>{c.method}</h2>

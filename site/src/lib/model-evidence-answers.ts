@@ -11,6 +11,7 @@ import {officialManufacturerSourceUrl,reviewedIndependentSourceUrl} from "./cata
 
 import {LOCALE_TAGS,type Locale} from "./locales.ts";
 import {marketDisplayName} from "./market-display.ts";
+import {hasUnresolvedTigreDisplacement} from "./manufacturer-conflicts.mjs";
 import {MODEL_ANSWER_UI,localizedEvidenceCopy,hasModelAnswerTermGuides,type AnswerField} from "./model-evidence-answer-i18n.ts";
 
 import {additionalEvidenceCopy,isAdditionalAnswerField,type AdditionalAnswerField} from "./additional-model-answer-i18n.ts";
@@ -33,6 +34,7 @@ type Candidate={
   standard:string|null;
   ratedRpm:number|null;
   key:string;
+  originalDisplacementCc:number|null;
 };
 type Field={
  id:AnswerField|AdditionalAnswerField;
@@ -44,7 +46,8 @@ type Field={
 const fields:readonly Field[]=[
  {id:"rated-power",keys:["engine_power","engine_rated_power","rated_engine_power"],unit:"hp",min:5,max:999},
  {id:"pto-power",keys:["pto_power_hp","rear_pto_power_hp"],unit:"hp",min:5,max:999},
- // Litre / kilogram are not interchangeable with cm³, daN or PTO power.
+ // Engine displacement alone permits an exact cm³-to-litre conversion.
+ // Mass, hydraulic force, engine/PTO power and other units are not interchanged.
  // Optional hitch equipment and measurement points are not normalized away.
  {id:"engine-displacement",keys:["engine_displacement","engine_displacement_l"],unit:"l",min:0.5,max:35},
  {id:"rear-hitch-lift",keys:["rear_lift_capacity","rear_lift_capacity_kg","rear_hitch_lift_capacity_kg"],unit:"kg",min:100,max:30000},
@@ -73,15 +76,25 @@ function evidenceUnit(spec:PublicSpec,field:Field):string|null {
   return null;
  }
  if(field.id==="ground-clearance")return ["mm","in"].includes(unit)?unit:null;
+ if(field.id==="engine-displacement"&&spec.canonical_key==="engine_displacement"&&["cc","cm³","cm3"].includes(unit))return "l";
  if(field.unit==="l")return ["l","liter","litre"].includes(unit)?"l":null;
  return unit===field.unit?unit:null;
+}
+function displacementCc(spec:PublicSpec,field:Field):number|null {
+ if(field.id!=="engine-displacement"||spec.canonical_key!=="engine_displacement"||!["cc","cm³","cm3"].includes((spec.unit||"").trim().toLowerCase()))return null;
+ const raw=spec.spec_value.trim();
+ return /^\d{1,5}(?:[.,]\d{1,2})?$/.test(raw)?Number(raw.replace(",",".")):null;
 }
 function parseValue(spec:PublicSpec,field:Field):number|null {
  const unit=evidenceUnit(spec,field);
  if(unit===null)return null;
  const raw=spec.spec_value.trim();
- if(!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(raw))return null;
- const value=Number(raw.replace(",","."));
+ const sourceCc=field.id==="engine-displacement"&&spec.canonical_key==="engine_displacement"&&["cc","cm³","cm3"].includes((spec.unit||"").trim().toLowerCase());
+ const cc=displacementCc(spec,field);
+ if(sourceCc&&cc===null)return null;
+ const precision=field.id==="engine-displacement"&&!sourceCc?5:2;
+ if(!(precision===5?/^\d{1,5}(?:[.,]\d{1,5})?$/:/^\d{1,5}(?:[.,]\d{1,2})?$/).test(raw))return null;
+ const value=cc===null?Number(raw.replace(",",".")):Number((cc/1000).toFixed(5));
  // Inches have a distinct plausibility interval; do not convert or round.
  const min=unit==="in"?2:field.min;
  const max=unit==="in"?80:field.max;
@@ -92,10 +105,15 @@ function selectUnambiguous(rows:PublicSpec[],field:Field,brand:string):Candidate
  for(const spec of rows){
   const key=(spec.canonical_key||"").trim().toLowerCase();
   if(!field.keys.includes(key))continue;
-  if(!spec.verified_at?.trim()||!spec.evidence_text?.trim())continue;
+  if(!spec.verified_at?.trim()||!spec.evidence_text?.trim()){
+   if(field.id==="engine-displacement")return null;
+   continue;
+  }
+  // A flattened horsepower-class endpoint is not an exact engine rating.
+  if(field.id==="rated-power"&&/\b(?:power|hp)\s*(?:category|class|range)\b|\bengine\s*(?:power|hp)\s*[:–-]?\s*\d+(?:[.,]\d+)?\s*[-–—]\s*\d+(?:[.,]\d+)?/i.test((spec.spec_name||"")+" "+(spec.evidence_text||"")))return null;
   const source=evidenceSource(spec,brand);
   const value=parseValue(spec,field);
-  if(!source)continue;
+  if(!source){if(field.id==="engine-displacement")return null;continue;}
   // A second reviewed range or unit cannot substantiate one exact figure.
   if(value===null)return null;
   const standard=spec.measurement_standard?.trim()||null;
@@ -103,7 +121,7 @@ function selectUnambiguous(rows:PublicSpec[],field:Field,brand:string):Candidate
   if(ratedRpm!==null && (!Number.isFinite(ratedRpm)||ratedRpm<=0))return null;
   const unit=evidenceUnit(spec,field);
   if(unit===null)return null;
-  candidates.push({value,unit,...source,standard,ratedRpm,key});
+  candidates.push({value,unit,...source,standard,ratedRpm,key,originalDisplacementCc:displacementCc(spec,field)});
  }
  if(!candidates.length)return null;
  // Rated, gross and maximum power measurements can differ. Do not average or
@@ -148,21 +166,30 @@ const NOMINAL_SNIPPET_COPY:Record<Locale,{displacement:(n:string)=>string;tank:(
  ja:{displacement:n=>`メーカー公表の排気量：${n} L。`,tank:n=>`メーカー公表の燃料タンク容量：${n} L。`},
  es:{displacement:n=>`Fabricante: cilindrada de ${n} L.`,tank:n=>`Fabricante: depósito de combustible de ${n} L.`},
 };
+const WHEELBASE_SNIPPET:Record<Locale,(n:string)=>string>={
+ en:n=>`Manufacturer: ${n} mm wheelbase.`,tr:n=>`Üretici verisi: ${n} mm dingil mesafesi.`,zh:n=>`厂家数据：轴距 ${n} mm。`,hi:n=>`निर्माता के अनुसार व्हीलबेस: ${n} mm।`,
+ "pt-br":n=>`Fabricante: distância entre eixos de ${n} mm.`,fr:n=>`Constructeur : empattement de ${n} mm.`,de:n=>`Herstellerangabe: ${n} mm Radstand.`,ru:n=>`По данным производителя: колёсная база ${n} мм.`,ja:n=>`メーカー公表のホイールベース：${n} mm。`,es:n=>`Fabricante: distancia entre ejes de ${n} mm.`,
+};
 export function nominalManufacturerSnippet(
- tractor:Pick<TractorRecord,"brand_name"|"specifications">,lang:Locale
+ tractor:Pick<TractorRecord,"brand_name"|"specifications">&Partial<Pick<TractorRecord,"model_name"|"variant">>,lang:Locale,includeWheelbase=false
 ):string|null {
- for(const id of ["engine-displacement","fuel"] as const){
+ const ids=includeWheelbase?["engine-displacement","fuel","wheelbase"] as const:["engine-displacement","fuel"] as const;
+ for(const id of ids){
+  if(id==="engine-displacement"&&hasUnresolvedTigreDisplacement(tractor))continue;
   const field=fields.find(f=>f.id===id);
   if(!field)continue;
+  // The optional wheelbase fact requires every matching public row to be supported;
+  // never choose a nominal value from a contradictory or unreviewed configuration.
+  if(id==="wheelbase"&&tractor.specifications.filter(spec=>field.keys.includes((spec.canonical_key||"").trim().toLowerCase())).some(spec=>!spec.verified_at||!Number.isFinite(Date.parse(spec.verified_at))||Date.parse(spec.verified_at)>Date.now()||!officialManufacturerSourceUrl(spec,tractor.brand_name)))continue;
   const candidate=selectUnambiguous(tractor.specifications,field,tractor.brand_name);
   if(!candidate||candidate.sourceType!=="manufacturer"||candidate.ratedRpm!==null)continue;
   // These are nominal capacities, not a measured output. Leave any explicitly
   // conditional or equipment-dependent values to the complete technical row.
   const standard=candidate.standard?.trim();
   if(standard&&!/^(?:official brochure|manufacturer specification|manufacturer brochure)$/i.test(standard))continue;
-  const n=formatNumber(candidate.value,lang);
+  const n=formatNumber(candidate.value,lang,id==="engine-displacement"?5:2);
   const copy=NOMINAL_SNIPPET_COPY[lang];
-  return id==="engine-displacement"?copy.displacement(n):copy.tank(n);
+  return id==="engine-displacement"?copy.displacement(n):id==="fuel"?copy.tank(n):WHEELBASE_SNIPPET[lang](n);
  }
  return null;
 }
@@ -221,8 +248,8 @@ const text={
   })
  }
 } as const;
-function formatNumber(value:number,lang:AnswerLanguage){
- return new Intl.NumberFormat(lang==="tr"?"tr-TR":lang==="en"?"en-US":LOCALE_TAGS[lang],{maximumFractionDigits:2}).format(value);
+function formatNumber(value:number,lang:AnswerLanguage,maximumFractionDigits=2){
+ return new Intl.NumberFormat(lang==="tr"?"tr-TR":lang==="en"?"en-US":LOCALE_TAGS[lang],{maximumFractionDigits}).format(value);
 }
 function safeStandard(s:string|null):string {
  // Include concise, printable test context only. Never turn large database notes
@@ -249,14 +276,16 @@ export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"mo
  const name=variantName+(scope?" — "+scope:"");
  const answers:EvidenceAnswer[]=[];
  for(const field of fields){
+  if(field.id==="engine-displacement"&&hasUnresolvedTigreDisplacement(tractor))continue;
   const found=selectUnambiguous(tractor.specifications,field,tractor.brand_name);
   if(!found)continue;
   const originalLanguage=lang==="en"||lang==="tr";
   const standard=originalLanguage?safeStandard(found.standard):"";
   const standardSuffix=standard?(lang==="tr"?" (ölçüm bilgisi: "+standard+")":" (reported context: "+standard+")"):"";
   const rpm=found.ratedRpm===null?null:formatNumber(found.ratedRpm,lang)+" "+MODEL_ANSWER_UI[lang].rpm;
-  const measurementNote=[standard&&!isAdditionalAnswerField(field.id)?null:found.standard,rpm].filter(Boolean).join(" · ")||null;
-  const v=formatNumber(found.value,lang);
+  const originalVolume=found.originalDisplacementCc===null?null:formatNumber(found.originalDisplacementCc,lang)+" cm³";
+  const measurementNote=[standard&&!isAdditionalAnswerField(field.id)?null:found.standard,rpm,originalVolume].filter(Boolean).join(" · ")||null;
+  const v=formatNumber(found.value,lang,field.id==="engine-displacement"?5:2);
   const copy=isAdditionalAnswerField(field.id)?additionalEvidenceCopy(lang,field.id,name,v,found.unit):lang==="en"||lang==="tr"
    ? (text[lang] as Record<string,(n:string,v:string,s:string)=>{question:string;answer:string}>)[field.id==="rated-power"?"rated":field.id==="pto-power"?"pto":field.id](name,v,standardSuffix)
    : localizedEvidenceCopy(lang,field.id,name,v);

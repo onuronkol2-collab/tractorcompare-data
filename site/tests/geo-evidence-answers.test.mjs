@@ -112,14 +112,15 @@ test("source-backed engine displacement and rear hitch lift add useful, qualifie
  assert.ok(en.every(a=>a.sourceUrl===source&&a.sourceType==="manufacturer"));
 });
 
-test("new GEO answers fail closed for units, conflicting capacities and unsupported documents",()=>{
+test("exact engine displacement conversion does not weaken conflicting lift and unsupported source guards",()=>{
  const model={...base,specifications:[
   spec("engine_displacement","3600","cc"),
   spec("rear_lift_capacity_kg","4500","kg"),
   spec("rear_lift_capacity_kg","5500","kg",{spec_id:"conflicting"}),
   spec("hydraulic_lift_capacity","4000","kg",{source_url:null})
  ]};
- assert.deepEqual(modelEvidenceAnswers(model,"en"),[]);
+ assert.deepEqual(modelEvidenceAnswers(model,"en").map(a=>a.id),["engine-displacement"]);
+ assert.match(modelEvidenceAnswers(model,"en")[0].answer,/3.6 litres/);
  const wrong={...base,specifications:[
   spec("engine_displacement","3.6","kW"),
   spec("rear_lift_capacity_kg","4500","daN")
@@ -215,13 +216,13 @@ test("search-demand pilot: Swaraj 735 FE Hindi answer uses verified lift, wheelb
   spec("rear_lift_capacity","1650","kg",official),spec("wheelbase_mm","2090","mm",official),spec("fuel_tank_capacity","47","L",official)
  ]};
  const answers=modelEvidenceAnswers(model,"hi");
- assert.deepEqual(answers.map(a=>a.id),["rear-hitch-lift","wheelbase","fuel"]);
+ assert.deepEqual(answers.map(a=>a.id),["engine-displacement","rear-hitch-lift","wheelbase","fuel"]);
  assert.ok(answers.every(a=>a.question.includes("Swaraj 735 FE")&&a.sourceUrl===source));
- assert.match(answers[0].answer,/1,650 kg/);
+ assert.match(answers.find(a=>a.id==="rear-hitch-lift").answer,/1,650 kg/);
  assert.ok(!answers.some(a=>a.id==="rated-power"));
 });
 test("all locales keep the existing fail-closed evidence gate",()=>{
- const model={...base,specifications:[spec("engine_rated_power","114","hp"),spec("engine_rated_power","115","hp"),spec("fuel_tank_capacity","150","L",{verified_at:null}),spec("rear_lift_capacity","5000","kgf"),spec("engine_displacement","3600","cc"),spec("wheelbase_mm","2355","mm",{source_url:"https://unreviewed.example/model"})]};
+ const model={...base,specifications:[spec("engine_rated_power","114","hp"),spec("engine_rated_power","115","hp"),spec("fuel_tank_capacity","150","L",{verified_at:null}),spec("rear_lift_capacity","5000","kgf"),spec("engine_displacement","3600","cu in"),spec("wheelbase_mm","2355","mm",{source_url:"https://unreviewed.example/model"})]};
  for(const locale of LOCALES)assert.deepEqual(modelEvidenceAnswers(model,locale),[],locale);
 });
 
@@ -297,4 +298,34 @@ test("catalogue-observed units preserve US gallons and inches, and Turkish adet 
  assert.deepEqual(modelEvidenceAnswers({...base,specifications:[spec("hydraulic_main_flow","18.5","US gpm"),spec("hydraulic_main_flow","18.5","L/min")]},"en"),[]);
  assert.deepEqual(modelEvidenceAnswers({...base,specifications:[spec("ground_clearance","14","in"),spec("ground_clearance","14","mm")]},"en"),[]);
  assert.deepEqual(modelEvidenceAnswers({...base,specifications:[spec("hydraulic_main_flow","20","gpm")]},"en"),[]);
+});
+
+// Conversion is exact and only for the engine-displacement field.
+test("all ten languages preserve exact cubic centimetre precision and source provenance",()=>{
+ const row=spec("engine_displacement","2734","cm³");
+ for(const locale of LOCALES){
+  const a=modelEvidenceAnswers({...base,specifications:[row]},locale)[0];
+  const f=new Intl.NumberFormat(LOCALE_TAGS[locale],{maximumFractionDigits:5});
+  assert.equal(a.id,"engine-displacement");assert.ok(a.answer.includes(f.format(2.734)),locale);
+  assert.equal(a.sourceUrl,source);assert.match(a.measurementNote,/cm³/);
+ }
+ assert.equal(modelEvidenceAnswers({...base,specifications:[row,spec("engine_displacement_l","2.734","L")]}, "en").length,1,"exactly equivalent original units are not a contradiction");
+ assert.equal(modelEvidenceAnswers({...base,specifications:[spec("engine_displacement","3600","cc"),spec("engine_displacement_l","3.6","L")]}, "en").length,1);
+ for(const bad of [{...row,spec_value:"2735"},{...row,measurement_standard:"Different configuration"},{...row,verified_at:null},{...row,source_url:"https://unreviewed.example/model"}])assert.deepEqual(modelEvidenceAnswers({...base,specifications:[row,bad]},"en"),[]);
+});
+
+test("known unresolved manufacturer displacement never becomes a direct answer or snippet",async()=>{
+ const {nominalManufacturerSnippet}=await import("../src/lib/model-evidence-answers.ts");
+ const m={...base,brand_name:"Antonio Carraro",model_name:"TIGRE 3800 F",variant:"Stage V",specifications:[spec("engine_displacement","1331","cc",{source_url:"https://www.antoniocarraro.it/it/catalogo/tigre-3800-f"})]};
+ for(const lang of LOCALES){assert.equal(nominalManufacturerSnippet(m,lang),null);assert.deepEqual(modelEvidenceAnswers(m,lang),[]);}
+});
+
+test("malformed cubic centimetres never fall back to litres",()=>{
+ for(const unit of ["cc","cm3","cm³"])for(const value of ["2.734","2,734","3.12345","0.5","25.5"]){
+  assert.deepEqual(modelEvidenceAnswers({...base,specifications:[spec("engine_displacement",value,unit)]},"en"),[]);
+ }
+});
+test("a source describing a power category cannot produce a measured engine answer",()=>{
+ const row=spec("engine_power","40","hp",{evidence_text:"Engine HP category 31–40"});
+ for(const lang of LOCALES)assert.deepEqual(modelEvidenceAnswers({...base,specifications:[row]},lang),[]);
 });

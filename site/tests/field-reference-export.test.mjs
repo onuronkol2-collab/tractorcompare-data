@@ -55,3 +55,10 @@ test('existing noindex policy retained; new endpoint is static and linked to exi
  assert.match(endpoint,/prerender=true/);assert.match(endpoint,/text\/csv/);
  assert.match(headers,/\/comparison-data\/\*\s+X-Robots-Tag: noindex/);
 });
+
+test("reference citation links to the real localized illustrative table without user inputs",async()=>{
+ const {fieldReferenceCitation}=await import("../src/lib/field-reference-citation.ts");
+ const {LOCALES}=await import("../src/lib/locales.ts");
+ for(const lang of LOCALES){const c=fieldReferenceCitation(lang);assert.equal(c.url,"https://tractorvs.com"+(lang==="en"?"":"/"+lang)+"/guides/farm-cost-calculator/#field-capacity-reference");assert.ok(c.label&&c.note&&c.text.includes(c.url));}
+ const view=readFileSync(new URL("../src/components/FarmCost.astro",import.meta.url),"utf8");assert.match(view,/href=\{referenceCitation.url\}/);assert.match(view,/\{referenceCitation.note\}/);
+});
