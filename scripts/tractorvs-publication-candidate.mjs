@@ -89,9 +89,13 @@ export async function reconcileExpiredMachineCandidate({api,number,baseSha,now=D
 }
 // Read-only idempotency: a second writer must not close or recreate the exact
 // already-open App candidate. The release executor still verifies every gate.
-export async function reuseExactCandidate({api,number,plan}){
+export async function reuseExactCandidate({api,number,plan,now=Date.now()}){
+ if(!Number.isFinite(now)||!Number.isSafeInteger(number)||number<1)return null;
  const pr=await api("/pulls/"+number);
  if(!untouched(pr)||pr.number!==number||machineKind(pr)!==plan.kind||pr.base.sha!==plan.baseSha||pr.head.ref!==plan.branch||pr.body!==candidateBody(plan))return null;
+ const created=Date.parse(pr.created_at),updated=Date.parse(pr.updated_at);
+ // Never recycle expired evidence: allow the existing stale-candidate recovery path.
+ if(!Number.isFinite(created)||!Number.isFinite(updated)||created>now+1000||updated>now+1000||updated<created||now-created>=20*60000)return null;
  const head=pr.head.sha,commit=await api("/git/commits/"+head);
  if(commit.sha!==head||commit.parents?.length!==1||commit.parents[0].sha!==plan.baseSha)return null;
  const diff=await api("/compare/"+plan.baseSha+"..."+head+"?per_page=100");

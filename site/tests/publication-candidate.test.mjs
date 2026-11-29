@@ -109,7 +109,8 @@ test("expired untouched App candidate may only be closed, never merged or delete
 
 test("exact App sitemap candidate reuse is read-only and rejects identity, byte, ref and main drift",async()=>{
  const plan=candidatePlan({kind:"sitemap",baseSha,files:sitemap});
- const pr={number:42,state:"open",draft:false,user:{login:"tractorvs-secure-publisher[bot]"},title:"Publication candidate: sitemap",body:"Evidence base: "+baseSha+"\nCandidate digest: "+plan.digest+"\nPR-only staging. Independent release authorization and all applicable checks required.",head:{sha:commit,ref:plan.branch,repo:{full_name:REPO}},base:{sha:baseSha,ref:"main",repo:{full_name:REPO}},requested_reviewers:[],requested_teams:[],labels:[],assignees:[],updated_at:"2026-11-29T03:48:19Z"};
+ const pr={number:42,state:"open",draft:false,user:{login:"tractorvs-secure-publisher[bot]"},title:"Publication candidate: sitemap",body:"Evidence base: "+baseSha+"\nCandidate digest: "+plan.digest+"\nPR-only staging. Independent release authorization and all applicable checks required.",head:{sha:commit,ref:plan.branch,repo:{full_name:REPO}},base:{sha:baseSha,ref:"main",repo:{full_name:REPO}},requested_reviewers:[],requested_teams:[],labels:[],assignees:[],created_at:"2026-11-29T03:46:56Z",updated_at:"2026-11-29T03:48:19Z"};
+ const now=Date.parse("2026-11-29T03:50:00Z");
  function fixture({wrongBody=false,wrongBlob=false,wrongParent=false,wrongRef=false,wrongMain=false,moved=false,wrongUser=false}={}){
   let reads=0;
   const api=async(path,method="GET")=>{
@@ -122,7 +123,9 @@ test("exact App sitemap candidate reuse is read-only and rejects identity, byte,
    throw Error("unexpected endpoint "+path);
   };return api;
  }
- const result=await reuseExactCandidate({api:fixture(),number:42,plan});
+ const result=await reuseExactCandidate({api:fixture(),number:42,plan,now});
  assert.equal(result.reused,true);assert.equal(result.number,42);assert.equal(result.sha,commit);
- for(const flag of ["wrongBody","wrongBlob","wrongParent","wrongRef","wrongMain","moved","wrongUser"])assert.equal(await reuseExactCandidate({api:fixture({[flag]:true}),number:42,plan}),null);
+ for(const flag of ["wrongBody","wrongBlob","wrongParent","wrongRef","wrongMain","moved","wrongUser"])assert.equal(await reuseExactCandidate({api:fixture({[flag]:true}),number:42,plan,now}),null);
+ assert.equal(await reuseExactCandidate({api:fixture(),number:42,plan,now:now+25*60000}),null);
+ assert.equal(await reuseExactCandidate({api:fixture(),number:42,plan,now:now-25*60000}),null);
 });
