@@ -57,5 +57,38 @@
       "rightsEvidence": "Commons API reports Credit=Own work, Artist=MarcelX42, LicenseShortName=CC BY-SA 4.0, canonical license URL and empty Restrictions."
     }
   ],
-  "notCovered": "No rights-cleared exact or OEM-family-supported photo was found for the other six VST model families. 929 HST and 929 EGT are distinct from 929 FENTM EX/VX and are deliberately excluded."
+  "notCovered": "No rights-cleared exact or OEM-family-supported photo was found for the other six VST model families. 929 HST and 929 EGT are distinct from 929 FENTM EX/VX and are deliberately excluded.",
+  "sources": [
+    {
+      "brand": "VST",
+      "model": "932 DI",
+      "fileId": "vst-932-di-marcelx42-agritechnica-2025",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+      "originalFilename": "VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+      "photographer": "MarcelX42",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "width": 5973,
+      "height": 4480,
+      "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
+      "modelIdentityEvidence": "The Commons file title and own-work description identify VST Fieldtrac 932DI; the photo shows a C404 front loader. VST's official 932/939 2WD/4WD technical PDF confirms the base 932 DI family and both drivetrain records; the photograph does not establish which drivetrain is pictured.",
+      "variantExact": false
+    },
+    {
+      "brand": "VST",
+      "model": "939 DI",
+      "fileId": "vst-939-di-4wd-marcelx42-agritechnica-2025",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+      "originalFilename": "VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+      "photographer": "MarcelX42",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "width": 5985,
+      "height": 4489,
+      "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg",
+      "modelIdentityEvidence": "The Commons file title and own-work description identify VST Fieldtrac 939 DI 4WD. VST's official 932/939 2WD/4WD technical PDF confirms the same 939 DI base-model family; exact drivetrain is asserted only for the 4WD UUID, while 2WD use is explicitly representative.",
+      "variantExact": false
+    }
+  ],
+  "importStatus": "Pending original-byte verification and local derivative staging by the curated Commons importer."
 }
