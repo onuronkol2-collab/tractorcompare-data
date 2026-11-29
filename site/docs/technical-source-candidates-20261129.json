@@ -108,7 +108,11 @@
         "manual_pdf_status": "retrieval_size_limit_33147924_bytes",
         "catalogue_visual_status": "cache_miss",
         "additional_corroboration": "https://www.mtz-td.ru/tovar?s=BELARUS+923.3%284%29",
-        "existing_spec_alias_search": "Read-only query of both exact model UUIDs against canonical keys and names for power/displacement/cylinder/torque returned only specific fuel consumption at operating power; no matching candidate measurement rows found. Not a substitute for importer uniqueness check."
+        "existing_spec_alias_search": "Read-only query of both exact model UUIDs against canonical keys and names for power/displacement/cylinder/torque returned only specific fuel consumption at operating power; no matching candidate measurement rows found. Not a substitute for importer uniqueness check.",
+        "official_representative_manual": "https://mtz.ru/upload/iblock/pdf/923.3_923.4-_2015.pdf",
+        "official_representative_pdf_status": "cache_miss",
+        "table_text_review": "Verified three model columns in original document text; common nominal 70 kW at 1800 rpm, 4.75 L, four cylinders, max torque 464 Nm. Footnote 2: values for reference. Original page images p11/p12 unavailable; keep explicit hold.",
+        "alternative_9233": "https://www.belmtz.ru/catalog/tractors/900/traktor_belarus_923_3_%28923_3_81_21_0000010_003%29.html"
       }
     },
     {
