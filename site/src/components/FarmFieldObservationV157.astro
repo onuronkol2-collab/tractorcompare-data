@@ -1,0 +1,65 @@
+---
+import copy from "../lib/field-observation-copy-v157.json";
+import {FIELD_UNITS,fieldObservation} from "../lib/field-observation-v149.mjs";
+import {EXAMPLE_OBSERVATIONS,summarizeFieldObservations} from "../lib/field-observation-summary-v150.mjs";
+import {LOCALE_TAGS,type Locale} from "../lib/locales";
+interface Props{lang:Locale}
+const {lang}=Astro.props;
+const c=copy[lang], fmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDigits:7});
+const fields=[["area",2,0.000001,1e10],["hours",4,0.01,8760],["width",5,0.01,100],["speed",6,0.01,100],["fuel",7,0,1e8]] as const;
+const metrics=[["area",19],["hours",20],["theoretical",28],["actual",10],["efficiency",11],["fuelPerHa",12],["fuelPerHour",13]] as const;
+const labels:Record<string,string>={ha:"ha",decare:"decare / dekar",acre:"acre",m2:"m²",mu:"亩 (mǔ)",tan:"反 (tan)"};
+const examples=EXAMPLE_OBSERVATIONS.map(r=>({...r,...fieldObservation(r)}));
+const combined=summarizeFieldObservations(EXAMPLE_OBSERVATIONS);
+---
+<section id="farm-field-observation" data-field-observation-v157 data-locale={LOCALE_TAGS[lang]} data-clarity-mask="true" data-record-label={c[15]} aria-labelledby="field-observation-heading">
+ <h2 id="field-observation-heading">{c[0]}</h2><p>{c[1]}</p><h3>{c[14]}</h3><p>{c[21]}</p>
+ <form autocomplete="off"><fieldset data-controls disabled>
+  <div data-records></div>
+  <div class="actions"><button type="button" data-add>{c[16]}</button><button type="button" data-remove disabled>{c[17]}</button><button type="button" data-clear>{c[18]}</button><button type="submit">{c[8]}</button></div>
+  <p data-count role="status"></p><p data-error role="alert" hidden>{c[9]}</p>
+ </fieldset><noscript><p>{c[27]}</p></noscript></form>
+ <template data-row><fieldset data-record><legend></legend><div class="fields">
+  {fields.map(([key,i,min,max])=><label>{c[i]}<input data-field={key} type="number" min={min} max={max} step="any" inputmode="decimal" required={key!=="fuel"} /></label>)}
+  <label>{c[3]}<select data-field="unit">{FIELD_UNITS.map(u=><option value={u}>{labels[u]}</option>)}</select></label>
+ </div></fieldset></template>
+ <dl class="fields" data-results hidden aria-live="polite" aria-atomic="true">{metrics.map(([key,i])=><div><dt>{c[i]}</dt><dd data-result={key}>—</dd></div>)}</dl>
+ <p>{c[23]}</p><p>{c[24]}</p>
+ <h3 id="field-observation-example-heading">{c[26]}</h3><p>{c[22]}</p>
+ <div class="example-scroll" role="region" aria-labelledby="field-observation-example-heading" tabindex="0">
+ <table><thead><tr><th scope="col">{c[15]}</th><th scope="col">{c[2]} (ha)</th><th scope="col">{c[4]}</th><th scope="col">{c[10]}</th><th scope="col">{c[11]}</th><th scope="col">{c[12]}</th></tr></thead>
+ <tbody>{examples.map((r,i)=><tr><th scope="row">{i+1}</th>{[r.area,r.hours,r.actual,r.efficiency,r.fuelPerHa].map(v=><td>{v===null?"—":fmt.format(v)}</td>)}</tr>)}
+ <tr><th scope="row">{c[26]}</th>{[combined.area,combined.hours,combined.actual,combined.efficiency,combined.fuelPerHa].map(v=><td>{v===null?"—":fmt.format(v)}</td>)}</tr></tbody></table></div>
+ <p><a href="https://extension.msstate.edu/publications/farm-machinery-cost-calculations" hreflang="en">{c[25]}</a></p>
+</section>
+<script>
+ import {summarizeObservationFields} from "../lib/field-observation-input-v151.mjs";
+ for(const root of document.querySelectorAll<HTMLElement>("[data-field-observation-v157]")){
+  const form=root.querySelector<HTMLFormElement>("form"),controls=root.querySelector<HTMLFieldSetElement>("[data-controls]"),rows=root.querySelector<HTMLElement>("[data-records]"),template=root.querySelector<HTMLTemplateElement>("template"),add=root.querySelector<HTMLButtonElement>("[data-add]"),remove=root.querySelector<HTMLButtonElement>("[data-remove]"),clear=root.querySelector<HTMLButtonElement>("[data-clear]"),count=root.querySelector<HTMLElement>("[data-count]"),error=root.querySelector<HTMLElement>("[data-error]"),results=root.querySelector<HTMLElement>("[data-results]");
+  if(!form||!controls||!rows||!template||!add||!remove||!clear||!count||!error||!results)continue;
+  const cells=[...results.querySelectorAll<HTMLElement>("[data-result]")],fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:7});
+  const invalidate=()=>{results.hidden=true;for(const cell of cells)cell.textContent="—";error.hidden=true;};
+  const sync=()=>{const n=rows.children.length;add.disabled=n>=100;remove.disabled=n<=1;count.textContent=fmt.format(n)+" / 100";};
+  const append=(focus=false)=>{if(rows.children.length>=100)return;const fragment=template.content.cloneNode(true) as DocumentFragment;const fieldset=fragment.querySelector<HTMLFieldSetElement>("[data-record]"),legend=fieldset?.querySelector("legend");if(!fieldset||!legend)return;legend.textContent=(root.dataset.recordLabel??"")+" "+fmt.format(rows.children.length+1);rows.append(fragment);sync();invalidate();if(focus)fieldset.querySelector("input")?.focus();};
+  add.addEventListener("click",()=>append(true));remove.addEventListener("click",()=>{if(rows.children.length<=1)return;rows.lastElementChild?.remove();sync();invalidate();add.focus();});
+  clear.addEventListener("click",()=>{rows.replaceChildren();append(true);});
+  form.addEventListener("input",invalidate);form.addEventListener("change",invalidate);form.addEventListener("invalid",invalidate,true);form.addEventListener("reset",invalidate);
+  form.addEventListener("submit",event=>{event.preventDefault();invalidate();try{
+   if(!form.checkValidity())throw Error("invalid form");
+   const data=[...rows.querySelectorAll<HTMLFieldSetElement>("[data-record]")].map(row=>Object.fromEntries([...row.querySelectorAll<HTMLInputElement|HTMLSelectElement>("[data-field]")].map(el=>[el.dataset.field,el.value])));
+   const summary=summarizeObservationFields(data);
+   for(const cell of cells){const v=summary[cell.dataset.result as keyof typeof summary];cell.textContent=v===null?"—":fmt.format(v);}
+   results.hidden=false;
+  }catch{invalidate();error.hidden=false;}});
+  append();controls.disabled=false;
+ }
+</script>
+<style>
+ section{margin-block:2rem;padding:clamp(.8rem,2.5vw,1.6rem);border:1px solid #708478;border-radius:.8rem;scroll-margin-top:6rem;min-width:0;overflow-wrap:anywhere}
+ fieldset{min-width:0;border:1px solid #708478;border-radius:.5rem;margin-block:1rem;padding:.8rem}fieldset[data-controls]{border:0;padding:0}
+ .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;margin-block:1rem}
+ label{display:grid;gap:.35rem;min-width:0}input,select,button{font:inherit;min-height:44px;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #708478;border-radius:.4rem;padding:.5rem;color:inherit;background:transparent}
+ .actions{display:flex;flex-wrap:wrap;gap:.5rem}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}button[type=submit]{background:#245b39;color:white}dd{font-weight:700;margin:0;overflow-wrap:anywhere}
+ [hidden]{display:none!important}.example-scroll{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:.5rem;text-align:start;border-bottom:1px solid currentColor;overflow-wrap:anywhere}
+ :is(a,button,input,select,.example-scroll):focus-visible{outline:3px solid currentColor;outline-offset:3px}
+</style>

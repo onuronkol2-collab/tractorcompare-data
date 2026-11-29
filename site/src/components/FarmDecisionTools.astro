@@ -1,5 +1,6 @@
 ---
 import {farmDecisionText} from "../lib/farm-decision-i18n";
+import FarmFieldObservationV157 from "./FarmFieldObservationV157.astro";
 import FarmModelContext from "./FarmModelContext.astro";
 import {farmCostText} from "../lib/farm-cost-i18n";
 import {FARM_AREA_UNITS} from "../lib/farm-decision.mjs";
@@ -68,6 +69,7 @@ const checklist=["identity","history","safety","engine","drive","hydraulic","tyr
   <div class="history-scroll"><table><thead><tr>{["model","meter","fuel","cost"].map(key=><th scope="col">{c[key as "model"|"meter"|"fuel"|"cost"]}</th>)}</tr></thead><tbody data-history-rows></tbody></table></div>
  </section>
 </div>
+<FarmFieldObservationV157 lang={lang} />
 <script>
  import {ownershipCost,convertFarmUnit,implementScreenDetails,validateMaintenanceNote,readMaintenanceHistory,appendMaintenanceRecord,maintenanceTotals,MAX_MAINTENANCE_RECORDS,parseMaintenanceExport} from "../lib/farm-decision.mjs";
  import {FARM_TOOL_DONE_EVENT} from "../lib/analytics-product-actions";
