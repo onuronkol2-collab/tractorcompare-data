@@ -9,6 +9,17 @@
 
 ## BAĞLAYICI KULLANICI KOMUT DÜZENİ — 27 Kasım 2026
 
+
+### KALICI FOTOĞRAF YAYIN YETKİSİ — 29 Kasım 2026
+
+Kullanıcı açıkça ve sürekli yetki verdi: TractorVS için **fotoğraf ekle**, **fotoğrafları yayımla** veya eşdeğer açık fotoğraf ekleme talebi, yalnız kapsamındaki uygun fotoğrafların hazırlanması, TEST ve korumalı otomatik yayını için yeterlidir. Bu özel fotoğraf kuralı, fotoğraf ekleme talebinde ayrı TEST/YAYINLA komutu veya kullanıcı onayı istenmesini gerektiren eski ifadelerden önceliklidir. Salt **DEVAM**/araştırma talebi yeni yayın yetkisi değildir; ancak önceden açık yayın yetkisi verilmiş aynı fotoğraf işini tamamlamak için bu yetki tekrar istenmez. Bu istisna başka işlere veya ilgisiz PR'lara genişletilemez.
+
+- CC0, ticari kullanım ve türevleri kapsayan CC BY / CC BY-SA, güvenilir hak kanıtıyla doğrulanmış kamu malı veya açık kurumsal kullanım izni yeterlidir. Geçerli açık lisans için ayrıca üretici/fotoğrafçı veya rutin bağımsız insan onayı isteme. Nezaketen iletişim talebini geçerli açık lisansın zorunlu ek izni gibi yorumlama; kaynakta çelişen hak beyanı, üçüncü taraf hak iddiası, NC/ND veya belirsizlik varsa ilgili dosyayı ayır. Lisans, kaynak, fotoğrafçı, gerekli atıf, aynı lisans ve değişiklik bildirimi korunur; kanıtlanmamış telif sahipliği uydurulmaz.
+- Gerçek ön/yan/ön-çapraz fotoğraf, doğru model veya OEM kanıtlı aynı model ailesi ve açıkça belirtilen farklı donanım, yayımlanmış UUID, özgün dosya hash/byte/decode, özgün lisans/atıf, önceki açık retler ve kaynak erişim sınırları zorunludur. Yapay görsel veya yapay çözünürlük büyütme yok. 1920 piksel zorunlu kabul eşiği değildir; mevcut kullanılabilir gerçek çözünürlüğü ve yalnız doğru orantılı türevleri kullan; srcset, ölçü ve fallback bildirimi gerçek dosya genişliğini yansıtmalı.
+- Sağlam kayıtları geciktirmeden tek geniş bağımsız yayın paketine al. Sorunlu adaylar yalnız kendi kayıtlarını engeller. Mevcut korumalı owner TEST yolu için güncel exact head/base, gerçek zorunlu kontroller ve uygun PR hazır olduğunda bir kez yetkili tetik gönder; bütün zorunlu testler yeşil olduğunda otomatik merge/Cloudflare üretim ve canlı fotoğraf/sayfa/atıf doğrulaması yap. Gerekli güvenlik, dal koruması, yayın kapısı, güncel SHA veya gerçek kaynak doğrulaması asla atlanmaz. Hazırlanan dosya ile canlı yayımlanan benzersiz fotoğraf ayrı sayılır. Kullanıcıdan rutin tekrar onay istenmez.
+
+Kararın kalıcı çalışma kaydı: https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251155019
+
 Kullanıcının açık onayı: yalnızca **DEVAM** ve **TEST** komutları yeterlidir. Bu güncel hüküm, önceki ayrı YAYINLA komutu zorunluluğunu ve bununla çelişen eski görev sıralamalarını geçersiz kılar; zorunlu güvenlik ve kalite kapıları değişmez.
 
 - **DEVAM:** Mevcut yetkili kapsamda toplu araştırma, geliştirme, ekleme ve düzeltme yap; çalışma kayıtlarını hazırla. Açıkça TEST yetkisi verilmeden test, build, lint, typecheck, CodeQL, Playwright, CI/CD, bunları tetikleyen push/PR, merge veya canlı yayın başlatma. Salt-okunur durum/kanıt incelemesi ve çevrimdışı taslak hazırlığı serbesttir.
@@ -395,7 +406,7 @@ Ek ayrıntı: `site/docs/editorial-quality-gate-20261121.md` ve `site/tests/edit
 - `site/scripts/photo-copyright-source-proof.mjs` Wikimedia API'den tek **toplu** ve limitlere saygılı sorguyla kayıtları doğrular; kaynak eksik, 429, author uyuşmazlığı veya kaynak URL eşleşmezse **fail closed** çalışır. `site/tests/photo-copyright-source-proof.test.mjs` ile on dildeki `ImageObject` ve `site/tests/tractor-photos.test.mjs` kontrolleri korunur; `.github/workflows/image-seo-live-audit.yml` mevcut haftalık denetimi tekrarlayıp kaynak kanıtı ve canlı örnek sayfaları ölçer.
 - **Belarus 132N özel kanıtı:** Commons `File:Belarus-132N.jpg`, ru.wikipedia'daki özgün yükleyici `Picture30` için `source={{own}}` ve iç içe `{{self|author={{user at project|Picture30|wikipedia|ru}}|GFDL|CC-BY-SA-3.0|...}}` beyanı taşır. Yalnız bu eşleşen `fileId` için 3.0 lisansı ve şablon doğrulanabilir; diğer fotoğraflara genel muafiyet değildir.
 - **Google 28 kayıt denetimi:** 28 satır 26 özgün görsele karşılık gelir (Zetor Forterra 140 aynı resmi üç URL'de kullanır). Önceki üç, ardından toplu fotoğraf araştırmasında doğrulanan 20 ve Belarus 132N ancak kaynak denetimi/CI başarılıysa yayımlanabilir. Flickr'dan aktarılan Swaraj 735 FE (CC BY 2.0) ve CC0 Valtra F105 için telif sahipliği uydurma. Google doğrulamasının başlamış olması sonuçlandığı anlamına gelmez.
-- CC0 veya kaynakta sahiplik kanıtı bulunmayan görsele `copyrightNotice` uydurulmaz; eksikliği raporlanır. Her yeni fotoğraf, lisans ve bire bir model uygunluğu dışında **ayrı** telif sahibi kanıtı ister. Yayınlanan kodun canlıya dağıtılması ve ardından Google'ın yeniden taraması ayrı doğrulanır.
+- CC0 veya kaynakta sahiplik kanıtı bulunmayan görsele `copyrightNotice` uydurulmaz; eksikliği raporlanır. Her yeni fotoğrafta kaynak dosyanın geçerli kullanım hakkı ve atıf kanıtı zorunludur. Ayrı telif sahibi beyanı yalnız `copyrightNotice` eklemek için gereklidir; doğrulanmış açık lisans zaten ticari kullanım ve gerekli türevi kapsıyorsa ek izin veya telif sahibi belgesi yayın önkoşulu değildir. Yayınlanan kodun canlıya dağıtılması ve ardından Google'ın yeniden taraması ayrı doğrulanır.
 
 ### Ahrefs tarama bildirimlerinin takibi
 
