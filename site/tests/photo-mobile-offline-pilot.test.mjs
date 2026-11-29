@@ -48,7 +48,11 @@ test("offline optimizer cannot deploy and optional published sources retain JPEG
   assert.match(optimizer,/Image\.Resampling\.LANCZOS/);
   assert.match(optimizer,/ATTRIBUTION\.md/);
   assert.match(optimizer,/sha256/);
-  assert.match(ui,/srcset=\{photo\.thumbUrl\+" 480w, "\+\(mobile\?mobile\.jpegUrl/);
+  assert.match(ui,/srcset=\{photo\.localOnly480\?photo\.thumbUrl\+" 480w":photo\.thumbUrl\+" 480w, "\+\(mobile\?mobile\.jpegUrl/);
+  assert.match(ui,/mobile:photo\.localOnly480\?undefined:approvedMobilePhotoFormats\(photo\.fileId\)/);
+  const small=APPROVED_TRACTOR_PHOTOS.filter(p=>p.localOnly480);
+  assert.equal(small.length,1);
+  for(const p of small){assert.equal(p.width,480);assert.equal(p.thumbUrl,p.displayUrl);assert.equal(p.thumbUrl,p.fullUrl);assert.match(p.thumbUrl,/-480\.jpg$/);}
   assert.match(ui,/photo\.displayUrl\+" 960w"/);
   assert.match(ui,/\{mobile && <source type="image\/webp"/);
   assert.match(ui,/data-photo-url=\{photo\.fullUrl\}/);
