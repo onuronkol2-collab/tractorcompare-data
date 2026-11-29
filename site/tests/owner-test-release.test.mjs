@@ -122,3 +122,14 @@ test("operator instructions arm TEST before completion while retaining merge gat
  assert.match(guide,/Kapalı fakat unmerged PR yayın sayılmaz/);
  for(const evidence of ["46117725171","46131004893","46131210132","bec88f046230f44e5b504440a16f4337c568e10b"])assert.ok(doc.includes(evidence));
  });
+
+
+test("live research QA changes trigger the mandatory owner TEST browser and sitemap checks",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const paths=[".github/workflows/tractorvs-nonforum-research-qa.yml","site/e2e-live/tractorvs-research.spec.mjs","site/playwright.research.config.mjs","site/scripts/verify-research-qa-report.mjs","site/tests/research-qa-report.test.mjs"];
+ for(const workflow of ["playwright-accessibility","tractorvs-sitemap-history"]){
+  const yaml=readFileSync(new URL("../../.github/workflows/"+workflow+".yml",import.meta.url),"utf8");
+  const pr=yaml.split("\n  pull_request:")[1]?.split(/\n  [a-z_]+:|\nconcurrency:/)[0]??"";
+  for(const path of paths)assert.ok(pr.includes('      - "'+path+'"'),workflow+" missing "+path);
+ }
+});
