@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {verifyDependencyContract,verifyWorkerRouteContract} from '../scripts/ci-lockfile-contract.mjs';
 const sample=()=>{
- const sitePkg={name:'tractorvs-site',dependencies:{astro:'7.4.12','@astrojs/sitemap':'3.7.6'},devDependencies:{wrangler:'4.162.0'}};
+ const sitePkg={name:'tractorvs-site',dependencies:{astro:'7.4.13','@astrojs/sitemap':'3.7.6'},devDependencies:{wrangler:'4.169.1'}};
  const nodes=Object.fromEntries(Object.entries({...sitePkg.dependencies,...sitePkg.devDependencies}).map(([n,v])=>['node_modules/'+n,{version:v,integrity:'sha512-fixture'}]));
  return {sitePkg,repoLock:{packages:{site:structuredClone(sitePkg),...structuredClone(nodes)}},siteLock:{packages:{'':structuredClone(sitePkg),...structuredClone(nodes)}}};
 };
 test('both locked roots agree with the pinned direct dependencies',()=>assert.doesNotThrow(()=>verifyDependencyContract(sample())));
-test('a bumped root Astro resolution cannot pass preflight',()=>{const x=sample();x.repoLock.packages['node_modules/astro'].version='7.4.13';assert.throws(()=>verifyDependencyContract(x),/resolution\/integrity drift: astro/)});
-test('a stale site manifest or removed integrity cannot pass',()=>{const x=sample();x.siteLock.packages[''].dependencies.astro='7.4.13';assert.throws(()=>verifyDependencyContract(x),/manifest\/lock mismatch/);const y=sample();delete y.siteLock.packages['node_modules/@astrojs/sitemap'].integrity;assert.throws(()=>verifyDependencyContract(y),/resolution\/integrity drift/)});
+test('a bumped root Astro resolution cannot pass preflight',()=>{const x=sample();x.repoLock.packages['node_modules/astro'].version='7.4.14';assert.throws(()=>verifyDependencyContract(x),/resolution\/integrity drift: astro/)});
+test('a stale site manifest or removed integrity cannot pass',()=>{const x=sample();x.siteLock.packages[''].dependencies.astro='7.4.14';assert.throws(()=>verifyDependencyContract(x),/manifest\/lock mismatch/);const y=sample();delete y.siteLock.packages['node_modules/@astrojs/sitemap'].integrity;assert.throws(()=>verifyDependencyContract(y),/resolution\/integrity drift/)});
 test('a new dependency cannot silently bypass either lockfile',()=>{const x=sample();x.sitePkg.dependencies.extra='1.0.0';assert.throws(()=>verifyDependencyContract(x),/inventory drift/)});
 test('nested direct resolution is rejected rather than hidden by the root lock',()=>{const x=sample();x.repoLock.packages['site/node_modules/astro']={version:'7.4.13'};assert.throws(()=>verifyDependencyContract(x),/nested workspace resolution/)});
 const routes=()=>({assets:{run_worker_first:['/language/*','/api/visitor-country','/sitemap.xml','/images/tractors/*']}});

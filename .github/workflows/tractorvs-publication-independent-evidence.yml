@@ -32,10 +32,17 @@ jobs:
       pull-requests: read
       statuses: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Set up Node.js 26.13.1
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+          package-manager-cache: false
+      - name: Install pinned npm 12.2.3
+        run: npm install --global npm@12.2.3
       - name: Verify trusted revision
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Install pinned workspace dependencies for independent sitemap render

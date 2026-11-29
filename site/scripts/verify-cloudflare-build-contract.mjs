@@ -1,15 +1,21 @@
 /** Static CI guard: Cloudflare settings are external, but repo commands/config must not drift. */
 import {readFileSync,existsSync} from "node:fs";
 import {resolve} from "node:path";
+import {execFileSync} from "node:child_process";
 import {verifyDependencyContract,verifyWorkerRouteContract} from "./ci-lockfile-contract.mjs";
 const root=resolve(import.meta.dirname,"../../");
 const load=(p)=>JSON.parse(readFileSync(resolve(root,p),"utf8"));
 const fail=(msg)=>{throw new Error("[TractorVS BUILD CONTRACT] "+msg);};
+const actualNode = process.versions.node;
+const actualNpm = execFileSync("npm", ["--version"], {encoding:"utf8"}).trim();
+if (actualNode !== "26.13.1") fail("Node.js runtime version drift: " + actualNode);
+if (actualNpm !== "12.2.3") fail("npm runtime version drift: " + actualNpm);
 const repoPkg=load("package.json"),sitePkg=load("site/package.json");
 const rootWrangler=load("wrangler.jsonc"),siteWrangler=load("site/wrangler.jsonc");
 verifyWorkerRouteContract(rootWrangler,siteWrangler);
 for(const [label,pkg] of [["root",repoPkg],["site",sitePkg]]){
- if(pkg.packageManager!=="npm@10.9.2")fail(label+" package manager is not pinned");
+ if(pkg.packageManager!=="npm@12.2.3")fail(label+" package manager is not pinned");
+ if(pkg.engines?.node!==">=26.13.1"||pkg.engines?.npm!==">=12.2.3")fail(label+" runtime engines are not pinned");
  if(!pkg.scripts["build:production"]||!pkg.scripts["deploy:verified"]||!pkg.scripts["build:cloudflare"])
   fail(label+" is missing release scripts");
  if(!pkg.scripts.deploy?.includes("deploy:verified"))fail(label+" legacy deploy script bypasses production safety gate");
@@ -26,7 +32,7 @@ for(const [label,cfg,expected] of [["root",rootWrangler,{main:"./site/worker/ind
   fail(label+" canonical root must be statically served, not Worker-first");
 }
 for(const file of [".node-version","site/.node-version"]){
- if(!existsSync(resolve(root,file))||readFileSync(resolve(root,file),"utf8").trim()!=="22.23.4")
+ if(!existsSync(resolve(root,file))||readFileSync(resolve(root,file),"utf8").trim()!=="26.13.1")
   fail("Node version pin is missing: "+file);
 }
 if(!existsSync(resolve(root,"site/scripts/production-release-gate.mjs")))
@@ -38,12 +44,12 @@ for(const [label,lock,name] of [
 ]){
  if(lock.name!==name||lock.lockfileVersion!==3||!lock.packages)
   fail(label+" npm lockfile missing, invalid or created with wrong npm version");
- for(const [pkg,version] of [["astro","7.4.12"],["wrangler","4.162.0"]]){
+ for(const [pkg,version] of [["astro","7.4.13"],["wrangler","4.169.1"],["vite","8.4.0"],["@astrojs/sitemap","3.7.6"]]){
   const resolved=lock.packages["node_modules/"+pkg]?.version;
   if(resolved!==version)fail(label+" resolved "+pkg+" version drift: "+resolved);
  }
  if(!lock.packages["node_modules/@astrojs/sitemap"]?.integrity)
   fail(label+" sitemap dependency lock missing integrity verification");
 }
-console.log("[TractorVS] Pinned npm v10 root and Cloudflare site lockfiles validated");
+console.log("[TractorVS] Pinned npm v12 root and Cloudflare site lockfiles validated");
 console.log("[TractorVS] CI Cloudflare build contract: both configs match, pinned Node/npm, safe release commands present");

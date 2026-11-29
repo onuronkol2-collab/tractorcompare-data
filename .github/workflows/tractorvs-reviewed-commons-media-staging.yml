@@ -17,19 +17,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v4
+          python-version: "3.15.2"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "22.23.4"
+          node-version: "26.13.1"
       - name: Check generator syntax without network
         run: python -m py_compile site/scripts/stage-reviewed-commons-20261122.py
       - name: Install pinned JPEG decoder
-        run: python -m pip install --quiet 'Pillow==11.3.0'
+        run: python -m pip install --quiet 'Pillow==13.0.0'
       - name: Fetch exactly three reviewed official Commons thumbnails without retries
         run: python site/scripts/stage-reviewed-commons-20261122.py --output-dir ./photo-derivatives-review
       - name: Verify nine actual JPEGs and SHA-256 ledger
@@ -67,7 +67,7 @@ jobs:
           print("TRACTORVS_NINE_REAL_JPEGS_SHA256_READY_FOR_DRAFT_PR")
           PY
       - name: Preserve reviewed source evidence and JPEGs as unapproved artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tractorvs-steyr-zetor-licensed-jpegs-review-only
           path: photo-derivatives-review/

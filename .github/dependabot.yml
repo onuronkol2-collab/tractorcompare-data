@@ -1,32 +1,25 @@
-# TractorVS: updates are proposed as PRs and require human/CI review.
-# Never auto-merge dependency updates.
+# Daily stable dependency updates; every PR remains review- and CI-gated.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: daily
       time: "09:20"
       timezone: Europe/Istanbul
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 5
     groups:
-      npm-minor-patch:
+      npm-stable-updates:
         applies-to: version-updates
-        update-types:
-          - minor
-          - patch
+        update-types: [major, minor, patch]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: daily
       time: "09:40"
       timezone: Europe/Istanbul
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 5
     groups:
-      actions-minor-patch:
+      actions-stable-updates:
         applies-to: version-updates
-        update-types:
-          - minor
-          - patch
+        update-types: [major, minor, patch]
