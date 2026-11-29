@@ -46,10 +46,30 @@ function containsNumber(text,token){
     return false;
   });
 }
+function stripRawTextElement(input,tag){
+  const marker="<"+tag,closing="</"+tag;
+  let html=input,lower=html.toLowerCase(),cursor=0,result="";
+  const boundary=character=>character===undefined||character===" "||character==="\t"||character==="\n"||character==="\r"||character==="\f"||character==="/"||character===">";
+  while(cursor<html.length){
+    const opening=lower.indexOf(marker,cursor);
+    if(opening<0)return result+html.slice(cursor);
+    const openingNameEnd=opening+marker.length;
+    if(!boundary(lower[openingNameEnd])){cursor=openingNameEnd;continue;}
+    const openingEnd=html.indexOf(">",openingNameEnd);
+    if(openingEnd<0)return result+html.slice(cursor,opening);
+    let close=lower.indexOf(closing,openingEnd+1);
+    while(close>=0&&!boundary(lower[close+closing.length]))close=lower.indexOf(closing,close+closing.length);
+    if(close<0)return result+html.slice(cursor,opening);
+    const closeEnd=html.indexOf(">",close+closing.length);
+    if(closeEnd<0)return result+html.slice(cursor,opening);
+    result+=html.slice(cursor,opening)+" ";
+    cursor=closeEnd+1;
+  }
+  return result;
+}
 function visibleBody(html){
   const body=html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]??html;
-  return body.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi," ")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi," ")
+  return stripRawTextElement(stripRawTextElement(body,"script"),"style")
     .replace(/<[^>]*>/g," ")
     .replace(/&nbsp;|&#160;/gi," ")
     .replace(/&amp;/gi,"&")
