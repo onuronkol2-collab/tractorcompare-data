@@ -15,14 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.15.2"
       - name: Install pinned image decoder
-        run: python -m pip install --quiet 'Pillow==11.3.0'
+        run: python -m pip install --quiet 'Pillow==13.0.0'
       - name: Verify exact source list and script syntax without network
         run: |
           python -m py_compile site/scripts/stage-reviewed-tym-f50chn-20261122.py
@@ -74,7 +74,7 @@ jobs:
           print("TRACTORVS_WAVE2_NINE_VERIFIED_JPEGS")
           PY
       - name: Preserve unapproved JPEGs and full integrity evidence
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tractorvs-tym-f50chn-three-reviewed-photo-assets
           path: photo-f50chn-review/

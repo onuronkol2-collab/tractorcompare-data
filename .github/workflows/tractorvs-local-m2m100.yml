@@ -22,10 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.11'
+          python-version: "3.15.2"
       - run: python -m unittest discover -s scripts -p test_tractor_forum_local_m2m100.py
   synthetic:
     if: github.event_name == 'workflow_dispatch' && inputs.onay == 'ONAY' && github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main'
@@ -33,16 +33,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.11'
+          python-version: "3.15.2"
       - name: Install isolated CPU dependencies
         run: |
-          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install transformers==4.56.1 sentencepiece==0.2.1
+          python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==5.24.1 sentencepiece==0.2.3
       - name: Run synthetic fixture for all nine targets
         run: |
           python -c 'import json,hashlib,pathlib; s="Traktör 2026 yılında Türkiye fabrikasında üretildi."; pathlib.Path("/tmp/m2m-source.json").write_text(json.dumps({"source_locale":"tr","source_hash":hashlib.sha256(s.encode()).hexdigest(),"segments":[{"id":"synthetic","text":s}]}))'
           python scripts/tractor_forum_local_m2m100.py --input /tmp/m2m-source.json --output /tmp/m2m-reference.json --locales en zh hi pt-br fr de ru ja es --download
           python -c 'import json; d=json.load(open("/tmp/m2m-reference.json")); assert len(d["locales"])==9 and d["status"]=="reference_only_not_approved"; print("9 synthetic target references generated; not semantic approval")'
+
+  dependency-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Install current CPU M2M100 dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check transformers==5.24.1 sentencepiece==0.2.3
+      - name: Verify current M2M100 API compatibility
+        run: |
+          python - <<'PY'
+          import torch, transformers, sentencepiece
+          from transformers import M2M100ForConditionalGeneration, M2M100Tokenizer
+          assert torch.__version__.startswith("2.15.0"), torch.__version__
+          assert transformers.__version__ == "5.24.1", transformers.__version__
+          assert sentencepiece.__version__ == "0.2.3", sentencepiece.__version__
+          assert M2M100ForConditionalGeneration and M2M100Tokenizer
+          print("Latest compatible CPU M2M100 stack:", torch.__version__, transformers.__version__, sentencepiece.__version__)
+          PY

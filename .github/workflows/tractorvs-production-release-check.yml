@@ -42,13 +42,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         id: node_setup
         with:
-          node-version: "22.23.4"
+          node-version: "26.13.1"
+          package-manager-cache: false
           cache: npm
           cache-dependency-path: package-lock.json
+      - name: Install pinned npm 12.2.3
+        run: npm install --global npm@12.2.3
       - name: Report npm download cache status
         env:
           CACHE_HIT: ${{ steps.node_setup.outputs.cache-hit }}
@@ -91,7 +94,7 @@ jobs:
           for(const l of report.perLocale)console.log("| "+l.locale+" | "+l.pages+" | "+l.observedSameLocaleReachable+" | "+(l.weakPages??"unassessed")+" |");
           NODE
       - name: Retain contextual SEO evidence without private analytics
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: contextual-discovery-production
           path: ${{ runner.temp }}/contextual-discovery.json

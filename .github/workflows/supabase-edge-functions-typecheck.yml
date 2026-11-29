@@ -1,0 +1,31 @@
+name: Supabase Edge Functions typecheck
+# Keep strict Deno type-checking active for both deployed functions, including nullable source links.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "supabase/functions/tractor-ai-research/**"
+      - "supabase/functions/tractor-oem-free-collector/**"
+      - ".github/workflows/supabase-edge-functions-typecheck.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/tractor-ai-research/**"
+      - "supabase/functions/tractor-oem-free-collector/**"
+      - ".github/workflows/supabase-edge-functions-typecheck.yml"
+permissions:
+  contents: read
+jobs:
+  typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: "2.9.8"
+      - name: Type-check tractor AI research function
+        run: deno check --no-config supabase/functions/tractor-ai-research/index.ts
+      - name: Type-check official OEM collector function
+        run: deno check --no-config supabase/functions/tractor-oem-free-collector/index.ts
