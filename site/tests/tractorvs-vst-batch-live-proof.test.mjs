@@ -66,7 +66,7 @@ test("the live proof rejects noindex and never counts technical values hidden in
     const model=VST_MODELS.find(item=>item.slug===slug);
     if(slug!==target.slug||locale!=="tr")return responseFor(model,locale,url);
     const hidden=model.tokens.join(" ");
-    const html="<html lang=\"tr\"><head><link rel=\"canonical\" href=\""+url+"\"><meta name=\"robots\" content=\"noindex\"></head><body><h1>"+model.name+"</h1><script>const specs=\""+hidden+"\";</script ><style>.hidden{content:\""+hidden+"\"}</style ><p>"+model.drive+"</p></body></html>";
+    const html="<html lang=\"tr\"><head><link rel=\"canonical\" href=\""+url+"\"><meta name=\"robots\" content=\"noindex\"></head><body><h1>"+model.name+"</h1><script>const specs=\""+hidden+"\";</script \t\n bar><style>.hidden{content:\""+hidden+"\"}</style \t\n bar><p>"+model.drive+"</p></body></html>";
     return {status:200,headers:{get(name){return name.toLowerCase()==="content-type"?"text/html; charset=utf-8":null;}},async text(){return html;}};
   }});
   assert.equal(result.ok,false);
