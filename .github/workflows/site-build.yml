@@ -86,8 +86,7 @@ jobs:
 
       - name: Package the validated dependency refresh without bypassing workflow permissions
         run: |
-          git add -u
-          git add .github/workflows/supabase-edge-functions-typecheck.yml
+          git add -A -- package.json site/package.json .node-version site/.node-version package-lock.json site/package-lock.json .github/dependabot.yml .github/workflows/ scripts/ site/scripts/verify-cloudflare-build-contract.mjs site/tests/ci-lockfile-contract.test.mjs wrangler.jsonc site/wrangler.jsonc supabase/functions/tractor-ai-research/index.ts supabase/functions/tractor-oem-free-collector/index.ts
           git diff --cached --check
           git diff --cached --binary > /tmp/tractorvs-dependency-refresh.patch
           test -s /tmp/tractorvs-dependency-refresh.patch
