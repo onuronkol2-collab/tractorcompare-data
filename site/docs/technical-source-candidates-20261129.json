@@ -1,0 +1,514 @@
+{
+  "schema": "tractorvs-offline-source-candidate-v1",
+  "status": "held_not_importable",
+  "reviewed_on": "2026-11-29",
+  "no_publication": true,
+  "hold_reasons": [
+    "Original 2015 Belarus manual PDF exceeds retrieval limit; alternative distributor catalogue screenshot cache miss; exact manual page visual evidence pending",
+    "Original Hattat 2020 English/Turkish source images inaccessible; alternative February 2019 export brochure page visually inspected, but emission labels, power rating definitions and length conditions differ",
+    "Hattat exact regional catalogue identity and model-year applicability remain unverified",
+    "Canonical key/importer validation and source provenance must be checked in the authorized release process",
+    "No TEST or database write authorized in DEVAM"
+  ],
+  "groups": [
+    {
+      "brand": "Belarus",
+      "document": "923.3-0000010 RE (2015), Table 1.1.1 printed p12",
+      "source": "https://mtzavr.ru/wp-content/uploads/2023/09/re-belarus-923.3_923.4-2015.pdf",
+      "corroboration": [
+        "https://kocyigit.com.tr/wp-content/uploads/2024/06/Katalog_Belarus_Traktor.pdf",
+        "https://www.sinref.ru/avtomobili/0000_Belarus-2026-06/090_traktor-belarus-923_3-923_4/001.htm"
+      ],
+      "models": [
+        {
+          "model": "923.3",
+          "existing_id": "42bf3116-2ccf-4672-9282-52ed46115d86",
+          "variant": "MTW 923 / Stage II",
+          "market": "global",
+          "model_year": null,
+          "rows": [
+            {
+              "key": "engine_rated_power_kw",
+              "value": "70",
+              "unit": "kW",
+              "context": "Nominal engine power, table 1.1.1",
+              "rated_rpm": 1800,
+              "review_status": "corroborated_text_held_for_exact_visual_and_import"
+            },
+            {
+              "key": "engine_displacement",
+              "value": "4.75",
+              "unit": "L",
+              "context": "Nominal cylinder displacement",
+              "rated_rpm": null,
+              "review_status": "corroborated_text_held_for_exact_visual_and_import"
+            },
+            {
+              "key": "engine_cylinders",
+              "value": "4",
+              "unit": "cylinders",
+              "context": "Inline vertical",
+              "rated_rpm": null,
+              "review_status": "corroborated_text_held_for_exact_visual_and_import"
+            },
+            {
+              "key": "engine_max_torque",
+              "value": "464",
+              "unit": "Nm",
+              "context": "Maximum torque; speed unspecified",
+              "rated_rpm": null,
+              "review_status": "corroborated_text_held_for_exact_visual_and_import"
+            }
+          ]
+        },
+        {
+          "model": "923.4",
+          "existing_id": "1607c1ff-700a-44db-bceb-e6f6d28122d2",
+          "variant": "MTW 923 / Stage IIIa",
+          "market": "global",
+          "model_year": null,
+          "rows": [
+            {
+              "key": "engine_rated_power_kw",
+              "value": "70",
+              "unit": "kW",
+              "context": "Nominal engine power, table 1.1.1",
+              "rated_rpm": 1800,
+              "review_status": "corroborated_text_held_for_exact_visual_and_import"
+            },
+            {
+              "key": "engine_displacement",
+              "value": "4.75",
+              "unit": "L",
+              "context": "Nominal cylinder displacement",
+              "rated_rpm": null,
+              "review_status": "corroborated_text_held_for_exact_visual_and_import"
+            },
+            {
+              "key": "engine_cylinders",
+              "value": "4",
+              "unit": "cylinders",
+              "context": "Inline vertical",
+              "rated_rpm": null,
+              "review_status": "corroborated_text_held_for_exact_visual_and_import"
+            },
+            {
+              "key": "engine_max_torque",
+              "value": "464",
+              "unit": "Nm",
+              "context": "Maximum torque; speed unspecified",
+              "rated_rpm": null,
+              "review_status": "corroborated_text_held_for_exact_visual_and_import"
+            }
+          ]
+        }
+      ],
+      "review": {
+        "manual_text": "https://www.sinref.ru/avtomobili/0000_Belarus-2026-06/090_traktor-belarus-923_3-923_4/001.htm",
+        "manual_pdf_status": "retrieval_size_limit_33147924_bytes",
+        "catalogue_visual_status": "cache_miss",
+        "additional_corroboration": "https://www.mtz-td.ru/tovar?s=BELARUS+923.3%284%29",
+        "existing_spec_alias_search": "Read-only query of both exact model UUIDs against canonical keys and names for power/displacement/cylinder/torque returned only specific fuel consumption at operating power; no matching candidate measurement rows found. Not a substitute for importer uniqueness check."
+      }
+    },
+    {
+      "brand": "Hattat",
+      "document": "T4000 3B English 01.01.2020",
+      "source": "https://hattattraktor.com/Upload/Sayfa/T_4000_3B_ENG_01_01_2020_-1.pdf",
+      "corroboration": [
+        "https://www.hattattraktor.com/Upload/Sayfa/T4000_3B_TR_%C5%9Eubat_2019.pdf",
+        "https://www.hattattraktor.com/Upload/Sayfa/T4000%203B.pdf",
+        "https://www.hattattraktor.com/Upload/Sayfa/T_4000_3B_ENG_01_01_2020_.pdf",
+        "https://www.hattattraktor.com/Upload/Sayfa/T4000%203B%2001.01.2020.pdf",
+        "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf"
+      ],
+      "models": [
+        {
+          "model": "T4100",
+          "existing_id": null,
+          "variant": "Stage 3B / 4WD / 24F+24R synchro shuttle",
+          "market": null,
+          "model_year": null,
+          "source_identity": "Historical manufacturer document; not the current Stage V T4105/T4115 models",
+          "rows": [
+            {
+              "key": "engine_model",
+              "value": "Perkins 854E-E34TA",
+              "unit": null,
+              "context": "Manufacturer engine serial code",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "engine_emission_standard",
+              "value": "Stage 3B",
+              "unit": null,
+              "context": "2020 Stage 3B source; 2019 export sheet says Tier 4i; no inferred interchangeability.",
+              "rated_rpm": null,
+              "review_status": "source_context_unresolved"
+            },
+            {
+              "key": "engine_rated_power_kw",
+              "value": "75",
+              "unit": "kW",
+              "context": "2020 English sheet reports rated engine power ISO 14396; 2020 Turkish and 2019 export sheets report maximum power. Rating definition unresolved; not importable as rated power.",
+              "rated_rpm": 2200,
+              "review_status": "source_context_unresolved"
+            },
+            {
+              "key": "engine_rated_power",
+              "value": "102",
+              "unit": "hp",
+              "context": "2020 English sheet reports rated engine power ISO 14396; 2020 Turkish and 2019 export sheets report maximum power. Rating definition unresolved; not importable as rated power.",
+              "rated_rpm": 2200,
+              "review_status": "source_context_unresolved"
+            },
+            {
+              "key": "engine_max_torque",
+              "value": "420",
+              "unit": "Nm",
+              "context": "Maximum engine torque",
+              "rated_rpm": 1400,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "engine_displacement",
+              "value": "3387",
+              "unit": "cm³",
+              "context": "Nominal displacement",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "engine_cylinders",
+              "value": "4",
+              "unit": "cylinders",
+              "context": "Manufacturer table",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "fuel_tank_capacity",
+              "value": "125",
+              "unit": "L",
+              "context": "Nominal fuel tank",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "transmission_gear_configuration",
+              "value": "24F+24R",
+              "unit": null,
+              "context": "Synchro shuttle",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "hydraulic_pump_flow",
+              "value": "56",
+              "unit": "L/min",
+              "context": "Maximum pump capacity",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "hydraulic_system_pressure",
+              "value": "165",
+              "unit": "bar",
+              "context": "Manufacturer pump pressure",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "rear_lift_capacity",
+              "value": "4500",
+              "unit": "kg",
+              "context": "Maximum lifting force; point unspecified",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "weight_without_ballast",
+              "value": "3980",
+              "unit": "kg",
+              "context": "Without ballast weights",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "overall_length_with_front_ballast_mm",
+              "value": "4600",
+              "unit": "mm",
+              "context": "2020 explicitly includes front weights; 2019 gives 4212 mm with unspecified ballast condition.",
+              "rated_rpm": null,
+              "review_status": "source_context_unresolved"
+            },
+            {
+              "key": "wheelbase",
+              "value": "2390",
+              "unit": "mm",
+              "context": "Nominal wheelbase",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "ground_clearance",
+              "value": "505",
+              "unit": "mm",
+              "context": "Manufacturer table; tire option not specified",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            }
+          ]
+        },
+        {
+          "model": "T4110",
+          "existing_id": null,
+          "variant": "Stage 3B / 4WD / 24F+24R synchro shuttle",
+          "market": null,
+          "model_year": null,
+          "source_identity": "Historical manufacturer document; not the current Stage V T4105/T4115 models",
+          "rows": [
+            {
+              "key": "engine_model",
+              "value": "Perkins 854E-E34TA",
+              "unit": null,
+              "context": "Manufacturer engine serial code",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "engine_emission_standard",
+              "value": "Stage 3B",
+              "unit": null,
+              "context": "2020 Stage 3B source; 2019 export sheet says Tier 4i; no inferred interchangeability.",
+              "rated_rpm": null,
+              "review_status": "source_context_unresolved"
+            },
+            {
+              "key": "engine_rated_power_kw",
+              "value": "83",
+              "unit": "kW",
+              "context": "2020 English sheet reports rated engine power ISO 14396; 2020 Turkish and 2019 export sheets report maximum power. Rating definition unresolved; not importable as rated power.",
+              "rated_rpm": 2200,
+              "review_status": "source_context_unresolved"
+            },
+            {
+              "key": "engine_rated_power",
+              "value": "113",
+              "unit": "hp",
+              "context": "2020 English sheet reports rated engine power ISO 14396; 2020 Turkish and 2019 export sheets report maximum power. Rating definition unresolved; not importable as rated power.",
+              "rated_rpm": 2200,
+              "review_status": "source_context_unresolved"
+            },
+            {
+              "key": "engine_max_torque",
+              "value": "450",
+              "unit": "Nm",
+              "context": "Maximum engine torque",
+              "rated_rpm": 1400,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "engine_displacement",
+              "value": "3387",
+              "unit": "cm³",
+              "context": "Nominal displacement",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "engine_cylinders",
+              "value": "4",
+              "unit": "cylinders",
+              "context": "Manufacturer table",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "fuel_tank_capacity",
+              "value": "125",
+              "unit": "L",
+              "context": "Nominal fuel tank",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "transmission_gear_configuration",
+              "value": "24F+24R",
+              "unit": null,
+              "context": "Synchro shuttle",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "hydraulic_pump_flow",
+              "value": "56",
+              "unit": "L/min",
+              "context": "Maximum pump capacity",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "hydraulic_system_pressure",
+              "value": "165",
+              "unit": "bar",
+              "context": "Manufacturer pump pressure",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "rear_lift_capacity",
+              "value": "4500",
+              "unit": "kg",
+              "context": "Maximum lifting force; point unspecified",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "weight_without_ballast",
+              "value": "4040",
+              "unit": "kg",
+              "context": "Without ballast weights",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "overall_length_with_front_ballast_mm",
+              "value": "4600",
+              "unit": "mm",
+              "context": "2020 explicitly includes front weights; 2019 gives 4212 mm with unspecified ballast condition.",
+              "rated_rpm": null,
+              "review_status": "source_context_unresolved"
+            },
+            {
+              "key": "wheelbase",
+              "value": "2390",
+              "unit": "mm",
+              "context": "Nominal wheelbase",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            },
+            {
+              "key": "ground_clearance",
+              "value": "505",
+              "unit": "mm",
+              "context": "Manufacturer table; tire option not specified",
+              "rated_rpm": null,
+              "review_status": "visually_corroborated_alternate_export_sheet",
+              "corroboration": {
+                "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+                "page": 1
+              }
+            }
+          ]
+        }
+      ],
+      "review": {
+        "export_source": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+        "export_document_date": "2019-02",
+        "export_page": 1,
+        "export_visual_status": "inspected",
+        "source_2020_en_visual_status": "cache_miss",
+        "source_2020_tr_visual_status": "cache_miss",
+        "notes": [
+          "2019 export sheet explicitly labels Tier 4i and maximum power, whereas English 2020 sheet labels Stage 3B and rated power; Turkish 2020 sheet labels maximum power. Keep raw rating definitions separate; no inferred equivalence.",
+          "2019 export sheet reports overall length 4212 mm without an explicit ballast condition; 2020 sheets give 4600 mm with front weights. These are not the same measurement.",
+          "Hydraulic lifting force is stated without a measurement point. Do not use it as a verified at-link-end or 610 mm measurement."
+        ]
+      }
+    }
+  ]
+}

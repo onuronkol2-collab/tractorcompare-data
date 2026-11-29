@@ -129,14 +129,25 @@ const COMPARE_SEARCH_PILOT: Partial<Record<Locale, readonly string[]>> = {
     "antonio-carraro-trx-7800-s-b678b91d",
     "tafe-7515-cab-advanced-2009a1ab",
     "fendt-724-vario-191d10b4",
-    "mccormick-x5-120-a02c4df2"
+    "mccormick-x5-120-a02c4df2",
+    "basak-traktor-2075-bk-9ef236be",
+    "landini-5-100-5a793f31",
+    "tafe-240-s-b6b226a4",
+    "tafe-7515-ge-021c5a78"
   ],
   "de": [
     "ls-tractor-j27-e424cd0c",
     "ls-tractor-j27-19685234",
     "valtra-n175-caa65b80",
     "steyr-6200-impuls-15383bd8",
-    "steyr-4055-kompakt-s-2f46a702"
+    "steyr-4055-kompakt-s-2f46a702",
+    "steyr-6440-cervus-cvt-d9af6dd9",
+    "steyr-4075-kompakt-19743251",
+    "tym-t1019-462f610a",
+    "sonalika-26-709b7d78",
+    "steyr-6315-terrus-cvt-952cd87f",
+    "valtra-t255-c22f3e9d",
+    "antonio-carraro-tgf-7800-s-44929c2c"
   ],
   "hi": [
     "sonalika-125-812d14fd",
@@ -152,10 +163,14 @@ const COMPARE_SEARCH_PILOT: Partial<Record<Locale, readonly string[]>> = {
     "fendt-724-vario-191d10b4",
     "mahindra-novo-605-di-ps-4wd-v1-f6267c8d",
     "swaraj-843-xt-d22fd896",
-    "belarus-510-2b4a5d7e"
+    "belarus-510-2b4a5d7e",
+    "mccormick-x4-080-d0c1306b",
+    "mccormick-x6-135-40a7f049",
+    "mccormick-x5-110-8cd9432b"
   ],
   "pt-br": [
-    "tafe-6028-m-9686ae98"
+    "tafe-6028-m-9686ae98",
+    "agrale-4125-cargo-66781999"
   ],
   "es": [
     "sonalika-26-709b7d78",
@@ -164,13 +179,17 @@ const COMPARE_SEARCH_PILOT: Partial<Record<Locale, readonly string[]>> = {
     "sonalika-90-n-fc849f5f"
   ],
   "fr": [
+    "steyr-6440-cervus-cvt-d9af6dd9",
+    "fendt-724-vario-191d10b4"
+  ],
+  "ru": [
     "steyr-6440-cervus-cvt-d9af6dd9"
   ]
 };
 const COMPARE_SEARCH_CUE: Partial<Record<Locale,string>> = {
   tr:"Modelleri karşılaştırın.",de:"Modelle vergleichen.",
   hi:"मॉडल की तुलना करें।",en:"Compare models.","pt-br":"Compare modelos.",
-  es:"Compara modelos.",fr:"Comparez les modèles.",
+  es:"Compara modelos.",fr:"Comparez les modèles.",ru:"Сравните модели.",
 };
 
 /** Append only an honest navigation benefit, not a technical or ranking claim. */

@@ -6,6 +6,7 @@
 import {readdirSync,readFileSync,existsSync} from "node:fs";
 import {resolve,join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {evidenceText} from "../../supabase/functions/_shared/evidence-text.mjs";
 
 const LOCALES=["","tr/","zh/","hi/","pt-br/","fr/","de/","ru/","ja/","es/"];
 const CASES=[
@@ -20,14 +21,23 @@ const CASES=[
   urls:["https://basaktraktor.com.tr/urunler/traktorler/tarla-traktorleri/2075-bk",
    "https://admin.basaktraktor.com.tr/upload/7c743eaf-5228-4ae7-94d7-25df6a13e778-2075%20BK%204WD.pdf"],
   comparisonId:"9ef236be-0d91-4c87-af3d-8c0cf33f08a1",
-  disputedKeys:["overall_length","overall_length_with_front_ballast_mm"]}
+  disputedKeys:["overall_length","overall_length_with_front_ballast_mm"]},
+ {prefix:"steyr-6440-cervus-cvt-d9af6dd9",markers:["6440","6","8"],exactNumericMarkers:true,
+  urls:["https://cnhi-p-001-delivery.sitecorecontenthub.cloud/api/public/content/5f70203baa834372905d759fe9fd706f?v=fc8d3927"],
+  comparisonId:"d9af6dd9-6768-4d0b-8484-0b537250874b",
+  disputedKeys:["engine_cylinders","engine_cylinder_count","engine_description"],retainedKey:"engine_max_power_at_1800_hp",retainedValue:"435"}
 ];
 
+function hasMarkers(text,item){
+ // Single-digit cylinder values must be independent numbers in actual prose,
+ // not digits inside model IDs, links, markup, comments or other numbers.
+ if(item.exactNumericMarkers){const nums=new Set(String(text).match(/[0-9]+/g)||[]);return item.markers.every(marker=>nums.has(String(marker)));}
+ const normalized=String(text).replace(/[.,\s]/g,"");
+ return item.markers.every(marker=>normalized.includes(String(marker).replace(/[.,\s]/g,"")));
+}
 export function auditConflictHtml(html,item){
  const banner=html.match(/<aside\b[^>]*class="model-source-conflict-banner"[\s\S]*?<\/aside>/)?.[0]||"";
- const normalized=banner.replaceAll(".","").replaceAll(",","").replaceAll(" ","");
- return Boolean(banner&&item.urls.every(url=>banner.includes('href="'+url+'"'))&&
-  item.markers.every(marker=>normalized.includes(marker.replace(/[., ]/g,""))));
+ return Boolean(banner&&item.urls.every(url=>banner.includes('href="'+url+'"'))&&hasMarkers(evidenceText(banner),item));
 }
 
 /** Fail closed on the published static comparison JSON, not just the model detail warning. */
@@ -35,10 +45,10 @@ export function auditConflictComparisonJson(rows,issue){
  if(!Array.isArray(rows)||!issue?.disputedKeys||!issue?.markers)return false;
  if(rows.some(row=>issue.disputedKeys.includes(row?.key)))return false;
  const notes=rows.map(row=>typeof row?.notice==="string"?row.notice:"").join(" ");
- const normalized=notes.replace(/[.,\s]/g,"");
- if(!issue.markers.every(marker=>normalized.includes(String(marker).replace(/[.,\s]/g,""))))return false;
- // Other independently measured dimensions still need to reach comparisons.
- return rows.some(row=>row?.key==="wheelbase"&&String(row?.value||"").trim());
+ if(!hasMarkers(notes,issue))return false;
+ // Keep a real unaffected measurement; never pass an empty or warning-only feed.
+ return rows.some(row=>row?.key===(issue.retainedKey??"wheelbase")&&String(row?.value||"").trim()&&
+  (issue.retainedValue===undefined||String(row.value)===issue.retainedValue));
 }
 
 export function verifyManufacturerConflictArtifacts(dist) {
@@ -62,7 +72,7 @@ export function verifyManufacturerConflictArtifacts(dist) {
     let data;
     try{data=JSON.parse(readFileSync(dataPath,"utf8"));}
     catch{throw Error("Malformed model comparison JSON: "+dataPath);}
-    if(!auditConflictComparisonJson(data,issue))throw Error("Disputed OEM lengths leaked or notice lost: "+locale);
+    if(!auditConflictComparisonJson(data,issue))throw Error("Disputed OEM measurements leaked or notice lost: "+locale);
    }
    reports.push(prefix+"tractors/"+slug);
   }

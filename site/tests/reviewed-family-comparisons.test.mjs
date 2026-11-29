@@ -66,9 +66,9 @@ test("source-mismatched duplicate and changed transmission context block a famil
  assert.equal(reviewedFamilyFor(models[0],[models[0],extra]),null);
 });
 
-test("French and Spanish existing comparison cues are never repeated",()=>{
+test("French, Spanish and Russian existing comparison cues are never repeated",()=>{
  // Only a truthy prepared panel is needed by this pure metadata formatter.
- for(const [lang,cue] of [["es","Compara modelos."],["fr","Comparez les modèles."]]){
+ for(const [lang,cue] of [["es","Compara modelos."],["fr","Comparez les modèles."],["ru","Сравните модели."]]){
   const description="Exact model. "+cue;
   assert.equal(reviewedFamilySearchDescription(description,{},lang),description);
  }

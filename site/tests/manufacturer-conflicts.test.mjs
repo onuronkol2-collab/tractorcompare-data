@@ -155,3 +155,15 @@ test("Başak length warning never contaminates 2WD, other years, different marke
   assert.ok(comparisonSpecs(model,"en").some(s=>s.value==="3930"));
  }
 });
+
+
+test("STEYR 6440 cylinder ambiguity is visible despite absent disputed rows and never leaks to comparable specs",async()=>{
+ const {hasUnresolvedSteyrCylinders}=await import("../src/lib/manufacturer-conflicts.mjs");
+ const source="https://cnhi-p-001-delivery.sitecorecontenthub.cloud/api/public/content/5f70203baa834372905d759fe9fd706f?v=fc8d3927";
+ const model=tractor("6440 CERVUS CVT","Steyr",[spec("engine_max_power_at_1800_hp",435,source,"hp")],{tractor_id:"d9af6dd9-6768-4d0b-8484-0b537250874b",variant:"CERVUS CVT",market:"International (STEYR 2025 brochure)",model_year:null});
+ assert.ok(hasUnresolvedSteyrCylinders(model));
+ for(const lang of LOCALES){const warnings=modelSourceDiscrepancies(model,lang);assert.equal(warnings.length,1);assert.equal(warnings[0].id,"steyr-6440-cylinder-count");assert.deepEqual(warnings[0].sourceUrls,[source]);assert.match(warnings[0].message,/6440/);assert.match(warnings[0].message,/8/);assert.match(warnings[0].message,/6/);}
+ for(const value of [6,8])assert.ok(isUnresolvedComparisonSpec(model,spec("engine_cylinders",value,source,"cylinders")));
+ assert.equal(isUnresolvedComparisonSpec(model,model.specifications[0]),false);
+ for(const changed of [{model_name:"6390 CERVUS CVT"},{model_year:2026},{market:"Europe"},{tractor_id:"other"}])assert.deepEqual(modelSourceDiscrepancies({...model,...changed},"en"),[]);
+});

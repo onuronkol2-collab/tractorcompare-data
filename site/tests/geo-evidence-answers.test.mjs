@@ -329,3 +329,15 @@ test("a source describing a power category cannot produce a measured engine answ
  const row=spec("engine_power","40","hp",{evidence_text:"Engine HP category 31–40"});
  for(const lang of LOCALES)assert.deepEqual(modelEvidenceAnswers({...base,specifications:[row]},lang),[]);
 });
+
+
+test("exact STEYR 6440 cylinder conflict cannot enter direct answers even when callers pass raw rows",()=>{
+ const source_url="https://cnhi-p-001-delivery.sitecorecontenthub.cloud/api/public/content/5f70203baa834372905d759fe9fd706f?v=fc8d3927";
+ const model={...base,tractor_id:"d9af6dd9-6768-4d0b-8484-0b537250874b",brand_name:"Steyr",model_name:"6440 CERVUS CVT",variant:"CERVUS CVT",market:"International (STEYR 2025 brochure)",model_year:null};
+ for(const value of ["6","8"])for(const lang of LOCALES){
+  const row=spec("engine_cylinders",value,"cylinders",{source_url,source_publisher:"Steyr"});
+  assert.equal(modelEvidenceAnswers({...model,specifications:[row]},lang).some(a=>a.id==="engine-cylinders"),false);
+ }
+ // Known unaffected model/measurement continues to work.
+ assert.ok(modelEvidenceAnswers({...base,specifications:[spec("engine_cylinders","4","cylinders")]}, "en").some(a=>a.id==="engine-cylinders"));
+});

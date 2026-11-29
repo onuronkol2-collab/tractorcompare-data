@@ -954,3 +954,47 @@ test("optional source-backed wheelbase snippet is scoped and never hides inconsi
  for(const patch of [{measurement_standard:"Optional configuration"},{rated_rpm:2000},{source_url:null},{verified_at:"2099-01-01"},{unit:"in"}])assert.equal(nominalManufacturerSnippet({...row,specifications:[{...row.specifications[0],...patch}]},"en",true),null);
  assert.equal(nominalManufacturerSnippet({...row,specifications:[row.specifications[0],{...row.specifications[0],spec_id:"other",spec_value:"2400"}]},"en",true),null);
 });
+
+test("29 November observed landing pages retain original evidence and get bounded locale-native compare cues",async()=>{
+ const {addReviewedCompareSearchCue}=await import("../src/lib/model-seo.ts");
+ const rows={
+  "tr": [
+    "basak-traktor-2075-bk-9ef236be",
+    "landini-5-100-5a793f31",
+    "tafe-240-s-b6b226a4",
+    "tafe-7515-ge-021c5a78"
+  ],
+  "de": [
+    "steyr-6440-cervus-cvt-d9af6dd9",
+    "steyr-4075-kompakt-19743251",
+    "tym-t1019-462f610a",
+    "sonalika-26-709b7d78",
+    "steyr-6315-terrus-cvt-952cd87f",
+    "valtra-t255-c22f3e9d",
+    "antonio-carraro-tgf-7800-s-44929c2c"
+  ],
+  "en": [
+    "mccormick-x4-080-d0c1306b",
+    "mccormick-x6-135-40a7f049",
+    "mccormick-x5-110-8cd9432b"
+  ],
+  "pt-br": [
+    "agrale-4125-cargo-66781999"
+  ],
+  "fr": [
+    "fendt-724-vario-191d10b4"
+  ],
+  "ru": [
+    "steyr-6440-cervus-cvt-d9af6dd9"
+  ]
+};
+ for(const [lang,slugs] of Object.entries(rows))for(const slug of slugs){
+  const model={...tractor,slug};const initial="Documented technical specifications.";
+  const result=addReviewedCompareSearchCue(initial,model,lang);
+  assert.ok(result.startsWith(initial+" "),lang+" "+slug);
+  assert.equal(addReviewedCompareSearchCue(result,model,lang),result);
+  assert.equal(addReviewedCompareSearchCue("x".repeat(160),model,lang),"x".repeat(160));
+  assert.equal(addReviewedCompareSearchCue(initial,{...model,specifications:[]},lang),initial);
+  assert.equal(addReviewedCompareSearchCue(initial,{...model,slug:"unreviewed-record"},lang),initial);
+ }
+});

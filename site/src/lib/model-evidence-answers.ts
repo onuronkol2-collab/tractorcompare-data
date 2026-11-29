@@ -11,7 +11,7 @@ import {officialManufacturerSourceUrl,reviewedIndependentSourceUrl} from "./cata
 
 import {LOCALE_TAGS,type Locale} from "./locales.ts";
 import {marketDisplayName} from "./market-display.ts";
-import {hasUnresolvedTigreDisplacement} from "./manufacturer-conflicts.mjs";
+import {hasUnresolvedTigreDisplacement,hasUnresolvedSteyrCylinders,isUnresolvedComparisonSpec} from "./manufacturer-conflicts.mjs";
 import {MODEL_ANSWER_UI,localizedEvidenceCopy,hasModelAnswerTermGuides,type AnswerField} from "./model-evidence-answer-i18n.ts";
 
 import {additionalEvidenceCopy,isAdditionalAnswerField,type AdditionalAnswerField} from "./additional-model-answer-i18n.ts";
@@ -257,7 +257,7 @@ function safeStandard(s:string|null):string {
  if(!s||s.length>90||/[<>\r\n]/.test(s))return "";
  return s;
 }
-export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"model_name"|"specifications">&Partial<Pick<TractorRecord,"variant"|"market"|"model_year">>,lang:AnswerLanguage):EvidenceAnswer[]{
+export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"model_name"|"specifications">&Partial<Pick<TractorRecord,"tractor_id"|"variant"|"market"|"model_year">>,lang:AnswerLanguage):EvidenceAnswer[]{
  const baseName=tractor.brand_name+" "+tractor.model_name;
  const variant=tractor.variant?.trim();
  // Preserve short, actual variant identities such as GEAR vs HST; long
@@ -277,6 +277,8 @@ export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"mo
  const answers:EvidenceAnswer[]=[];
  for(const field of fields){
   if(field.id==="engine-displacement"&&hasUnresolvedTigreDisplacement(tractor))continue;
+  if(field.id==="engine-cylinders"&&hasUnresolvedSteyrCylinders(tractor))continue;
+  if(tractor.specifications.some(spec=>field.keys.includes((spec.canonical_key||"").trim().toLowerCase())&&isUnresolvedComparisonSpec(tractor,spec)))continue;
   const found=selectUnambiguous(tractor.specifications,field,tractor.brand_name);
   if(!found)continue;
   const originalLanguage=lang==="en"||lang==="tr";
