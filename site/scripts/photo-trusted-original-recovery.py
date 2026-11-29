@@ -111,7 +111,7 @@ def main():
     coverage=json.loads(Path("photo-discovery-report/coverage.json").read_text())
     result=run(client,json.loads(MANIFEST.read_text()),coverage,public_denial=lambda name:sync.pilot.public_access_denied(opener,key,name))
     print("PRIVATE_ORIGINAL_ACQUISITION "+json.dumps(result,sort_keys=True))
-    if result["held"] or result["deferred"] or not (result["new_verified_originals"] or result["existing_verified_originals"]) and not result["not_missing"]:raise SystemExit(1)
+    if result["held"] or result["deferred"] or (not (result["new_verified_originals"] or result["existing_verified_originals"]) and result["not_missing"] != len(json.loads(MANIFEST.read_text()))):raise SystemExit(1)
 if __name__=="__main__":
     try:main()
     except Exception as e:
