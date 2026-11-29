@@ -1,4 +1,5 @@
 name: Site build validation
+# Rerun dependency refresh after correcting lockfile regression fixture
 
 on:
   pull_request:
