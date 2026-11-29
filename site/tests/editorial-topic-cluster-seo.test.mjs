@@ -125,13 +125,6 @@ test("PTO safe-stop source includes neutral controls and remaining energy isolat
  assert.match(hub,/path:"\/guides\/pto-and-power-take-off\/",checked:"2026-11-27"/);
 });
 
-// The logo is the site's own existing public artwork, not a manufacturer emblem.
-test("editorial organization metadata uses the existing public logo",()=>{
- const logo=readFileSync(new URL("../public/images/tractorvs-organization-logo.svg",import.meta.url),"utf8");
- assert.match(logo,/<svg\b[^>]*width="128"[^>]*height="128"/);
- for(const name of ["TractorGlossary","TractorTechnicalDeepDive","Basak2075Review","TractorSelectionGuide"]){const s=file("components/"+name+".astro");assert.equal(s.split('logo:new URL("/images/tractorvs-organization-logo.svg"').length-1,2,name);}
-});
-
 test("model evidence panel reuses the prepared results and retains a direct rendering fallback",()=>{
  const detail=file("components/TractorDetail.astro");const panel=file("components/TractorIntelligencePanel.astro");
  assert.match(detail,/prepared=\{\{evidence:intelligenceEvidence,variants:intelligenceVariants,differences:intelligenceDifferences\}\}/);

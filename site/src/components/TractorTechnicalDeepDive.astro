@@ -69,8 +69,8 @@ const structuredData={
  "@graph":[
   {"@type":"TechArticle","@id":url+"#article",headline,description,url,
    inLanguage:lang,mainEntityOfPage:{"@id":url+"#webpage"},
-   author:{"@type":"Organization",name:"TractorVS",logo:new URL("/images/tractorvs-organization-logo.svg",Astro.site||"https://tractorvs.com").href},
-   publisher:{"@type":"Organization",name:"TractorVS",logo:new URL("/images/tractorvs-organization-logo.svg",Astro.site||"https://tractorvs.com").href},
+   author:{"@type":"Organization",name:"TractorVS"},
+   publisher:{"@type":"Organization",name:"TractorVS"},
    isAccessibleForFree:true,datePublished:"2026-11-20",dateModified:editedOn,
    citation:citedDocuments,
    ...(image?{image}:{}),
