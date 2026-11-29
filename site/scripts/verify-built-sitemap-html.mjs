@@ -1,7 +1,7 @@
 /** Full static sitemap release gate: only genuine indexable canonical HTML
  * is submitted. Do not inspect or remove legitimate excluded URLs.
  * Shares the live sitemap inventory and discovery graph implementations. */
-import {readFileSync,readdirSync} from "node:fs";
+import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {join} from "node:path";
 import {readIndexingHead} from "./indexing-head.mjs";
 import {blockedCanonicalPaths} from "./canonical-robots-coverage.mjs";
@@ -71,11 +71,28 @@ function verifyReverseInventory(dist,pages){
  visit(dist);
  return excluded;
 }
+/** Optional AI navigation guide must point only to the actual canonical inventory
+ * or sitemap documents. No claims of AI visibility or rank are inferred. */
+export function inspectCrawlerGuideLinks(guide,inventory,childUrls){
+ const allowed=new Set([...inventory.pages,...childUrls,ORIGIN+"/sitemap-index.xml"]);
+ const errors=[];
+ const links=[...guide.matchAll(/https:\/\/[^\s<>()\]]+/g)].map(m=>m[0].replace(/[.,;]+$/,""));
+ for(const url of new Set(links)){
+  let parsed;try{parsed=new URL(url);}catch{errors.push("invalid-guide-url");continue;}
+  if(parsed.origin!==ORIGIN||parsed.search||parsed.hash||!allowed.has(url))errors.push("unlisted-guide-url: "+url);
+ }
+ return errors;
+}
 export function verifyBuiltSitemapHtml(dist){
  const indexXml=readFileSync(join(dist,"sitemap-index.xml"),"utf8");
  const children=new Map(readdirSync(dist).filter(n=>/^(?:sitemap-\d+|forum-sitemap|image-sitemap)\.xml$/.test(n))
   .map(n=>[ORIGIN+"/"+n,readFileSync(join(dist,n),"utf8")]));
  const inventory=parseProductionSitemapInventory({indexXml,children});
+ const guidePath=join(dist,"llms.txt");
+ if(existsSync(guidePath)){
+  const guideErrors=inspectCrawlerGuideLinks(readFileSync(guidePath,"utf8"),inventory,children.keys());
+  if(guideErrors.length)fail(guideErrors.slice(0,10).join(", "));
+ }
  const blocked=blockedCanonicalPaths(readFileSync(join(dist,"robots.txt"),"utf8"),[...inventory.pages].map(url=>new URL(url).pathname));
  if(blocked.length)fail("Googlebot-blocked sitemap paths: "+blocked.slice(0,10).join(", "));
  const excluded=verifyReverseInventory(dist,inventory.pages);

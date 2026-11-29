@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {inspectSitemapHtml,inspectUnlistedBuiltPage} from "../scripts/verify-built-sitemap-html.mjs";
+import {inspectSitemapHtml,inspectUnlistedBuiltPage,inspectCrawlerGuideLinks} from "../scripts/verify-built-sitemap-html.mjs";
 const origin="https://tractorvs.com";
 const en=origin+"/guides/test/",tr=origin+"/tr/guides/test/";
 const pages=new Set([en,tr]);
@@ -32,4 +32,11 @@ test("reverse inventory detects omitted public routes without publishing legitim
  assert.deepEqual(inspectUnlistedBuiltPage(doc('<link rel="canonical" href="'+en+'">'),hidden,pages),[]);
  assert.deepEqual(inspectUnlistedBuiltPage(doc('<link rel="canonical" href="https://example.org/">'),hidden,pages),["unlisted-invalid-canonical-target"]);
  assert.deepEqual(inspectUnlistedBuiltPage(doc('<!-- '+own+' -->'),hidden,pages),["unlisted-missing-canonical"]);
+});
+
+
+test("AI navigation guide links require actual canonical HTML or sitemap membership",()=>{
+ const inventory={pages:new Set([en,tr])};const children=[origin+"/image-sitemap.xml",origin+"/forum-sitemap.xml"];
+ assert.deepEqual(inspectCrawlerGuideLinks("[Guide]("+en+")\n"+origin+"/sitemap-index.xml\n"+children[0],inventory,children),[]);
+ for(const url of [origin+"/not-published/",origin+"/tr/guides/test/?q=x","https://other.example/"])assert.equal(inspectCrawlerGuideLinks("[Link]("+url+")",inventory,children).length,1);
 });

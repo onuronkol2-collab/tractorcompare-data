@@ -146,3 +146,23 @@ test("all twenty existing localized farm tools must be present in actual HTML si
  assert.deepEqual(farmToolSitemapCoverage({htmlPages:new Set(),imagePages:new Set(urls),forumPages:new Set(urls)}).missing,urls);
  assert.throws(()=>farmToolSitemapCoverage(null),/Missing parsed HTML sitemap inventory/);
 });
+
+
+test("sitemap comments cannot masquerade as published pages or children, and truncated XML fails closed",()=>{
+ const f=fixture();
+ f.indexXml=f.indexXml.replace(/<sitemap><loc>[^<]*image-sitemap.xml<\/loc><\/sitemap>/,"<!-- $& -->");
+ assert.throws(()=>parseProductionSitemapInventory(f),/Unexpected child sitemap count/);
+ const hidden=fixture(),key=hidden.childUrls[0];
+ hidden.children[key]=hidden.children[key].replace("<url><loc>"+page("/de/tractors/beta-model/")+"</loc></url>","<!-- $& -->");
+ assert.throws(()=>parseProductionSitemapInventory(hidden),/Localized model slug parity failed: de/);
+ const extra=fixture();
+ extra.children[extra.childUrls[0]]=extra.children[extra.childUrls[0]].replace("</urlset>","<!-- <url><loc>https://tractorvs.com/not-published/</loc></url> --></urlset>");
+ assert.equal(parseProductionSitemapInventory(extra).pages.has(page("/not-published/")),false);
+ for(const bad of [
+  x=>x.replace("</urlset>",""),
+  x=>x.replace("</urlset>","<url><loc>"+page("/broken/")+"</loc></urlset>"),
+  x=>"<!DOCTYPE urlset [<!ENTITY foo 'x'>]>"+x,
+  x=>"<html>"+x+"</html>",
+  x=>x.replace("</urlset>","<urlset></urlset></urlset>")
+ ]){const f=fixture();f.children[f.childUrls[0]]=bad(f.children[f.childUrls[0]]);assert.throws(()=>parseProductionSitemapInventory(f));}
+});

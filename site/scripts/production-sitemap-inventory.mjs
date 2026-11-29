@@ -56,15 +56,24 @@ function normalized(raw){
 function entries(xml,tag){
  if(typeof xml!=="string")invalid("Missing "+tag+" XML");
  const root=tag==="sitemap"?"sitemapindex":"urlset";
- if(!new RegExp("<"+root+"(?:\\s|>)").test(xml))
-  invalid("Invalid "+root+" root");
- const re=new RegExp("<"+tag+"(?:\\s[^>]*)?>([\\s\\S]*?)<\\/"+tag+">","g");
- const matches=[...xml.matchAll(re)];
+ // Comments are not entries. Never allow a DTD, entity declaration, CDATA,
+ // nested root or incomplete document to create false inventory evidence.
+ const clean=xml.replace(/<!--[\s\S]*?-->/g,"").replace(/^\uFEFF/,"").trim()
+   .replace(/^<\?xml\s[^?]*\?>\s*/,"");
+ if(/<!|<\?/.test(clean))invalid("Unsupported XML declaration or malformed comment");
+ const wrapper=new RegExp("^<"+root+"(?:\\s[^<>]*)?>([\\s\\S]*?)<\\/"+root+"\\s*>$");
+ const body=clean.match(wrapper)?.[1];
+ if(body===undefined)invalid("Invalid "+root+" root");
+ const re=new RegExp("<"+tag+"(?:\\s[^<>]*)?>([\\s\\S]*?)<\\/"+tag+">","g");
+ const matches=[...body.matchAll(re)];
+ if(body.replace(re,"").trim())invalid("Unexpected or incomplete "+tag+" entry");
  const urls=[];
  for(const [,entry] of matches){
-  // An image:image child contains <image:loc>, not the direct page <loc>.
+  if(new RegExp("<(?:"+root+"|"+tag+")(?:\\s|>)").test(entry))invalid("Nested sitemap entry");
+  // An image:image child contains <image:loc>, not the page <loc>.
   const locs=[...entry.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   if(locs.length!==1)invalid("Missing or repeated <loc> in "+tag+" entry");
+  if(!/^\s*<loc>[^<]+<\/loc>/.test(entry))invalid("Missing direct leading page <loc>");
   urls.push(locs[0].replaceAll("&amp;","&"));
  }
  return urls;
