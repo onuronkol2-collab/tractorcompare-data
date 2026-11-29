@@ -51,7 +51,8 @@ const testPath = "site/tests/ci-lockfile-contract.test.mjs";
 write(testPath, read(testPath)
   .replaceAll("7.4.12", "7.4.13")
   .replaceAll("4.162.0", "4.169.1")
-  .replace("version='7.4.13'", "version='7.4.14'"));
+  .replace("version='7.4.13'", "version='7.4.14'")
+  .replace("dependencies.astro='7.4.13'", "dependencies.astro='7.4.14'"));
 
 for (const p of ["wrangler.jsonc", "site/wrangler.jsonc"]) {
   write(p, read(p).replaceAll('"compatibility_date": "2026-11-15"', '"compatibility_date": "2026-11-29"'));
