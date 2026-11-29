@@ -29,7 +29,7 @@ type SpecLinkRow = {id: string; tractor_id: string; source_id: string | null};
 type SourceRow = {id: string; source_url: string; source_type: string};
 type CacheRow = {source_url: string; next_check_at: string | null};
 
-const response=(status: number,body: unknown)=>new Response(JSON.stringify(body),{
+const response=(status: number,body: unknown)=>new Response(JSON.stringify(body) ?? "null",{
  status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}
 });
 function equalSecret(one: string | null | undefined,two: string | null | undefined): boolean {
@@ -167,13 +167,14 @@ Deno.serve(async req=>{
  if(req.method!=="POST")return response(405,{success:false,error:"method_not_allowed"});
  if(!equalSecret(req.headers.get("x-queue-secret"),queueSecret))
   return response(401,{success:false,error:"unauthorized"});
- if(!db)return response(503,{success:false,error:"collector_not_configured"});
+ const client=db;
+ if(!client)return response(503,{success:false,error:"collector_not_configured"});
  if(Number(req.headers.get("content-length")||0)>1024)
   return response(413,{success:false,error:"request_too_large"});
  let input;
  try{input=await req.json()}catch{return response(400,{success:false,error:"invalid_json"})}
  if(input?.action!=="collect")return response(400,{success:false,error:"unsupported_action"});
- try{return response(200,{success:true,...await collect(db)})}
+ try{return response(200,{success:true,...await collect(client)})}
  catch(err){
   // Known, static error codes only; no URLs/model names/credentials in logs.
   const safeCodes=["queue_read","queue_scan_cap","draft_read","draft_scan_cap",
