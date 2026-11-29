@@ -18,11 +18,22 @@ jobs:
       matrix:
         photo: [{"artifact":15038517127,"index":"001","id":"yanmar-ef-series-judgefloro-pangasinan-02","width":480,"sha":"10cf5a04194d80d99919661a986f14d00f7831fe61d9ffd83ce86f7e0b7d2d60","bytes":28623,"height":360},{"artifact":15038517127,"index":"001","id":"yanmar-ef-series-judgefloro-pangasinan-02","width":960,"sha":"a218073cc07d7597b3e5f0c45edc46fb27a723b6654326a763feb60e61905832","bytes":99827,"height":720},{"artifact":15038517127,"index":"001","id":"yanmar-ef-series-judgefloro-pangasinan-02","width":1920,"sha":"8612fc6476bf92b5cdc893a66943337e302d19c4c0f579bf1268de10d188b186","bytes":360607,"height":1440},{"artifact":15038517127,"index":"002","id":"yanmar-ef-series-judgefloro-pangasinan-01","width":480,"sha":"422e72d7790bed47258383ffa655093c75659181b1213dad53a70fb62f7be636","bytes":27932,"height":360},{"artifact":15038517127,"index":"002","id":"yanmar-ef-series-judgefloro-pangasinan-01","width":960,"sha":"4a58986a80a06198ba82c67471f89215434d0d9a6757409e3b7cd7d1c186b5d0","bytes":97803,"height":720},{"artifact":15038517127,"index":"002","id":"yanmar-ef-series-judgefloro-pangasinan-01","width":1920,"sha":"3e05b2f40aacde7c4b63899a9c3a0e67462b80a125362f21b4a11c57cb16bd20","bytes":353563,"height":1440},{"artifact":15106478195,"index":"004","id":"sonalika-worldtrac-90-rx-faridzaaroura","width":480,"sha":"6bfecb0d5dc35f451457b377ea19b983600799f4b9b23053751d17312ca88892","bytes":50216,"height":377},{"artifact":15131897602,"index":"001","id":"belarus-1025-dgolnik-archive","width":480,"sha":"47c8232b19c37928c11396ad5fdc82d355b43099ce59b83921096b903944591d","bytes":44357,"height":320},{"artifact":15131897602,"index":"001","id":"belarus-1025-dgolnik-archive","width":960,"sha":"501b2ab327ed51ca9ab15ddef6c232dd21aaad741df19bcd5c5bcc6835941bc9","bytes":137290,"height":640},{"artifact":15131897602,"index":"001","id":"belarus-1025-dgolnik-archive","width":1920,"sha":"7e1dd828147901707d67f9a4c7623969b9a8b03f5c878bc142ecfe63e5e757ca","bytes":397383,"height":1281},{"artifact":15131897602,"index":"005","id":"solis-s90-shuttle-xl-rops-marcelx42-2023","width":480,"sha":"4cfb78ca782c789f95ac1f7e1a6107b6d813fb5d08022c49718ad431f8320d0c","bytes":37252,"height":270},{"artifact":15131897602,"index":"005","id":"solis-s90-shuttle-xl-rops-marcelx42-2023","width":960,"sha":"c8aeaea7cea566f73fbf4f146c3c3bdb9ae16f4f38b817849859161b7402b2dd","bytes":116486,"height":540},{"artifact":15131897602,"index":"005","id":"solis-s90-shuttle-xl-rops-marcelx42-2023","width":1920,"sha":"0e0cb532ac02d1fdbe6ca302203699cfc58ba0edc0c560a0344f8991f6599044","bytes":351251,"height":1080},{"artifact":15131897602,"index":"006","id":"solis-s90-shuttle-xl-cabin-marcelx42-2025-dsc07324","width":480,"sha":"9b7f3b4aa85c2dff10a4828e0fc39ac545e10686c722c1f706b84ddd5ba53a29","bytes":52210,"height":360},{"artifact":15131897602,"index":"006","id":"solis-s90-shuttle-xl-cabin-marcelx42-2025-dsc07324","width":960,"sha":"57f9a197f6917bb9ade0d2b74f14d7daeac0e8044a1e719afe4ce640ba236495","bytes":160824,"height":720},{"artifact":15131897602,"index":"006","id":"solis-s90-shuttle-xl-cabin-marcelx42-2025-dsc07324","width":1920,"sha":"99712b07c8a08455ea251961540c6ec1c9c75e7d4ff3335d529f569fadb82150","bytes":479270,"height":1440}]
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: ${{ matrix.photo.artifact }}
-          github-token: ${{ github.token }}
-          path: recovered
+      - name: Retrieve exact historic archive by ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_ID: ${{ matrix.photo.artifact }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARCHIVE_ID/zip" > recovered.zip
+          python - <<'PY'
+          import zipfile, pathlib
+          with zipfile.ZipFile('recovered.zip') as z:
+              for i, entry in enumerate(z.infolist()):
+                  if entry.is_dir() or not entry.filename.lower().endswith('.jpg'): continue
+                  assert entry.file_size <= 10*1024*1024
+                  dst=pathlib.Path('recovered')/str(i)/pathlib.PurePosixPath(entry.filename).name
+                  dst.parent.mkdir(parents=True,exist_ok=True)
+                  dst.write_bytes(z.read(entry))
+          PY
       - run: python -m venv /tmp/photo-venv && /tmp/photo-venv/bin/pip install --disable-pip-version-check Pillow==12.0.0
       - name: Transfer previously verified public derivative without re-encoding
         env:
