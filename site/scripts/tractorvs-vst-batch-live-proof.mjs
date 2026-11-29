@@ -32,18 +32,19 @@ function attr(tag,name){
   return match?.[1]||match?.[2]||null;
 }
 function containsNumber(text,token){
-  const escaped=token.replace(/[.*+?^\u0024{}()|[\\]\\\\]/g,"\\\\$&");
-  const candidates=[escaped,escaped.replace(/\\\./g,",")];
+  const special=".*+?^$()|[]{}\\\\";
+  const escaped=Array.from(token,char=>special.includes(char)?"\\\\"+char:char).join("");
+  const candidates=[escaped,escaped.replace(".",",")];
   return candidates.some(value=>new RegExp("(^|[^0-9])"+value+"([^0-9]|$)").test(text));
 }
 function visibleBody(html){
-  const body=html.match(/<body\\b[^>]*>([\\s\\S]*?)<\\/body>/i)?.[1]??html;
-  return body.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi," ")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi," ")
+  const body=html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]??html;
+  return body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ")
     .replace(/<[^>]*>/g," ")
     .replace(/&nbsp;|&#160;/gi," ")
     .replace(/&amp;/gi,"&")
-    .replace(/\\s+/g," ");
+    .replace(/\s+/g," ");
 }
 async function boundedFetch(fetchFn,url){
   for(let attempt=0;attempt<3;attempt++){
@@ -68,15 +69,15 @@ export async function proveVstBatchLivePages({fetchFn=fetch,origin="https://trac
       try{
         const response=await boundedFetch(fetchFn,url);
         if(response.status!==200){errors.push(locale+"/"+model.slug+": HTTP "+response.status);return;}
-        if(!/text\\/html/i.test(response.headers?.get?.("content-type")||"")){errors.push(locale+"/"+model.slug+": response is not HTML");return;}
+        if(!/text\/html/i.test(response.headers?.get?.("content-type")||"")){errors.push(locale+"/"+model.slug+": response is not HTML");return;}
         const html=(await response.text()).slice(0,4000000);
-        const canonical=[...html.matchAll(/<link\\b[^>]*>/gi)].filter(match=>/\\brel=[\"']canonical[\"']/i.test(match[0]));
+        const canonical=[...html.matchAll(/<link\b[^>]*>/gi)].filter(match=>/\brel=[\"']canonical[\"']/i.test(match[0]));
         if(canonical.length!==1||attr(canonical[0][0],"href")!==url)errors.push(locale+"/"+model.slug+": canonical mismatch");
-        const lang=html.match(/<html\\b[^>]*\\blang=[\"']([^\"']+)[\"']/i)?.[1];
+        const lang=html.match(/<html\b[^>]*\blang=[\"']([^\"']+)[\"']/i)?.[1];
         if(lang!==localeTags[locale])errors.push(locale+"/"+model.slug+": html lang mismatch");
-        if(!/<h1\\b[^>]*>/i.test(html))errors.push(locale+"/"+model.slug+": H1 missing");
-        const robots=[...html.matchAll(/<meta\\b[^>]*>/gi)].find(match=>/\\bname=[\"']robots[\"']/i.test(match[0]));
-        if(robots&&/\\bnoindex\\b/i.test(attr(robots[0],"content")||""))errors.push(locale+"/"+model.slug+": noindex present");
+        if(!/<h1\b[^>]*>/i.test(html))errors.push(locale+"/"+model.slug+": H1 missing");
+        const robots=[...html.matchAll(/<meta\b[^>]*>/gi)].find(match=>/\bname=[\"']robots[\"']/i.test(match[0]));
+        if(robots&&/\bnoindex\\b/i.test(attr(robots[0],"content")||""))errors.push(locale+"/"+model.slug+": noindex present");
         const visible=visibleBody(html);
         if(!visible.includes(model.name))errors.push(locale+"/"+model.slug+": exact model identity missing");
         if(!visible.includes(model.drive))errors.push(locale+"/"+model.slug+": drivetrain variant missing");
