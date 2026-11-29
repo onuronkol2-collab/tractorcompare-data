@@ -15,18 +15,32 @@ const queueSecret=Deno.env.get("TC_QUEUE_SECRET")||"";
 const db=url&&key?createClient(url,key,{
  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
 }):null;
-const response=(status,body)=>new Response(JSON.stringify(body),{
+type QueueRow = {
+ tractor_id: string | null;
+ priority: number;
+ status: string;
+ attempt_count: number;
+ max_attempts: number;
+ next_attempt_at: string | null;
+};
+type TractorRow = {id: string; brand_id: string; model_name: string; status: string};
+type BrandRow = {id: string; name: string};
+type SpecLinkRow = {id: string; tractor_id: string; source_id: string | null};
+type SourceRow = {id: string; source_url: string; source_type: string};
+type CacheRow = {source_url: string; next_check_at: string | null};
+
+const response=(status: number,body: unknown)=>new Response(JSON.stringify(body),{
  status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}
 });
-function equalSecret(one,two){
+function equalSecret(one: string | null | undefined,two: string | null | undefined): boolean {
  if(!one||!two)return false;
  const a=new TextEncoder().encode(one),b=new TextEncoder().encode(two);
  if(a.length!==b.length)return false;
  let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];
  return diff===0;
 }
-async function checked(query,scope){
- const {data,error,status}=await query;
+async function checked<T>(query: unknown,scope: string): Promise<T[]> {
+ const {data,error,status}=await query as {data: T[] | null; error: unknown; status: number};
  if(error){
   // Fixed stage/HTTP/code only; do not print private drafts, source URLs,
   // query strings, JWTs, Supabase error.message, details or hints.
@@ -36,29 +50,29 @@ async function checked(query,scope){
  }
  return data||[];
 }
-function batches(list,n){
- const arr=[];for(let i=0;i<list.length;i+=n)arr.push(list.slice(i,i+n));
+function batches<T>(list: T[],n: number): T[][] {
+ const arr: T[][]=[];for(let i=0;i<list.length;i+=n)arr.push(list.slice(i,i+n));
  return arr;
 }
-async function collect(){
+async function collect(client: NonNullable<typeof db>){
  // Scan private queue without claiming/updating any queued item.
- const queued=await checked(db.from("tractor_research_queue")
+ const queued=await checked<QueueRow>(client.from("tractor_research_queue")
   .select("tractor_id,priority,status,attempt_count,max_attempts,next_attempt_at")
   .in("status",["queued","retry"]).order("priority",{ascending:true})
   .order("created_at",{ascending:true}).limit(500),"queue_read");
  if(queued.length===500)throw Error("queue_scan_cap");
  const now=Date.now();
- const eligible=queued.filter(q=>q.tractor_id&&q.attempt_count<q.max_attempts &&
+ const eligible=queued.filter(q=>Boolean(q.tractor_id)&&q.attempt_count<q.max_attempts &&
   (!q.next_attempt_at||Date.parse(q.next_attempt_at)<=now));
- const ids=[...new Set(eligible.map(q=>q.tractor_id))];
+ const ids=[...new Set(eligible.map(q=>q.tractor_id).filter((id): id is string => typeof id==="string"&&id.length>0))];
  if(!ids.length)return {eligible_drafts:0,trusted_urls:0,cache_hits:0,
   ...aggregateResults([])};
  // Never submit hundreds of UUIDs in one PostgREST GET query: long URLs
  // can fail upstream even when service-role SELECT and RLS are correct.
  // Published and archived models remain excluded by the exact draft filter.
- const tractors=[];
+ const tractors: TractorRow[]=[];
  for(const batch of draftIdBatches(ids)){
-  const rows=await checked(db.from("tractors")
+  const rows=await checked<TractorRow>(client.from("tractors")
    .select("id,brand_id,model_name,status").in("id",batch)
    .eq("status","draft").limit(251),"draft_read");
   tractors.push(...rows);
@@ -66,16 +80,16 @@ async function collect(){
  }
  const drafts=new Map(tractors.map(t=>[t.id,t]));
  if(!drafts.size)return {eligible_drafts:0,trusted_urls:0,cache_hits:0,...aggregateResults([])};
- const brands=await checked(db.from("brands").select("id,name")
+ const brands=await checked<BrandRow>(client.from("brands").select("id,name")
   .in("id",[...new Set(tractors.map(t=>t.brand_id))]).limit(120),"brand_read");
  const brandMap=new Map(brands.map(b=>[b.id,b.name]));
  // Batch UUID filters AND paginate spec links explicitly: PostgREST may cap
  // a response below a requested .limit(). A short first page of a large
  // unpaginated request is not proof of complete coverage.
- const specLinks=[];
+ const specLinks: SpecLinkRow[]=[];
  for(const batch of draftIdBatches([...drafts.keys()])){
   for(let offset=0;;offset+=SPEC_LINK_PAGE_SIZE){
-   const page=await checked(db.from("tractor_specs").select("id,tractor_id,source_id")
+   const page=await checked<SpecLinkRow>(client.from("tractor_specs").select("id,tractor_id,source_id")
     .in("tractor_id",batch).not("source_id","is",null).order("id",{ascending:true})
     .range(offset,offset+SPEC_LINK_PAGE_SIZE-1),"spec_read");
    specLinks.push(...page);
@@ -83,12 +97,12 @@ async function collect(){
    if(page.length<SPEC_LINK_PAGE_SIZE)break;
   }
  }
- const sourceIds=[...new Set(specLinks.map(x=>x.source_id).filter(Boolean))];
+ const sourceIds=[...new Set(specLinks.map(x=>x.source_id).filter((id): id is string => typeof id==="string"&&id.length>0))];
  if(!sourceIds.length)return {eligible_drafts:drafts.size,trusted_urls:0,cache_hits:0,...aggregateResults([])};
  if(sourceIds.length>500)throw Error("source_scan_cap");
- const sources=[];
+ const sources: SourceRow[]=[];
  for(const batch of batches(sourceIds,60)){
-  const data=await checked(db.from("data_sources")
+  const data=await checked<SourceRow>(client.from("data_sources")
    .select("id,source_url,source_type").in("id",batch),"source_read");
   sources.push(...data);
  }
@@ -99,6 +113,7 @@ async function collect(){
   const source=sourceMap.get(link.source_id);
   if(!tractor||!source)continue;
   const brand=brandMap.get(tractor.brand_id);
+  if(!brand)continue;
   const safe=allowedOemUrl(source.source_url,brand);
   if(!safe)continue;
   if(!candidates.has(safe))candidates.set(safe,{
@@ -109,10 +124,10 @@ async function collect(){
  }
  const list=[...candidates.values()];
  if(list.length>500)throw Error("trusted_source_scan_cap");
- const caches=[];
+ const caches: CacheRow[]=[];
  for(const batch of batches(list.map(x=>x.source_url),35)){
   if(!batch.length)continue;
-  caches.push(...await checked(db.from("tc_oem_document_cache")
+  caches.push(...await checked<CacheRow>(client.from("tc_oem_document_cache")
     .select("source_url,next_check_at").in("source_url",batch),"cache_read"));
  }
  const cacheMap=new Map(caches.map(x=>[x.source_url,x]));
@@ -139,7 +154,7 @@ async function collect(){
    next_check_at:new Date(Date.now()+ttl*3600_000).toISOString(),
    updated_at:new Date().toISOString()
   };
-  await checked(db.from("tc_oem_document_cache")
+  await checked<{id: string}>(client.from("tc_oem_document_cache")
    .upsert(record,{onConflict:"source_url"}).select("id"),"cache_write");
   updates.push({status:doc.status});
  }
@@ -158,13 +173,14 @@ Deno.serve(async req=>{
  let input;
  try{input=await req.json()}catch{return response(400,{success:false,error:"invalid_json"})}
  if(input?.action!=="collect")return response(400,{success:false,error:"unsupported_action"});
- try{return response(200,{success:true,...await collect()})}
+ try{return response(200,{success:true,...await collect(db)})}
  catch(err){
   // Known, static error codes only; no URLs/model names/credentials in logs.
   const safeCodes=["queue_read","queue_scan_cap","draft_read","draft_scan_cap",
    "brand_read","spec_read","spec_scan_cap","source_scan_cap","source_read",
    "trusted_source_scan_cap","cache_read","cache_write"];
-  const code=safeCodes.includes(String(err?.message))?String(err.message):"worker_error";
+  const errorMessage=err instanceof Error?err.message:"";
+  const code=safeCodes.includes(errorMessage)?errorMessage:"worker_error";
   console.error("tractor OEM collector aborted:",code);
   return response(500,{success:false,error:code});
  }
