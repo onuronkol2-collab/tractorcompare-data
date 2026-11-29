@@ -150,6 +150,7 @@ test("eight new verified photos preserve signed source ledger and exact model id
     assert.equal(p.photographer,source.photographer);
     assert.equal(p.licenseName,source.license);
     assert.equal(p.configurationExact,false);
+      assert.equal(p.resizedDerivative,true);
     assert.match(p.sourcePage,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     assert.equal(decodeURIComponent(p.sourcePage.slice(p.sourcePage.lastIndexOf("/")+1)),
       decodeURIComponent("File:"+source.commonsPath.split("/").at(-1)));
@@ -1506,4 +1507,29 @@ test("VST 932 DI and 939 DI Commons photographs retain exact UUID scopes, CC BY-
   }
   for(const model of ["929 FENTM EX","929 FENTM VX","MT 180 FENTM","MT 180 HS FENTM","MT 224 1D FENTM","MT 225 1D FENTM"])
     assert.equal(tractorPhotos(tractor("VST",model)).length,0,"Do not substitute 929 HST/EGT or another VST model for "+model);
+});
+
+
+test("VST Commons JPEG derivatives match the imported SHA-256 byte ledger",()=>{
+  const ledger=JSON.parse(readFileSync(new URL("../docs/photo-evidence-vst-two-commons-20261129.json",import.meta.url),"utf8"));
+  assert.equal(ledger.originalBinaryHttpVerified,true);
+  assert.equal(ledger.jpegContentVerified,true);
+  assert.equal(ledger.firstPartyProxyHttpVerified,false);
+  assert.equal(ledger.importProof.length,2);
+  for(const source of ledger.sources){
+    const photo=APPROVED_TRACTOR_PHOTOS.find(p=>p.fileId===source.fileId);
+    assert.ok(photo,source.fileId);
+    const sizes=ledger.sha256[source.fileId];
+    assert.deepEqual(Object.keys(sizes).sort(),["1920","480","960"]);
+    for(const size of [480,960,1920]){
+      const record=sizes[String(size)];
+      const path="../public/images/tractors/"+source.fileId+"-"+size+".jpg";
+      const bytes=readFileSync(new URL(path,import.meta.url));
+      assert.equal(bytes.length,record.bytes,source.fileId+" "+size+" bytes");
+      assert.equal(createHash("sha256").update(bytes).digest("hex"),record.sha256,source.fileId+" "+size+" sha256");
+      assert.equal(bytes.readUInt16BE(0),0xffd8);
+      assert.equal(bytes.readUInt16BE(bytes.length-2),0xffd9);
+      assert.equal(resolveApprovedPhotoSource("/images/tractors/"+source.fileId+"-"+size+".jpg"),record.url);
+    }
+  }
 });
