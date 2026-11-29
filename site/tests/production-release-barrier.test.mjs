@@ -6,7 +6,7 @@ const base="a".repeat(40),repo="onuronkol2-collab/tractorcompare-data",at="2026-
 function fixture(){
  const run={id:12,run_attempt:1,path:".github/workflows/tractorvs-compare-live-browser-qa.yml",head_sha:base,head_branch:"main",repository:{full_name:repo},head_repository:{full_name:repo},event:"check_run",status:"completed",conclusion:"success",run_started_at:at};
  const jobs=PRODUCTION_REQUIRED_JOBS.map((name,i)=>({name,run_id:12,run_attempt:1,head_sha:base,status:"completed",conclusion:"success",completed_at:i===0?at:end}));
- const build={id:17,head_sha:base,name:"Workers Builds: tractorvs-site",app:{id:85455},status:"completed",conclusion:"success",started_at:at,completed_at:at,details_url:"https://dash.cloudflare.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/workers/services/view/tractorvs-site/production/builds/f2ee903e-9920-4c08-9c5f-609a14db06f1"};
+ const build={id:17,head_sha:base,name:"Workers Builds: tractorvs-site",app:{id:85455,slug:"cloudflare-workers-and-pages"},status:"completed",conclusion:"success",started_at:at,completed_at:at,details_url:"https://dash.cloudflare.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/workers/services/view/tractorvs-site/production/builds/f2ee903e-9920-4c08-9c5f-609a14db06f1"};
  return {base,builds:[build],runs:[run],jobsByRun:new Map([[12,jobs]])};
 }
 test("only one complete trusted exact-base production matrix permits next merge",()=>{
@@ -99,4 +99,15 @@ test("filtered proof inventory still fails closed on real pagination overflow, f
  await assert.rejects(inspectProductionBarrier(makeApi([f.builds[0]],true),base),/Production proof pagination limit/);
  assert.equal((await inspectProductionBarrier(makeApi([{...f.builds[0],app:{id:1}}]),base)).state,"pending");
  assert.equal((await inspectProductionBarrier(makeApi([f.builds[0],{...f.builds[0],id:18,conclusion:"failure"}]),base)).state,"pending");
+});
+
+test("matching terminal preview retires only its own pending alias; real live proof remains mandatory",()=>{
+ const f=fixture(),uuid="69ce1a2c-182b-4735-a6db-e080633a4459";
+ const pending={...f.builds[0],id:141429848961,external_id:uuid,check_suite:{id:125213846236},status:"in_progress",conclusion:null,completed_at:null,details_url:"https://dash.cloudflare.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/workers/services/view/tractorvs-site/production/builds/"+uuid};
+ const preview={...pending,id:141430156425,status:"completed",conclusion:"success",completed_at:end,details_url:"https://dash.cloudflare.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/workers/services/view/tractorvs-site/production/previews/branch/builds/"+uuid};
+ assert.equal(assessProductionBarrier({...f,builds:[pending,preview,...f.builds]}).state,"ready");
+ assert.equal(assessProductionBarrier({...f,builds:[pending,preview]}).state,"pending");
+ assert.equal(assessProductionBarrier({...f,builds:[pending,{...preview,check_suite:{id:99}},...f.builds]}).state,"pending");
+ assert.equal(assessProductionBarrier({...f,builds:[pending,{...preview,external_id:"wrong"},...f.builds]}).state,"pending");
+ assert.equal(assessProductionBarrier({...f,builds:[pending,preview,...f.builds],runs:[],jobsByRun:new Map()}).state,"pending");
 });
