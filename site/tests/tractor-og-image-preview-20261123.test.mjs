@@ -31,8 +31,9 @@ test("only original source width at least 1200 qualifies for approved large prev
   const preview=preferredTractorPreviewUrl(photo);
   assert.equal(preview,photo.width>=1200?photo.fullUrl:photo.displayUrl,photo.fileId);
   if(photo.width>=1200){large++;assert.equal(resolveApprovedPhotoSource(preview),photo.originFullUrl);}
-  else{small++;assert.equal(resolveApprovedPhotoSource(preview),photo.originDisplayUrl);}
-  assert.match(preview,/^\/images\/tractors\/[a-z0-9-]+-(?:960|1920)\.jpg$/);
+  else{small++;assert.equal(resolveApprovedPhotoSource(preview),photo.localOnly480?photo.originThumbUrl:photo.originDisplayUrl);}
+  assert.match(preview,photo.localOnly480?/^\/images\/tractors\/[a-z0-9-]+-480\.jpg$/:/^\/images\/tractors\/[a-z0-9-]+-(?:960|1920)\.jpg$/);
+  if(photo.localOnly480){assert.equal(photo.width,480);assert.equal(photo.fullUrl,photo.thumbUrl);assert.equal(preview,photo.thumbUrl);assert.equal(resolveApprovedPhotoSource(preview.replace("-480.jpg","-1920.jpg")),null);}
   assert.ok(photo.photographer&&photo.licenseUrl&&photo.sourcePage);
  }
  assert.ok(large>0,"large image fixture must be present");
