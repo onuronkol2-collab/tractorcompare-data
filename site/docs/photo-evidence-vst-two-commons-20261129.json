@@ -72,7 +72,9 @@
       "height": 4480,
       "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
       "modelIdentityEvidence": "The Commons file title and own-work description identify VST Fieldtrac 932DI; the photo shows a C404 front loader. VST's official 932/939 2WD/4WD technical PDF confirms the base 932 DI family and both drivetrain records; the photograph does not establish which drivetrain is pictured.",
-      "variantExact": false
+      "variantExact": false,
+      "sourceSha1": "f2a952dfc7a09d79b37519be1035a11cc5b66adf",
+      "sourceBytes": 13830731
     },
     {
       "brand": "VST",
@@ -87,7 +89,9 @@
       "height": 4489,
       "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg",
       "modelIdentityEvidence": "The Commons file title and own-work description identify VST Fieldtrac 939 DI 4WD. VST's official 932/939 2WD/4WD technical PDF confirms the same 939 DI base-model family; exact drivetrain is asserted only for the 4WD UUID, while 2WD use is explicitly representative.",
-      "variantExact": false
+      "variantExact": false,
+      "sourceSha1": "edec6314731e44100461cc2b2d5b71bf13511083",
+      "sourceBytes": 11851236
     }
   ],
   "importStatus": "Source title, author, license and original dimensions rechecked against Commons API; six first-party JPEG derivative files staged on the PR branch.",
