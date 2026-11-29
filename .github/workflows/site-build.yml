@@ -86,7 +86,8 @@ jobs:
 
       - name: Package the validated dependency refresh without bypassing workflow permissions
         run: |
-          git add -A
+          git add -u
+          git add .github/workflows/supabase-edge-functions-typecheck.yml
           git diff --cached --check
           git diff --cached --binary > /tmp/tractorvs-dependency-refresh.patch
           test -s /tmp/tractorvs-dependency-refresh.patch
