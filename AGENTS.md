@@ -2,6 +2,12 @@
 
 > Bu dosya, TractorVS / TractorCompare AI projesinde çalışan yapay zekâ asistanları ve geliştiriciler için proje düzeyinde başvuru kaynağıdır. Mevcut güvenlik, yayınlama, araştırma ve SEO kurallarını tamamlar; onlarla çatışıyorsa daha güvenli ve kanıta dayalı kuralı uygula.
 
+## BAĞLAYICI GÜNCEL ÇEVİRİ KALİTE KURALI — 29 Kasım 2026
+
+**Kullanıcının açık ve güncel talimatı:** TractorVS'nin on dilde çeviri ve yerelleştirme çalışmalarında rutin bağımsız insan/editör onayı veya yeniden kullanıcı onayı isteme. DeepL, Gemini, M2M100, Argos Translate, ChatGPT ve erişilebilir, izinli, bütçeye uygun diğer araçları azami faydayla kullan. Ayrı bir motorun bulunmaması veya erişilememesi tek başına yayın engeli değildir; mevcut araçlarla kaynak-hedef karşılaştırması, gerektiğinde ters çeviri, teknik terminoloji, bağlam, sayı/birim, model/yıl/pazar, olumsuzluk, güvenlik uyarısı, URL ve yer tutucu bütünlüğünü incele, hataları düzelt. Gerçekten yapılan kalite kontrolünü ve kanıtı kaydet; otomatik araç kontrolünü insan onayı veya bağımsız inceleme gibi gösterme. Somut çözülmemiş anlam hatası veya yetersiz kaynak kanıtı olan içerik hazır sayılmaz; engellenmeyen kapsam ilerletilir.
+
+Bu hüküm, önceki çeviri kurallarındaki rutin insan editörü veya mutlaka farklı bir çeviri motoru beklentisiyle çelişen ifadelerin yerine geçer. İnsan/editör onayı veya ikinci motor yokluğu tek başına eksik iş ya da yayın engeli olarak raporlanmaz. Forum yazar izni, gizlilik, kapalı otomatik sağlayıcı kuyruğu, bütçe, güvenlik, yasal zorunluluklar, dal koruması ve zorunlu TEST/yayın kontrolleri korunur. Bu kural diğer geliştirmelerin yayın yetkisi değildir.
+
 ## KALICI İKİ TEMEL HATA KURALI — 28 Kasım 2026
 
 1. **Hata karşısında eylem:** Kullanıcının açık tam yetkisiyle mevcut yetkili işte tespit edilen hatayı yalnız raporlayıp durma; güncel kaynak ve logları incele, güvenli kapsamda kök neden düzeltmesini uygula, yetkili TEST kapsamındaki gerekli kontrolleri yeniden çalıştır ve mevcut korumalı yayın zincirini tamamla. Durum sorgusunda zaten TEST yetkisi verilmiş ve açık olan işin doğrulanmış hatasını gidermek için yeniden rutin onay bekleme. DEVAM aşamasında hazırlık ile TEST/yayın ayrımı ve zorunlu güvenlik/onay sınırları korunur; yeni ilgisiz işler başlatılmaz.
