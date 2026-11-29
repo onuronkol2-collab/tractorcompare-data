@@ -14,7 +14,7 @@ const tractor=(brand_name,model_name)=>({
   engine:null,transmission:null,drivetrain:null,weight_kg:null,specifications:[]
 });
 test("only exact matching tractor model identity receives a verified photo",()=>{
-  assert.equal(APPROVED_TRACTOR_PHOTOS.length,177);
+  assert.equal(APPROVED_TRACTOR_PHOTOS.length,179);
   assert.equal(tractorPhotos(tractor("Belarus","82.1")).length,4);
   assert.equal(tractorPhotos(tractor("Belarus","80.1")).length,1);
   assert.equal(tractorPhotos(tractor("Belarus","132N")).length,1);
@@ -1531,5 +1531,21 @@ test("VST Commons JPEG derivatives match the imported SHA-256 byte ledger",()=>{
       assert.equal(bytes.readUInt16BE(bytes.length-2),0xffd9);
       assert.equal(resolveApprovedPhotoSource("/images/tractors/"+source.fileId+"-"+size+".jpg"),record.url);
     }
+  }
+});
+
+
+test("manual intake two rights-verified Belarus previews remain UUID-scoped and byte-verified without upscaling",()=>{
+  const evidence=JSON.parse(readFileSync(new URL("../docs/photo-manual-intake-20261129.json",import.meta.url),"utf8"));
+  assert.equal(evidence.approved.length,2);
+  for(const row of evidence.approved){
+    const model={...tractor(row.brand,row.model),tractor_id:row.tractorId};
+    const p=tractorPhotos(model).find(x=>x.fileId===row.fileId);
+    assert.ok(p,row.fileId); assert.equal(p.photographer,row.photographer); assert.equal(p.licenseName,row.license); assert.equal(p.licenseUrl,row.licenseUrl); assert.equal(p.sourcePage,row.sourcePage); assert.equal(p.configurationExact,false); assert.equal(p.resizedDerivative,true); assert.equal(p.width,960); assert.equal(p.height,row.preview.height);
+    assert.ok(!tractorPhotos({...model,tractor_id:"wrong-id"}).some(x=>x.fileId===row.fileId));
+    assert.ok(!tractorPhotos({...model,model_name:"wrong model"}).some(x=>x.fileId===row.fileId));
+    for(const d of row.derivatives){const bytes=readFileSync(new URL("../public/images/tractors/"+row.fileId+"-"+d.route+".jpg",import.meta.url));assert.equal(bytes.length,d.bytes);assert.equal(bytes.readUInt16BE(0),0xffd8);assert.equal(bytes.readUInt16BE(bytes.length-2),0xffd9);assert.equal(createHash("sha256").update(bytes).digest("hex"),d.sha256);assert.ok(d.width<=960);}
+    assert.equal(row.derivatives[2].sha256,row.derivatives[1].sha256);
+    for(const locale of LOCALES){assert.ok(tractorPhotoAlt(model,locale).includes(row.model));assert.ok(photoText(locale,"resizedDerivative"));}
   }
 });

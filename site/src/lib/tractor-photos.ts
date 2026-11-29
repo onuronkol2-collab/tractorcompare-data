@@ -260,7 +260,44 @@ const ORIGINAL_PHOTO_ORIGINS:readonly Omit<TractorPhoto,"originThumbUrl"|"origin
  * Displayed model variant warning remains mandatory for each photo. */
 const PHOTO_ORIGINS:readonly Omit<TractorPhoto,"originThumbUrl"|"originDisplayUrl"|"originFullUrl">[]=[
   ...ORIGINAL_PHOTO_ORIGINS,
-  ...HISTORICAL_LICENSED_PHOTOS
+  ...HISTORICAL_LICENSED_PHOTOS,
+  // User-supplied, rights-verified 960px Commons previews. Actual 960px maximum; no upscaling.
+  ...[
+  {
+    "brand": "Belarus",
+    "model": "952.4",
+    "tractorId": "55df9fc2-49f1-415f-b7e9-394a6c3919fb",
+    "fileId": "belarus-952-4-homoatrox-2021-user-preview-3",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Belarus_952.4_tractor_3.jpg/500px-Belarus_952.4_tractor_3.jpg",
+    "displayUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Belarus_952.4_tractor_3.jpg/960px-Belarus_952.4_tractor_3.jpg",
+    "fullUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Belarus_952.4_tractor_3.jpg",
+    "width": 960,
+    "height": 886,
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Belarus_952.4_tractor_3.jpg",
+    "photographer": "Homoatrox",
+    "licenseName": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "configurationExact": false,
+    "resizedDerivative": true
+  },
+  {
+    "brand": "Belarus",
+    "model": "952.3",
+    "tractorId": "be29821d-b5dd-4ab8-9420-31c6c74277ec",
+    "fileId": "belarus-952-3-gabinho-indagra-2010-user-preview",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/MTZ-952.3_Belarus_Tractor_at_IndAgra_Farm_Romexpo_2010.JPG/500px-MTZ-952.3_Belarus_Tractor_at_IndAgra_Farm_Romexpo_2010.JPG",
+    "displayUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/MTZ-952.3_Belarus_Tractor_at_IndAgra_Farm_Romexpo_2010.JPG/960px-MTZ-952.3_Belarus_Tractor_at_IndAgra_Farm_Romexpo_2010.JPG",
+    "fullUrl": "https://upload.wikimedia.org/wikipedia/commons/8/85/MTZ-952.3_Belarus_Tractor_at_IndAgra_Farm_Romexpo_2010.JPG",
+    "width": 960,
+    "height": 720,
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:MTZ-952.3_Belarus_Tractor_at_IndAgra_Farm_Romexpo_2010.JPG",
+    "photographer": "Gabinho",
+    "licenseName": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "configurationExact": false,
+    "resizedDerivative": true
+  }
+]
 ];
 /** OEM-family scopes reviewed in the V1–V9 bulk preparation. No implicit family or trim matching. */
 export const BULK_FAMILY_PHOTO_SCOPES: readonly {fileId:string;depictedModel:string;targets:readonly {tractorId:string;model:string}[]}[] = [
