@@ -175,7 +175,7 @@ test("local fallback never serves HTML or another photo; persistent failure stay
   const res=await worker.fetch(new Request("https://tractorvs.com"+p),bad);
   assert.equal(res.status,502);assert.equal(res.headers.get("Cache-Control"),"no-store");
  });
- assert.deepEqual(requests,[p,path(480)]);assert.deepEqual(outside,[upstream960]);
+ assert.deepEqual(requests,[p,path(720),path(480)]);assert.deepEqual(outside,[upstream960]);
 });
 test("provider throttling never falls through to another Commons request",async()=>{
  for(const [status,headers] of [[429,{}],[403,{}],[503,{}],[502,{"Retry-After":"120"}]]){
@@ -235,13 +235,12 @@ test("full-size fallback retains remote 960 quality if available; otherwise exac
 });
 
 test("every approved local 720 JPEG serves real same-photo bytes on 960 and 1920 provider hold",async()=>{
- const {readFileSync,existsSync}=await import("node:fs");
+ const {readFileSync}=await import("node:fs");
  const {APPROVED_TRACTOR_PHOTOS}=await import("../src/lib/tractor-photos.ts");
  let checked=0;
  for(const photo of APPROVED_TRACTOR_PHOTOS){
   const sibling="/images/tractors/"+photo.fileId+"-720.jpg";
   if(approvedLocalMobileAsset(sibling)?.mime!=="image/jpeg")continue;
-  if([960,1920].every(n=>existsSync(new URL("../public/images/tractors/"+photo.fileId+"-"+n+".jpg",import.meta.url))))continue;
   const bytes=readFileSync(new URL("../public"+sibling,import.meta.url));
   const small=readFileSync(new URL("../public/images/tractors/"+photo.fileId+"-480.jpg",import.meta.url));
   assert.ok(bytes.length>9000);assert.equal(bytes.readUInt16BE(0),0xffd8);
