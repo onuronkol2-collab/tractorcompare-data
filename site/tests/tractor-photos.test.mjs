@@ -150,7 +150,6 @@ test("eight new verified photos preserve signed source ledger and exact model id
     assert.equal(p.photographer,source.photographer);
     assert.equal(p.licenseName,source.license);
     assert.equal(p.configurationExact,false);
-      assert.equal(p.resizedDerivative,true);
     assert.match(p.sourcePage,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     assert.equal(decodeURIComponent(p.sourcePage.slice(p.sourcePage.lastIndexOf("/")+1)),
       decodeURIComponent("File:"+source.commonsPath.split("/").at(-1)));
@@ -1477,6 +1476,7 @@ test("VST 932 DI and 939 DI Commons photographs retain exact UUID scopes, CC BY-
       const p=matches[0];
       assert.equal(p.depictedModel,row.depicted);
       assert.equal(p.configurationExact,false);
+      assert.equal(p.resizedDerivative,true);
       assert.equal(p.photographer,"MarcelX42");
       assert.equal(p.copyrightOwner,"MarcelX42");
       assert.equal(p.copyrightEvidence,"commons-own-work-self-license");
