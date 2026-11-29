@@ -5,6 +5,8 @@ import {HISTORICAL_LICENSED_PHOTOS} from "./historical-licensed-photos.ts";
 /* Rights are NOT transferred by adding a TractorVS label. */
 export interface TractorPhoto {
   brand:string; model:string; fileId:string;
+  /** Actual pictured model/variant label for an explicitly representative photo. */
+  depictedModel?:string;
   // Explicitly bind variant-sensitive photos to one published tractor UUID.
   // Omitted for historic model-level photographs.
   tractorId?:string;
