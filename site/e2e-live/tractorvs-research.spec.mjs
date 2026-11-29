@@ -16,9 +16,17 @@ for(const lang of LANGUAGES){
     test.skip(process.env.RESEARCH_QA_PREDEPLOY==="true",
       "This test must use the NEW Cloudflare release, never an older production snapshot.");
     test.setTimeout(180_000);
+    const expectedRelease=process.env.RESEARCH_QA_RELEASE_SHA;
+    expect(expectedRelease,"exact verified Cloudflare release SHA is mandatory").toMatch(/^[a-f0-9]{40}$/);
+    const assertRelease=async()=>{
+      const marker=page.locator('meta[name="tractorvs-release-sha"]');
+      await expect(marker,"one actual served release marker").toHaveCount(1);
+      await expect(marker,"journey must remain on verified release").toHaveAttribute("content",expectedRelease);
+    };
     const root=lang.code==="en"?"/":"/"+lang.code+"/";
     const home=await page.goto(root,{waitUntil:"domcontentloaded"});
     expect(home?.status(),"home HTTP").toBe(200);
+    await assertRelease();
     await expect(page.locator("html")).toHaveAttribute("lang",lang.html);
 
     const cards=page.locator(".home-featured-card");
@@ -41,6 +49,7 @@ for(const lang of LANGUAGES){
     expect(modelHref).toContain("/tractors/");
     const opened=await page.goto(modelHref,{waitUntil:"domcontentloaded"});
     expect(opened?.status(),"published model detail").toBe(200);
+    await assertRelease();
     const groups=page.locator(".model-spec-group");
     const n=await groups.count();
     expect(n,"genuine technical groups").toBeGreaterThan(0);
@@ -74,9 +83,11 @@ for(const lang of LANGUAGES){
     const modelId=await page.locator("#research-workspace").getAttribute("data-model-id");
     expect(modelId).toMatch(/^[0-9a-f-]{36}$/);
     await page.reload({waitUntil:"domcontentloaded"});
+    await assertRelease();
     await expect(favorite).toHaveAttribute("aria-pressed","true");
     const catalog=await page.goto(root+"tractors/#research-workspace",{waitUntil:"domcontentloaded"});
     expect(catalog?.status()).toBe(200);
+    await assertRelease();
     const workspace=page.locator("#main #research-workspace");
     await expect(workspace).toBeVisible();
     await expect(workspace.locator('[data-research-list="favorites"] li a')).toHaveCount(2);
@@ -85,12 +96,15 @@ for(const lang of LANGUAGES){
         ?.querySelector(".tractor-card-main")?.getAttribute("href"),modelId);
     expect(other).toBeTruthy();
     await page.goto(other,{waitUntil:"domcontentloaded"});
+    await assertRelease();
     await expect(favorite).toBeVisible();
     await favorite.click();
     await expect(favorite).toHaveAttribute("aria-pressed","true");
     await page.goto(root+"tractors/#research-workspace",{waitUntil:"domcontentloaded"});
+    await assertRelease();
     await expect(workspace.locator('[data-research-list="favorites"] li a')).toHaveCount(4);
     await workspace.locator("[data-research-compare-two]").click();
+    await assertRelease();
     await expect(page.locator("#tc-share")).toBeEnabled();
     await page.locator("#tc-shared").click();
     const save=page.locator("#main [data-research-save]");
@@ -101,6 +115,7 @@ for(const lang of LANGUAGES){
     const savedHref=await saved.getAttribute("href");
     expect(new URL(savedHref,page.url()).searchParams.get("view")).toBe("shared");
     await page.goto(root+"tractors/#research-workspace",{waitUntil:"domcontentloaded"});
+    await assertRelease();
     await expect(saved).toHaveCount(1);
     await workspace.locator("[data-research-clear-recent]").click();
     await expect(workspace.locator('[data-research-list="recent"] li a')).toHaveCount(0);
@@ -111,6 +126,7 @@ for(const lang of LANGUAGES){
 
     const articles=await page.goto(root+"articles/",{waitUntil:"domcontentloaded"});
     expect(articles?.status(),"published articles").toBe(200);
+    await assertRelease();
     const discovery=page.locator("#editorial-discovery");
     await expect(discovery).toBeVisible();
     await expect(discovery).toHaveAttribute("data-research-articles","published");
@@ -129,6 +145,7 @@ for(const lang of LANGUAGES){
 
     const advisor=await page.goto(root+"farm-advisor/",{waitUntil:"domcontentloaded"});
     expect(advisor?.status(),"research advisor").toBe(200);
+    await assertRelease();
     const steps=page.locator(".advisor-step-jumps");
     await expect(steps).toHaveAttribute("data-research-advisor","steps");
     await expect(steps.locator("a")).toHaveCount(3);
@@ -144,5 +161,6 @@ for(const lang of LANGUAGES){
       nodes=>nodes.map(node=>node.getAttribute("href")));
     expect(alternates.length).toBeGreaterThanOrEqual(10);
     expect(alternates.every(url=>!url?.includes("?"))).toBe(true);
+    await assertRelease();
   });
 }
