@@ -38,6 +38,60 @@ permissions:
   contents: read
 
 jobs:
+  refresh-dependencies:
+    if: github.event_name == 'pull_request' && github.head_ref == 'chore/dependencies-latest-20261129' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the dedicated dependency branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+
+      - name: Set up Node.js 26.13.1
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+          package-manager-cache: false
+
+      - name: Install pinned npm 12.2.3
+        run: npm install --global npm@12.2.3
+
+      - name: Refresh manifests, all workflow pins and service dependencies
+        run: node scripts/refresh-dependencies.mjs
+
+      - name: Regenerate root workspace lockfile
+        run: npm update --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Regenerate standalone site lockfile
+        working-directory: site
+        run: npm update --package-lock-only --workspaces=false --ignore-scripts --no-audit --no-fund
+
+      - name: Validate clean installs with both lockfiles
+        run: |
+          npm ci --no-audit --no-fund
+          (cd site && npm ci --workspaces=false --no-audit --no-fund)
+
+      - name: Verify current runtime, lockfiles and unit tests
+        run: |
+          node site/scripts/verify-cloudflare-build-contract.mjs
+          npm run test --workspace=tractorvs-site
+
+      - name: Build the updated site
+        run: npm run build --workspace=tractorvs-site
+
+      - name: Commit lockfiles and complete toolchain update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --check
+          git commit -m "chore(deps): update runtimes, actions and dependencies"
+          git push origin HEAD:refs/heads/chore/dependencies-latest-20261129
+
   build:
     runs-on: ubuntu-latest
     steps:

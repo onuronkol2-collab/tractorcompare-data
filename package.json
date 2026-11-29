@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=26.13.1"
   },
   "workspaces": [
     "site"
@@ -15,5 +15,5 @@
     "build:cloudflare": "npm run build:cloudflare --workspace=tractorvs-site",
     "deploy": "npm run deploy:verified --workspace=tractorvs-site"
   },
-  "packageManager": "npm@10.9.2"
+  "packageManager": "npm@12.2.3"
 }
