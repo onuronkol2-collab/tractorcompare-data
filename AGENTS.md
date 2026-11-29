@@ -9,6 +9,17 @@
 
 ## BAĞLAYICI KULLANICI KOMUT DÜZENİ — 27 Kasım 2026
 
+
+### KALICI FOTOĞRAF KOMUT DÜZENİ — 29 Kasım 2026 (en güncel)
+
+**FOTOĞRAF EKLE / DEVAM / TOPLA:** araştırma, lisans ve kimlik doğrulama, gerçek çözünürlüğe optimizasyon, tekilleştirme, çevrimdışı toplu hazırlık. Bu komutlar TEST veya yayın yetkisi değildir. Kullanıcı açık TEST yazana kadar test, build, lint, CI, bunları tetikleyen push/PR, merge, release veya canlı yayın yapılmaz. Önceki otomatik fotoğraf TEST istisnaları geçersizdir.
+
+**TEST:** tüm hazırlanan güvenli fotoğraf paketini güncel ana dal ile uzlaştır, zorunlu testleri çalıştır, hataları düzelt ve başarılıysa ayrı YAYINLA komutu beklemeden korumalı exact SHA release yoluyla canlıya al. Canlı SHA, fotoğraf dosyası, atıf ve 10 dil kontrolü olmadan yayın başarısı sayma.
+
+**Nihai estetik ve görsel uygunluk kontrolü yayın sonrasında kullanıcıdadır.** Rutin ön kullanıcı/bağımsız insan/üretici onayı isteme. Açık lisansın ticari ve türev kullanım hakkını, kaynak, atıf ve gerçek dosya kanıtını; bilinen yanlış model, önceki açık retler, arka/arka-çapraz yasağı ve güvenlik kapılarını koru. OEM kanıtlı aynı ailede gerçek fotoğraflanan modeli ve farklı donanımı açıkça belirt; kesin olmayan varyantı kesin diye sunma. Yapay büyütme yok, 1920 şart değil; gerçek boyutları kullan. 300 üst sınır değildir. Yeni benzersiz kaynak ile temsilî UUID kapsamı ayrı sayılır.
+
+Kalıcı kayıt: https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251471627
+
 Kullanıcının açık onayı: yalnızca **DEVAM** ve **TEST** komutları yeterlidir. Bu güncel hüküm, önceki ayrı YAYINLA komutu zorunluluğunu ve bununla çelişen eski görev sıralamalarını geçersiz kılar; zorunlu güvenlik ve kalite kapıları değişmez.
 
 - **DEVAM:** Mevcut yetkili kapsamda toplu araştırma, geliştirme, ekleme ve düzeltme yap; çalışma kayıtlarını hazırla. Açıkça TEST yetkisi verilmeden test, build, lint, typecheck, CodeQL, Playwright, CI/CD, bunları tetikleyen push/PR, merge veya canlı yayın başlatma. Salt-okunur durum/kanıt incelemesi ve çevrimdışı taslak hazırlığı serbesttir.
@@ -395,7 +406,7 @@ Ek ayrıntı: `site/docs/editorial-quality-gate-20261121.md` ve `site/tests/edit
 - `site/scripts/photo-copyright-source-proof.mjs` Wikimedia API'den tek **toplu** ve limitlere saygılı sorguyla kayıtları doğrular; kaynak eksik, 429, author uyuşmazlığı veya kaynak URL eşleşmezse **fail closed** çalışır. `site/tests/photo-copyright-source-proof.test.mjs` ile on dildeki `ImageObject` ve `site/tests/tractor-photos.test.mjs` kontrolleri korunur; `.github/workflows/image-seo-live-audit.yml` mevcut haftalık denetimi tekrarlayıp kaynak kanıtı ve canlı örnek sayfaları ölçer.
 - **Belarus 132N özel kanıtı:** Commons `File:Belarus-132N.jpg`, ru.wikipedia'daki özgün yükleyici `Picture30` için `source={{own}}` ve iç içe `{{self|author={{user at project|Picture30|wikipedia|ru}}|GFDL|CC-BY-SA-3.0|...}}` beyanı taşır. Yalnız bu eşleşen `fileId` için 3.0 lisansı ve şablon doğrulanabilir; diğer fotoğraflara genel muafiyet değildir.
 - **Google 28 kayıt denetimi:** 28 satır 26 özgün görsele karşılık gelir (Zetor Forterra 140 aynı resmi üç URL'de kullanır). Önceki üç, ardından toplu fotoğraf araştırmasında doğrulanan 20 ve Belarus 132N ancak kaynak denetimi/CI başarılıysa yayımlanabilir. Flickr'dan aktarılan Swaraj 735 FE (CC BY 2.0) ve CC0 Valtra F105 için telif sahipliği uydurma. Google doğrulamasının başlamış olması sonuçlandığı anlamına gelmez.
-- CC0 veya kaynakta sahiplik kanıtı bulunmayan görsele `copyrightNotice` uydurulmaz; eksikliği raporlanır. Her yeni fotoğraf, lisans ve bire bir model uygunluğu dışında **ayrı** telif sahibi kanıtı ister. Yayınlanan kodun canlıya dağıtılması ve ardından Google'ın yeniden taraması ayrı doğrulanır.
+- CC0 veya kaynakta sahiplik kanıtı bulunmayan görsele `copyrightNotice` uydurulmaz; eksikliği raporlanır. Her yeni fotoğrafta kaynak dosyanın geçerli kullanım hakkı ve atıf kanıtı zorunludur. Ayrı telif sahibi beyanı yalnız `copyrightNotice` eklemek için gereklidir; doğrulanmış açık lisans zaten ticari kullanım ve gerekli türevi kapsıyorsa ek izin veya telif sahibi belgesi yayın önkoşulu değildir. Yayınlanan kodun canlıya dağıtılması ve ardından Google'ın yeniden taraması ayrı doğrulanır.
 
 ### Ahrefs tarama bildirimlerinin takibi
 

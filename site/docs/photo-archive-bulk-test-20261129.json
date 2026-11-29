@@ -1,0 +1,271 @@
+{
+  "status": "explicit TEST authorized, production not verified",
+  "archiveTransferRun": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/46235233496",
+  "sourceReviews": [
+    7251555499,
+    7251925859,
+    7252043552
+  ],
+  "newOriginalDownloads": 0,
+  "recoveredDistinctArchivedSources": 6,
+  "firstPhotoTargetCount": 4,
+  "galleryEnrichmentCount": 1,
+  "photos": [
+    {
+      "registry": {
+        "brand": "Yanmar",
+        "model": "EF393T",
+        "tractorId": "c2bdc747-d897-4309-bf0c-68b0ec03200d",
+        "fileId": "yanmar-ef-series-judgefloro-pangasinan-02",
+        "depictedModel": "EF Series",
+        "path": "6/6c/976Rosales_Balungao_Road_Pangasinan_02.jpg",
+        "photographer": "Judgefloro",
+        "license": "CC0",
+        "width": 4608,
+        "height": 3456,
+        "resizedDerivative": true
+      },
+      "archiveArtifact": 15038517127,
+      "archivedOriginalSha256": "32e94b3d03f8070213e6a0c73c32d256456bf734b176de85cdd9f142c2500488",
+      "originalBytesRecoveredThisTurn": false,
+      "derivatives": [
+        {
+          "file": "yanmar-ef-series-judgefloro-pangasinan-02-480.jpg",
+          "width": 480,
+          "height": 360,
+          "bytes": 28623,
+          "sha256": "10cf5a04194d80d99919661a986f14d00f7831fe61d9ffd83ce86f7e0b7d2d60",
+          "gitBlobSha": "9020f755a26eebc9da698e7a6542ac92fcbe3957"
+        },
+        {
+          "file": "yanmar-ef-series-judgefloro-pangasinan-02-960.jpg",
+          "width": 960,
+          "height": 720,
+          "bytes": 99827,
+          "sha256": "a218073cc07d7597b3e5f0c45edc46fb27a723b6654326a763feb60e61905832",
+          "gitBlobSha": "73cc93055c674ebf9e6c80c1572eb81f41fcb0c0"
+        },
+        {
+          "file": "yanmar-ef-series-judgefloro-pangasinan-02-1920.jpg",
+          "width": 1920,
+          "height": 1440,
+          "bytes": 360607,
+          "sha256": "8612fc6476bf92b5cdc893a66943337e302d19c4c0f579bf1268de10d188b186",
+          "gitBlobSha": "9da61fff69fd9fd6277b6560ec98357f165d85ff"
+        }
+      ],
+      "configurationExact": false
+    },
+    {
+      "registry": {
+        "brand": "Yanmar",
+        "model": "EF393T",
+        "tractorId": "c2bdc747-d897-4309-bf0c-68b0ec03200d",
+        "fileId": "yanmar-ef-series-judgefloro-pangasinan-01",
+        "depictedModel": "EF Series",
+        "path": "3/36/976Rosales_Balungao_Road_Pangasinan_01.jpg",
+        "photographer": "Judgefloro",
+        "license": "CC0",
+        "width": 4608,
+        "height": 3456,
+        "resizedDerivative": true
+      },
+      "archiveArtifact": 15038517127,
+      "archivedOriginalSha256": "698ee831deaa5a9049ae30c322607c6d4682a5228e1ccbe08fae68e9486a8462",
+      "originalBytesRecoveredThisTurn": false,
+      "derivatives": [
+        {
+          "file": "yanmar-ef-series-judgefloro-pangasinan-01-480.jpg",
+          "width": 480,
+          "height": 360,
+          "bytes": 27932,
+          "sha256": "422e72d7790bed47258383ffa655093c75659181b1213dad53a70fb62f7be636",
+          "gitBlobSha": "34dc765615e51f8e7c226b0d4ed1f96adf8ddca5"
+        },
+        {
+          "file": "yanmar-ef-series-judgefloro-pangasinan-01-960.jpg",
+          "width": 960,
+          "height": 720,
+          "bytes": 97803,
+          "sha256": "4a58986a80a06198ba82c67471f89215434d0d9a6757409e3b7cd7d1c186b5d0",
+          "gitBlobSha": "7398d79c772bb3a5b7fab437b69d106848e951b8"
+        },
+        {
+          "file": "yanmar-ef-series-judgefloro-pangasinan-01-1920.jpg",
+          "width": 1920,
+          "height": 1440,
+          "bytes": 353563,
+          "sha256": "3e05b2f40aacde7c4b63899a9c3a0e67462b80a125362f21b4a11c57cb16bd20",
+          "gitBlobSha": "d041a7414731ed7cf9515fbe72f503849909c176"
+        }
+      ],
+      "configurationExact": false
+    },
+    {
+      "registry": {
+        "brand": "Sonalika",
+        "model": "90 WT",
+        "tractorId": "38f696fa-dda3-449c-a7bc-f7002a3b7c36",
+        "fileId": "sonalika-worldtrac-90-rx-faridzaaroura",
+        "depictedModel": "Worldtrac 90 RX (historical)",
+        "path": "d/d5/Sonalika_Worldtrac_90.jpg",
+        "photographer": "Faridzaaroura",
+        "license": "CC BY-SA 4.0",
+        "width": 533,
+        "height": 419,
+        "resizedDerivative": true,
+        "localOnly480": true
+      },
+      "archiveArtifact": 15106478195,
+      "archivedOriginalSha256": "e1d55b38a7fbd5192520519edb3b6043a42b61a852eb7905afbaa12e31c5f2aa",
+      "originalBytesRecoveredThisTurn": false,
+      "derivatives": [
+        {
+          "file": "sonalika-worldtrac-90-rx-faridzaaroura-480.jpg",
+          "width": 480,
+          "height": 377,
+          "bytes": 50216,
+          "sha256": "6bfecb0d5dc35f451457b377ea19b983600799f4b9b23053751d17312ca88892",
+          "gitBlobSha": "5b88f6e730d359889ea2d0a7ce163eb7e5ee7c5a"
+        }
+      ],
+      "configurationExact": false
+    },
+    {
+      "registry": {
+        "brand": "Belarus",
+        "model": "1025.2",
+        "tractorId": "0c77919f-fb63-42b0-aacd-52fca2468691",
+        "fileId": "belarus-1025-dgolnik-archive",
+        "depictedModel": "1025",
+        "path": "5/55/Belarus_1025.jpg",
+        "photographer": "Dgolnik",
+        "license": "CC BY-SA 3.0",
+        "width": 2048,
+        "height": 1366,
+        "resizedDerivative": true
+      },
+      "archiveArtifact": 15131897602,
+      "archivedOriginalSha256": "6a665119bcd2ebabef901f1eb5e5939c320b8b5a2b2405ec81a773100e35acfa",
+      "originalBytesRecoveredThisTurn": false,
+      "derivatives": [
+        {
+          "file": "belarus-1025-dgolnik-archive-480.jpg",
+          "width": 480,
+          "height": 320,
+          "bytes": 44357,
+          "sha256": "47c8232b19c37928c11396ad5fdc82d355b43099ce59b83921096b903944591d",
+          "gitBlobSha": "2cdd14f05acce893adaa441d32a22732d7cdd738"
+        },
+        {
+          "file": "belarus-1025-dgolnik-archive-960.jpg",
+          "width": 960,
+          "height": 640,
+          "bytes": 137290,
+          "sha256": "501b2ab327ed51ca9ab15ddef6c232dd21aaad741df19bcd5c5bcc6835941bc9",
+          "gitBlobSha": "00b71d9aa315a86336ed1e6351cf078619915ed3"
+        },
+        {
+          "file": "belarus-1025-dgolnik-archive-1920.jpg",
+          "width": 1920,
+          "height": 1281,
+          "bytes": 397383,
+          "sha256": "7e1dd828147901707d67f9a4c7623969b9a8b03f5c878bc142ecfe63e5e757ca",
+          "gitBlobSha": "296813439b2188e8ff95e98e662d57ad078b97d1"
+        }
+      ],
+      "configurationExact": false
+    },
+    {
+      "registry": {
+        "brand": "Solis",
+        "model": "90 DT MR",
+        "tractorId": "33e556bc-40bc-4269-82e6-0b297f1516bc",
+        "fileId": "solis-s90-shuttle-xl-rops-marcelx42-2023",
+        "depictedModel": "S90 Shuttle XL ROPS (Stage V)",
+        "path": "2/2c/Solis_S90_Shuttle_XL_ROPS_Agritechnica_2023_%28DSC05275%29.jpg",
+        "photographer": "MarcelX42",
+        "license": "CC BY-SA 4.0",
+        "width": 6854,
+        "height": 3857,
+        "resizedDerivative": true
+      },
+      "archiveArtifact": 15131897602,
+      "archivedOriginalSha256": "c2dfc8294ed0736eb8d8919763c5537cdc193127487cf1bac7a576cdd73b6797",
+      "originalBytesRecoveredThisTurn": false,
+      "derivatives": [
+        {
+          "file": "solis-s90-shuttle-xl-rops-marcelx42-2023-480.jpg",
+          "width": 480,
+          "height": 270,
+          "bytes": 37252,
+          "sha256": "4cfb78ca782c789f95ac1f7e1a6107b6d813fb5d08022c49718ad431f8320d0c",
+          "gitBlobSha": "7b170e92f5149f7dd76a59f521579ca1152feb34"
+        },
+        {
+          "file": "solis-s90-shuttle-xl-rops-marcelx42-2023-960.jpg",
+          "width": 960,
+          "height": 540,
+          "bytes": 116486,
+          "sha256": "c8aeaea7cea566f73fbf4f146c3c3bdb9ae16f4f38b817849859161b7402b2dd",
+          "gitBlobSha": "dce50c8839c6c1edb86ab73b5ffc88a1e80ed434"
+        },
+        {
+          "file": "solis-s90-shuttle-xl-rops-marcelx42-2023-1920.jpg",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 351251,
+          "sha256": "0e0cb532ac02d1fdbe6ca302203699cfc58ba0edc0c560a0344f8991f6599044",
+          "gitBlobSha": "698f45fe25e9939c1088d98c2a9abe1f52492f4b"
+        }
+      ],
+      "configurationExact": false
+    },
+    {
+      "registry": {
+        "brand": "Solis",
+        "model": "90 HVAC Stage V",
+        "tractorId": "8760f728-4121-4f22-85c5-dbf5c99ab64b",
+        "fileId": "solis-s90-shuttle-xl-cabin-marcelx42-2025-dsc07324",
+        "depictedModel": "S90 Shuttle XL Cabin (Stage V)",
+        "path": "2/24/Solis_S90_Shuttle_XL_Cabin_Agritechnica_2025_%28DSC07324%29.jpg",
+        "photographer": "MarcelX42",
+        "license": "CC BY-SA 4.0",
+        "width": 5932,
+        "height": 4449,
+        "resizedDerivative": true
+      },
+      "archiveArtifact": 15131897602,
+      "archivedOriginalSha256": "8754ab69c82ef5a3966c9b884ea32643e59123382a4e55b6fec113d9e99589a1",
+      "originalBytesRecoveredThisTurn": false,
+      "derivatives": [
+        {
+          "file": "solis-s90-shuttle-xl-cabin-marcelx42-2025-dsc07324-480.jpg",
+          "width": 480,
+          "height": 360,
+          "bytes": 52210,
+          "sha256": "9b7f3b4aa85c2dff10a4828e0fc39ac545e10686c722c1f706b84ddd5ba53a29",
+          "gitBlobSha": "5989ef15d428e42331d3862f5a3d8c2efe6ee882"
+        },
+        {
+          "file": "solis-s90-shuttle-xl-cabin-marcelx42-2025-dsc07324-960.jpg",
+          "width": 960,
+          "height": 720,
+          "bytes": 160824,
+          "sha256": "57f9a197f6917bb9ade0d2b74f14d7daeac0e8044a1e719afe4ce640ba236495",
+          "gitBlobSha": "8b7baee7dd1be373fd796f1e46d7857ef43fdc6d"
+        },
+        {
+          "file": "solis-s90-shuttle-xl-cabin-marcelx42-2025-dsc07324-1920.jpg",
+          "width": 1920,
+          "height": 1440,
+          "bytes": 479270,
+          "sha256": "99712b07c8a08455ea251961540c6ec1c9c75e7d4ff3335d529f569fadb82150",
+          "gitBlobSha": "c723402b3bcba5fdce68d8e31122bb04fcd9b73a"
+        }
+      ],
+      "configurationExact": false
+    }
+  ],
+  "limitations": "Archived source hashes documented, exact derivative bytes verified locally and in transfer jobs. Original bytes not recovered again. Yanmar EF family, not exact readable model; all other photographed models explicitly labeled. Low-resolution Sonalika 480x377 only."
+}

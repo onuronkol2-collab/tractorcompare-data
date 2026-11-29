@@ -981,6 +981,12 @@ const candidates=[
   {"brand":"Sonalika","model":"DI 30 Baagban","depictedModel":"DI-30 RX Baagban (4WD)","tractorId":"ad248a3c-d9af-45f9-9aff-93c54d2f45e8","fileId":"sonalika-di30-baagban-rx-front-tagooty-2024","path":"c/c8/Sonalika_Baagban_DI-30Rx_Tractor_Left_Front_Coorg_Feb24_A7C_09555.jpg","photographer":"Timothy A. Gonsalves","license":"CC BY-SA 4.0","width":3820,"height":3820,"resizedDerivative":true},
   {"brand":"Sonalika","model":"DI 30 Baagban","depictedModel":"DI-30 RX Baagban (4WD)","tractorId":"ad248a3c-d9af-45f9-9aff-93c54d2f45e8","fileId":"sonalika-di30-baagban-rx-side-tagooty-2024","path":"9/92/Sonalika_Baagban_DI-30Rx_Tractor_Coorg_Feb24_A7C_09554.jpg","photographer":"Timothy A. Gonsalves","license":"CC BY-SA 4.0","width":6000,"height":4000,"resizedDerivative":true},
   {"brand":"Valtra","model":"N155e","depictedModel":"N155","tractorId":"d0e4b7ae-d357-4d19-bf98-9c42faf71ca3","fileId":"valtra-n155-eko-las-zwiadowca21-2025","path":"0/02/Eko-Las_-_Valtra_N155_-_05.09.2025_13-24-29.jpg","photographer":"Radosław Drożdżewski (User:Zwiadowca21)","license":"CC BY-SA 4.0","width":3311,"height":2748,"resizedDerivative":true},
+  {"brand":"Yanmar","model":"EF393T","tractorId":"c2bdc747-d897-4309-bf0c-68b0ec03200d","fileId":"yanmar-ef-series-judgefloro-pangasinan-02","depictedModel":"EF Series","path":"6/6c/976Rosales_Balungao_Road_Pangasinan_02.jpg","photographer":"Judgefloro","license":"CC0","width":4608,"height":3456,"resizedDerivative":true},
+  {"brand":"Yanmar","model":"EF393T","tractorId":"c2bdc747-d897-4309-bf0c-68b0ec03200d","fileId":"yanmar-ef-series-judgefloro-pangasinan-01","depictedModel":"EF Series","path":"3/36/976Rosales_Balungao_Road_Pangasinan_01.jpg","photographer":"Judgefloro","license":"CC0","width":4608,"height":3456,"resizedDerivative":true},
+  {"brand":"Sonalika","model":"90 WT","tractorId":"38f696fa-dda3-449c-a7bc-f7002a3b7c36","fileId":"sonalika-worldtrac-90-rx-faridzaaroura","depictedModel":"Worldtrac 90 RX (historical)","path":"d/d5/Sonalika_Worldtrac_90.jpg","photographer":"Faridzaaroura","license":"CC BY-SA 4.0","width":533,"height":419,"resizedDerivative":true,"localOnly480":true},
+  {"brand":"Belarus","model":"1025.2","tractorId":"0c77919f-fb63-42b0-aacd-52fca2468691","fileId":"belarus-1025-dgolnik-archive","depictedModel":"1025","path":"5/55/Belarus_1025.jpg","photographer":"Dgolnik","license":"CC BY-SA 3.0","width":2048,"height":1366,"resizedDerivative":true},
+  {"brand":"Solis","model":"90 DT MR","tractorId":"33e556bc-40bc-4269-82e6-0b297f1516bc","fileId":"solis-s90-shuttle-xl-rops-marcelx42-2023","depictedModel":"S90 Shuttle XL ROPS (Stage V)","path":"2/2c/Solis_S90_Shuttle_XL_ROPS_Agritechnica_2023_%28DSC05275%29.jpg","photographer":"MarcelX42","license":"CC BY-SA 4.0","width":6854,"height":3857,"resizedDerivative":true},
+  {"brand":"Solis","model":"90 HVAC Stage V","tractorId":"8760f728-4121-4f22-85c5-dbf5c99ab64b","fileId":"solis-s90-shuttle-xl-cabin-marcelx42-2025-dsc07324","depictedModel":"S90 Shuttle XL Cabin (Stage V)","path":"2/24/Solis_S90_Shuttle_XL_Cabin_Agritechnica_2025_%28DSC07324%29.jpg","photographer":"MarcelX42","license":"CC BY-SA 4.0","width":5932,"height":4449,"resizedDerivative":true},
 ] as const;
 function licenseUrl(name:string):string{
   if(name==="CC0")return "https://creativecommons.org/publicdomain/zero/1.0/";
@@ -997,6 +1003,7 @@ export const HISTORICAL_LICENSED_PHOTOS=candidates.map(p=>{
     thumbUrl:W+"thumb/"+p.path+"/480px-"+filename,
     displayUrl:W+"thumb/"+p.path+"/960px-"+filename,
     fullUrl:W+p.path,
+    ...("localOnly480" in p && p.localOnly480===true ? {localOnly480:true} : {}),
     width:p.width,height:p.height,
     sourcePage:"https://commons.wikimedia.org/wiki/File:"+filename,
     photographer:p.photographer,licenseName:p.license,licenseUrl:licenseUrl(p.license),

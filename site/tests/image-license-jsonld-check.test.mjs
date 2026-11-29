@@ -87,3 +87,10 @@ test("Flickr-licensed but unproven owner and CC0 have no notice in strict live c
      {prohibitCopyrightNotice:true}).issues.join(" "),/must not carry a copyrightNotice/);
  }
 });
+
+
+test("only explicitly registered 480-only content is accepted, never a fake large size or arbitrary small URL",()=>{
+ const stem="https://tractorvs.com/images/tractors/sonalika-worldtrac-90-rx-faridzaaroura";
+ assert.deepEqual(inspect(html({...photo,contentUrl:stem+"-480.jpg"})).issues,[]);
+ for(const contentUrl of [stem+"-1920.jpg",stem+"-960.jpg",stem+"-480.jpg?wrong=1",stem+"-480.jpg#fragment",stem.replace("tractorvs.com","tractorvs.com:444")+"-480.jpg","https://tractorvs.com/images/tractors/unknown-480.jpg",photo.contentUrl.replace("-1920.jpg","-480.jpg")])assert.match(inspect(html({...photo,contentUrl})).issues.join(" "),/contentUrl/);
+});

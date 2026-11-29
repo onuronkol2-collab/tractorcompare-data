@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {LOCALES} from "../src/lib/locales.ts";
-import {APPROVED_TRACTOR_PHOTOS,tractorPhotos,primaryTractorPhoto,photoText,tractorPhotoAlt,resolveApprovedPhotoSource,isSupportedCommonsPhotoOrigin,COMMONS_THUMBNAIL_STEPS} from "../src/lib/tractor-photos.ts";
+import {BULK_FAMILY_PHOTO_SCOPES,APPROVED_TRACTOR_PHOTOS,tractorPhotos,primaryTractorPhoto,photoText,tractorPhotoAlt,resolveApprovedPhotoSource,isSupportedCommonsPhotoOrigin,COMMONS_THUMBNAIL_STEPS} from "../src/lib/tractor-photos.ts";
 import {modelStructuredData} from "../src/lib/model-seo.ts";
 import {HISTORICAL_LICENSED_PHOTOS} from "../src/lib/historical-licensed-photos.ts";
 const file=p=>readFileSync(new URL("../src/"+p,import.meta.url),"utf8");
@@ -14,7 +14,7 @@ const tractor=(brand_name,model_name)=>({
   engine:null,transmission:null,drivetrain:null,weight_kg:null,specifications:[]
 });
 test("only exact matching tractor model identity receives a verified photo",()=>{
-  assert.equal(APPROVED_TRACTOR_PHOTOS.length,169);
+  assert.equal(APPROVED_TRACTOR_PHOTOS.length,175);
   assert.equal(tractorPhotos(tractor("Belarus","82.1")).length,4);
   assert.equal(tractorPhotos(tractor("Belarus","80.1")).length,1);
   assert.equal(tractorPhotos(tractor("Belarus","132N")).length,1);
@@ -360,8 +360,14 @@ test("each approved photograph has a verified model source and re-use license",(
 test("the photo proxy accepts only fixed photo identities and resolutions",()=>{
   for(const photo of APPROVED_TRACTOR_PHOTOS){
     assert.equal(resolveApprovedPhotoSource(photo.thumbUrl),photo.originThumbUrl);
-    assert.equal(resolveApprovedPhotoSource(photo.displayUrl),photo.originDisplayUrl);
-    assert.equal(resolveApprovedPhotoSource(photo.fullUrl),photo.originFullUrl);
+    if(photo.localOnly480){
+      assert.equal(photo.displayUrl,photo.thumbUrl);assert.equal(photo.fullUrl,photo.thumbUrl);
+      assert.equal(resolveApprovedPhotoSource(photo.thumbUrl.replace('-480.jpg','-960.jpg')),null);
+      assert.equal(resolveApprovedPhotoSource(photo.thumbUrl.replace('-480.jpg','-1920.jpg')),null);
+    }else{
+      assert.equal(resolveApprovedPhotoSource(photo.displayUrl),photo.originDisplayUrl);
+      assert.equal(resolveApprovedPhotoSource(photo.fullUrl),photo.originFullUrl);
+    }
   }
   for(const uri of [
     "/images/tractors/missing-960.jpg",
@@ -615,7 +621,7 @@ test("McCormick X5.085 and TYM T6115/T2025P have exact licensed files, source pr
 });
 
 test("historic photo batch is staged with rights and does not create records",()=>{
-  assert.equal(HISTORICAL_LICENSED_PHOTOS.length,154);
+  assert.equal(HISTORICAL_LICENSED_PHOTOS.length,160);
   const all=new Set(HISTORICAL_LICENSED_PHOTOS.map(x=>x.fileId));
   assert.equal(all.size,HISTORICAL_LICENSED_PHOTOS.length,"All historical photo IDs must be unique");
   assert.ok(HISTORICAL_LICENSED_PHOTOS.every(x=>x.configurationExact===false));
@@ -725,7 +731,7 @@ test("2026 Commons direct URLs use only supported fixed thumbnail widths",()=>{
     ]){
       assert.ok(isSupportedCommonsPhotoOrigin(origin),
         photo.fileId+" "+size+" must not silently return HTTP 400");
-      assert.equal(resolveApprovedPhotoSource("/images/tractors/"+photo.fileId+"-"+size+".jpg"),origin);
+      assert.equal(resolveApprovedPhotoSource("/images/tractors/"+photo.fileId+"-"+size+".jpg"),photo.localOnly480&&size!==480?null:origin);
       checked++;
     }
     for(const unsupportedSize of [640,720,800]){
@@ -752,7 +758,7 @@ test("Wikimedia-only upstream guard rejects arbitrary resize steps and offsite a
 });
 
 
-test("Three visibly verified TYM 2500L, 6225C and T78 Commons photos publish solely on their exact variant IDs with ten-locale image rights",()=>{
+test("Three verified TYM show photos retain original variant and rights; explicit family aliases only",()=>{
   const documentation=JSON.parse(readFileSync(new URL("../docs/photo-curated-tym-exact-three-20261122.json",import.meta.url),"utf8"));
   const integrity=JSON.parse(readFileSync(new URL("../docs/photo-import-evidence-tym-exact-three-20261122.json",import.meta.url),"utf8"));
   const approved=JSON.parse(readFileSync(new URL("../docs/photo-release-evidence-tym-exact-three-20261122.json",import.meta.url),"utf8"));
@@ -815,12 +821,9 @@ test("Three visibly verified TYM 2500L, 6225C and T78 Commons photos publish sol
     matched.add(p.fileId);
   }
   assert.equal(matched.size,3);
-  // Do not add photos to the wrong existing variant, even when the family model_name is shared.
+  // Unlisted UUIDs remain excluded, even when the family model_name is shared.
   for(const [model,otherId] of [
-    ["T2026","37c62cc5-b235-41a6-a2f0-4a1260cf4884"],
     ["T2026","d8bd757c-17ae-4e98-9a50-1670b2574185"],
-    ["T4058","82fbcc0b-d0b2-4fa2-940b-f8404c384840"],
-    ["T4058","3e3c6766-5760-47d5-bcac-10a53bf8ccd2"],
     ["T4058","70765008-bf4c-42be-aadf-570d1f65c7e9"],
     ["T5075","1a2b3c4d-1234-5678-90ab-abcdef012345"],
   ]){
@@ -954,7 +957,7 @@ test("2026 McCormick X7.621 P6 Drive exact source and three SHA-verified JPEGs n
  const nonP6=[
    ["X7.621 VT-Drive","085667ad-637c-481a-be71-847f439d7fa6"],
    ["X7.621 P6-Drive","00000000-0000-4000-8000-000000000000"],
-   ["X7.623 P6-Drive","3470a6c5-7708-4f28-a797-1986c32b3439"]
+   ["X7.623 P6-Drive","00000000-0000-4000-8000-000000000000"]
  ];
  for(const [model,id] of nonP6){
    const other=tractor("McCormick",model);other.tractor_id=id;
@@ -1034,8 +1037,8 @@ test("Landini 5-110 source-licensed RoboShift illustration opens only on exact E
  }
  for(const [wrongModel,wrongId] of [
   ["5-085","afbb2f1e-5fd9-5374-9532-5008a5d2fad6"],
-  ["5-100","5a793f31-5597-5053-9aef-fd3ca259c588"],
-  ["5-120","b2c71582-ef14-5234-9d75-0b6d39c9cf2e"],
+  ["5-100","00000000-0000-4000-8000-000000000000"],
+  ["5-120","00000000-0000-4000-8000-000000000000"],
   ["5-110","00000000-0000-4000-8000-000000000000"],
   ["5-110 RoboShift",exact]
  ]){
@@ -1373,4 +1376,50 @@ test("three newly licensed source photographs use scoped representative donor la
   }
  }
  assert.match(file("components/TractorPhoto.astro"),/photo\.depictedModel/);
+});
+
+
+test("Explicit OEM-family TYM illustrations retain pictured trim and rights across ten locales",()=>{
+  const cases=[{"model":"T2026","original":"1aa3a3d6-822b-4346-9d13-b6c0d99bdb1e","depicted":"2500L","fileId":"tym-t2026-2500l-marcelx42-2023","targets":["37c62cc5-b235-41a6-a2f0-4a1260cf4884"],"source":"https://tym.world/en/products/tractors/series-2/2500l"},{"model":"T4058","original":"840269b7-e7c3-4e57-80db-56a55e9fbf46","depicted":"6225C","fileId":"tym-t4058-6225c-marcelx42-2023","targets":["82fbcc0b-d0b2-4fa2-940b-f8404c384840","3e3c6766-5760-47d5-bcac-10a53bf8ccd2"],"source":"https://tym.world/en/products/tractors/series-4/6225"}];
+  for(const row of cases){
+    for(const id of row.targets){
+      const candidate=tractor("TYM",row.model);candidate.tractor_id=id;
+      const photos=tractorPhotos(candidate);assert.equal(photos.length,1);
+      const photo=photos[0];assert.equal(photo.fileId,row.fileId);assert.equal(photo.depictedModel,row.depicted);assert.equal(photo.configurationExact,false);assert.equal(photo.tractorId,row.original);
+      for(const locale of LOCALES){
+        const image=modelStructuredData(candidate,locale,"https://tractorvs.com/")["@graph"].find(node=>node["@type"]==="ImageObject");
+        assert.ok(image);assert.equal(image.license,photo.licenseUrl);assert.equal(image.creator.name,photo.photographer);assert.equal(image.acquireLicensePage,photo.sourcePage);
+      }
+      assert.equal(tractorPhotos({...candidate,model_name:"unrelated"}).length,0);
+    }
+  }
+});
+
+
+test("Sixty explicitly scoped OEM-family targets preserve source, donor and ten-locale attribution",()=>{
+ const targets=BULK_FAMILY_PHOTO_SCOPES.flatMap(g=>g.targets);
+ assert.equal(targets.length,60);assert.equal(new Set(targets.map(t=>t.tractorId)).size,60);
+ for(const group of BULK_FAMILY_PHOTO_SCOPES){
+  const donor=APPROVED_TRACTOR_PHOTOS.find(p=>p.fileId===group.fileId);assert.ok(donor,group.fileId);
+  assert.equal(donor.depictedModel,group.depictedModel);assert.equal(donor.configurationExact,false);
+  for(const target of group.targets){
+   const candidate=tractor(donor.brand,target.model);candidate.tractor_id=target.tractorId;
+   assert.ok(tractorPhotos(candidate).some(p=>p.fileId===group.fileId));
+   for(const locale of LOCALES){const images=modelStructuredData(candidate,locale,"https://tractorvs.com/")["@graph"].filter(p=>p["@type"]==="ImageObject");assert.ok(images.some(image=>image.license===donor.licenseUrl&&image.acquireLicensePage===donor.sourcePage));}
+   assert.ok(!tractorPhotos({...candidate,tractor_id:"00000000-0000-4000-8000-000000000000"}).some(p=>p.fileId===group.fileId));
+   assert.ok(!tractorPhotos({...candidate,model_name:"unrelated"}).some(p=>p.fileId===group.fileId));
+  }
+ }
+});
+
+
+test("Six archived source photographs retain scoped identity, exact JPEG hashes and genuine small dimensions",()=>{
+ const proof=JSON.parse(readFileSync(new URL("../docs/photo-archive-bulk-test-20261129.json",import.meta.url),"utf8"));
+ assert.equal(proof.photos.length,6);assert.equal(new Set(proof.photos.map(x=>x.archivedOriginalSha256)).size,6);
+ assert.equal(proof.photos.flatMap(x=>x.derivatives).length,16);
+ for(const row of proof.photos){const e=row.registry;const model={...tractor(e.brand,e.model),tractor_id:e.tractorId};const p=tractorPhotos(model).find(p=>p.fileId===e.fileId);assert.ok(p,e.fileId);assert.equal(p.depictedModel,e.depictedModel);assert.equal(p.configurationExact,false);assert.equal(p.photographer,e.photographer);assert.equal(p.licenseName,e.license);assert.ok(!tractorPhotos({...model,tractor_id:"wrong"}).some(p=>p.fileId===e.fileId));
+ for(const d of row.derivatives){const bytes=readFileSync(new URL("../public/images/tractors/"+d.file,import.meta.url));assert.equal(bytes.length,d.bytes);assert.equal(createHash("sha256").update(bytes).digest("hex"),d.sha256);assert.equal(bytes.readUInt16BE(0),0xffd8);assert.equal(bytes.readUInt16BE(bytes.length-2),0xffd9);}
+ const primary=tractorPhotos(model)[0];for(const locale of LOCALES){const im=modelStructuredData(model,locale,"https://tractorvs.com/")["@graph"].find(x=>x["@type"]==="ImageObject");assert.ok(im);assert.equal(im.acquireLicensePage,primary.sourcePage);assert.equal(im.license,primary.licenseUrl);assert.equal(im.contentUrl,"https://tractorvs.com"+primary.fullUrl);}
+ if(e.localOnly480){assert.equal(p.width,480);assert.equal(p.height,377);assert.equal(p.fullUrl,p.thumbUrl);assert.equal(p.displayUrl,p.thumbUrl);for(const w of [960,1920]){assert.equal(resolveApprovedPhotoSource("/images/tractors/"+p.fileId+"-"+w+".jpg"),null);assert.ok(!existsSync(new URL("../public/images/tractors/"+p.fileId+"-"+w+".jpg",import.meta.url)));}}
+ }
 });
