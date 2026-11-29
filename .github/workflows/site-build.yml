@@ -1,5 +1,5 @@
 name: Site build validation
-# Re-run dependency refresh after the idempotent Supabase SDK pin fix.
+# Re-run dependency refresh after fixing the bot identity for the manifest commit.
 # Rerun dependency refresh after correcting lockfile regression fixture
 
 on:
