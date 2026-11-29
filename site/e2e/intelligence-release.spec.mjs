@@ -7,7 +7,8 @@ test("ten locale investment tools render and calculate from private local inputs
   await page.goto(path(lang));
   const form=page.locator("[data-investment]");
   await expect(form).toHaveCount(1);
-  await expect(form).toBeEnabled();
+  await expect(form).not.toHaveAttribute("disabled","");
+  await expect(form.locator("input").first()).toBeEnabled();
   for(const [name,value] of Object.entries({area1:"200",litres1:"3",price:"50",investment:"200000",other:"20000"}))await form.locator('input[name="'+name+'"]').fill(value);
   const code=await page.locator("html").getAttribute("lang");
   const f=new Intl.NumberFormat(code,{maximumFractionDigits:2});
@@ -22,5 +23,5 @@ test("ten locale investment tools render and calculate from private local inputs
 });
 test("investment controls are safely disabled without JavaScript",async({browser,baseURL})=>{
  const context=await browser.newContext({javaScriptEnabled:false});
- try{const page=await context.newPage();await page.goto(new URL(path("tr"),baseURL).href);await expect(page.locator("[data-investment]")).toBeDisabled();}finally{await context.close();}
+ try{const page=await context.newPage();await page.goto(new URL(path("tr"),baseURL).href);const form=page.locator("[data-investment]");await expect(form).toHaveAttribute("disabled","");const inputs=form.locator("input");await expect(inputs).toHaveCount(7);for(const input of await inputs.all())await expect(input).toBeDisabled();await expect(form.locator('[data-result="annualSavings"]')).toHaveText("—");}finally{await context.close();}
 });

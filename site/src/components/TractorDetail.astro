@@ -1,12 +1,5 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import {brandCollectionForModel} from "../lib/brand-discovery-pilot.mjs";
-import {brandDirectoryText} from "../lib/brand-directory-i18n.ts";
-import TractorIntelligencePanel from "./TractorIntelligencePanel.astro";
-import ReviewedFamilyComparison from "./ReviewedFamilyComparison.astro";
-import { reviewedFamilyFor, reviewedFamilySearchDescription } from "../lib/reviewed-family-comparisons.ts";
-import TractorResearchTools from "./TractorResearchTools.astro";
-import { exactVariants, passport, evidenceDifferences } from "../lib/tractor-intelligence.ts";
 import "../styles/model-research-toc.css";
 import TractorMarketPrice from "./TractorMarketPrice.astro";
 import ModelSourceIndex from "./ModelSourceIndex.astro";
@@ -36,9 +29,7 @@ const { lang, tractor, preparedMoreModels } = Astro.props;
 const modelDiscussions=await modelForumTopics(lang,tractor.tractor_id);
 const discussionTitle:Record<Locale,string>={en:"Discussions about this tractor",tr:"Bu traktör hakkındaki forum konuları",zh:"关于这款拖拉机的讨论",hi:"इस ट्रैक्टर पर चर्चाएँ","pt-br":"Discussões sobre este trator",fr:"Discussions sur ce tracteur",de:"Diskussionen zu diesem Traktor",ru:"Обсуждения этого трактора",ja:"このトラクターに関する話題",es:"Debates sobre este tractor"};
 // Same read-only, published-only catalogue already used by getStaticPaths.
-const intelligenceCatalog = (await getPublicCatalog()).tractors;
-const brandCollection=brandCollectionForModel(tractor,intelligenceCatalog);
-const moreModels = preparedMoreModels ?? modelDiscoveryLinks(tractor,intelligenceCatalog);
+const moreModels = preparedMoreModels ?? modelDiscoveryLinks(tractor,(await getPublicCatalog()).tractors);
 const hasBasak2075Analysis = tractor.brand_name.toLocaleLowerCase("tr").includes("başak") &&
   (tractor.model_name.trim().toLocaleLowerCase("tr")==="2075 bk" ||
    tractor.model_name.trim().toLocaleLowerCase("tr")==="2075 bt");
@@ -46,18 +37,13 @@ const groups = groupSpecifications(tractor.specifications,lang);
 const manufacturerDiscrepancies = [...new Set(tractor.specifications.map((spec) => verificationNotice(spec, lang)).filter((note): note is string => Boolean(note)))];
 const unresolvedManufacturerConflicts=modelSourceDiscrepancies(tractor,lang);
 const safeEvidenceTractor={...tractor,specifications:tractor.specifications.filter(spec=>!isUnresolvedComparisonSpec(tractor,spec))};
-const intelligenceVariants = exactVariants(tractor, intelligenceCatalog);
-const intelligenceEvidence = passport(tractor);
-const intelligenceDifferences = evidenceDifferences(intelligenceEvidence);
 const listingUrl = localizedPath(lang,"/tractors/");
 const selectionGuideUrl=localizedPath(lang,"/guides/choosing-a-tractor/");
 const hasReviewedDeutzComparison=(lang==="tr"||lang==="en") &&
  (tractor.tractor_id===DEUTZ_5D_GS_PILOT.leftId||tractor.tractor_id===DEUTZ_5D_GS_PILOT.rightId);
 const translatedSelection=editorialHubTranslation(lang)?.cards[0];
 const compareUrl = localizedPath(lang,"/compare/") + "?left=" + encodeURIComponent(tractor.tractor_id);
-const { title, description, searchDescription: existingSearchDescription } = modelSeoMetadata(tractor, lang);
-const preparedFamily = reviewedFamilyFor(tractor, intelligenceCatalog);
-const searchDescription = reviewedFamilySearchDescription(existingSearchDescription, preparedFamily, lang);
+const { title, description, searchDescription } = modelSeoMetadata(tractor, lang);
 const originalNote = originalVariantNote(tractor);
 const answerItems=modelEvidenceAnswers(safeEvidenceTractor,lang);
 const answerCopy=MODEL_ANSWER_UI[lang];
@@ -81,7 +67,7 @@ const summaryItems = [
   <section class="model-hero"><div class="container">
     <a class="catalog-breadcrumb" href={listingUrl}>← {t(lang,"allTractors")}</a>
     <p class="eyebrow"><span class="eyebrow-mark"></span>{t(lang,"modelEyebrow")}</p>
-    <p class="model-brand">{brandCollection?<a href={localizedPath(lang,"/brands/"+brandCollection.slug+"/")} aria-label={brandDirectoryText(lang)[10]+": "+tractor.brand_name}>{tractor.brand_name}</a>:tractor.brand_name}</p><h1>{tractor.brand_name} {tractor.model_name}</h1>
+    <p class="model-brand">{tractor.brand_name}</p><h1>{tractor.brand_name} {tractor.model_name}</h1>
     <p class="model-hero-description">{description}</p>
     {unresolvedManufacturerConflicts.length>0&&<aside class="model-source-conflict-banner" role="note" aria-label={t(lang,"manufacturerDiscrepancy")}>
       <strong>{t(lang,"manufacturerDiscrepancy")}</strong>
@@ -133,7 +119,6 @@ const summaryItems = [
         <p class="eyebrow"><span class="eyebrow-mark"></span>{answerCopy.eyebrow}</p>
         <h2 id="model-answers-heading">{answerCopy.heading}</h2>
         <p>{answerCopy.intro}</p>
-        {(tractor.variant||tractor.market||tractor.model_year)&&<p><strong>{tractor.brand_name} {tractor.model_name}</strong>{tractor.variant&&<> · <span translate="no">{tractor.variant}</span></>}{tractor.market&&<> · {marketDisplayName(tractor.market,lang)}</>}{tractor.model_year&&<> · {tractor.model_year}</>}</p>}
       </div>
       <div class="model-answer-grid">{answerItems.map(item=><article class="model-answer-card" id={"answer-" + item.id}>
         <h3>{item.question}</h3>
@@ -176,9 +161,6 @@ const summaryItems = [
       </div></section>)}</div>
     : <div class="catalog-empty"><h2>{t(lang,"noModelSpecs")}</h2></div>}
     <ModelSourceIndex tractor={tractor} lang={lang} />
-    <ReviewedFamilyComparison lang={lang} tractor={tractor} tractors={intelligenceCatalog} prepared={preparedFamily} />
-    {(intelligenceVariants.length > 0 || intelligenceDifferences.length > 0) && <TractorIntelligencePanel lang={lang} tractor={tractor} tractors={intelligenceCatalog} prepared={{evidence:intelligenceEvidence,variants:intelligenceVariants,differences:intelligenceDifferences}} />}
-    {intelligenceVariants.length > 0 && <TractorResearchTools mode="thresholds" lang={lang} tractors={[tractor,...intelligenceVariants]} />}
     <div class="model-bottom-actions">
       <a class="button button-primary" href={compareUrl} rel="nofollow">{cx(lang,"cta")} <span aria-hidden="true">⇄</span></a>
       <a class="button button-secondary" href={listingUrl}>{t(lang,"backToCatalog")} <span aria-hidden="true">↗</span></a>
