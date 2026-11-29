@@ -215,7 +215,47 @@ const ORIGINAL_PHOTO_ORIGINS:readonly Omit<TractorPhoto,"originThumbUrl"|"origin
     copyrightOwner:"MarcelX42",copyrightClaimUrl:"https://commons.wikimedia.org/wiki/File:TYM_T78_Agritechnica_2023_(DSC03605).jpg",
     copyrightEvidence:"commons-own-work-self-license",
     licenseName:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",
-    configurationExact:false}
+    configurationExact:false},
+
+  // Wikimedia Commons own-work originals; CC BY-SA 4.0. The 932 DI photo
+  // depicts a C404 front loader and an unspecified drivetrain, so it is
+  // explicitly illustrative for both OEM-documented 932 DI variants.
+  {brand:"VST",model:"932 DI",
+    depictedModel:"932 DI with VST Fieldtrac C404 front loader",
+    illustrativeOn:[
+      {tractorId:"1dd2b867-cd62-48ef-8a1a-e597b130d8e7",model:"932 DI"},
+      {tractorId:"c5c3e58d-5f36-4631-a61e-c8c3a0307703",model:"932 DI"}
+    ],
+    fileId:"vst-932-di-marcelx42-agritechnica-2025",
+    thumbUrl:W+"thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/480px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
+    displayUrl:W+"thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/960px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
+    fullUrl:W+"4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
+    width:5973,height:4480,photographer:"MarcelX42",
+    copyrightOwner:"MarcelX42",
+    copyrightClaimUrl:"https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+    copyrightEvidence:"commons-own-work-self-license",
+    sourcePage:"https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+    licenseName:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",
+    configurationExact:false
+  },
+  // Exact depicted 939 DI 4WD; scoped to that UUID and to the same base-model
+  // 2WD UUID only as an explicitly disclosed representative-family image.
+  {brand:"VST",model:"939 DI",
+    tractorId:"8f7851c3-ff69-4b5b-8619-904b413fa879",
+    depictedModel:"939 DI 4WD",
+    illustrativeOn:[{tractorId:"651a8b32-fb4b-4243-85f3-728734dc4883",model:"939 DI"}],
+    fileId:"vst-939-di-4wd-marcelx42-agritechnica-2025",
+    thumbUrl:W+"thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/480px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg",
+    displayUrl:W+"thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/960px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg",
+    fullUrl:W+"f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg",
+    width:5985,height:4489,photographer:"MarcelX42",
+    copyrightOwner:"MarcelX42",
+    copyrightClaimUrl:"https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+    copyrightEvidence:"commons-own-work-self-license",
+    sourcePage:"https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+    licenseName:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",
+    configurationExact:false
+  }
 ];
 /** Curated historical archive candidates are staged in code; they reach public pages
  * ONLY if an exact brand/model is found in the published Supabase public catalogue.
