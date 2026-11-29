@@ -180,3 +180,56 @@ test("later explicit changed count fails before accepting even a full page",asyn
   await assert.rejects(fetchPublicRows(endpoint,"sb_publishable_test",false),/count changed/);
  }finally{globalThis.fetch=original;}
 });
+
+test("transient HTTP 500 at a later offset retries only that page with identical public read parameters",async()=>{
+ const original=globalThis.fetch, requests=[];
+ let failed=false;
+ globalThis.fetch=async(input,options)=>{
+  const offset=Number(new URL(input).searchParams.get("offset"));
+  requests.push({url:String(input),headers:options.headers,offset});
+  if(offset===500&&!failed){failed=true;return new Response("temporary statement timeout",{status:500});}
+  const rows=Array.from({length:offset===0?500:100},(_,i)=>({row:offset+i}));
+  return Response.json(rows,{headers:{"content-range":offset===0?"0-499/600":"500-599/*"}});
+ };
+ try{
+  const rows=await fetchPublicRows(endpoint,"sb_publishable_test",false);
+  assert.deepEqual(rows,Array.from({length:600},(_,row)=>({row})));
+  assert.deepEqual(requests.map(x=>x.offset),[0,500,500]);
+  assert.deepEqual(requests[1],requests[2]);
+ }finally{globalThis.fetch=original;}
+});
+test("persistent 500 has a hard retry cap and returns no partial catalogue",async()=>{
+ const original=globalThis.fetch,calls=[];
+ globalThis.fetch=async(input)=>{
+  const offset=Number(new URL(input).searchParams.get("offset"));calls.push(offset);
+  if(offset===0)return Response.json(Array.from({length:500},(_,row)=>({row})),{headers:{"content-range":"0-499/600"}});
+  return new Response("database timeout",{status:500});
+ };
+ try{
+  await assert.rejects(fetchPublicRows(endpoint,"sb_publishable_test",false),/HTTP 500 at offset 500/);
+  assert.deepEqual(calls,[0,500,500,500]);
+ }finally{globalThis.fetch=original;}
+});
+test("provider Retry-After, authorization errors and 429 are never retried",async()=>{
+ const original=globalThis.fetch;
+ try{
+  for(const [status,headers] of [[500,{"Retry-After":"60"}],[503,{"Retry-After":"60"}],[429,{}],[403,{}],[401,{}]]){
+   let calls=0;globalThis.fetch=async()=>{calls++;return new Response("hold",{status,headers});};
+   await assert.rejects(fetchPublicRows(endpoint,"sb_publishable_test",false),new RegExp("HTTP "+status));
+   assert.equal(calls,1);
+  }
+ }finally{globalThis.fetch=original;}
+});
+test("global retry budget stops cascading transient failures across pages",async()=>{
+ const original=globalThis.fetch,counts=new Map();
+ globalThis.fetch=async(input)=>{
+  const offset=Number(new URL(input).searchParams.get("offset"));
+  const n=(counts.get(offset)||0)+1;counts.set(offset,n);
+  if(n===1)return new Response("temporary",{status:502});
+  return Response.json(Array.from({length:500},(_,i)=>({row:offset+i})),{headers:{"content-range":offset===0?"0-499/2000":offset+"-"+(offset+499)+"/*"}});
+ };
+ try{
+  await assert.rejects(fetchPublicRows(endpoint,"sb_publishable_test",false),/HTTP 502 at offset 1500/);
+  assert.deepEqual([...counts.values()],[2,2,2,1]);
+ }finally{globalThis.fetch=original;}
+});

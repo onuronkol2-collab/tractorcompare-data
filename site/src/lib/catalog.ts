@@ -299,6 +299,8 @@ export async function fetchPublicRows(endpoint: URL, apiKey: string, isLegacyJwt
   let knownTotal: number | null = null;
   let offset = 0;
   let requests = 0;
+  // Limit retry amplification across the whole catalogue, not just each page.
+  let retryBudget = 3;
   let reportedBytes = 0, sizedResponses = 0;
   const started = performance.now();
 
@@ -316,12 +318,23 @@ export async function fetchPublicRows(endpoint: URL, apiKey: string, isLegacyJwt
     // keys are not JWTs. Never use a service-role or secret key.
     if (isLegacyJwt) headers.Authorization = "Bearer " + apiKey;
 
-    requests++;
-    const response = await fetch(pageUrl, {
-      method: "GET",
-      headers,
-      signal: AbortSignal.timeout(15_000),
-    });
+    let response: Response;
+    for (let attempt = 0; ; attempt++) {
+      requests++;
+      response = await fetch(pageUrl, {
+        method: "GET",
+        headers,
+        signal: AbortSignal.timeout(15_000),
+      });
+      // A brief database statement timeout can return HTTP 500. Retrying
+      // exactly this read-only page is safe; its count/range checks still
+      // apply. Do not retry access errors, provider holds, or malformed data.
+      if (response.ok || ![500, 502, 503, 504].includes(response.status)
+        || response.headers.has("retry-after") || attempt >= 2 || retryBudget <= 0) break;
+      retryBudget--;
+      await response.body?.cancel();
+      await new Promise(resolve => setTimeout(resolve, 350 * (attempt + 1)));
+    }
 
     if (!response.ok) {
       throw new Error(

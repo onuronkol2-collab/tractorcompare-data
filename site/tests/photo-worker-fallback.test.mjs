@@ -175,7 +175,7 @@ test("local fallback never serves HTML or another photo; persistent failure stay
   const res=await worker.fetch(new Request("https://tractorvs.com"+p),bad);
   assert.equal(res.status,502);assert.equal(res.headers.get("Cache-Control"),"no-store");
  });
- assert.deepEqual(requests,[p,path(480)]);assert.deepEqual(outside,[upstream960]);
+ assert.deepEqual(requests,[p,path(720),path(480)]);assert.deepEqual(outside,[upstream960]);
 });
 test("provider throttling never falls through to another Commons request",async()=>{
  for(const [status,headers] of [[429,{}],[403,{}],[503,{}],[502,{"Retry-After":"120"}]]){
@@ -232,4 +232,38 @@ test("full-size fallback retains remote 960 quality if available; otherwise exac
    assert.deepEqual(calls,[resolveApprovedPhotoSource(p),resolveApprovedPhotoSource(p.replace("-1920.jpg","-960.jpg"))]);
   }
  }
+});
+
+test("every approved local 720 JPEG serves real same-photo bytes on 960 and 1920 provider hold",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const {APPROVED_TRACTOR_PHOTOS}=await import("../src/lib/tractor-photos.ts");
+ let checked=0;
+ for(const photo of APPROVED_TRACTOR_PHOTOS){
+  const sibling="/images/tractors/"+photo.fileId+"-720.jpg";
+  if(approvedLocalMobileAsset(sibling)?.mime!=="image/jpeg")continue;
+  const bytes=readFileSync(new URL("../public"+sibling,import.meta.url));
+  const small=readFileSync(new URL("../public/images/tractors/"+photo.fileId+"-480.jpg",import.meta.url));
+  assert.ok(bytes.length>9000);assert.equal(bytes.readUInt16BE(0),0xffd8);
+  for(const size of [960,1920]){
+   const p="/images/tractors/"+photo.fileId+"-"+size+".jpg";
+   const local={ASSETS:{fetch:async req=>{
+    const pathname=new URL(req.url).pathname;
+    if(pathname===sibling)return new Response(bytes,{headers:{"Content-Type":"image/jpeg"}});
+    if(pathname.endsWith("-480.jpg"))return new Response(small,{headers:{"Content-Type":"image/jpeg"}});
+    return new Response("missing",{status:404});
+   }}};
+   const calls=[];
+   await withFetch(async url=>{calls.push(String(url));return new Response("hold",{status:429});},async()=>{
+    const res=await worker.fetch(new Request("https://tractorvs.com"+p),local);
+    assert.equal(res.status,200,photo.fileId);
+    assert.equal(res.headers.get("X-TractorVS-Image-Fallback"),"720");
+    assert.equal(res.headers.get("X-TractorVS-Image-Source"),"local");
+    assert.match(res.headers.get("Cache-Control"),/s-maxage=1800/);
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()),bytes);
+   });
+   assert.deepEqual(calls,[resolveApprovedPhotoSource(p)]);
+  }
+  checked++;
+ }
+ assert.ok(checked>0,"at least one reviewed mobile fallback exercised");
 });
