@@ -39,8 +39,8 @@ function containsNumber(text,token){
 }
 function visibleBody(html){
   const body=html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]??html;
-  return body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ")
+  return body.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi," ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi," ")
     .replace(/<[^>]*>/g," ")
     .replace(/&nbsp;|&#160;/gi," ")
     .replace(/&amp;/gi,"&")
@@ -77,7 +77,7 @@ export async function proveVstBatchLivePages({fetchFn=fetch,origin="https://trac
         if(lang!==localeTags[locale])errors.push(locale+"/"+model.slug+": html lang mismatch");
         if(!/<h1\b[^>]*>/i.test(html))errors.push(locale+"/"+model.slug+": H1 missing");
         const robots=[...html.matchAll(/<meta\b[^>]*>/gi)].find(match=>/\bname=[\"']robots[\"']/i.test(match[0]));
-        if(robots&&/\bnoindex\\b/i.test(attr(robots[0],"content")||""))errors.push(locale+"/"+model.slug+": noindex present");
+        if(robots&&/\bnoindex\b/i.test(attr(robots[0],"content")||""))errors.push(locale+"/"+model.slug+": noindex present");
         const visible=visibleBody(html);
         if(!visible.includes(model.name))errors.push(locale+"/"+model.slug+": exact model identity missing");
         if(!visible.includes(model.drive))errors.push(locale+"/"+model.slug+": drivetrain variant missing");
