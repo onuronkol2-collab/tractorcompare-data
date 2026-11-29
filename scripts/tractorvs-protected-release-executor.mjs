@@ -5,12 +5,39 @@ import {fileURLToPath} from "node:url";
 import {validateCandidateIdentity,verifyFreshPublicSnapshot} from "./tractorvs-publication-evidence.mjs";
 import {verifyRecovery} from "./tractorvs-forum-recovery-evidence.mjs";
 import {withAppToken,sitemapTimestamp} from "./tractorvs-integrated-publication-pilot.mjs";
-import {REPO,assertProtectedReleaseRule,evaluateCandidateChecks,actionRunId} from "./tractorvs-protected-candidate-policy.mjs";
+import {REPO,assertProtectedReleaseRule,evaluateCandidateChecks,actionRunId,INDEPENDENT_CONTEXT} from "./tractorvs-protected-candidate-policy.mjs";
 import {inspectProductionBarrier,assertProductionSettled} from "./tractorvs-production-barrier.mjs";
 const bot="tractorvs-secure-publisher[bot]",root="/repos/"+REPO;
 const paths={catalog:["site/src/data/public-catalog-sync.json"],forum:["site/src/data/public-forum-sync.json"],"forum-recovery":["site/src/data/public-forum-sync.json"],sitemap:["seo/sitemap-content-history.json","site/src/data/sitemap-lastmod.json"]};
 const sha=x=>typeof x==="string"&&/^[a-f0-9]{40}$/.test(x);
 const ok=(x,m)=>{if(!x)throw Error(m);};
+// Keep the existing 20-minute evidence limit. Reserve time for the separate
+// merge runner, and recheck the remaining time immediately before any write.
+const EVIDENCE_TTL_MS=20*60_000;
+export const SCAN_RESERVE_MS=4*60_000;
+export const WRITE_RESERVE_MS=30_000;
+export function releaseFreshUntil(sourceAt,independentAt,now){
+ const stamps=[sourceAt,independentAt].map(Date.parse);
+ if(!Number.isFinite(now)||stamps.some(t=>!Number.isFinite(t)||t>now+1000||now-t>EVIDENCE_TTL_MS))return null;
+ return Math.min(...stamps)+EVIDENCE_TTL_MS;
+}
+export function hasReleaseBudget(candidate,now,reserve){
+ return Number.isFinite(candidate?.freshUntil)&&Number.isFinite(now)&&Number.isFinite(reserve)&&reserve>=0&&candidate.freshUntil-now>=reserve;
+}
+function requireReady(candidate,head,kind,now){
+ if(candidate?.state!=="ready"||candidate.head!==head||candidate.kind!==kind){
+  if(["Candidate source timestamp expired","Independent evidence expired"].includes(candidate?.reason))throw Error("RELEASE_EVIDENCE_EXPIRED");
+  throw Error("RELEASE_EXACT_EVIDENCE_UNAVAILABLE");
+ }
+ ok(hasReleaseBudget(candidate,now,WRITE_RESERVE_MS),"RELEASE_FRESHNESS_BUDGET_EXHAUSTED");
+}
+export function safeReleaseErrorCode(error){
+ const m=error instanceof Error?error.message:"";
+ if(["RELEASE_EVIDENCE_EXPIRED","RELEASE_EXACT_EVIDENCE_UNAVAILABLE","RELEASE_FRESHNESS_BUDGET_EXHAUSTED","Main changed","Main advanced before merge","PR changed before merge","Merge not confirmed","Merged PR identity not confirmed"].includes(m))return m;
+ if(/^GitHub API HTTP [0-9]{3}$/.test(m))return m;
+ if(/^PRODUCTION_QA_PENDING: /.test(m))return "PRODUCTION_QA_PENDING";
+ return "RELEASE_GATE_OR_TRANSPORT_FAILURE";
+}
 export function candidateKind(pr){
  if(pr?.state!=="open"||pr.draft||pr.user?.login!==bot||pr.base?.ref!=="main"||pr.head?.repo?.full_name!==REPO||pr.base?.repo?.full_name!==REPO||!sha(pr.head.sha))return null;
  const m=pr.head.ref?.match(/^ops\/publication-candidate\/(catalog|forum|forum-recovery|sitemap)\/[a-f0-9]{12}-[a-f0-9]{16}$/);
@@ -64,26 +91,33 @@ async function inspect(api,n,base,now=Date.now()){
  const records=await Promise.all(paths[kind].map(async path=>JSON.parse(await readFile(api,path,base))));
  const submitted=files.map(f=>JSON.parse(f.content));
  const at=kind==="sitemap"?sitemapTimestamp(records[0],submitted[0],new Date(pr.created_at)):kind==="forum-recovery"?submitted[0]?.delivery_recovery?.last_attempt:submitted[0]?.generated_at;
- if(!Number.isFinite(Date.parse(at))||Date.parse(at)>now+1000||now-Date.parse(at)>20*60000)return {state:"blocked",reason:"Candidate source timestamp expired"};
- return {state:"ready",number:n,head,base,kind,previous:records[0],submitted:submitted[0]};
+ const evidence=latest.find(s=>s.context===INDEPENDENT_CONTEXT);
+ const freshUntil=releaseFreshUntil(at,evidence?.updated_at??evidence?.created_at,now);
+ if(freshUntil===null)return {state:"blocked",reason:"Candidate source timestamp expired"};
+ return {state:"ready",number:n,head,base,kind,previous:records[0],submitted:submitted[0],freshUntil};
 }
-export async function mergeExact({api,writeApi,selection,check=inspect,recheckSource=async()=>{},productionBarrier=assertProductionSettled,now=Date.now()}){
+export async function mergeExact({api,writeApi,selection,check=inspect,recheckSource=async()=>{},productionBarrier=assertProductionSettled,now=Date.now(),clock=Date.now}){
  const {number,head,base,kind}=selection;
  ok(Number.isSafeInteger(number)&&number>0&&sha(head)&&sha(base)&&Object.hasOwn(paths,kind),"Invalid release selection");
  assertProtectedReleaseRule(await get(api,"/rulesets/28247144"));
  ok(await currentMain(api)===base,"Main changed");
  const candidate=await check(api,number,base,now);
- ok(candidate.state==="ready"&&candidate.head===head&&candidate.kind===kind,"Fresh exact candidate evidence unavailable");
+ requireReady(candidate,head,kind,clock());
  await recheckSource(candidate);
  // Re-read checks after the source query, before using the short-lived App token.
- const latest=await check(api,number,base,Date.now());
- ok(latest.state==="ready"&&latest.head===head&&latest.kind===kind,"Release evidence changed");
+ const latest=await check(api,number,base,clock());
+ requireReady(latest,head,kind,clock());
  assertProtectedReleaseRule(await get(writeApi,"/rulesets/28247144"));
  ok(await currentMain(writeApi)===base,"Main advanced before merge");
  const pr=await get(writeApi,"/pulls/"+number);
  ok(candidateKind(pr)===kind&&pr.head.sha===head&&pr.base.sha===base&&pr.mergeable===true,"PR changed before merge");
  // Strict GitHub up-to-date rule closes the base race; expected SHA closes head race.
  await productionBarrier(api,base);
+ // The production barrier itself can consume the remaining evidence window.
+ const finalEvidence=await check(api,number,base,clock());
+ requireReady(finalEvidence,head,kind,clock());
+ ok(await currentMain(writeApi)===base,"Main advanced before merge");
+ ok(hasReleaseBudget(finalEvidence,clock(),WRITE_RESERVE_MS),"RELEASE_FRESHNESS_BUDGET_EXHAUSTED");
  const merged=await getResult(writeApi,"/pulls/"+number+"/merge","PUT",{sha:head,merge_method:"squash",commit_title:"chore(publication): verified "+kind+" release (#"+number+")"});
  ok(merged?.merged===true&&sha(merged.sha),"Merge not confirmed");
  const final=await get(writeApi,"/pulls/"+number);
@@ -102,9 +136,11 @@ async function scan(env){
   try{result=await inspect(api,pr.number,base);}catch{console.log("Candidate #"+pr.number+" evidence unavailable; no merge");continue;}
   if(result.state!=="ready"){console.log("Candidate #"+pr.number+": "+result.state+" — "+String(result.reason??"No reason supplied").replace(/[^a-zA-Z0-9 .,:_()/-]/g,"?").slice(0,240));continue;}
   if(env.EXECUTE_RELEASE!=="true"||env.CUTOVER_ENABLED!=="true"){console.log("Ready candidate #"+pr.number+" (read-only preview; execution disabled)");return;}
+  if(!hasReleaseBudget(result,Date.now(),SCAN_RESERVE_MS)){console.log("Candidate #"+pr.number+": RELEASE_FRESHNESS_BUDGET_EXHAUSTED; refresh via trusted candidate writer");continue;}
   assertProtectedReleaseRule(await get(api,"/rulesets/28247144"));
   const barrier=await inspectProductionBarrier(api,base);
   if(barrier.state!=="ready"){console.log("PRODUCTION_QA_PENDING: "+barrier.reason+"; no merge this scan");return;}
+  if(!hasReleaseBudget(result,Date.now(),SCAN_RESERVE_MS)){console.log("Candidate #"+pr.number+": RELEASE_FRESHNESS_BUDGET_EXHAUSTED after production barrier; no merge");continue;}
   appendFileSync(env.GITHUB_OUTPUT,["ready=true","number="+result.number,"head="+result.head,"base="+result.base,"kind="+result.kind].join("\n")+"\n");return;
  }
  console.log("No independently verified, current candidate ready for release.");
@@ -114,6 +150,9 @@ async function execute(env){
  const selection={number:Number(env.RELEASE_PR),head:env.RELEASE_HEAD,base:env.GITHUB_SHA,kind:env.RELEASE_KIND};
  const api=client(env.GH_TOKEN);
  await assertProductionSettled(api,selection.base);
+ // Fail before minting a write token if queued evidence has expired.
+ const preflight=await inspect(api,selection.number,selection.base);
+ requireReady(preflight,selection.head,selection.kind,Date.now());
  // The App key is consumed only in this trusted-main job; no candidate code/build.
  const result=await withAppToken({...env,PILOT_AUTOMATIC:"true"},token=>mergeExact({api,writeApi:client(token),selection,recheckSource:async c=>{
   if(c.kind==="forum-recovery")await verifyRecovery({previous:c.previous,submitted:c.submitted,jwt:env.TRACTORVS_SUPABASE_ANON_JWT});
@@ -125,5 +164,5 @@ async function execute(env){
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{if(process.argv[2]==="scan")await scan(process.env);else if(process.argv[2]==="execute")await execute(process.env);else throw Error("Unknown release mode");}
- catch{console.error("Protected release stopped; no further write attempted. Inspect exact candidate and rule.");process.exitCode=1;}
+ catch(error){console.error("Protected release stopped; no further write attempted. "+safeReleaseErrorCode(error));process.exitCode=1;}
 }

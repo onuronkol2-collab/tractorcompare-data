@@ -20,16 +20,47 @@ async function pages(api,path,key){
  }
  throw Error("Production proof pagination limit");
 }
-export function assessProductionBarrier({base,build,runs,jobsByRun}){
- if(!shaOk(base)||!Array.isArray(runs)||!(jobsByRun instanceof Map))throw Error("Invalid production barrier evidence");
- if(!build||build.head_sha!==base||build.name!=="Workers Builds: tractorvs-site"||build.app?.id!==85455||!success(build)||!Number.isFinite(time(build.completed_at)))return {state:"pending",reason:"Trusted current production build not complete"};
+function productionBuildId(check,base){
+ if(!check||check.head_sha!==base||check.name!=="Workers Builds: tractorvs-site"||check.app?.id!==85455)return null;
+ try{
+  const url=new URL(check.details_url);
+  if(url.protocol!=="https:"||url.hostname!=="dash.cloudflare.com"||url.username||url.password||url.search||url.hash)return null;
+  const match=url.pathname.match(/^\/[^/]+\/workers\/services\/view\/tractorvs-site\/production\/builds\/([a-f0-9-]+)$/i);
+  return match?.[1]?.toLowerCase()??null;
+ }catch{return null;}
+}
+export function assessProductionBarrier({base,builds,runs,jobsByRun}){
+ if(!shaOk(base)||!Array.isArray(builds)||!Array.isArray(runs)||!(jobsByRun instanceof Map))throw Error("Invalid production barrier evidence");
+ // Cloudflare emits separate preview and production checks, sometimes for the
+ // same source SHA and build UUID. Only the exact production URL is eligible.
+ // Deduplicate repeated check-run lifecycle records by Cloudflare build UUID.
+ const byBuild=new Map();
+ for(const check of builds){
+  const id=productionBuildId(check,base);
+  if(!id||!Number.isSafeInteger(check.id))continue;
+  const previous=byBuild.get(id);
+  if(!previous||check.id>previous.id)byBuild.set(id,check);
+ }
+ const production=[...byBuild.values()];
+ if(!production.length)return {state:"pending",reason:"Trusted exact-SHA production build missing"};
+ // A different older build still running can deploy after a newer build and
+ // roll production backwards. Wait until every distinct production build settles.
+ if(production.some(b=>b.status!=="completed"))return {state:"pending",reason:"Exact-SHA production build still active"};
+ const build=production.sort((a,b)=>{
+  const atA=time(a.started_at??a.completed_at),atB=time(b.started_at??b.completed_at);
+  return (Number.isFinite(atB)?atB:0)-(Number.isFinite(atA)?atA:0)||b.id-a.id;
+ })[0];
+ if(!success(build)||!Number.isFinite(time(build.completed_at)))return {state:"pending",reason:"Latest exact-SHA production build not successful"};
  const trusted=runs.filter(r=>trustedRun(r,base));
- // A pending/failed/skipped trigger is never evidence. For already running real
- // matrices, wait instead of creating another release which would invalidate them.
+ // A queued run may not have materialized jobs yet. It is still active work,
+ // not evidence that the production browser matrix has finished.
  for(const r of trusted){
   const jobs=jobsByRun.get(r.id)??[];
   if(!Array.isArray(jobs))throw Error("Invalid live job inventory");
-  if(r.status!=="completed"&&jobs.some(j=>names.slice(1,-1).includes(j.name)&&j.status!=="completed"))return {state:"pending",reason:"Current production browser matrix active"};
+  if(r.status!=="completed"){
+   const browserJobs=jobs.filter(j=>names.slice(1,-1).includes(j.name));
+   if(browserJobs.length===0||browserJobs.some(j=>j.status!=="completed"))return {state:"pending",reason:"Current production browser matrix active"};
+  }
  }
  for(const r of trusted){
   if(!success(r)||!Number.isFinite(time(r.run_started_at))||!Number.isSafeInteger(r.run_attempt)||r.run_attempt<1)continue;
@@ -50,7 +81,7 @@ export async function inspectProductionBarrier(api,base){
   pages(api,"/commits/"+base+"/check-runs?filter=all&check_name="+encodeURIComponent("Workers Builds: tractorvs-site")+"&app_id=85455","check_runs"),
   pages(api,"/actions/workflows/tractorvs-compare-live-browser-qa.yml/runs?head_sha="+base+"&branch=main","workflow_runs")
  ]);
- const build=checks.filter(c=>c.name==="Workers Builds: tractorvs-site"&&c.app?.id===85455&&c.head_sha===base).sort((a,b)=>b.id-a.id)[0];
+ const builds=checks.filter(c=>productionBuildId(c,base)!==null);
  const relevant=runs.filter(r=>trustedRun(r,base)&&(r.status!=="completed"||r.conclusion==="success"));
  if(relevant.length>30)throw Error("Excessive production proof run inventory");
  const jobsByRun=new Map();
@@ -58,7 +89,7 @@ export async function inspectProductionBarrier(api,base){
   // Pending events may have no jobs; all pages of actual latest-attempt jobs are read.
   jobsByRun.set(run.id,await pages(api,"/actions/runs/"+run.id+"/jobs?filter=latest","jobs"));
  }));
- const result=assessProductionBarrier({base,build,runs:relevant,jobsByRun});
+ const result=assessProductionBarrier({base,builds,runs:relevant,jobsByRun});
  if((await get(api,"/git/ref/heads/main")).object?.sha!==base)throw Error("Main moved during production barrier");
  return result;
 }
