@@ -19,6 +19,7 @@ required = {
     'photo-private-archive-test.py',
     'photo-private-research-sync-test.py',
     'photo-private-archive-policy-test.py',
+    'photo-trusted-original-recovery-test.py',
 }
 paths = sorted(root.glob('photo-*-test.py'))
 missing = required - {p.name for p in paths}
