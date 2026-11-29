@@ -30,6 +30,12 @@ on:
       - ".github/workflows/tractorvs-sitemap-history.yml"
   pull_request:
     paths:
+      # Required owner TEST evidence must also run for live research QA changes.
+      - ".github/workflows/tractorvs-nonforum-research-qa.yml"
+      - "site/e2e-live/tractorvs-research.spec.mjs"
+      - "site/playwright.research.config.mjs"
+      - "site/scripts/verify-research-qa-report.mjs"
+      - "site/tests/research-qa-report.test.mjs"
       # Diagnostic SEO cohorts must also satisfy the full protected TEST evidence.
       - "site/scripts/contextual-discovery-v87.mjs"
       - "site/scripts/growth-priority-v93.mjs"
