@@ -29,7 +29,8 @@ test("ten real localized directory routes and SSR catalogue anchor links",()=>{
  assert.match(view,/href=\{catalogPath\+"#"\+row.anchorId\}/);
  assert.match(view,/indexable=\{indexable\}/);
  assert.match(view,/data-directory-controls hidden/);
- assert.match(view,/lang==="en"\|\|lang==="tr"/);
+ assert.match(view,/listedBrandCollections\(catalog\.tractors\)/);
+ assert.doesNotMatch(view,/lang==="en"\|\|lang==="tr"/);
  assert.match(read("src/components/HomeExperience.astro"),/localizedPath\(lang,"\/brands\/"\)/);
  assert.match(read("src/components/BrandDiscovery.astro"),/localizedPath\(lang,"\/brands\/"\)/);
 });

@@ -146,7 +146,7 @@ const pricePayload = JSON.stringify({
           <a href={"#"+brand.anchorId} data-catalog-brand-jump>
             <span>{brand.name}</span><small>{brand.count} {brandNavCopy.models}</small>
           </a>
-          {(lang==="en"||lang==="tr")&&brandGuides.get(brand.name)&&
+          {brandGuides.get(brand.name)&&
             <a class="catalog-brand-guide" href={localizedPath(lang,"/brands/"+brandGuides.get(brand.name)+"/")}>
               {lang==="tr"?"Kaynaklı marka rehberi":"Source-backed brand guide"}
             </a>}

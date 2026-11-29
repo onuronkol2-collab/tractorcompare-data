@@ -1,0 +1,14 @@
+---
+// Staged route. Do not copy to the real app before the localization and SEO release gate.
+import BrandDiscovery from "../../../components/BrandDiscovery.astro";
+import {getPublicCatalog} from "../../../lib/catalog";
+import {listedBrandCollections} from "../../../lib/brand-discovery-pilot.mjs";
+import {NEW_LOCALES} from "../../../lib/locales";
+export async function getStaticPaths(){
+ const catalog=await getPublicCatalog();
+ const collections=listedBrandCollections(catalog.tractors);
+ return NEW_LOCALES.flatMap(locale=>collections.map(({name,slug,models})=>({params:{locale,slug},props:{locale,pilot:{name,slug},models}})));
+}
+const {locale,pilot,models}=Astro.props;
+---
+<BrandDiscovery lang={locale} pilot={pilot} models={models} />

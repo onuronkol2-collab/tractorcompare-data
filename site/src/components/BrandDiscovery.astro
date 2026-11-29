@@ -1,6 +1,7 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import {localizedPath, type Locale} from "../lib/locales";
+import {localizedPath, LOCALES, LOCALE_TAGS, type Locale} from "../lib/locales";
+import {brandDiscoveryExpansionCopy} from "../lib/brand-discovery-expansion-copy.ts";
 import {brandDirectoryText} from "../lib/brand-directory-i18n.ts";
 import {modelCitationCopy,modelPageCitation} from "../lib/model-page-citation.ts";
 import {modelSourceIndex} from "../lib/model-source-index.ts";
@@ -17,11 +18,7 @@ const name=pilot.name;
 const origin=Astro.site||new URL("https://tractorvs.com");
 const pagePath=localizedPath(lang,"/brands/"+pilot.slug+"/");
 const modelPrefix=localizedPath(lang,"/tractors/");
-const title=turkish?name+" traktör modelleri ve teknik veriler | TractorVS":name+" tractor models & specifications | TractorVS";
-const description=turkish
-  ? name+" markasının TractorVS'de yayımlanan "+models.length+" traktör kaydını teknik özellik, model varyantı ve doğrulanabilir kaynaklarıyla inceleyin."
-  : "Browse "+models.length+" published "+name+" tractor records on TractorVS. Compare documented specifications, model variants and evidence links.";
-const copy=turkish
+const originalCopy=turkish
   ? {
       crumb:"İçerik yolu",home:"Ana sayfa",catalog:"Traktörler",heading:"traktör modelleri ve teknik özellikleri",
       overline:"YAYIMLANMIŞ VE KAYNAKLI MODEL KATALOĞU",
@@ -58,13 +55,15 @@ const copy=turkish
       market:"Market",specCount:"technical entries",evidence:"Evidence source",unknown:"No verified summary power available",
       methodology:"Our data methodology",compare:"Compare tractors",disclaimer:"Unknown years, variants and technical facts stay unfilled. TractorVS is independent and is not the manufacturer."
     };
-const filterCopy=turkish
- ?{query:"Marka içinde model, varyant veya pazar ara",market:"Pazar",all:"Tüm pazarlar",reset:"Filtreleri temizle",results:"görünen kayıt",empty:"Eşleşen kayıt yok. Model adını veya pazar filtresini değiştirin.",compareModel:"Bu modeli karşılaştır"}
- :{query:"Search model, variant or market within this brand",market:"Market",all:"All markets",reset:"Clear filters",results:"visible records",empty:"No matching records. Change the model query or market filter.",compareModel:"Compare this model"};
+const localized=brandDiscoveryExpansionCopy(lang);
+const originalPilot=["McCormick","Valtra","TAFE","Sonalika","Swaraj"].includes(name);
+const copy={...localized.copy,context:(lang==="en"||lang==="tr")&&originalPilot?originalCopy.context:localized.copy.context};
+const filterCopy=localized.filterCopy;
+const title=name+" "+localized.title+" | TractorVS";
+const number=new Intl.NumberFormat(LOCALE_TAGS[lang]);
+const description=name+" — "+number.format(models.length)+" "+copy.count+". "+copy.scope;
 const marketOptions=[...new Set(models.map(model=>model.market).filter((market):market is string=>typeof market==="string"&&market.trim().length>0))].map(market=>({value:market,label:marketDisplayName(market,lang)||market})).sort((a,b)=>a.label.localeCompare(b.label,lang));
-const coverageCopy=turkish
- ?{heading:"Pazara göre katalog kapsamı",note:"Sayılar yalnızca burada yayımlanmış kayıtları gösterir. Kaynak bağlantısı, bütün teknik alanların doğrulandığı anlamına gelmez.",unknown:"Pazar belirtilmemiş",sourceOnly:"Kaynak bağlantısı bulunan kayıtlar",pair:"İki modeli seç ve karşılaştır",left:"Birinci model",right:"İkinci model",choose:"Model seç",different:"İki farklı model seçin.",js:"Seçim ve karşılaştırma için JavaScript gerekir. Aşağıdaki model bağlantıları her durumda kullanılabilir."}
- :{heading:"Catalogue coverage by market",note:"Counts describe records published here only. A source link does not establish verification of every technical field.",unknown:"Market not specified",sourceOnly:"Records with evidence links",pair:"Choose two models to compare",left:"First model",right:"Second model",choose:"Select a model",different:"Select two different models.",js:"Model selection and comparison require JavaScript. Individual model links below remain available."};
+const coverageCopy=localized.coverageCopy;
 const coverage=brandMarketCoverage(models).map(group=>({...group,label:group.market?marketDisplayName(group.market,lang)||group.market:coverageCopy.unknown})).sort((a,b)=>b.records-a.records||a.label.localeCompare(b.label,lang));
 const pairLabel=(model:TractorRecord)=>[name+" "+model.model_name,model.variant,model.market?marketDisplayName(model.market,lang):null,model.model_year].filter(Boolean).join(" · ");
 const citationCopy=modelCitationCopy(lang);
@@ -76,7 +75,7 @@ const countSpecs=models.reduce((sum,model)=>sum+model.specifications.length,0);
 const schema={
  "@context":"https://schema.org","@type":"CollectionPage",
  name:title,description,url:new URL(pagePath,origin).href,
- inLanguage:turkish?"tr":"en",
+ inLanguage:LOCALE_TAGS[lang],
  mainEntity:{"@type":"ItemList",numberOfItems:models.length,
   itemListElement:models.map((model,index)=>({
    "@type":"ListItem",position:index+1,name:name+" "+model.model_name,
@@ -85,7 +84,7 @@ const schema={
 };
 ---
 <SiteLayout lang={lang} title={title} description={description}
-  structuredData={schema} availableLocales={["en","tr"]} indexableLocales={["en","tr"]}>
+  structuredData={schema} availableLocales={LOCALES} indexableLocales={LOCALES}>
   <section class="brand-discovery container" aria-labelledby="brand-heading">
     <nav class="brand-breadcrumbs" aria-label={copy.crumb}>
       <a href={localizedPath(lang,"/")}>{copy.home}</a><span aria-hidden="true">/</span>
@@ -96,25 +95,24 @@ const schema={
     <header class="brand-heading">
       <p class="brand-eyebrow">{copy.overline}</p>
       <h1 id="brand-heading">{name} {copy.heading}</h1>
-      <p>{description}</p>
       <p>{copy.scope}</p>
       <p>{copy.context}</p>
     </header>
     <dl class="brand-facts">
-      <div><dt>{copy.count}</dt><dd>{models.length}</dd></div>
-      <div><dt>{copy.sources}</dt><dd>{sourcedCount}</dd></div>
-      <div><dt>{copy.specs}</dt><dd>{countSpecs}</dd></div>
+      <div><dt>{copy.count}</dt><dd>{number.format(models.length)}</dd></div>
+      <div><dt>{copy.sources}</dt><dd>{number.format(sourcedCount)}</dd></div>
+      <div><dt>{copy.specs}</dt><dd>{number.format(countSpecs)}</dd></div>
     </dl>
     <div class="brand-tools">
       <a href={localizedPath(lang,"/compare/")}>{copy.compare}</a>
-      <a href={localizedPath(lang,"/methodology/")}>{copy.methodology}</a>
+      <a href={localizedPath(lang,(lang==="en"||lang==="tr")?"/methodology/":"/guides/choosing-a-tractor/")}>{(lang==="en"||lang==="tr")?copy.methodology:localized.guide}</a>
     </div>
     <section class="brand-coverage" aria-labelledby="brand-coverage-heading">
       <h2 id="brand-coverage-heading">{coverageCopy.heading}</h2>
       <p>{coverageCopy.note}</p>
       <div class="brand-coverage-scroll" role="region" aria-labelledby="brand-coverage-heading" tabindex="0">
         <table><thead><tr><th scope="col">{copy.market}</th><th scope="col">{copy.count}</th><th scope="col">{copy.sources}</th></tr></thead>
-        <tbody>{coverage.map(group=><tr><th scope="row">{group.label}</th><td>{group.records}</td><td>{group.withSources}</td></tr>)}</tbody></table>
+        <tbody>{coverage.map(group=><tr><th scope="row">{group.label}</th><td>{number.format(group.records)}</td><td>{number.format(group.withSources)}</td></tr>)}</tbody></table>
       </div>
     </section>
     <section class="brand-pair" aria-labelledby="brand-pair-heading">
@@ -134,21 +132,21 @@ const schema={
         {marketOptions.length>1&&<label>{filterCopy.market}<select data-brand-market><option value="">{filterCopy.all}</option>{marketOptions.map(market=><option value={market.value}>{market.label}</option>)}</select></label>}
         <label class="brand-source-filter"><input type="checkbox" data-brand-source-only />{coverageCopy.sourceOnly}</label>
         <button type="button" data-brand-reset>{filterCopy.reset}</button>
-        <p role="status" aria-live="polite" data-brand-status data-suffix={filterCopy.results}>{models.length} {filterCopy.results}</p>
+        <p role="status" aria-live="polite" data-brand-status data-suffix={filterCopy.results}>{number.format(models.length)} {filterCopy.results}</p>
         <p data-brand-empty hidden>{filterCopy.empty}</p>
       </div>
       <ul class="brand-model-grid">
         {models.map(model=><li data-brand-record data-search={normalizeTractorQuery([name,model.model_name,model.variant,model.model_year,model.market,model.market?marketDisplayName(model.market,lang):null].filter(Boolean).join(" "))} data-market={model.market||""} data-sourced={(sourceById.get(model.tractor_id)||[]).length>0?"yes":"no"}>
           <article class="brand-model">
             <h3><a href={modelPrefix+model.slug+"/"}>{name} {model.model_name}</a></h3>
-            {model.variant&&<p class="brand-variant">{model.variant.split(";")[0].trim()}</p>}
+            {model.variant&&<p class="brand-variant" translate="no">{model.variant}</p>}
             <dl>
-              {model.horsepower!=null && <div><dt>{copy.power}</dt><dd>{model.horsepower} HP</dd></div>}
-              {model.model_year && <div><dt>{copy.year}</dt><dd>{model.model_year}</dd></div>}
+              {model.horsepower!=null && <div><dt>{copy.power}</dt><dd>{number.format(model.horsepower)} HP</dd></div>}
+              {model.model_year && <div><dt>{copy.year}</dt><dd>{new Intl.NumberFormat(LOCALE_TAGS[lang],{useGrouping:false}).format(model.model_year)}</dd></div>}
               {model.market && <div><dt>{copy.market}</dt><dd>{marketDisplayName(model.market,lang)}</dd></div>}
             </dl>
             {model.horsepower==null && <p class="brand-unknown">{copy.unknown}</p>}
-            <p class="brand-spec-count">{model.specifications.length} {copy.specCount}</p>
+            <p class="brand-spec-count">{number.format(model.specifications.length)} {copy.specCount}</p>
             <div class="brand-model-links">
               <a class="model-detail-link" href={modelPrefix+model.slug+"/"}>{copy.open}</a>
               <a href={localizedPath(lang,"/compare/")+"?left="+encodeURIComponent(model.tractor_id)} rel="nofollow">{filterCopy.compareModel} <span aria-hidden="true">↗</span></a>

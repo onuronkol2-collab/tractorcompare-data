@@ -1,0 +1,39 @@
+---
+import { specLabel, type TractorRecord } from '../lib/catalog.ts';
+import { marketDisplayName } from '../lib/market-display';
+import { localizedPath, LOCALE_TAGS, type Locale } from '../lib/locales.ts';
+import { intelligenceCopy, intelligenceNotices } from '../lib/tractor-intelligence-i18n.ts';
+import { passport, exactVariants, evolutionCandidates, evidenceDifferences } from '../lib/tractor-intelligence.ts';
+interface Props { lang: Locale; tractor: TractorRecord; tractors: TractorRecord[]; reviewedFamilyIds?: ReadonlySet<string>; prepared?: {evidence:ReturnType<typeof passport>;variants:ReturnType<typeof exactVariants>;differences:ReturnType<typeof evidenceDifferences>}; }
+const {lang,tractor,tractors,reviewedFamilyIds,prepared}=Astro.props;
+const c=intelligenceCopy(lang), notice=intelligenceNotices(lang);
+const dateFormat=new Intl.DateTimeFormat(LOCALE_TAGS[lang],{dateStyle:"medium",timeZone:"UTC"});
+const evidence=prepared?.evidence??passport(tractor);
+const specs=new Map(tractor.specifications.map(s=>[s.spec_id,s]));
+const variants=prepared?.variants??exactVariants(tractor,tractors);
+const family=evolutionCandidates(tractor,tractors,reviewedFamilyIds);
+const differences=prepared?.differences??evidenceDifferences(evidence);
+const href=(t:TractorRecord)=>localizedPath(lang,`/tractors/${t.slug}/`);
+const label=(id:string)=>{const spec=specs.get(id);return spec?specLabel(spec,lang):c.unknown;};
+---
+<section class="tractor-intelligence-panel">
+  <h2>{c.passport}</h2>
+  <p>{notice.original}</p>
+  {evidence.length ? <details><summary>{c.passport} ({evidence.length})</summary>
+    <div class="table-scroll" tabindex="0" role="region" aria-label={c.passport}>
+      <table>
+        <thead><tr><th scope="col">{c.passport}</th><th scope="col">{c.context}</th><th scope="col">{c.source}</th><th scope="col">{c.date}</th></tr></thead>
+        <tbody>{evidence.map(e=><tr><th scope="row">{label(e.id)}<br/><strong>{e.value} {e.unit}</strong></th><td>{e.context ? <span translate="no">{e.context}</span> : c.unknown}{e.rpm!==null&&` · ${e.rpm} rpm`}</td><td><a href={e.url} rel="noopener noreferrer">{c.source}</a></td><td><time datetime={e.verifiedAt}>{dateFormat.format(new Date(e.verifiedAt))}</time></td></tr>)}</tbody>
+      </table>
+    </div>
+  </details> : <p>{c.noResult}</p>}
+  {differences.length>0&&<div>{differences.map(group=><details><summary>{label(group.rows[0].id)} — {group.ambiguous?c.unknownEvidence:c.context}</summary><ul>{group.rows.map(e=><li>{e.value} {e.unit} · {e.context ? <span translate="no">{e.context}</span> : c.unknown} {e.rpm!==null&&`· ${e.rpm} rpm`} · <a href={e.url} rel="noopener noreferrer">{c.source}</a></li>)}</ul></details>)}</div>}
+  {variants.length>0&&<section><h3>{c.variants}</h3><ul>{variants.map(t=><li><a href={href(t)}>{t.brand_name} {t.model_name} · <span translate="no">{t.variant}</span></a> · {marketDisplayName(t.market,lang)||c.unknown}</li>)}</ul></section>}
+  {family.length>1&&<section><h3>{c.evolution}</h3><p>{c.researchNotice}</p><p>{notice.original}</p><div class="table-scroll" tabindex="0" role="region" aria-label={c.evolution}><table><thead><tr><th scope="col">{c.variants}</th><th scope="col">{c.engineCode}</th><th scope="col">{c.emissions}</th></tr></thead><tbody>{family.map(r=><tr><th scope="row"><a href={href(r.tractor)}>{r.tractor.model_name}</a></th><td>{r.code.value} · <a href={r.code.url} rel="noopener noreferrer">{c.source}</a></td><td>{r.emissions.value} · <a href={r.emissions.url} rel="noopener noreferrer">{c.source}</a></td></tr>)}</tbody></table></div></section>}
+</section>
+<style>
+  .tractor-intelligence-panel{margin-block:1.5rem;max-width:100%;overflow-wrap:anywhere}
+  details{margin-block:.75rem}summary{cursor:pointer;font-weight:600;padding:.5rem 0}
+  .table-scroll{overflow-x:auto;max-width:100%}table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:.65rem;border-bottom:1px solid currentColor;vertical-align:top}
+  a:focus-visible,summary:focus-visible,.table-scroll:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>

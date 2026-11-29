@@ -19,7 +19,7 @@ const recovery=RESEARCH_RECOVERY[lang];
 const catalog=await getPublicCatalog();
 const directory=publicBrandDirectory(catalog.tractors);
 const indexable=catalog.configured&&directory.length>0;
-const guides=new Map((lang==="en"||lang==="tr"?listedBrandCollections(catalog.tractors):[]).map(item=>[item.name,item.slug]));
+const guides=new Map(listedBrandCollections(catalog.tractors).map(item=>[item.name,item.slug]));
 const catalogPath=localizedPath(lang,"/tractors/");
 const number=new Intl.NumberFormat(LOCALE_TAGS[lang]);
 const total=directory.reduce((sum,row)=>sum+row.count,0);

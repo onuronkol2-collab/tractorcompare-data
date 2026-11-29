@@ -88,7 +88,8 @@ test("catalog exposes published editorial resources in ten languages, without in
   const {label,links}=catalogEditorialLinks(lang);
   assert.ok(label.trim().length>2);
   const expected=["/articles/","/guides/choosing-a-tractor/","/brands/"];
-  if(lang==="en"||lang==="tr") expected.push("/guides/tractor-technical-terms/");
+  if(lang==="en"||lang==="tr") expected.push("/guides/tractor-technical-terms/","/guides/pto-and-power-take-off/");
+  expected.push("/farm-advisor/");
   assert.deepEqual(links.map(x=>x.href),expected.map(x=>localizedPath(lang,x)));
   assert.ok(links.every(x=>x.label.trim().length>2));
   if(lang!=="en"&&lang!=="tr"){

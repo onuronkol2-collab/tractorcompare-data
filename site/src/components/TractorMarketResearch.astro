@@ -1,0 +1,18 @@
+---
+import type { TractorRecord } from '../lib/catalog.ts';
+import {LOCALE_TAGS,type Locale} from '../lib/locales.ts';
+import {marketDisplayName} from '../lib/market-display';
+import { intelligenceCopy } from '../lib/tractor-intelligence-i18n.ts';
+import { documentedMarketGroups } from '../lib/tractor-intelligence.ts';
+import TractorResearchTools from './TractorResearchTools.astro';
+interface Props { lang:Locale; tractors:TractorRecord[]; market:string; }
+const {lang,tractors,market}=Astro.props;
+const c=intelligenceCopy(lang);
+const groups=documentedMarketGroups(tractors,market);
+const count=groups.reduce((total,group)=>total+group.length,0);
+const number=new Intl.NumberFormat(LOCALE_TAGS[lang]);
+const marketLabel=marketDisplayName(market,lang)||market;
+// Explicit, bounded documented-market scope. No silent truncation, no claim of availability.
+---
+{count>0&&<details class="market-research"><summary>{c.heading} — {marketLabel}{marketLabel!==market&&<> — <span translate="no">{market}</span></>} ({number.format(count)})</summary>{groups.map((group,i)=><section><h3>{c.thresholds} {number.format(i+1)}/{number.format(groups.length)} ({number.format(group.length)})</h3><TractorResearchTools mode="thresholds" lang={lang} tractors={group}/></section>)}</details>}
+<style>.market-research{margin-block:1.5rem;max-width:100%}.market-research summary{font-weight:700;cursor:pointer;min-height:44px;padding-block:.5rem}</style>
