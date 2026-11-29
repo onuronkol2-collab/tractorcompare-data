@@ -252,7 +252,7 @@ const ORIGINAL_PHOTO_ORIGINS:readonly Omit<TractorPhoto,"originThumbUrl"|"origin
     copyrightEvidence:"commons-own-work-self-license",
     sourcePage:"https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
     licenseName:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",
-    configurationExact:false
+    configurationExact:false,resizedDerivative:true
   }
 ];
 /** Curated historical archive candidates are staged in code; they reach public pages
