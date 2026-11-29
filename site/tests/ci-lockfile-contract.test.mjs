@@ -18,3 +18,13 @@ test('duplicate and catch-all Worker rules cannot pass',()=>{const x=routes(),y=
 test('all three existing CI paths fail early before dependencies or browser installation',()=>{for(const f of ['site-build.yml','playwright-accessibility.yml','tractorvs-production-release-check.yml']){const s=readFileSync(new URL('../../.github/workflows/'+f,import.meta.url),'utf8');const guard=s.indexOf('run: node site/scripts/verify-cloudflare-build-contract.mjs');assert.ok(guard>=0,f);assert.ok(guard<s.indexOf('run: npm ci'),f);assert.ok(s.includes('"package-lock.json"'),f);assert.ok(s.includes('"site/package-lock.json"'),f)}});
 
 test("release readiness uses a YAML block scalar for the Workers Builds check",()=>{const s=readFileSync(new URL("../../.github/workflows/tractorvs-release-readiness.yml",import.meta.url),"utf8");assert.match(s,/^    if: >-\n      github\.repository/m);assert.ok(s.includes("github.event.check_run.name == 'Workers Builds: tractorvs-site'"));assert.ok(s.includes("github.event.check_run.head_sha == github.sha"));});
+
+test('Node version selectors and both Cloudflare runtime dates stay synchronized',()=>{
+ const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
+ const version=read('.node-version').trim();
+ assert.equal(version,'26.13.1');
+ for(const p of ['site/.node-version','site/.nvmrc']) assert.equal(read(p).trim(),version,p);
+ const root=JSON.parse(read('wrangler.jsonc')),site=JSON.parse(read('site/wrangler.jsonc'));
+ assert.equal(root.compatibility_date,'2026-11-29');
+ assert.equal(site.compatibility_date,root.compatibility_date);
+});

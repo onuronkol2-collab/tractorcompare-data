@@ -13,6 +13,8 @@ if (actualNpm !== "12.2.3") fail("npm runtime version drift: " + actualNpm);
 const repoPkg=load("package.json"),sitePkg=load("site/package.json");
 const rootWrangler=load("wrangler.jsonc"),siteWrangler=load("site/wrangler.jsonc");
 verifyWorkerRouteContract(rootWrangler,siteWrangler);
+if(rootWrangler.compatibility_date!==siteWrangler.compatibility_date||rootWrangler.compatibility_date!=="2026-11-29")
+ fail("Cloudflare Worker compatibility date drift");
 for(const [label,pkg] of [["root",repoPkg],["site",sitePkg]]){
  if(pkg.packageManager!=="npm@12.2.3")fail(label+" package manager is not pinned");
  if(pkg.engines?.node!==">=26.13.1"||pkg.engines?.npm!==">=12.2.3")fail(label+" runtime engines are not pinned");
@@ -31,7 +33,7 @@ for(const [label,cfg,expected] of [["root",rootWrangler,{main:"./site/worker/ind
  if(["/","/*","*"].some(path=>cfg.assets?.run_worker_first?.includes(path)))
   fail(label+" canonical root must be statically served, not Worker-first");
 }
-for(const file of [".node-version","site/.node-version"]){
+for(const file of [".node-version","site/.node-version","site/.nvmrc"]){
  if(!existsSync(resolve(root,file))||readFileSync(resolve(root,file),"utf8").trim()!=="26.13.1")
   fail("Node version pin is missing: "+file);
 }
