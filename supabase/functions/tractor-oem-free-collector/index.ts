@@ -110,6 +110,7 @@ async function collect(client: NonNullable<typeof db>){
  const candidates=new Map();
  for(const link of specLinks){
   const tractor=drafts.get(link.tractor_id);
+  if(!link.source_id)continue;
   const source=sourceMap.get(link.source_id);
   if(!tractor||!source)continue;
   const brand=brandMap.get(tractor.brand_id);
