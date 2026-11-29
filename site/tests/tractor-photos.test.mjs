@@ -681,7 +681,9 @@ test("source-backed copyright notices cover approved Google warning images in al
  // Commons source pages independently checked 2026-11-26: own work, author self-license, matching original SHA-1.
  expected.add("jcb-6260-marcelx42-2025");
  expected.add("jcb-6300-marcelx42-2025");
- assert.equal(expected.size,34);
+ expected.add("vst-932-di-marcelx42-agritechnica-2025");
+ expected.add("vst-939-di-4wd-marcelx42-agritechnica-2025");
+ assert.equal(expected.size,36);
  const actual=APPROVED_TRACTOR_PHOTOS.filter(p=>p.copyrightOwner);
  assert.deepEqual(new Set(actual.map(p=>p.fileId)),expected,
    "Unexpected ownership claims must undergo separate review before publication");
