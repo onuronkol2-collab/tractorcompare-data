@@ -5,7 +5,8 @@
  * It consumes ONLY the published public sitemap identity snapshot already made by
  * batch-photo-research.yml. No anon/service-role/private inventory, API keys or fees.
  */
-import {readFile,mkdir,writeFile} from "node:fs/promises";
+import {readFile,mkdir,writeFile,rename} from "node:fs/promises";
+import {networkFailure,providerPauseMs,extendOpenverseCooldown} from "./photo-network-diagnostics.mjs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {APPROVED_TRACTOR_PHOTOS,photoMatchesTractor} from "../src/lib/tractor-photos.ts";
@@ -101,7 +102,7 @@ export function classifyOpenverseResult(item,brand,model){
   exact_visual_model_identity_verified:false,original_author_rights_verified:false,
   allowed_to_publish:false,review_status:"external_provider_review_needed"};
 }
-export async function researchIndependentSources(records,{fetchFn=fetch,approved=APPROVED_TRACTOR_PHOTOS,index=0,limit=MAX_REQUESTS,delayFn=sleep}={}){
+export async function researchIndependentSources(records,{fetchFn=fetch,approved=APPROVED_TRACTOR_PHOTOS,index=0,limit=MAX_REQUESTS,delayFn=sleep,now=Date.now,onPause=async()=>{}}={}){
  const inventory=missingInventory(records,approved);
  const selection=rotateMissing(inventory,index,limit);
  const missingByBrand=new Map();
@@ -133,7 +134,11 @@ export async function researchIndependentSources(records,{fetchFn=fetch,approved
     // Count attempts even when transport fails; never hide request usage.
     report.queries_sent++;
     response=await fetchFn(url,{signal:AbortSignal.timeout(18000),headers:{Accept:"application/json","User-Agent":"TractorVS-OpenLicenseResearch/1.0 (nonpublishing)"}});
-    if(response.status===429){report.status="rate_limited";report.rate_limited=true;report.models.push({...item,status:429,leads:0});break;}
+    if([401,403,429,503].includes(response.status)){
+      const pause=providerPauseMs(response.status,response.headers?.get("retry-after"),now());
+      report.status=[429,503].includes(response.status)?"rate_limited":"access_denied";report.rate_limited=[429,503].includes(response.status);
+      report.models.push({...item,status:response.status,leads:0});report.pause_ms=pause;break;
+    }
     if(response.status!==200)throw Error("Openverse returned HTTP "+response.status);
     if(!String(response.headers?.get("content-type")||"").includes("application/json"))throw Error("Openverse unexpected response type");
     const body=await response.json();
@@ -163,7 +168,7 @@ export async function researchIndependentSources(records,{fetchFn=fetch,approved
       }
     }
     report.models.push({...item,status:200,leads:direct,cross_model_leads:cross});
-  }catch(e){report.status="partial";report.models.push({...item,status:"error",reason:String(e?.message||e).slice(0,160),leads:0});}
+  }catch(e){report.status="partial";report.models.push({...item,status:"error",reason:networkFailure(e),leads:0});break;}
   await delayFn(600);
  }
  // Cap review workload per target across all responses, not merely per query.
@@ -172,6 +177,7 @@ export async function researchIndependentSources(records,{fetchFn=fetch,approved
    Number(a.cross_model_discovery)-Number(b.cross_model_discovery)||a.source_page_url.localeCompare(b.source_page_url));
   report.candidates.push(...ranked.slice(0,7));
  }
+ if(report.pause_ms)await onPause(report.pause_ms);
  report.cross_model_candidates=report.candidates.filter(x=>x.cross_model_discovery).length;
  report.matched_model_pairs=new Set(report.candidates.map(key)).size;
  return report;
@@ -184,7 +190,16 @@ export async function main(){
  await writeFile(PUBLIC_REPORT_DIR+"/published-photo-coverage.json",JSON.stringify(coverage,null,2)+"\n");
  console.log("TRACTORVS_PHOTO_REGISTRY_COVERAGE "+JSON.stringify({total:coverage.total,registered:coverage.registered,missing:coverage.missing}));
  const dateIndex=Math.floor(Date.now()/86400000);
- const result=await researchIndependentSources(data,{index:dateIndex,limit:MAX_REQUESTS});
+ // The serialized trusted workflow has one writer. Reserve the daily allowance
+ // before network I/O; manual dispatches cannot reset it. Keep existing provider state.
+ const statePath=resolve("research-state/independent-state.json");
+ let state=JSON.parse(await readFile(statePath,"utf8"));
+ const persist=async(delay)=>{state=extendOpenverseCooldown(state,Date.now(),delay);
+  const tmp=statePath+".openverse.tmp";await writeFile(tmp,JSON.stringify(state,null,2)+"\n",{flag:"wx",mode:0o600});await rename(tmp,statePath);};
+ const until=state.cooldowns?.find(c=>c.provider==="openverse")?.until||0;
+ let result;
+ if(until>Date.now())result={status:"deferred",provider:"Openverse",scopes:["flickr","europeana"],read_only:true,queries_sent:0,missing_unique_pairs:coverage.missing_models.length,missing_published_variant_records:coverage.missing,candidates:[],cross_model_candidates:0,matched_model_pairs:0,rate_limited:false,cooldown_until:until,note:"Independent Openverse cooldown; no request or publication."};
+ else {await persist(86400000);result=await researchIndependentSources(data,{index:dateIndex,limit:MAX_REQUESTS,onPause:persist});}
  await mkdir(PUBLIC_REPORT_DIR,{recursive:true});
  await writeFile(PUBLIC_REPORT_DIR+"/openverse-independent-provider-review.json",JSON.stringify(result,null,2)+"\n");
  console.log("TRACTORVS_OPENVERSE_READONLY "+JSON.stringify({status:result.status,queries:result.queries_sent,
