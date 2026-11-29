@@ -222,10 +222,8 @@ const ORIGINAL_PHOTO_ORIGINS:readonly Omit<TractorPhoto,"originThumbUrl"|"origin
   // explicitly illustrative for both OEM-documented 932 DI variants.
   {brand:"VST",model:"932 DI",
     depictedModel:"932 DI with VST Fieldtrac C404 front loader",
-    illustrativeOn:[
-      {tractorId:"1dd2b867-cd62-48ef-8a1a-e597b130d8e7",model:"932 DI"},
-      {tractorId:"c5c3e58d-5f36-4631-a61e-c8c3a0307703",model:"932 DI"}
-    ],
+    tractorId:"c5c3e58d-5f36-4631-a61e-c8c3a0307703",
+    illustrativeOn:[{tractorId:"1dd2b867-cd62-48ef-8a1a-e597b130d8e7",model:"932 DI"}],
     fileId:"vst-932-di-marcelx42-agritechnica-2025",
     thumbUrl:W+"thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/480px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
     displayUrl:W+"thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/960px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
@@ -236,7 +234,7 @@ const ORIGINAL_PHOTO_ORIGINS:readonly Omit<TractorPhoto,"originThumbUrl"|"origin
     copyrightEvidence:"commons-own-work-self-license",
     sourcePage:"https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
     licenseName:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",
-    configurationExact:false
+    configurationExact:false,resizedDerivative:true
   },
   // Exact depicted 939 DI 4WD; scoped to that UUID and to the same base-model
   // 2WD UUID only as an explicitly disclosed representative-family image.
