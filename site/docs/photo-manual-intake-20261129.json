@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-29",
+  "scope": "Manual user-provided 37-photo intake, eligible new public assets only",
+  "sourceOriginalDownloaded": false,
+  "policy": "Source original metadata is not a claim of original-byte retrieval. The user supplied 960px Commons previews. All derivatives are re-encoded copies credited under the original licenses. 1920 route is a byte-identical compatibility alias of 960, not a 1920px image. Distinct source photos supplement existing gallery coverage, not two newly covered model records. Remaining inputs must not publish without source and model eligibility; no catalogue model data changes.",
+  "approved": [
+    {
+      "number": 2,
+      "model": "952.4",
+      "tractorId": "55df9fc2-49f1-415f-b7e9-394a6c3919fb",
+      "fileId": "belarus-952-4-homoatrox-2021-user-preview-3",
+      "filename": "Belarus_952.4_tractor_3.jpg",
+      "path": "e/e6/Belarus_952.4_tractor_3.jpg",
+      "photographer": "Homoatrox",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceOriginal": {
+        "width": 4335,
+        "height": 4000,
+        "sha1": "9f88f3b9934eedcfd81b1a94318ff88c36ad285d",
+        "bytes": 2926378
+      },
+      "preview": {
+        "width": 960,
+        "height": 886,
+        "sha256": "1866a694ee3cade089b85a3b2e3b0c119644762df089b03af530816449c83d78"
+      },
+      "derivatives": [
+        {
+          "route": 480,
+          "width": 480,
+          "height": 443,
+          "bytes": 54106,
+          "sha256": "5bfc92ab9b4ceed6748fb051cea046d5b900450fa8497a77808a39f68696be4d",
+          "gitSha": "2e999810d92b7113288f8d7008b1e967a39eeb4f"
+        },
+        {
+          "route": 960,
+          "width": 960,
+          "height": 886,
+          "bytes": 216264,
+          "sha256": "39471a6de52c1cc1a3fb66f0788134f935b2dfbe8938ff1dc3c24d9e00b8a2c9",
+          "gitSha": "deb419f1bd7a913b2653378b4c48f0d0244e9483"
+        },
+        {
+          "route": 1920,
+          "width": 960,
+          "height": 886,
+          "bytes": 216264,
+          "sha256": "39471a6de52c1cc1a3fb66f0788134f935b2dfbe8938ff1dc3c24d9e00b8a2c9",
+          "gitSha": "deb419f1bd7a913b2653378b4c48f0d0244e9483",
+          "aliasOf": 960
+        }
+      ],
+      "brand": "Belarus",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Belarus_952.4_tractor_3.jpg",
+      "rightsEvidence": "Indexed Wikimedia Commons file page: exact filename, own work, named author, license, original dimensions and SHA-1. User-provided preview matches filename and 960px preview dimensions; no new Commons download. Actual image visually reviewed as front/side view of the stated model."
+    },
+    {
+      "number": 5,
+      "model": "952.3",
+      "tractorId": "be29821d-b5dd-4ab8-9420-31c6c74277ec",
+      "fileId": "belarus-952-3-gabinho-indagra-2010-user-preview",
+      "filename": "MTZ-952.3_Belarus_Tractor_at_IndAgra_Farm_Romexpo_2010.JPG",
+      "path": "8/85/MTZ-952.3_Belarus_Tractor_at_IndAgra_Farm_Romexpo_2010.JPG",
+      "photographer": "Gabinho",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceOriginal": {
+        "width": 2592,
+        "height": 1944,
+        "sha1": "78484d0cdbbac78dccf6f8f3c708f8330fed58bc",
+        "bytes": 2057393
+      },
+      "preview": {
+        "width": 960,
+        "height": 720,
+        "sha256": "33530cf242a1fe73e217eeae21b9e7e523463b6c7e491ff8ace59299a5b74e81"
+      },
+      "derivatives": [
+        {
+          "route": 480,
+          "width": 480,
+          "height": 360,
+          "bytes": 50126,
+          "sha256": "462426c8c4bb9fcfc2a90c4b4c8944e27d18c4cda737285a4cae85d85db47d32",
+          "gitSha": "12c77b06263341e78af44769a95bb09e5bef7865"
+        },
+        {
+          "route": 960,
+          "width": 960,
+          "height": 720,
+          "bytes": 188778,
+          "sha256": "35b5d95c9cf0f4c4caed04a85460ddabff2cbfb11daaf073e8eac2bff7093ec2",
+          "gitSha": "bd586c42f69bc46a9a95db02c26e35cb302a59f0"
+        },
+        {
+          "route": 1920,
+          "width": 960,
+          "height": 720,
+          "bytes": 188778,
+          "sha256": "35b5d95c9cf0f4c4caed04a85460ddabff2cbfb11daaf073e8eac2bff7093ec2",
+          "gitSha": "bd586c42f69bc46a9a95db02c26e35cb302a59f0",
+          "aliasOf": 960
+        }
+      ],
+      "brand": "Belarus",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:MTZ-952.3_Belarus_Tractor_at_IndAgra_Farm_Romexpo_2010.JPG",
+      "rightsEvidence": "Indexed Wikimedia Commons file page: exact filename, own work, named author, license, original dimensions and SHA-1. User-provided preview matches filename and 960px preview dimensions; no new Commons download. Actual image visually reviewed as front/side view of the stated model."
+    }
+  ],
+  "disposition": {
+    "alreadyRegisteredExactSource": [
+      1,
+      4,
+      28,
+      29,
+      30,
+      31,
+      32,
+      35,
+      36
+    ],
+    "existingModelCoverageSourceMatchNotVerified": [
+      17
+    ],
+    "noExactPublicCatalogMatch": [
+      3,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      34,
+      37
+    ],
+    "excludedRearQuarter": [
+      15
+    ],
+    "unverifiedIdentityOrVariant": [
+      16,
+      33
+    ]
+  },
+  "liveVerified": false
+}
