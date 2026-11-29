@@ -1,6 +1,7 @@
 name: Supabase Edge Functions typecheck
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "supabase/functions/tractor-ai-research/**"
