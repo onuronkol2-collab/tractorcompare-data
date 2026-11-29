@@ -32,10 +32,19 @@ function attr(tag,name){
   return match?.[1]||match?.[2]||null;
 }
 function containsNumber(text,token){
-  const special=".*+?^$()|[]{}\\";
-  const escaped=Array.from(token,char=>special.includes(char)?"\\"+char:char).join("");
-  const candidates=[escaped,escaped.replace(".",",")];
-  return candidates.some(value=>new RegExp("(^|[^0-9])"+value+"([^0-9]|$)").test(text));
+  const candidates=[token,token.replace(".",",")];
+  return candidates.some(value=>{
+    let index=text.indexOf(value);
+    while(index!==-1){
+      const before=index>0?text[index-1]:"";
+      const after=text[index+value.length]||"";
+      const beforeDigit=before>="0"&&before<="9";
+      const afterDigit=after>="0"&&after<="9";
+      if(!beforeDigit&&!afterDigit)return true;
+      index=text.indexOf(value,index+1);
+    }
+    return false;
+  });
 }
 function visibleBody(html){
   const body=html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]??html;
