@@ -84,15 +84,43 @@ jobs:
       - name: Build the updated site
         run: npm run build --workspace=tractorvs-site
 
-      - name: Commit validated non-workflow dependency refresh
+      - name: Export validated dependency refresh manifest
+        shell: bash
         run: |
-          git add -A -- package.json site/package.json .node-version site/.node-version package-lock.json site/package-lock.json .github/dependabot.yml scripts/ site/scripts/verify-cloudflare-build-contract.mjs site/tests/ci-lockfile-contract.test.mjs wrangler.jsonc site/wrangler.jsonc supabase/functions/tractor-ai-research/index.ts supabase/functions/tractor-oem-free-collector/index.ts
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import {execFileSync} from "node:child_process";
+          const run = (args) => execFileSync("git", args, {encoding:"utf8"}).trim().split(/\\r?\\n/).filter(Boolean);
+          const changed = new Set([
+            ...run(["diff","--name-only","HEAD"]),
+            ...run(["ls-files","--others","--exclude-standard"]),
+            ...run(["ls-files","--deleted"])
+          ]);
+          const files = [];
+          const deleted = [];
+          for (const path of [...changed].sort()) {
+            if (path === "dependency-refresh-manifest.json" || path.startsWith("node_modules/") || path.startsWith("site/node_modules/")) continue;
+            if (fs.existsSync(path) && fs.statSync(path).isFile()) {
+              files.push({path, content:fs.readFileSync(path).toString("base64")});
+            } else {
+              deleted.push(path);
+            }
+          }
+          if (!files.length && !deleted.length) throw new Error("Dependency refresh produced no changes");
+          fs.writeFileSync("dependency-refresh-manifest.json", JSON.stringify({
+            schema:1,
+            branch:"chore/dependencies-latest-20261129",
+            sourceSha:process.env.GITHUB_SHA,
+            files,
+            deleted
+          }));
+          console.log("Exported", files.length, "updated files and", deleted.length, "deletions");
+          NODE
+          git add dependency-refresh-manifest.json
           git diff --cached --check
-          git diff --cached --stat >> "$GITHUB_STEP_SUMMARY"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(deps): update runtimes, lockfiles and libraries"
+          git commit -m "ci: export validated dependency refresh manifest"
           git push origin HEAD:refs/heads/chore/dependencies-latest-20261129
+
 
   build:
     runs-on: ubuntu-latest
