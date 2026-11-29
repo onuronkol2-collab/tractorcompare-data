@@ -30,6 +30,13 @@ on:
       - ".github/workflows/tractorvs-sitemap-history.yml"
   pull_request:
     paths:
+      # Diagnostic SEO cohorts must also satisfy the full protected TEST evidence.
+      - "site/scripts/contextual-discovery-v87.mjs"
+      - "site/scripts/growth-priority-v93.mjs"
+      - "site/scripts/report-contextual-discovery-v87.mjs"
+      - "site/tests/contextual-discovery-v87.test.mjs"
+      - "site/tests/growth-priority-v93.test.mjs"
+      - "site/tests/contextual-seo-ci-contract.test.mjs"
       # Owner TEST requires full browser and sitemap evidence even for photo infrastructure.
       - ".github/workflows/batch-photo-research.yml"
       - ".github/workflows/photo-research-validation.yml"
