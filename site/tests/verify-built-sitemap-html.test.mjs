@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {inspectSitemapHtml,inspectUnlistedBuiltPage,inspectCrawlerGuideLinks} from "../scripts/verify-built-sitemap-html.mjs";
+import {inspectSitemapHtml,inspectUnlistedBuiltPage,inspectCrawlerGuideLinks,inspectPriorityDiscovery} from "../scripts/verify-built-sitemap-html.mjs";
 const origin="https://tractorvs.com";
 const en=origin+"/guides/test/",tr=origin+"/tr/guides/test/";
 const pages=new Set([en,tr]);
@@ -39,4 +39,20 @@ test("AI navigation guide links require actual canonical HTML or sitemap members
  const inventory={pages:new Set([en,tr])};const children=[origin+"/image-sitemap.xml",origin+"/forum-sitemap.xml"];
  assert.deepEqual(inspectCrawlerGuideLinks("[Guide]("+en+")\n"+origin+"/sitemap-index.xml\n"+children[0],inventory,children),[]);
  for(const url of [origin+"/not-published/",origin+"/tr/guides/test/?q=x","https://other.example/"])assert.equal(inspectCrawlerGuideLinks("[Link]("+url+")",inventory,children).length,1);
+});
+
+
+test("priority discovery uses actual canonical pages and direct home anchors, not invented translations",()=>{
+ const pages=new Set(),observed=new Map();
+ for(const l of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+  const root=origin+(l==="en"?"/":"/"+l+"/");pages.add(root);
+  const paths=["tractors/","compare/","articles/","farm-advisor/","guides/farm-cost-calculator/","guides/choosing-a-tractor/","reviews/basak-2075-bk/"];
+  if(l==="en"||l==="tr")paths.push("guides/tractor-technical-terms/","guides/pto-and-power-take-off/");
+  const targets=paths.map(p=>root+p);for(const u of targets)pages.add(u);observed.set(root,{targets});
+ }
+ assert.deepEqual(inspectPriorityDiscovery(pages,observed),[]);
+ const pto=origin+"/tr/guides/pto-and-power-take-off/";
+ observed.get(origin+"/tr/").targets=observed.get(origin+"/tr/").targets.filter(u=>u!==pto);
+ assert.deepEqual(inspectPriorityDiscovery(pages,observed),["priority-home-link-missing: "+origin+"/tr/ -> "+pto]);
+ pages.delete(pto);assert.deepEqual(inspectPriorityDiscovery(pages,observed),["priority-page-missing: "+pto]);
 });

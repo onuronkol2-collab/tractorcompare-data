@@ -83,6 +83,23 @@ export function inspectCrawlerGuideLinks(guide,inventory,childUrls){
  }
  return errors;
 }
+/** Check real direct navigation for existing high-value guide and research entrypoints.
+ * Do not require unsupported translated guide editions or index excluded forums. */
+export function inspectPriorityDiscovery(pages,observed){
+ const errors=[];
+ for(const locale of Object.keys(PUBLIC_LOCALE_TAGS)){
+  const root=ORIGIN+(locale==="en"?"/":"/"+locale+"/");
+  const paths=["tractors/","compare/","articles/","farm-advisor/","guides/farm-cost-calculator/","guides/choosing-a-tractor/","reviews/basak-2075-bk/"];
+  if(locale==="en"||locale==="tr")paths.push("guides/tractor-technical-terms/","guides/pto-and-power-take-off/");
+  const direct=new Set(observed.get(root)?.targets??[]);
+  for(const path of paths){
+   const target=root+path;
+   if(!pages.has(target))errors.push("priority-page-missing: "+target);
+   else if(!direct.has(target))errors.push("priority-home-link-missing: "+root+" -> "+target);
+  }
+ }
+ return errors;
+}
 export function verifyBuiltSitemapHtml(dist){
  const indexXml=readFileSync(join(dist,"sitemap-index.xml"),"utf8");
  const children=new Map(readdirSync(dist).filter(n=>/^(?:sitemap-\d+|forum-sitemap|image-sitemap)\.xml$/.test(n))
@@ -110,6 +127,8 @@ export function verifyBuiltSitemapHtml(dist){
   if(errors.length)fail(url+" "+errors.join(", "));
   observed.set(url,extractCanonicalAnchors(html,url,inventory.pages));
  }
+ const priorityErrors=inspectPriorityDiscovery(inventory.pages,observed);
+ if(priorityErrors.length)fail(priorityErrors.slice(0,10).join(", "));
  const roots=Object.keys(PUBLIC_LOCALE_TAGS).map(l=>ORIGIN+(l==="en"?"/":"/"+l+"/"));
  const graph=summarizeCanonicalGraph(inventory.pages,observed,{fullCoverage:true,roots});
  if(!graph.complete||graph.noIncomingCount!==0||graph.unreachableCount!==0)
