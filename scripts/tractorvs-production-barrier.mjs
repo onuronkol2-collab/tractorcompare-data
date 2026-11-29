@@ -47,7 +47,7 @@ export function assessProductionBarrier({base,build,runs,jobsByRun}){
 export async function inspectProductionBarrier(api,base){
  if(!shaOk(base)||(await get(api,"/git/ref/heads/main")).object?.sha!==base)throw Error("Main changed before production barrier");
  const [checks,runs]=await Promise.all([
-  pages(api,"/commits/"+base+"/check-runs?filter=all","check_runs"),
+  pages(api,"/commits/"+base+"/check-runs?filter=all&check_name="+encodeURIComponent("Workers Builds: tractorvs-site")+"&app_id=85455","check_runs"),
   pages(api,"/actions/workflows/tractorvs-compare-live-browser-qa.yml/runs?head_sha="+base+"&branch=main","workflow_runs")
  ]);
  const build=checks.filter(c=>c.name==="Workers Builds: tractorvs-site"&&c.app?.id===85455&&c.head_sha===base).sort((a,b)=>b.id-a.id)[0];
