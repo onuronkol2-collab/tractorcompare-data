@@ -1,0 +1,55 @@
+---
+import copy from "../lib/partial-budget-copy-v157.json";
+import {BUDGET_KEYS} from "../lib/partial-budget-v124.mjs";
+import {BUDGET_REPORT_SOURCES} from "../lib/partial-budget-report-v126.mjs";
+import {LOCALE_TAGS,type Locale} from "../lib/locales";
+interface Props{lang:Locale}
+const {lang}=Astro.props;
+const c=copy[lang];
+---
+<section id="farm-partial-budget" aria-labelledby="farm-partial-budget-heading" data-partial-budget data-locale={LOCALE_TAGS[lang]} data-labels={JSON.stringify(c)} data-clarity-mask="true">
+ <h2 id="farm-partial-budget-heading">{c[0]}</h2><p>{c[1]}</p>
+ <p>{c[12]}</p>
+ <form autocomplete="off"><fieldset disabled data-budget-controls>
+  {BUDGET_KEYS.map((key,i)=><label>{c[2+i]}<input name={key} type="number" min="0" max="1000000000000" step="any" inputmode="decimal" required /></label>)}
+  <label>{c[15]}<input name="stress" type="number" min="0" max="100" step="any" value="10" inputmode="decimal" required aria-describedby="budget-stress-note"/></label>
+  <button type="submit">{c[6]}</button>
+ </fieldset><noscript><p>{c[14]}</p></noscript></form>
+ <p data-budget-error role="alert" hidden></p>
+ <dl data-budget-results hidden aria-live="polite" aria-atomic="true">{[["benefits",7],["costs",8],["net",9],["adverse",16],["favorable",17],["breakEvenAdversePercent",18]].map(([key,i])=><div><dt>{c[Number(i)]}</dt><dd><output data-budget-result={key}>—</output></dd></div>)}</dl>
+ <div data-budget-actions hidden><button data-budget-download disabled type="button">{c[21]}</button><p>{c[22]}</p></div>
+ <p id="budget-stress-note">{c[19]}</p><p>{c[11]}</p>
+ <h3>{c[13]}</h3><ul>{BUDGET_REPORT_SOURCES.map((url,i)=><li><a href={url} lang="en" hreflang="en">{i===0?"Penn State Extension — Partial Budgeting for Agricultural Businesses":"Oklahoma State University Extension — Machinery Ownership versus Custom Harvest"}</a></li>)}</ul>
+</section>
+<script>
+ import {BUDGET_KEYS,parseBudgetAmount} from "../lib/partial-budget-v124.mjs";
+ import {partialBudgetSensitivity} from "../lib/partial-budget-sensitivity-v125.mjs";
+ import {buildPartialBudgetReport} from "../lib/partial-budget-report-v126.mjs";
+ for(const root of document.querySelectorAll<HTMLElement>("[data-partial-budget]")){
+  const form=root.querySelector<HTMLFormElement>("form"),controls=root.querySelector<HTMLFieldSetElement>("[data-budget-controls]"),error=root.querySelector<HTMLElement>("[data-budget-error]"),results=root.querySelector<HTMLElement>("[data-budget-results]"),actions=root.querySelector<HTMLElement>("[data-budget-actions]"),download=root.querySelector<HTMLButtonElement>("[data-budget-download]");
+  if(!form||!controls||!error||!results||!actions||!download)continue;
+  const labels=JSON.parse(root.dataset.labels||"[]") as string[];
+  const outputs=Array.from(root.querySelectorAll<HTMLOutputElement>("[data-budget-result]"));
+  let snapshot:string|null=null;
+  const clear=()=>{snapshot=null;results.hidden=true;actions.hidden=true;download.disabled=true;error.hidden=true;error.textContent="";for(const output of outputs)output.textContent="—";};
+  const read=()=>{const data=new FormData(form);return {input:Object.fromEntries(BUDGET_KEYS.map(k=>[k,parseBudgetAmount(String(data.get(k)??""))])),percent:parseBudgetAmount(String(data.get("stress")??""))};};
+  form.addEventListener("input",clear);form.addEventListener("reset",clear);form.addEventListener("invalid",clear,true);
+  form.addEventListener("submit",event=>{event.preventDefault();clear();try{
+   const current=read();const result=partialBudgetSensitivity(current.input,current.percent);const fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:10});
+   for(const out of outputs){const k=out.dataset.budgetResult as keyof typeof result;const value=result[k];out.textContent=value===null?labels[20]:fmt.format(value)+(k==="breakEvenAdversePercent"?" %":"");}
+   snapshot=JSON.stringify(current);results.hidden=false;actions.hidden=false;download.disabled=false;
+  }catch{error.textContent=labels[10];error.hidden=false;}});
+  download.addEventListener("click",()=>{if(!snapshot||download.disabled)return;let url:string|null=null,link:HTMLAnchorElement|null=null;
+   try{const current=read();if(JSON.stringify(current)!==snapshot){clear();return;}
+    const report=buildPartialBudgetReport(current.input,current.percent,labels,root.dataset.locale);
+    url=URL.createObjectURL(new Blob([report],{type:"text/plain;charset=utf-8"}));link=document.createElement("a");link.href=url;link.download="tractorvs-annual-budget.txt";link.hidden=true;document.body.append(link);link.click();
+   }catch{clear();error.textContent=labels[10];error.hidden=false;}finally{link?.remove();if(url){const release=url;window.setTimeout(()=>URL.revokeObjectURL(release),1000);}}
+  });controls.disabled=false;
+ }
+</script>
+<style>
+ section{margin-block:2rem;padding:clamp(.8rem,2.5vw,1.6rem);border:1px solid #708478;border-radius:.8rem;scroll-margin-top:6rem;overflow-wrap:anywhere}
+ fieldset{border:0;padding:0;min-inline-size:0;display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+ label{display:grid;gap:.4rem;min-width:0}input,button{min-height:44px;min-width:0;font:inherit}input{width:100%;box-sizing:border-box}button{align-self:end}dd{margin:0;font-weight:700}dl:not([hidden]){display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+ [hidden]{display:none!important}:is(a,input,button):focus-visible{outline:3px solid #317448;outline-offset:3px}
+</style>

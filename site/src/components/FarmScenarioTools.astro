@@ -1,4 +1,5 @@
 ---
+import FarmPartialBudgetV157 from "./FarmPartialBudgetV157.astro";
 import {farmExtrasText,farmScenarioDensityText,farmScenarioWindowText} from "../lib/farm-extras-i18n";
 import {farmCostText} from "../lib/farm-cost-i18n";
 import {FARM_SCENARIO_EXAMPLE_COPY,FARM_EXAMPLE_BAR_NOTE,exampleBarWidths,farmScenarioExample} from "../lib/farm-scenario-example.ts";
@@ -61,6 +62,7 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
   <dl class="extra-grid" aria-live="polite">{[["next",c.next],["remaining",c.remaining],["overdue",c.overdue]].map(([key,label])=><div><dt>{label}</dt><dd data-service-result={key}>—</dd></div>)}</dl>
  </section>
 </div>
+<FarmPartialBudgetV157 lang={lang} />
 <script>
  import {compareFieldScenarios,serviceInterval} from "../lib/farm-extras.mjs";
  import {bindFarmAreaInputBounds} from "../lib/farm-area-input.mjs";
