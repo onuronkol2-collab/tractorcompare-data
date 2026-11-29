@@ -87,6 +87,24 @@ export async function reconcileExpiredMachineCandidate({api,number,baseSha,now=D
  assert(closed.number===number&&closed.state==="closed"&&closed.merged===false&&closed.head?.sha===head,"Candidate closure not confirmed");
  return true;
 }
+// Read-only idempotency: a second writer must not close or recreate the exact
+// already-open App candidate. The release executor still verifies every gate.
+export async function reuseExactCandidate({api,number,plan,now=Date.now()}){
+ if(!Number.isFinite(now)||!Number.isSafeInteger(number)||number<1)return null;
+ const pr=await api("/pulls/"+number);
+ if(!untouched(pr)||pr.number!==number||machineKind(pr)!==plan.kind||pr.base.sha!==plan.baseSha||pr.head.ref!==plan.branch||pr.body!==candidateBody(plan))return null;
+ const created=Date.parse(pr.created_at),updated=Date.parse(pr.updated_at);
+ // Never recycle expired evidence: allow the existing stale-candidate recovery path.
+ if(!Number.isFinite(created)||!Number.isFinite(updated)||created>now+1000||updated>now+1000||updated<created||now-created>=20*60000)return null;
+ const head=pr.head.sha,commit=await api("/git/commits/"+head);
+ if(commit.sha!==head||commit.parents?.length!==1||commit.parents[0].sha!==plan.baseSha)return null;
+ const diff=await api("/compare/"+plan.baseSha+"..."+head+"?per_page=100");
+ if(diff.status!=="ahead"||diff.ahead_by!==1||diff.behind_by!==0||diff.files?.length!==plan.files.length||!plan.files.every(f=>diff.files.some(x=>x.filename===f.path&&x.status==="modified"&&x.sha===blobSha(f.content))))return null;
+ const ref=await api("/git/ref/heads/"+plan.branch),fresh=await api("/pulls/"+number);
+ if(ref.ref!=="refs/heads/"+plan.branch||ref.object?.type!=="commit"||ref.object.sha!==head||!untouched(fresh)||fresh.head.sha!==head||fresh.head.ref!==plan.branch||fresh.base.sha!==plan.baseSha||fresh.body!==pr.body||fresh.title!==pr.title||fresh.updated_at!==pr.updated_at)return null;
+ if((await api("/git/ref/heads/main")).object?.sha!==plan.baseSha)return null;
+ return {dryRun:false,reused:true,number,sha:head,branch:plan.branch,digest:plan.digest};
+}
 export async function openPublicationCandidate({repo,ref,kind,baseSha,files,token,fetchFn=fetch,dryRun=true,reconcileStale=false}){
  if(repo!==REPO||ref!=="refs/heads/main")throw Error("Candidate writer must run on trusted main");
  const plan=candidatePlan({kind,baseSha,files});
@@ -105,7 +123,12 @@ export async function openPublicationCandidate({repo,ref,kind,baseSha,files,toke
  let existing=await api("/pulls?state=open&base=main&per_page=100");
  if(!Array.isArray(existing)||existing.length>=100)throw Error("Incomplete candidate inventory");
  if(reconcileStale){
-  for(const old of existing.filter(conflicts)){
+  const outstanding=existing.filter(conflicts);
+  if(outstanding.length===1&&outstanding[0].head?.ref===plan.branch){
+   const reused=await reuseExactCandidate({api,number:outstanding[0].number,plan});
+   if(reused)return reused;
+  }
+  for(const old of outstanding){
    if(!Number.isSafeInteger(old.number)||!await reconcileExpiredMachineCandidate({api,number:old.number,baseSha}))throw Error("Outstanding candidate requires reconciliation");
   }
   await checkBase();

@@ -100,7 +100,7 @@ async function scan(env){
  for(const pr of candidates){
   let result;
   try{result=await inspect(api,pr.number,base);}catch{console.log("Candidate #"+pr.number+" evidence unavailable; no merge");continue;}
-  if(result.state!=="ready"){console.log("Candidate #"+pr.number+": "+result.state);continue;}
+  if(result.state!=="ready"){console.log("Candidate #"+pr.number+": "+result.state+" — "+String(result.reason??"No reason supplied").replace(/[^a-zA-Z0-9 .,:_()/-]/g,"?").slice(0,240));continue;}
   if(env.EXECUTE_RELEASE!=="true"||env.CUTOVER_ENABLED!=="true"){console.log("Ready candidate #"+pr.number+" (read-only preview; execution disabled)");return;}
   assertProtectedReleaseRule(await get(api,"/rulesets/28247144"));
   const barrier=await inspectProductionBarrier(api,base);
