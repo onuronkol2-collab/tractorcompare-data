@@ -27,6 +27,12 @@ on:
       - "site/scripts/verify-*.mjs"
       - "scripts/tractor-sitemap-history.mjs"
       - "scripts/tractor-sitemap-history.test.mjs"
+      # A verified release-executor timing fix must regenerate stale sitemap
+      # evidence from the new trusted main, never transplant an old ledger.
+      - "scripts/tractorvs-protected-release-executor.mjs"
+      - ".github/workflows/tractorvs-protected-release-executor.yml"
+      - ".github/workflows/tractorvs-compare-live-browser-qa.yml"
+      - ".github/workflows/tractorvs-release-readiness.yml"
       - ".github/workflows/tractorvs-sitemap-history.yml"
   pull_request:
     paths:
@@ -59,7 +65,10 @@ on:
       - "scripts/tractorvs-production-barrier.mjs"
       - "scripts/tractorvs-owner-test-release.mjs"
       - "scripts/tractorvs-protected-release-executor.mjs"
+      - ".github/workflows/tractorvs-protected-release-executor.yml"
       - "site/tests/production-release-barrier.test.mjs"
+      - ".github/workflows/tractorvs-compare-live-browser-qa.yml"
+      - ".github/workflows/tractorvs-release-readiness.yml"
       # Ledger-only candidates must run the independent read-only preview.
       - "site/src/**"
       - "seo/sitemap-content-history.json"
@@ -101,6 +110,8 @@ jobs:
           node-version: "22.23.4"
       - name: Test evidence-only lastmod change detection and fail-closed policies
         run: node --test scripts/tractor-sitemap-history.test.mjs
+      - name: Test protected production barrier and preview-build isolation
+        run: node --test site/tests/production-release-barrier.test.mjs
 
   preview_reconcile:
     # Reproduce production HTML and the persisted sitemap hash checkpoint on

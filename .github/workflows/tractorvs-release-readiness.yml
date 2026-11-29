@@ -34,7 +34,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   readiness:
-    if: github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' || github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository || github.event_name == 'check_run' && github.event.check_run.app.slug == 'cloudflare-workers-and-pages')
+    if: github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' || github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository || github.event_name == 'check_run' && github.event.check_run.app.id == 85455 && github.event.check_run.app.slug == 'cloudflare-workers-and-pages' && github.event.check_run.name == 'Workers Builds: tractorvs-site' && contains(github.event.check_run.details_url, '/workers/services/view/tractorvs-site/production/builds/') && github.event.check_run.head_sha == github.sha)
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     permissions:

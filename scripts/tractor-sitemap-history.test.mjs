@@ -249,13 +249,15 @@ test("sitemap provenance runs before shared HTML inputs merge, not just componen
     "site/astro.config.mjs","site/package.json","site/package-lock.json",
     "site/scripts/production-release-gate.mjs","site/scripts/verify-*.mjs",
     "scripts/tractor-sitemap-history.mjs","scripts/tractor-sitemap-history.test.mjs",
+    "scripts/tractorvs-protected-release-executor.mjs",".github/workflows/tractorvs-protected-release-executor.yml",
+    ".github/workflows/tractorvs-compare-live-browser-qa.yml",".github/workflows/tractorvs-release-readiness.yml",
     ".github/workflows/tractorvs-sitemap-history.yml"];
   assert.deepEqual(patterns(push),expected);
   // Preserve all significant source inputs. Candidate-only revisions must
   // also be checked before merge without creating a main writer loop.
-  const expectedPr=expected.flatMap(p=>p==="!site/src/data/sitemap-lastmod.json"?
+  const expectedPr=expected.filter(p=>!["scripts/tractorvs-protected-release-executor.mjs",".github/workflows/tractorvs-protected-release-executor.yml",".github/workflows/tractorvs-compare-live-browser-qa.yml",".github/workflows/tractorvs-release-readiness.yml"].includes(p)).flatMap(p=>p==="!site/src/data/sitemap-lastmod.json"?
     ["seo/sitemap-content-history.json","scripts/tractorvs-publication-candidate.mjs","site/tests/publication-candidate.test.mjs"]:[p]);
-  const releaseBarrierInputs=["scripts/tractorvs-production-barrier.mjs","scripts/tractorvs-owner-test-release.mjs","scripts/tractorvs-protected-release-executor.mjs","site/tests/production-release-barrier.test.mjs"];
+  const releaseBarrierInputs=["scripts/tractorvs-production-barrier.mjs","scripts/tractorvs-owner-test-release.mjs","scripts/tractorvs-protected-release-executor.mjs",".github/workflows/tractorvs-protected-release-executor.yml","site/tests/production-release-barrier.test.mjs",".github/workflows/tractorvs-compare-live-browser-qa.yml",".github/workflows/tractorvs-release-readiness.yml"];
   // Photo infrastructure requires the same premerge evidence, but must not start the main ledger writer.
   const photoResearchInputs=[".github/workflows/batch-photo-research.yml",".github/workflows/photo-research-validation.yml","site/scripts/photo-*.mjs","site/scripts/photo-*.py","site/scripts/batch-photo-discovery.mjs","site/scripts/archive-brand-photo-discovery.mjs","site/scripts/extract-archived-tractor-inventory.py","site/tests/photo-*.test.mjs","site/tests/photo-*.py","site/tests/fixtures/photo-offline-fetch.mjs"];
   // Contextual SEO diagnostics require premerge proof without a new main-writer loop.

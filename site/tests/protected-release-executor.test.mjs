@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {candidateKind,assertExecutionEnabled,mergeExact} from "../../scripts/tractorvs-protected-release-executor.mjs";
+import {candidateKind,assertExecutionEnabled,mergeExact,releaseFreshUntil,hasReleaseBudget,SCAN_RESERVE_MS,WRITE_RESERVE_MS,safeReleaseErrorCode} from "../../scripts/tractorvs-protected-release-executor.mjs";
 import {assessRecovery,verifyRecovery,recoveryRecord,confirmedDeliveryDrift} from "../../scripts/tractorvs-forum-recovery-evidence.mjs";
 const repo="onuronkol2-collab/tractorcompare-data",base="a".repeat(40),head="b".repeat(40),merged="c".repeat(40);
 const env={GITHUB_REPOSITORY:repo,GITHUB_REF:"refs/heads/main",GITHUB_SHA:base,GITHUB_EVENT_NAME:"schedule",CUTOVER_ENABLED:"true",EXECUTE_RELEASE:"true"};
@@ -13,8 +13,8 @@ test("executor only accepts exact App candidate and explicitly enabled trusted m
  for(const p of [{...pr,draft:true},{...pr,user:{login:"owner"}},{...pr,title:"other"},{...pr,head:{...pr.head,ref:"ops/other"}}])assert.equal(candidateKind(p),null);
  for(const e of [{CUTOVER_ENABLED:"false"},{EXECUTE_RELEASE:"false"},{GITHUB_REF:"refs/heads/feature"},{GITHUB_EVENT_NAME:"pull_request"}])assert.throws(()=>assertExecutionEnabled({...env,...e}));
 });
-function mock({disabled=false,moved=false,stale=false,headMoved=false,mergeFailed=false,sourceFailed=false,barrierPending=false}={}){
- const writes=[];let read=0,checks=0;
+function mock({disabled=false,moved=false,stale=false,headMoved=false,mergeFailed=false,sourceFailed=false,barrierPending=false,expiryDuringBarrier=false}={}){
+ const writes=[];let read=0,checks=0;const fixedNow=Date.parse("2026-11-29T16:30:00Z");let clockNow=fixedNow;
  const api=async(path,method="GET",body)=>{
   if(path==="/rulesets/28247144")return {data:disabled?{...rule,enforcement:"disabled"}:rule};
   if(path==="/git/ref/heads/main")return {data:{object:{sha:moved&&++read===2?merged:base}}};
@@ -22,18 +22,34 @@ function mock({disabled=false,moved=false,stale=false,headMoved=false,mergeFaile
   if(path==="/pulls/42")return {data:writes.length?{...pr,merged:true,merge_commit_sha:merged}:headMoved?{...pr,head:{...pr.head,sha:merged}}:pr};
   throw Error("unexpected path");
  };
- const check=async()=>({state:stale&&++checks===2?"pending":"ready",...selection});
+ const check=async()=>({state:stale&&++checks===2?"pending":"ready",...selection,freshUntil:fixedNow+120_000});
  const recheckSource=async()=>{if(sourceFailed)throw Error("source changed");};
- const productionBarrier=async()=>{if(barrierPending)throw Error("PRODUCTION_QA_PENDING");};
- return {api,writeApi:api,check,recheckSource,productionBarrier,writes};
+ const productionBarrier=async()=>{if(barrierPending)throw Error("PRODUCTION_QA_PENDING");if(expiryDuringBarrier)clockNow=fixedNow+120_001;};
+ return {api,writeApi:api,check,recheckSource,productionBarrier,writes,now:fixedNow,clock:()=>clockNow};
 }
 test("merge performs only exact-head squash after repeated checks and protected base",async()=>{
  const m=mock();const r=await mergeExact({...m,selection});assert.equal(r.mergedSha,merged);
  assert.equal(m.writes.length,1);assert.equal(m.writes[0].method,"PUT");assert.equal(m.writes[0].body.sha,head);assert.equal(m.writes[0].body.merge_method,"squash");
- for(const o of [{disabled:true},{moved:true},{stale:true},{headMoved:true},{sourceFailed:true},{barrierPending:true}]){
+ for(const o of [{disabled:true},{moved:true},{stale:true},{headMoved:true},{sourceFailed:true},{barrierPending:true},{expiryDuringBarrier:true}]){
   const x=mock(o);await assert.rejects(mergeExact({...x,selection}));assert.equal(x.writes.length,0);
  }
  const f=mock({mergeFailed:true});await assert.rejects(mergeExact({...f,selection}));assert.equal(f.writes.length,1);
+});
+test("sitemap queue race retains 20-minute limit and reserves safe merge time",()=>{
+ const at="2026-11-29T16:11:38.105Z",proof="2026-11-29T16:17:31.309Z";
+ const scan=Date.parse("2026-11-29T16:30:32.210Z");
+ const until=Date.parse(at)+20*60_000;
+ assert.equal(releaseFreshUntil(at,proof,scan),until);
+ assert.equal(hasReleaseBudget({freshUntil:until},scan,SCAN_RESERVE_MS),false);
+ assert.equal(releaseFreshUntil(at,proof,Date.parse("2026-11-29T16:33:44.702Z")),null);
+ assert.equal(releaseFreshUntil(proof,at,scan),until);
+ assert.equal(releaseFreshUntil(at,"invalid",scan),null);
+ assert.equal(releaseFreshUntil(at,new Date(scan+1001).toISOString(),scan),null);
+ assert.equal(hasReleaseBudget({freshUntil:until},until-WRITE_RESERVE_MS,WRITE_RESERVE_MS),true);
+ assert.equal(hasReleaseBudget({freshUntil:until},until-WRITE_RESERVE_MS+1,WRITE_RESERVE_MS),false);
+ assert.equal(hasReleaseBudget({},scan,SCAN_RESERVE_MS),false);
+ assert.equal(safeReleaseErrorCode(Error("RELEASE_EVIDENCE_EXPIRED")),"RELEASE_EVIDENCE_EXPIRED");
+ assert.equal(safeReleaseErrorCode(Error("unexpected potentially sensitive upstream response")),"RELEASE_GATE_OR_TRANSPORT_FAILURE");
 });
 const now=Date.parse("2026-11-27T16:00:00Z"),observed={fingerprint:"d".repeat(64),scope:"aaufxtcvnzgavtlintiv",source:"anon_public_forum_views",public_topics:2,indexable_topics:2,public_replies:0,public_images:0,public_rows:2},previous={...observed,generated_at:new Date(now-86400000).toISOString()};
 const readPublic=async()=>observed,audit=async()=>({ok:false,errors:["Missing sitemap URL: https://tractorvs.com/forum/example/"]});
