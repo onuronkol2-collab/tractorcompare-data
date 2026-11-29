@@ -90,10 +90,10 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           import {execFileSync} from "node:child_process";
-          const run = (args) => execFileSync("git", args, {encoding:"utf8"}).trim().split(/\r?\n/).filter(Boolean);
+          const run = (args) => execFileSync("git", args, {encoding:"utf8", maxBuffer:64 * 1024 * 1024}).trim().split(/\r?\n/).filter(Boolean);
           const changed = new Set([
             ...run(["diff","--name-only","HEAD"]),
-            ...run(["ls-files","--others","--exclude-standard"]),
+            ...run(["ls-files","--others","--exclude-standard","--",".",":(exclude)**/node_modules/**"]),
             ...run(["ls-files","--deleted"])
           ]);
           const files = [];
