@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {LOCALES} from "../src/lib/locales.ts";
-import {APPROVED_TRACTOR_PHOTOS,tractorPhotos,primaryTractorPhoto,photoText,tractorPhotoAlt,resolveApprovedPhotoSource,isSupportedCommonsPhotoOrigin,COMMONS_THUMBNAIL_STEPS} from "../src/lib/tractor-photos.ts";
+import {BULK_FAMILY_PHOTO_SCOPES,APPROVED_TRACTOR_PHOTOS,tractorPhotos,primaryTractorPhoto,photoText,tractorPhotoAlt,resolveApprovedPhotoSource,isSupportedCommonsPhotoOrigin,COMMONS_THUMBNAIL_STEPS} from "../src/lib/tractor-photos.ts";
 import {modelStructuredData} from "../src/lib/model-seo.ts";
 import {HISTORICAL_LICENSED_PHOTOS} from "../src/lib/historical-licensed-photos.ts";
 const file=p=>readFileSync(new URL("../src/"+p,import.meta.url),"utf8");
@@ -951,7 +951,7 @@ test("2026 McCormick X7.621 P6 Drive exact source and three SHA-verified JPEGs n
  const nonP6=[
    ["X7.621 VT-Drive","085667ad-637c-481a-be71-847f439d7fa6"],
    ["X7.621 P6-Drive","00000000-0000-4000-8000-000000000000"],
-   ["X7.623 P6-Drive","3470a6c5-7708-4f28-a797-1986c32b3439"]
+   ["X7.623 P6-Drive","00000000-0000-4000-8000-000000000000"]
  ];
  for(const [model,id] of nonP6){
    const other=tractor("McCormick",model);other.tractor_id=id;
@@ -1031,8 +1031,8 @@ test("Landini 5-110 source-licensed RoboShift illustration opens only on exact E
  }
  for(const [wrongModel,wrongId] of [
   ["5-085","afbb2f1e-5fd9-5374-9532-5008a5d2fad6"],
-  ["5-100","5a793f31-5597-5053-9aef-fd3ca259c588"],
-  ["5-120","b2c71582-ef14-5234-9d75-0b6d39c9cf2e"],
+  ["5-100","00000000-0000-4000-8000-000000000000"],
+  ["5-120","00000000-0000-4000-8000-000000000000"],
   ["5-110","00000000-0000-4000-8000-000000000000"],
   ["5-110 RoboShift",exact]
  ]){
@@ -1387,4 +1387,21 @@ test("Explicit OEM-family TYM illustrations retain pictured trim and rights acro
       assert.equal(tractorPhotos({...candidate,model_name:"unrelated"}).length,0);
     }
   }
+});
+
+
+test("Sixty explicitly scoped OEM-family targets preserve source, donor and ten-locale attribution",()=>{
+ const targets=BULK_FAMILY_PHOTO_SCOPES.flatMap(g=>g.targets);
+ assert.equal(targets.length,60);assert.equal(new Set(targets.map(t=>t.tractorId)).size,60);
+ for(const group of BULK_FAMILY_PHOTO_SCOPES){
+  const donor=APPROVED_TRACTOR_PHOTOS.find(p=>p.fileId===group.fileId);assert.ok(donor,group.fileId);
+  assert.equal(donor.depictedModel,group.depictedModel);assert.equal(donor.configurationExact,false);
+  for(const target of group.targets){
+   const candidate=tractor(donor.brand,target.model);candidate.tractor_id=target.tractorId;
+   assert.ok(tractorPhotos(candidate).some(p=>p.fileId===group.fileId));
+   for(const locale of LOCALES){const images=modelStructuredData(candidate,locale,"https://tractorvs.com/")["@graph"].filter(p=>p["@type"]==="ImageObject");assert.ok(images.some(image=>image.license===donor.licenseUrl&&image.acquireLicensePage===donor.sourcePage));}
+   assert.ok(!tractorPhotos({...candidate,tractor_id:"00000000-0000-4000-8000-000000000000"}).some(p=>p.fileId===group.fileId));
+   assert.ok(!tractorPhotos({...candidate,model_name:"unrelated"}).some(p=>p.fileId===group.fileId));
+  }
+ }
 });

@@ -1,0 +1,424 @@
+{
+  "status": "explicit TEST authorized; production verification pending",
+  "authorization": "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251471627",
+  "preparationRecords": [
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251555499",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251596628",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251634458",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251670189",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251699559",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251735251",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251775580",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251814970",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251855293",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7251925859",
+    "https://github.com/onuronkol2-collab/tractorcompare-data/issues/711#issuecomment-7252043552"
+  ],
+  "additionalExistingDonorTargets": 60,
+  "previousTYMTargets": 3,
+  "groups": [
+    {
+      "fileId": "valtra-q265-65863feb",
+      "depictedModel": "Q265",
+      "targets": [
+        {
+          "model": "Q285",
+          "tractorId": "227097c7-da69-470c-9f41-827a4cbade12"
+        }
+      ]
+    },
+    {
+      "fileId": "steyr-6440-cervus-cvt-2025",
+      "depictedModel": "6440 CERVUS CVT",
+      "targets": [
+        {
+          "model": "6360 CERVUS CVT",
+          "tractorId": "7aa14e10-4b60-428a-bb00-2abc7ee66b6d"
+        },
+        {
+          "model": "6390 CERVUS CVT",
+          "tractorId": "cd6e4a74-d72b-47c4-8881-3de834f235f3"
+        }
+      ]
+    },
+    {
+      "fileId": "landini-5-110-roboshift-marcelx42-2023",
+      "depictedModel": "5-110 RoboShift",
+      "targets": [
+        {
+          "model": "5-100",
+          "tractorId": "5a793f31-5597-5053-9aef-fd3ca259c588"
+        },
+        {
+          "model": "5-120",
+          "tractorId": "b2c71582-ef14-5234-9d75-0b6d39c9cf2e"
+        }
+      ]
+    },
+    {
+      "fileId": "mccormick-x5-110-hc-marcelx42-2023",
+      "depictedModel": "X5.110 HC",
+      "targets": [
+        {
+          "model": "X5.100 HC",
+          "tractorId": "fa33c3ba-ea20-4181-ba0d-6731cdc324fd"
+        }
+      ]
+    },
+    {
+      "fileId": "steyr-4120-plus-marcelx42-2023",
+      "depictedModel": "4120 PLUS",
+      "targets": [
+        {
+          "model": "4080 PLUS",
+          "tractorId": "5be20b21-90a6-43cc-9fd4-8c7bcc7b7e75"
+        },
+        {
+          "model": "4090 PLUS",
+          "tractorId": "58f2ea25-bad6-4cb1-8ae6-b93cbfa7aa21"
+        },
+        {
+          "model": "4100 PLUS",
+          "tractorId": "6fac2f01-9366-4300-9dff-1660be975110"
+        },
+        {
+          "model": "4110 PLUS",
+          "tractorId": "84b0dd01-e164-4c7d-9609-4b7be03997c0"
+        }
+      ]
+    },
+    {
+      "fileId": "valtra-g135-archive-754edc5521b2",
+      "depictedModel": "G135 (front-loader equipment)",
+      "targets": [
+        {
+          "model": "G105",
+          "tractorId": "1aba8ee6-6fef-4c5b-87bd-39a5ba949328"
+        },
+        {
+          "model": "G115",
+          "tractorId": "31947961-6e45-42bf-9212-11a03b92a911"
+        },
+        {
+          "model": "G125e",
+          "tractorId": "0b4c1965-1885-4749-b711-03d7a724be7f"
+        }
+      ]
+    },
+    {
+      "fileId": "valtra-s416-4506a2eb",
+      "depictedModel": "S416",
+      "targets": [
+        {
+          "model": "S286",
+          "tractorId": "53629b71-4020-4d94-9655-a4e66fe01021"
+        },
+        {
+          "model": "S316",
+          "tractorId": "af78c781-7466-446a-ad25-87f5a7f6eea8"
+        },
+        {
+          "model": "S346",
+          "tractorId": "e0f28c8e-f03c-4eee-8992-dff467e18cf5"
+        },
+        {
+          "model": "S376",
+          "tractorId": "fb13f249-7f0b-45f1-88bd-d07eff490587"
+        },
+        {
+          "model": "S396",
+          "tractorId": "1e65e800-7748-4f95-8fff-d9112990714a"
+        }
+      ]
+    },
+    {
+      "fileId": "valtra-t255-archive-3abddbf9742f",
+      "depictedModel": "T255 (fifth-generation T Series)",
+      "targets": [
+        {
+          "model": "T145",
+          "tractorId": "d8b22040-0860-40da-a05b-88e29def9359"
+        },
+        {
+          "model": "T155",
+          "tractorId": "257144e5-76f5-4a6e-a2b6-97d3406fd21a"
+        },
+        {
+          "model": "T175e",
+          "tractorId": "4907a525-edda-49b3-9705-fdf06a206306"
+        },
+        {
+          "model": "T195",
+          "tractorId": "ba5a9ad1-8621-4808-b820-1684b8013537"
+        }
+      ]
+    },
+    {
+      "fileId": "bobcat-ct2540-marcelx42-2025",
+      "depictedModel": "CT2540 (European cab configuration)",
+      "targets": [
+        {
+          "model": "CT2025",
+          "tractorId": "c4ac7d33-8757-4ac0-9ac5-fc17851741a8"
+        },
+        {
+          "model": "CT2025",
+          "tractorId": "f44b2ba6-fc9d-4e91-95d8-d7f6a9bf4e45"
+        },
+        {
+          "model": "CT2035",
+          "tractorId": "61f3bd6e-e60e-4be0-a58c-9911ccc8194d"
+        },
+        {
+          "model": "CT2040",
+          "tractorId": "2f4af82a-b6e8-43da-b899-329654d667ed"
+        }
+      ]
+    },
+    {
+      "fileId": "bobcat-ct4058-marcelx42-2025",
+      "depictedModel": "CT4058 (European open-station configuration)",
+      "targets": [
+        {
+          "model": "CT4045",
+          "tractorId": "8d6cd730-4ae7-47ea-b937-acc7a7e5fcc3"
+        },
+        {
+          "model": "CT4050",
+          "tractorId": "b0833369-0eb4-45a6-aab4-0ad8d284f50a"
+        }
+      ]
+    },
+    {
+      "fileId": "steyr-4130-expert-cvt-marcel-2024",
+      "depictedModel": "4130 EXPERT CVT",
+      "targets": [
+        {
+          "model": "4110 EXPERT CVT",
+          "tractorId": "50786f46-74e3-48e2-a361-76cabdb12354"
+        },
+        {
+          "model": "4120 EXPERT CVT",
+          "tractorId": "1f1fc617-c67d-4513-afbf-7a9a2d2082d7"
+        }
+      ]
+    },
+    {
+      "fileId": "steyr-6280-absolut-cvt-marcel-2024",
+      "depictedModel": "6280 ABSOLUT CVT (with implements)",
+      "targets": [
+        {
+          "model": "6200 ABSOLUT CVT",
+          "tractorId": "70cf1ba4-5508-4aeb-87fe-4366f4d53882"
+        },
+        {
+          "model": "6220 ABSOLUT CVT",
+          "tractorId": "0154ae65-1a2e-43d5-8ee9-995527ec13e0"
+        },
+        {
+          "model": "6260 ABSOLUT CVT",
+          "tractorId": "9c811f55-8f34-42e8-904a-a4896640eefd"
+        }
+      ]
+    },
+    {
+      "fileId": "steyr-6340-terrus-marcel-2023",
+      "depictedModel": "6340 TERRUS CVT",
+      "targets": [
+        {
+          "model": "6290 TERRUS CVT",
+          "tractorId": "cd705991-f0bf-4ac6-8085-e6e37aae0cea"
+        },
+        {
+          "model": "6315 TERRUS CVT",
+          "tractorId": "952cd87f-1eae-49d3-a1b4-07f674bc00dd"
+        }
+      ]
+    },
+    {
+      "fileId": "steyr-6200-impuls-2025",
+      "depictedModel": "6200 IMPULS",
+      "targets": [
+        {
+          "model": "6170 IMPULS",
+          "tractorId": "9f638dfa-335e-43a3-b11c-2bb914558c19"
+        },
+        {
+          "model": "6180 IMPULS",
+          "tractorId": "9660dc5e-dfab-49e3-8777-5bab71ad71ab"
+        }
+      ]
+    },
+    {
+      "fileId": "mccormick-x6-414-p6-drive-marcelx42-2023",
+      "depictedModel": "X6.414 P6-Drive",
+      "targets": [
+        {
+          "model": "X6.413 P6-Drive",
+          "tractorId": "ea286517-6970-420b-ad02-98e1728c082c"
+        },
+        {
+          "model": "X6.415 P6-Drive",
+          "tractorId": "5f2a733f-beea-4b7e-bb55-4fdd401ada41"
+        }
+      ]
+    },
+    {
+      "fileId": "mccormick-x8-631-vt-drive-archive-f6ce4626fc85",
+      "depictedModel": "X8.631 VT-Drive",
+      "targets": [
+        {
+          "model": "X8.627 VT-Drive",
+          "tractorId": "1ac6b86e-dfb6-4321-afc6-2b9204059eaa"
+        }
+      ]
+    },
+    {
+      "fileId": "mccormick-x4-085-tm-marcelx42-2023",
+      "depictedModel": "X4.085 TM (crawler)",
+      "targets": [
+        {
+          "model": "X4.095 TM",
+          "tractorId": "db73f651-6eb1-47f3-80b1-1bdb01636867"
+        },
+        {
+          "model": "X4.105 TM",
+          "tractorId": "cb7ee10c-ea77-41f1-8682-28ce78733446"
+        },
+        {
+          "model": "X4.110 TM",
+          "tractorId": "6889ee32-6e62-4b99-9c69-f9bedc45c5a8"
+        },
+        {
+          "model": "X4.120 TM",
+          "tractorId": "11749d20-ccb5-4ae0-a4e6-106ef8a0ea8b"
+        }
+      ]
+    },
+    {
+      "fileId": "valtra-f105-archive-9759026bda66",
+      "depictedModel": "F105 (cab)",
+      "targets": [
+        {
+          "model": "F75",
+          "tractorId": "157ca530-757c-48c1-8415-c1bf779bc11b"
+        },
+        {
+          "model": "F95",
+          "tractorId": "529520f1-0733-4e72-80b9-b8ed66a58829"
+        }
+      ]
+    },
+    {
+      "fileId": "zetor-6170-marcel-agritechnica-2025",
+      "depictedModel": "6170 (Series 6)",
+      "targets": [
+        {
+          "model": "6130",
+          "tractorId": "a2e441c8-086c-4491-bc3f-a9c02d88970f"
+        },
+        {
+          "model": "6140",
+          "tractorId": "ada83aa7-cf91-493a-a6cf-a36a14c59dc0"
+        },
+        {
+          "model": "6150",
+          "tractorId": "8cd1cfdf-040b-4080-8a95-69a0bfebadaf"
+        }
+      ]
+    },
+    {
+      "fileId": "belarus-1220-4-dgolnik-2013",
+      "depictedModel": "1220.4 (Stage IIIa variant)",
+      "targets": [
+        {
+          "model": "1220.3",
+          "tractorId": "6f804cfb-e338-40a4-9ed5-fc42494d1d42"
+        }
+      ]
+    },
+    {
+      "fileId": "belarus-922-3-bulykin-almaty-2026",
+      "depictedModel": "922.3 (Stage II variant)",
+      "targets": [
+        {
+          "model": "922.4",
+          "tractorId": "47cd64e0-c721-4012-96a6-80c8c149472f"
+        }
+      ]
+    },
+    {
+      "fileId": "belarus-923-4-homoatrox-open-day-2017",
+      "depictedModel": "923.4 (Stage IIIa variant)",
+      "targets": [
+        {
+          "model": "923.3",
+          "tractorId": "42bf3116-2ccf-4672-9282-52ed46115d86"
+        }
+      ]
+    },
+    {
+      "fileId": "belarus-952-fraxinus-croat-2011",
+      "depictedModel": "952 (bevel front axle; not planetary axle)",
+      "targets": [
+        {
+          "model": "952.2",
+          "tractorId": "c0c639e1-7cb8-4a6e-a8e6-da0e034605f5"
+        }
+      ]
+    },
+    {
+      "fileId": "mccormick-x7-621-barzkowice-zwiadowca21-2026",
+      "depictedModel": "X7.621 P6-Drive",
+      "targets": [
+        {
+          "model": "X7.620 P6-Drive",
+          "tractorId": "02992792-a1d3-4fd0-8871-58d0e6e228d5"
+        },
+        {
+          "model": "X7.623 P6-Drive",
+          "tractorId": "3470a6c5-7708-4f28-a797-1986c32b3439"
+        }
+      ]
+    },
+    {
+      "fileId": "versatile-nemesis-255-archive-d863700e3a9b",
+      "depictedModel": "Nemesis 255 CVT (front implement fitted)",
+      "targets": [
+        {
+          "model": "Nemesis 235",
+          "tractorId": "45fa2840-faef-42e5-99e0-e8d3e7e74eb3"
+        }
+      ]
+    },
+    {
+      "fileId": "tafe-7515-cab-archive-d89c0b869b9b",
+      "depictedModel": "7515 CAB (2023 exhibition configuration)",
+      "targets": [
+        {
+          "model": "6515 CAB",
+          "tractorId": "58b27e16-68b5-40b4-a38e-294c1e54ca6c"
+        },
+        {
+          "model": "6515 CAB Advanced",
+          "tractorId": "1cad70da-8aa5-4f44-8b98-31675c9c0e77"
+        }
+      ]
+    },
+    {
+      "fileId": "tafe-7515-archive-241df3db2bad",
+      "depictedModel": "7515 (2023 open station)",
+      "targets": [
+        {
+          "model": "5515",
+          "tractorId": "babf411b-1520-46c7-9f8b-b4b383a6b4a3"
+        },
+        {
+          "model": "6515",
+          "tractorId": "01b0b5ac-22a9-4167-9b81-7f2b908830a3"
+        }
+      ]
+    }
+  ],
+  "scope": "Only these exact UUIDs and model names; actual pictured donor named; no claim of exact configuration. Prior explicit rejected/rear images not revived."
+}
