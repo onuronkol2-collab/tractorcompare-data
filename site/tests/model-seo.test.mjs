@@ -998,3 +998,11 @@ test("29 November observed landing pages retain original evidence and get bounde
   assert.equal(addReviewedCompareSearchCue(initial,{...model,slug:"unreviewed-record"},lang),initial);
  }
 });
+
+
+test("verified exact manufacturer category enriches search snippets without turning the upper endpoint into a rating",()=>{
+ const model={...tractor,tractor_id:"7c7b069f-e650-4e5b-9976-c8264d80cf5b",slug:"swaraj-735-fe-7c7b069f",brand_name:"Swaraj",model_name:"735 FE",market:"India",variant:null,model_year:null,horsepower:40,specifications:[{...tractor.specifications[0],canonical_key:"engine_power_range",spec_value:"31-40",unit:"HP",measurement_standard:null,rated_rpm:null,source_url:"https://www.swarajtractors.com/swaraj-735-fe-tractor",source_type:"official_product_specification",source_publisher:"Swaraj",evidence_text:"Swaraj 735 FE manufacturer CLASS range, not exact output"}]};
+ const en=modelSeoMetadata(model,"en");assert.match(en.searchDescription,/Manufacturer power class: 31–40 HP/);assert.doesNotMatch(en.description,/Engine power: 40 HP/);assert.doesNotMatch(en.title,/40 HP/);
+ const tr=modelSeoMetadata(model,"tr");assert.match(tr.searchDescription,/Üretici güç sınıfı: 31–40 HP/);assert.doesNotMatch(tr.description,/Motor gücü: 40 HP/);
+ const altered=modelSeoMetadata({...model,market:"Europe"},"en");assert.doesNotMatch(altered.description,/31–40 HP/);
+});

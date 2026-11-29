@@ -26,6 +26,31 @@ export interface EvidenceAnswer {
   guidePath:string|null;
   measurementNote:string|null;
 }
+// Explicit exact-identity pilot. A power category is not rated output.
+// Do not generalize other range rows or choose an endpoint as horsepower.
+const SWARAJ_735_CATEGORY_SOURCE="https://www.swarajtractors.com/swaraj-735-fe-tractor";
+type PowerCategoryModel=Pick<TractorRecord,"brand_name"|"model_name"|"specifications">&Partial<Pick<TractorRecord,"tractor_id"|"variant"|"market"|"model_year">>;
+const CATEGORY_COPY:Record<Locale,{question:(name:string)=>string;answer:string;snippet:string}>={
+ en:{question:n=>`What power class does the manufacturer list for ${n}?`,answer:"The manufacturer lists a 31–40 HP power category, not a single rated engine output or measured PTO power.",snippet:"Manufacturer power class: 31–40 HP."},
+ tr:{question:n=>`${n} hangi güç sınıfındadır?`,answer:"Üretici 31–40 HP güç sınıfı bildiriyor; bu, tek bir anma motor gücü veya ölçülmüş PTO gücü değildir.",snippet:"Üretici güç sınıfı: 31–40 HP."},
+ zh:{question:n=>`${n} 的厂家功率等级是多少？`,answer:"厂家标注的功率等级为 31–40 HP，并非单一额定发动机功率或实测动力输出轴功率。",snippet:"厂家功率等级：31–40 HP。"},
+ hi:{question:n=>`${n} को निर्माता किस पावर श्रेणी में रखता है?`,answer:"निर्माता 31–40 HP की पावर श्रेणी बताता है। यह कोई एक निश्चित रेटेड इंजन पावर या मापी गई PTO पावर नहीं है।",snippet:"निर्माता की पावर श्रेणी: 31–40 HP।"},
+ "pt-br":{question:n=>`Qual é a categoria de potência de ${n} indicada pelo fabricante?`,answer:"O fabricante indica uma categoria de 31–40 HP, não uma potência nominal única do motor nem potência medida na TDP.",snippet:"Categoria de potência do fabricante: 31–40 HP."},
+ fr:{question:n=>`Quelle catégorie de puissance le constructeur indique-t-il pour ${n} ?`,answer:"Le constructeur indique une catégorie de 31–40 HP, et non une puissance nominale unique du moteur ou une puissance mesurée à la prise de force.",snippet:"Catégorie constructeur : 31–40 HP."},
+ de:{question:n=>`Welche Leistungsklasse nennt der Hersteller für ${n}?`,answer:"Der Hersteller nennt die Leistungsklasse 31–40 HP, keine einzelne Motornennleistung oder gemessene Zapfwellenleistung.",snippet:"Hersteller-Leistungsklasse: 31–40 HP."},
+ ru:{question:n=>`Какой класс мощности у ${n} по данным производителя?`,answer:"Производитель указывает класс мощности 31–40 HP, а не конкретную номинальную мощность двигателя или измеренную мощность ВОМ.",snippet:"Класс мощности производителя: 31–40 HP."},
+ ja:{question:n=>`${n} のメーカー公表の出力区分は？`,answer:"メーカー公表の出力区分は31–40 HPです。単一の定格エンジン出力や実測PTO出力ではありません。",snippet:"メーカー公表の出力区分：31–40 HP。"},
+ es:{question:n=>`¿Qué categoría de potencia indica el fabricante para ${n}?`,answer:"El fabricante indica una categoría de 31–40 HP, no una potencia nominal única del motor ni potencia medida en la TDF.",snippet:"Categoría de potencia del fabricante: 31–40 HP."}
+};
+export function reviewedManufacturerPowerCategory(tractor:PowerCategoryModel,lang:Locale){
+ if(tractor.tractor_id!=="7c7b069f-e650-4e5b-9976-c8264d80cf5b"||tractor.brand_name!=="Swaraj"||tractor.model_name!=="735 FE"||tractor.market!=="India"||tractor.variant!==null||tractor.model_year!==null)return null;
+ const rows=tractor.specifications.filter(spec=>/^engine_.*power/.test((spec.canonical_key||"").trim().toLowerCase()));
+ if(rows.length!==1)return null;
+ const row=rows[0];
+ if(row.canonical_key!=="engine_power_range"||row.spec_value!=="31-40"||row.unit!=="HP"||row.measurement_standard!==null||row.rated_rpm!==null||row.source_url!==SWARAJ_735_CATEGORY_SOURCE||row.source_type!=="official_product_specification"||!row.verified_at||!Number.isFinite(Date.parse(row.verified_at))||Date.parse(row.verified_at)>Date.now()||!row.evidence_text?.includes("manufacturer CLASS range, not exact output")||officialManufacturerSourceUrl(row,tractor.brand_name)!==SWARAJ_735_CATEGORY_SOURCE)return null;
+ return {...CATEGORY_COPY[lang],sourceUrl:SWARAJ_735_CATEGORY_SOURCE};
+}
+
 type Candidate={
   value:number;
   unit:string;
@@ -275,6 +300,8 @@ export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"mo
  const scope=[localizedMarket,year].filter(Boolean).join(" · ");
  const name=variantName+(scope?" — "+scope:"");
  const answers:EvidenceAnswer[]=[];
+ const category=reviewedManufacturerPowerCategory(tractor,lang);
+ if(category)answers.push({id:"manufacturer-power-category",question:category.question(name),answer:name+": "+category.answer,sourceUrl:category.sourceUrl,sourceType:"manufacturer",guidePath:hasModelAnswerTermGuides(lang)?"/guides/tractor-engine-power-and-torque/":null,measurementNote:null});
  for(const field of fields){
   if(field.id==="engine-displacement"&&hasUnresolvedTigreDisplacement(tractor))continue;
   if(field.id==="engine-cylinders"&&hasUnresolvedSteyrCylinders(tractor))continue;
