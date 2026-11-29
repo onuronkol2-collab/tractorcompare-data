@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {languageRouteSuffix,translatedLanguageHref,isComposingNavigation} from "../src/lib/language-route-state.mjs";
+const origin="https://tractorvs.com",a="19685234-ed06-406f-9573-2ae4d41ec748",b="e424cd0c-31bc-43d0-b5cb-b771f820ea0e";
+for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+ const prefix=lang==="en"?"":"/"+lang;
+ test(lang+" retains exact comparison and rejects auth state",()=>assert.equal(translatedLanguageHref(prefix+"/compare/",origin+"/tr/compare/?left="+a+"&right="+b+"&view=shared&access_token=sentinel#refresh_token=secret"),prefix+"/compare/?left="+a+"&right="+b+"&view=shared"));
+}
+const cases=[
+ ["/de/tractors/","?q=LS&brand=LS&power=p51&year=recent&market=TR&sort=powerAsc&country=TR","","?q=LS&brand=LS&power=p51&year=recent&market=TR&sort=powerAsc&country=TR"],
+ ["/tractors/","?q=LS&code=sentinel&email=private","","?q=LS"],
+ ["/tractors/","?q=LS&q=KIOTI&power=p51","","?power=p51"],
+ ["/tractors/","?power=200&year=2026&country=ZZ&sort=random&market=Europe","",""],
+ ["/tractors/","?q=LS%00","",""],
+ ["/tractors/","?q="+"a".repeat(101),"",""],
+ ["/fr/tractors/model-x/","?q=LS&country=TR","",""],
+ ["/compare/","?left=bad&right="+b,"","?right="+b],
+ ["/compare/","?view=all","",""],
+ ["/ja/forum/","?model="+a+"&category=maintenance&view=popular","","?model="+a+"&category=maintenance&view=popular"],
+ ["/forum/","?tractor="+a,"#forum-compose","?tractor="+a+"#forum-compose"],
+ ["/forum/","?category=unknown&view=unknown","",""],
+ ["/forum/","?view=saved","","?view=saved"],
+ ["/ja/guides/farm-cost-calculator/","","#farm-equipment--ls-tractor-j27-e424cd0c","#farm-equipment--ls-tractor-j27-e424cd0c"],
+ ["/guides/farm-cost-calculator/","","#farm-cost-form","#farm-cost-form"],
+ ["/guides/farm-cost-calculator/","","#farm-equipment--x%2f",""],
+ ["/zh/","?utm_source=example","#data","#data"],
+ ["/","","#access_token=sentinel&refresh_token=secret",""],
+ ["/compare/","","#random",""],
+ ["//evil.invalid/","?q=LS","#main",""]
+];
+for(const [p,s,h,e] of cases)test(p+" "+s.slice(0,30)+" "+h,()=>assert.equal(languageRouteSuffix(p,s,h),e));
+test("external, different page, unsupported protocol and credentials rejected",()=>{
+ for(const path of ["https://example.invalid/compare/","/de/forum/","javascript:alert(1)","https://name@tractorvs.com/compare/"])assert.equal(translatedLanguageHref(path,origin+"/compare/"),null);
+});
+test("IME keys are not navigation commands",()=>{assert.equal(isComposingNavigation({isComposing:true,key:"Escape"}),true);assert.equal(isComposingNavigation({keyCode:229}),true);assert.equal(isComposingNavigation({key:"Escape"}),false);});
+test("both SSR and client navigation use the shared policy; preserve canonical metadata",()=>{
+ const layout=readFileSync(new URL("../src/layouts/SiteLayout.astro",import.meta.url),"utf8");
+ assert.match(layout,/languageRouteSuffix\(Astro\.url\.pathname,Astro\.url\.search\)/);
+ assert.match(layout,/translatedLanguageHref\(link\.href,current\)/);
+ assert.match(layout,/hashchange",syncLanguageLinks/);
+ assert.doesNotMatch(layout,/destination\.search = window\.location\.search/);
+ assert.match(layout,/new URL\(Astro\.url\.pathname, Astro\.site!\)/);
+});

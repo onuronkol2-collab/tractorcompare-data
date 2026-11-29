@@ -17,6 +17,7 @@ required = {
     'photo-public-artifact-guard-test.py',
     'photo-reviewed-batch-test.py',
     'photo-private-archive-test.py',
+    'photo-private-research-sync-test.py',
     'photo-private-archive-policy-test.py',
 }
 paths = sorted(root.glob('photo-*-test.py'))

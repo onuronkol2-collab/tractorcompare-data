@@ -6,7 +6,7 @@ import { getPublicCatalog } from "../lib/catalog";
 import { homeText as h } from "../lib/home-ui";
 import {brandDirectoryText} from "../lib/brand-directory-i18n.ts";
 import { homeDiscoveryText as d } from "../lib/home-discovery-ui";
-import { localizedPath, type Locale } from "../lib/locales";
+import { localizedPath, LOCALE_TAGS, type Locale } from "../lib/locales";
 import { t } from "../lib/ui";
 import { editorialHubTranslation } from "../lib/editorial-hub-i18n";
 import {DEUTZ_5D_GS_PILOT,curatedDeutz5DPair} from "../lib/deutz-5d-editorial.ts";
@@ -77,6 +77,7 @@ const featured = sorted.filter((tractor) => {
 }).slice(0,3);
 const spotlight = featured[0];
 const count = catalogue.tractors.length;
+const homeNumber = new Intl.NumberFormat(LOCALE_TAGS[lang]);
 const homeUrl=new URL(localizedPath(lang,"/"),Astro.site||"https://tractorvs.com").toString();
 const siteUrl=new URL("/",Astro.site||"https://tractorvs.com").toString();
 const homeSchema={
@@ -173,7 +174,7 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
             <div>
               <span>{spotlight.brand_name}</span>
               <strong>{spotlight.model_name}</strong>
-              <small>{spotlight.specifications.length} {t(lang,"specifications")}</small>
+              <small>{homeNumber.format(spotlight.specifications.length)} {t(lang,"specifications")}</small>
             </div>
             <span class="home-spotlight-arrow" aria-hidden="true">↗</span>
           </a>
@@ -181,8 +182,8 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           <a class="home-spotlight" href={catalogUrl}>{h(lang,"heroCta")} <span aria-hidden="true">↗</span></a>
         )}
         <div class="home-preview-stats">
-          <div><strong>{count}</strong><span>{t(lang,"publishedModels")}</span></div>
-          <div><strong>{brandCounts.size}</strong><span>{d(lang,"brandsCount")}</span></div>
+          <div><strong>{homeNumber.format(count)}</strong><span>{t(lang,"publishedModels")}</span></div>
+          <div><strong>{homeNumber.format(brandCounts.size)}</strong><span>{d(lang,"brandsCount")}</span></div>
         </div>
       </div>
     </div>
@@ -231,7 +232,7 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
             {powerGroups.map(({power,count}) => (
               <a href={catalogUrl+"?power="+encodeURIComponent(power)} rel="nofollow" class="home-power-option">
                 <strong>{facetCopy[power as keyof typeof facetCopy]}</strong>
-                <span>{new Intl.NumberFormat(lang).format(count)} {d(lang,"modelsLabel")}</span>
+                <span>{homeNumber.format(count)} {d(lang,"modelsLabel")}</span>
                 <span class="home-power-arrow" aria-hidden="true">→</span>
               </a>
             ))}
@@ -250,7 +251,7 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
               {tractor.variant && <p class="home-featured-variant">{tractor.variant}</p>}
               <div class="home-featured-facts">
                 {tractor.horsepower != null && <span><strong>{tractor.horsepower} HP</strong>{t(lang,"power")}</span>}
-                <span><strong>{tractor.specifications.length}</strong>{t(lang,"specifications")}</span>
+                <span><strong>{homeNumber.format(tractor.specifications.length)}</strong>{t(lang,"specifications")}</span>
               </div>
               <span class="home-featured-link">{d(lang,"modelDetails")} <span aria-hidden="true">↗</span></span>
             </a>

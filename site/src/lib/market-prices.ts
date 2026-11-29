@@ -8,6 +8,7 @@
  * reach the client. The recorded source is separately visible in price panels.
  */
 import type { TractorRecord } from "./catalog.ts";
+import {exactMarketPriceMatch} from "./exact-market-price-match.mjs";
 
 export const MARKET_COUNTRIES = [
   "TR", "IN", "CN", "US", "BR", "FR", "DE", "RU", "JP", "CA", "ES"
@@ -88,23 +89,11 @@ export const MARKET_PRICES: readonly MarketPrice[] = [
   },
 ] as const;
 
-function norm(text: string | null | undefined): string {
-  return String(text || "").normalize("NFKC").trim().toLocaleLowerCase("en");
-}
-
 export function matchingPrice(
   tractor: Pick<TractorRecord, "brand_name" | "model_name" | "variant" | "market" | "model_year">,
   country: string,
 ): MarketPrice | null {
-  return MARKET_PRICES.find((item) =>
-    item.country === country
-    && norm(item.brand) === norm(tractor.brand_name)
-    && norm(item.model) === norm(tractor.model_name)
-    && (item.variantExact === null || norm(item.variantExact) === norm(tractor.variant))
-    && (item.variantExact !== null || !tractor.variant || /^(standard|catalog listing - review)$/i.test(tractor.variant))
-    && (!item.recordedMarket || norm(item.recordedMarket) === norm(tractor.market))
-    && (!item.modelYear || !tractor.model_year || item.modelYear === tractor.model_year)
-  ) || null;
+  return exactMarketPriceMatch(tractor,country,MARKET_PRICES,COUNTRY_CURRENCIES) as MarketPrice | null;
 }
 
 export function formatMarketPrice(value: number, country: MarketCountry, locale: string): string {

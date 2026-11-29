@@ -448,6 +448,7 @@ const queryTerms=(term:(typeof GLOSSARY_TERMS)[number])=>
 </style>
 
 <script>
+ import {bindCommittedSearch} from "../lib/committed-search.mjs";
  const input=document.getElementById("glossary-query");
  const cards=[...document.querySelectorAll<HTMLElement>("[data-glossary-term]")];
  const groups=[...document.querySelectorAll<HTMLElement>("[data-glossary-group]")];
@@ -461,8 +462,8 @@ const queryTerms=(term:(typeof GLOSSARY_TERMS)[number])=>
   // Cache them once instead of normalizing every definition on each keystroke.
   const entries=cards.map(card=>({card,search:normalize(card.dataset.search||card.textContent||"")}));
   const grouped=groups.map(group=>({group,members:[...group.querySelectorAll<HTMLElement>("[data-glossary-term]")]}));
-  input.addEventListener("input",()=>{
-   const q=normalize(input.value.trim());
+  bindCommittedSearch(input,(value:string)=>{
+   const q=normalize(value.trim());
    let visible=0;
    for(const {card,search} of entries){
     const ok=!q||search.includes(q);

@@ -14,6 +14,7 @@ import {POWER_SOURCE} from "../lib/power-unit-converter.mjs";
 import {localizedPath, LOCALES, BREADCRUMB_LABELS, type Locale} from "../lib/locales";
 import {guideTranslation} from "../lib/tractor-guide-i18n";
 import {editorialHubTranslation} from "../lib/editorial-hub-i18n";
+import {TECHNICAL_DEEP_DIVES} from "../lib/tractor-technical-deep-dives.ts";
 
 interface Props { lang: Locale; }
 const {lang}=Astro.props;
@@ -207,6 +208,8 @@ const pageDate=new Intl.DateTimeFormat(lang==="zh"?"zh-CN":lang==="pt-br"?"pt-BR
 }).format(new Date(reviewedOn+"T00:00:00Z"));
 const editorialPath=localizedPath(lang,"/articles/");
 const editorialName=editorialHubTranslation(lang)?.hub ?? (tr?"Makaleler":"Articles");
+// Only the existing EN/TR technical articles are published. Never link to pending translations.
+const relatedTechnicalGuides=lang==="en"||lang==="tr"?TECHNICAL_DEEP_DIVES.map(guide=>({href:localizedPath(lang,"/guides/"+guide.slug+"/"),label:guide.title[lang]})):[];
 const pageUrl=new URL(localizedPath(lang,"/guides/choosing-a-tractor/"),Astro.site||"https://tractorvs.com").toString();
 const langTag=lang==="zh"?"zh-Hans":lang==="pt-br"?"pt-BR":lang;
 const schema={
@@ -280,6 +283,7 @@ const schema={
         <h2 id="guide-practical-heading" tabindex="-1">{practicalGuideLinks(lang).heading}</h2>
         <p>{practicalGuideLinks(lang).description}</p>
         <ul>{practicalGuideLinks(lang).links.map(link=><li><a href={link.href}>{link.label}</a></li>)}</ul>
+        {relatedTechnicalGuides.length>0&&<><h3>{tr?"Teknik rehberler":"Technical guides"}</h3><ul>{relatedTechnicalGuides.map(link=><li><a href={link.href}>{link.label}</a></li>)}</ul></>}
         <p>{ADVISOR_DISCOVERY_NOTE[lang]}</p>
         <a href={practicalGuideLinks(lang).advisor.href}>{practicalGuideLinks(lang).advisor.label}</a>
       </section>

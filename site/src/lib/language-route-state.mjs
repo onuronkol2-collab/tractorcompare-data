@@ -1,0 +1,43 @@
+/** Route-specific visitor state only. No storage, requests, or authentication forwarding.
+ * Adapted from the V30 archive to the current V95 routes. */
+const localePrefix=/^\/(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)(?=\/|$)/;
+export function plainLocalePath(path){
+ if(typeof path!=="string"||!path.startsWith("/")||path.startsWith("//")||/[?#\\]/.test(path))return null;
+ return path.replace(localePrefix,"")||"/";
+}
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const oneOf=(...values)=>value=>values.includes(value);
+const text=limit=>value=>value.length>0&&value.length<=limit&&!/[\u0000-\u001f\u007f]/.test(value);
+const country=oneOf("TR","IN","CN","US","BR","FR","DE","RU","JP","CA","ES");
+const policies=new Map([
+ ["/tractors/",{q:text(100),brand:text(200),power:oneOf("up50","p51","p101","over150"),year:oneOf("recent","older"),market:country,sort:oneOf("brand","newest","powerAsc","powerDesc"),country}],
+ ["/compare/",{left:value=>uuid.test(value),right:value=>uuid.test(value),view:oneOf("shared","different")}],
+ ["/forum/",{model:value=>uuid.test(value),tractor:value=>uuid.test(value),category:oneOf("all","questions","maintenance","reviews","news","comparison","general"),view:oneOf("latest","popular","unanswered","following","saved","unread","events")}]
+]);
+const homeAnchors=new Set(["#platform","#data","#approach"]);
+const forumAnchors=new Set(["#forum-compose","#forum-register-heading","#forum-signin","#forum-members"]);
+const calculatorAnchors=new Set(["#farm-cost-form","#farm-scenarios","#farm-service","#farm-finance","#farm-ownership-plan","#farm-ownership-alternatives","#farm-field-plan","#farm-units","#farm-equipment","#farm-used","#farm-journal"]);
+export function languageRouteSuffix(path,search="",hash=""){
+ const plain=plainLocalePath(path);
+ if(plain===null)return "";
+ const input=new URLSearchParams(typeof search==="string"?search:"");
+ const output=new URLSearchParams();
+ const policy=policies.get(plain);
+ if(policy)for(const [key,validate] of Object.entries(policy)){
+  const values=input.getAll(key);
+  if(values.length===1&&validate(values[0]))output.set(key,values[0]);
+ }
+ const calculator=plain==="/guides/farm-cost-calculator/"&&(calculatorAnchors.has(hash)||/^#farm-equipment--[a-z0-9-]{1,160}$/.test(hash));
+ const anchor=(calculator||hash==="#main"||(plain==="/"&&homeAnchors.has(hash))||(plain==="/forum/"&&forumAnchors.has(hash)))?hash:"";
+ const query=output.toString();
+ return (query?"?"+query:"")+anchor;
+}
+export function translatedLanguageHref(href,currentHref){
+ let current,destination;
+ try{current=new URL(currentHref);destination=new URL(href,current);}catch{return null;}
+ if(!["http:","https:"].includes(current.protocol)||!["http:","https:"].includes(destination.protocol)||destination.origin!==current.origin||destination.username||destination.password)return null;
+ const source=plainLocalePath(current.pathname),target=plainLocalePath(destination.pathname);
+ if(source===null||source!==target)return null;
+ return destination.pathname+languageRouteSuffix(current.pathname,current.search,current.hash);
+}
+export function isComposingNavigation(event){return Boolean(event?.isComposing||event?.keyCode===229);}

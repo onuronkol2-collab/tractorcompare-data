@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {stripTypeScriptTypes} from "node:module";
 import vm from "node:vm";
 import {normalizeTractorQuery,matchesTractorTerms} from "../src/lib/search.ts";
+import {bindCommittedSearch} from "../src/lib/committed-search.mjs";
 
 function component(name) {
   const source=readFileSync(new URL("../src/components/"+name+".astro",import.meta.url),"utf8");
@@ -29,7 +30,7 @@ class Element {
   get dataset(){this.reads++;return this.data;}
   querySelectorAll(){this.queries++;return this.members;}
   addEventListener(name,handler){this.handlers.set(name,handler);}
-  emit(name){assert.ok(this.handlers.has(name));this.handlers.get(name)();}
+  emit(name,event={}){assert.ok(this.handlers.has(name));this.handlers.get(name)(event);}
   focus(){this.focused=true;}
 }
 const writes=(...nodes)=>nodes.reduce((sum,node)=>sum+node.writes,0);
@@ -40,9 +41,14 @@ test("glossary preserves Turkish normalization, grouped results, empty state and
   const ids={"glossary-query":input,"glossary-empty":empty,"glossary-search-status":status};
   const document={documentElement:{lang:"tr"},getElementById:id=>ids[id],
     querySelectorAll:selector=>selector==="[data-glossary-term]"?[a,b]:[ga,gb]};
-  execute(component("TractorGlossary"),{document,HTMLInputElement:Element});
+  const script=component("TractorGlossary");
+  const bindingImport='import {bindCommittedSearch} from "../lib/committed-search.mjs";';
+  assert.ok(script.includes(bindingImport));
+  execute(script.replace(bindingImport,""),{document,HTMLInputElement:Element,bindCommittedSearch});
   const nodes=[a,b,ga,gb,empty,status];
-  input.value="isik";input.emit("input");
+  input.emit("compositionstart");input.value="isik";input.emit("input",{isComposing:true});
+  assert.equal(b.hidden,false);
+  input.emit("compositionend");input.emit("input");
   assert.deepEqual(nodes.slice(0,5).map(n=>n.hidden),[false,true,false,true,true]);
   assert.equal(status.textContent,"1 açıklama gösteriliyor");
   const count=writes(...nodes),reads=a.reads+b.reads;
@@ -67,9 +73,13 @@ test("editorial multiword filtering, language selection, reset, focus and counts
   const sharedImport='import {normalizeTractorQuery,matchesTractorTerms} from "../lib/search";';
   assert.ok(script.includes(sharedImport));
   const window=new Element();
-  execute(script.replace(sharedImport,""),{normalizeTractorQuery,matchesTractorTerms,window,document:{documentElement:{lang:"tr"},querySelector:id=>ids[id],querySelectorAll:selector=>selector==="[data-editorial-card]"?[a,b]:selector===".editorial-section"?sections:[all,local,other]}});
+  const bindingImport='import {bindCommittedSearch} from "../lib/committed-search.mjs";';
+  assert.ok(script.includes(bindingImport));
+  execute(script.replace(sharedImport,"").replace(bindingImport,""),{normalizeTractorQuery,matchesTractorTerms,bindCommittedSearch,window,document:{documentElement:{lang:"tr"},querySelector:id=>ids[id],querySelectorAll:selector=>selector==="[data-editorial-card]"?[a,b]:selector===".editorial-section"?sections:[all,local,other]}});
   assert.equal(discovery.hidden,false);assert.equal(status.textContent,"2 / 2");
-  field.value="CAFE guide isik";field.emit("input");
+  field.emit("compositionstart");field.value="CAFE guide isik";field.emit("input",{isComposing:true});
+  assert.equal(status.textContent,"2 / 2");
+  field.emit("compositionend");field.emit("input");
   assert.equal(a.hidden,false);assert.equal(b.hidden,true);assert.equal(status.textContent,"1 / 2");
   assert.equal(countA.textContent,"01");assert.equal(countB.textContent,"00");
   assert.equal(shortcuts.hidden,true);

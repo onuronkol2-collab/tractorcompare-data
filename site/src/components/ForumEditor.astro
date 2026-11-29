@@ -6,7 +6,7 @@ const {lang,editorId}=Astro.props;
 const labels={...FORUM_EDITOR_COPY[lang],...FORUM_WRITING_COPY[lang]};
 const emoji=["🚜","🌾","🛠️","⚙️","🔧","💬","✅","❓","📷","👨‍🌾","👩‍🌾","🌱","🚜","👍","⚠️","😊","😂","🎉","❤️","🔋"];
 ---
-<div class="forum-editor" data-forum-editor data-editor-copy={JSON.stringify(labels)}>
+<div class="forum-editor" data-forum-editor data-editor-locale={lang} data-editor-copy={JSON.stringify(labels)}>
  <div class="forum-editor-top">
   <div class="forum-editor-toolbar" role="toolbar" aria-label={labels.toolbar}>
    <button type="button" data-editor-format="bold" aria-label={labels.bold} title={labels.bold}><strong>B</strong></button>
