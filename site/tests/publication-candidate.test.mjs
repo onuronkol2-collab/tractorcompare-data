@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import {candidatePlan,openPublicationCandidate,reconcileExpiredMachineCandidate,REPO} from "../../scripts/tractorvs-publication-candidate.mjs";
+import {candidatePlan,openPublicationCandidate,reconcileExpiredMachineCandidate,reuseExactCandidate,REPO} from "../../scripts/tractorvs-publication-candidate.mjs";
 const baseSha="a".repeat(40),tree="b".repeat(40),newTree="c".repeat(40),commit="d".repeat(40);
 const cat={path:"site/src/data/public-catalog-sync.json",content:JSON.stringify({fingerprint:"e".repeat(64),scope:"aaufxtcvnzgavtlintiv",source:"anon_public_view",published_models:300})};
 const forum={path:"site/src/data/public-forum-sync.json",content:JSON.stringify({fingerprint:"f".repeat(64),scope:"aaufxtcvnzgavtlintiv",source:"anon_public_forum_views",public_topics:0})};
@@ -105,4 +105,24 @@ test("expired untouched App candidate may only be closed, never merged or delete
   const m=mock(options);assert.equal(await reconcileExpiredMachineCandidate({api:m.api,number:42,baseSha:current,now}),false);assert.equal(m.writes.length,0);
  }
  for(const options of [{override:{body:"changed"}},{wrongBlob:true},{moved:true}]){const m=mock(options);await assert.rejects(reconcileExpiredMachineCandidate({api:m.api,number:42,baseSha:current,now}));assert.equal(m.writes.length,0);}
+});
+
+test("exact App sitemap candidate reuse is read-only and rejects identity, byte, ref and main drift",async()=>{
+ const plan=candidatePlan({kind:"sitemap",baseSha,files:sitemap});
+ const pr={number:42,state:"open",draft:false,user:{login:"tractorvs-secure-publisher[bot]"},title:"Publication candidate: sitemap",body:"Evidence base: "+baseSha+"\nCandidate digest: "+plan.digest+"\nPR-only staging. Independent release authorization and all applicable checks required.",head:{sha:commit,ref:plan.branch,repo:{full_name:REPO}},base:{sha:baseSha,ref:"main",repo:{full_name:REPO}},requested_reviewers:[],requested_teams:[],labels:[],assignees:[],updated_at:"2026-11-29T03:48:19Z"};
+ function fixture({wrongBody=false,wrongBlob=false,wrongParent=false,wrongRef=false,wrongMain=false,moved=false,wrongUser=false}={}){
+  let reads=0;
+  const api=async(path,method="GET")=>{
+   assert.equal(method,"GET");
+   if(path==="/pulls/42")return {...pr,...(wrongBody?{body:"invalid"}:{}),...(wrongUser?{user:{login:"owner"}}:{}),...(moved&&++reads>1?{updated_at:"changed"}:{})};
+   if(path==="/git/commits/"+commit)return {sha:commit,parents:[{sha:wrongParent?tree:baseSha}]};
+   if(path.startsWith("/compare/"))return {status:"ahead",ahead_by:1,behind_by:0,files:plan.files.map(f=>({filename:f.path,status:"modified",sha:wrongBlob?tree:createHash("sha1").update("blob "+Buffer.byteLength(f.content)+"\0").update(f.content).digest("hex")}))};
+   if(path==="/git/ref/heads/"+plan.branch)return {ref:"refs/heads/"+plan.branch,object:{type:"commit",sha:wrongRef?tree:commit}};
+   if(path==="/git/ref/heads/main")return {object:{sha:wrongMain?tree:baseSha}};
+   throw Error("unexpected endpoint "+path);
+  };return api;
+ }
+ const result=await reuseExactCandidate({api:fixture(),number:42,plan});
+ assert.equal(result.reused,true);assert.equal(result.number,42);assert.equal(result.sha,commit);
+ for(const flag of ["wrongBody","wrongBlob","wrongParent","wrongRef","wrongMain","moved","wrongUser"])assert.equal(await reuseExactCandidate({api:fixture({[flag]:true}),number:42,plan}),null);
 });
