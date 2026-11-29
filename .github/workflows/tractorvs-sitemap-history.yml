@@ -27,6 +27,10 @@ on:
       - "site/scripts/verify-*.mjs"
       - "scripts/tractor-sitemap-history.mjs"
       - "scripts/tractor-sitemap-history.test.mjs"
+      # A verified release-executor timing fix must regenerate stale sitemap
+      # evidence from the new trusted main, never transplant an old ledger.
+      - "scripts/tractorvs-protected-release-executor.mjs"
+      - ".github/workflows/tractorvs-protected-release-executor.yml"
       - ".github/workflows/tractorvs-sitemap-history.yml"
   pull_request:
     paths:
