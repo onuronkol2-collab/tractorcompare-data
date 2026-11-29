@@ -210,3 +210,66 @@ test("ArmaTrac 804 source-specific weight labels preserve cab versus ROPS and no
   assert.equal(specLabel({...exampleSpec(ropsName),canonical_key:"operating_weight"},"en").toLowerCase(),ropsName.toLowerCase());
   assert.doesNotThrow(validatePublishedSpecTranslations);
 });
+
+// Regression from #870's full-catalogue pre-deploy audit (132 fallback occurrences).
+test("VST nominal catalogue headings do not fall back in Turkish, Portuguese, French or Russian",()=>{
+  const expected={
+  "Gear shifting": {
+    "tr": "Vites değiştirme",
+    "pt-br": "Troca de marchas",
+    "fr": "Passage des rapports"
+  },
+  "Number of gears": {
+    "tr": "Vites sayısı"
+  },
+  "Reverse speed range": {
+    "tr": "Geri hız aralığı",
+    "pt-br": "Faixa de velocidades em marcha à ré",
+    "fr": "Plage de vitesses en marche arrière"
+  },
+  "Shifting pattern": {
+    "tr": "Vites değiştirme düzeni",
+    "pt-br": "Padrão de troca de marchas",
+    "fr": "Schéma de passage des rapports"
+  },
+  "Clutch type": {
+    "pt-br": "Tipo de embreagem",
+    "fr": "Type d’embrayage"
+  },
+  "Wheel drive": {
+    "fr": "Roues motrices"
+  },
+  "Total weight": {
+    "fr": "Masse totale"
+  },
+  "Turning circle radius with brakes": {
+    "fr": "Rayon de braquage avec freinage"
+  },
+  "Independent PTO speeds": {
+    "fr": "Régimes de la prise de force indépendante"
+  },
+  "Mid PTO": {
+    "fr": "Prise de force centrale"
+  },
+  "Reverse PTO speed": {
+    "fr": "Régime de la prise de force en rotation inverse"
+  },
+  "Total unballasted weight": {
+    "fr": "Masse totale sans lest"
+  },
+  "Power category": {
+    "ru": "Категория мощности"
+  }
+};
+  assert.equal(Object.keys(expected).length,13);
+  assert.equal(Object.values(expected).reduce((n,v)=>n+Object.keys(v).length,0),20);
+  for(const [heading,translations] of Object.entries(expected)){
+    for(const [locale,translated] of Object.entries(translations)){
+      const source=exampleSpec(heading),before=structuredClone(source);
+      assert.equal(publishedSpecificationLabel(heading,locale),translated,heading+" "+locale);
+      assert.equal(specLabel(source,locale),translated,heading+" actual display "+locale);
+      assert.deepEqual(source,before);
+    }
+  }
+  assert.doesNotThrow(validatePublishedSpecTranslations);
+});

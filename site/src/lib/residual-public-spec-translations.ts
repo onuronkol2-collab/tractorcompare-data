@@ -9,6 +9,20 @@ import type { Locale } from "./locales.ts";
  * manufacturer-stated power to a measured/rated value, or swap 2WD with 4WD.
  */
 export const RESIDUAL_PUBLIC_SPEC_TERMS: Record<string, Partial<Record<Locale,string>>> = {
+  // VST 16-model pre-deploy audit 2026-11-29: exact source labels, no value or measurement changes.
+  "Gear shifting": {"tr":"Vites değiştirme","pt-br":"Troca de marchas","fr":"Passage des rapports"},
+  "Number of gears": {"tr":"Vites sayısı"},
+  "Reverse speed range": {"tr":"Geri hız aralığı","pt-br":"Faixa de velocidades em marcha à ré","fr":"Plage de vitesses en marche arrière"},
+  "Shifting pattern": {"tr":"Vites değiştirme düzeni","pt-br":"Padrão de troca de marchas","fr":"Schéma de passage des rapports"},
+  "Clutch type": {"pt-br":"Tipo de embreagem","fr":"Type d’embrayage"},
+  "Wheel drive": {"fr":"Roues motrices"},
+  "Total weight": {"fr":"Masse totale"},
+  "Turning circle radius with brakes": {"fr":"Rayon de braquage avec freinage"},
+  "Independent PTO speeds": {"fr":"Régimes de la prise de force indépendante"},
+  "Mid PTO": {"fr":"Prise de force centrale"},
+  "Reverse PTO speed": {"fr":"Régime de la prise de force en rotation inverse"},
+  "Total unballasted weight": {"fr":"Masse totale sans lest"},
+  "Power category": {"ru":"Категория мощности"},
   // OEM MTZ 900 manual: two distinct axle/hydraulic structures, source-qualified labels, 10 locales.
   "Standard front tyre size": {"tr":"Standart ön lastik ölçüsü","zh":"标准前轮胎尺寸","hi":"मानक फ्रंट टायर का आकार","pt-br":"Medida padrão do pneu dianteiro","fr":"Dimension standard du pneu avant","de":"Serienmäßige Vorderreifengröße","ru":"Стандартный размер передних шин","ja":"標準前輪タイヤサイズ","es":"Medida estándar del neumático delantero"},
   "Standard rear tyre size": {"tr":"Standart arka lastik ölçüsü","zh":"标准后轮胎尺寸","hi":"मानक पिछले टायर का आकार","pt-br":"Medida padrão do pneu traseiro","fr":"Dimension standard du pneu arrière","de":"Serienmäßige Hinterreifengröße","ru":"Стандартный размер задних шин","ja":"標準後輪タイヤサイズ","es":"Medida estándar del neumático trasero"},

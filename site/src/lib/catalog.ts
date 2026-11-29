@@ -1,3 +1,4 @@
+import {catalogModelSlug} from "./catalog-route-slug.mjs";
 import {reviewedIdentityFallback} from "./reviewed-identity-heading-fallback.ts";
 import { REVIEWED_TURKISH_SOURCE_LABELS_EN } from "./reviewed-turkish-source-labels-en.ts";
 import type { Locale } from "./locales.ts";
@@ -67,12 +68,6 @@ export interface PublicCatalog {
 
 let catalogPromise: Promise<PublicCatalog> | undefined;
 
-function slugPart(value: string): string {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase().replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ş/g, "s")
-    .replace(/ç/g, "c").replace(/ö/g, "o").replace(/ü/g, "u")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
 
 function safeHttpUrl(value: unknown): string | null {
   if (typeof value !== "string" || !value.trim()) return null;
@@ -480,8 +475,7 @@ async function loadPublicCatalog(): Promise<PublicCatalog> {
     if (!tractor) {
       tractor = {
         tractor_id: row.tractor_id,
-        slug: (slugPart(row.brand_name + "-" + row.model_name) || "tractor")
-          + "-" + row.tractor_id.slice(0, 8),
+        slug: catalogModelSlug(row.brand_name,row.model_name,row.tractor_id),
         brand_name: row.brand_name,
         brand_country: row.brand_country ?? null,
         brand_website_url: safeHttpUrl(row.brand_website_url),
