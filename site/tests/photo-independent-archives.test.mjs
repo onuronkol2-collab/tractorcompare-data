@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {buildArchiveURL,archiveLeads,retryAfter,discover} from '../scripts/photo-independent-archives.mjs';
+import {buildArchiveURL,archiveLeads,retryAfter,discover,canonicalArchiveLicense} from '../scripts/photo-independent-archives.mjs';
 import {emptyQueueState} from '../scripts/photo-provider-queue-draft.mjs';
 const id='00000000-0000-4000-8000-000000000001';
 const target={brand:'Valtra',model:'A115',tractorIds:[id]};
@@ -12,7 +12,6 @@ test('reject arbitrary external loc item URL',()=>{assert.equal(archiveLeads('lo
 test('Retry-After seconds',()=>assert.equal(retryAfter('120',0),120000));
 
 test('archive rights parser recognizes only the six allowed license classes',()=>{
- const {canonicalArchiveLicense}=require('../scripts/photo-independent-archives.mjs');
  assert.equal(canonicalArchiveLicense('CC0 1.0'),'CC0 1.0');
  assert.equal(canonicalArchiveLicense('Public Domain'),'Public Domain');
  assert.equal(canonicalArchiveLicense('Creative Commons Attribution 3.0 International'),'CC BY 3.0');
