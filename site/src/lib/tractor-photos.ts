@@ -158,8 +158,10 @@ const ORIGINAL_PHOTO_ORIGINS:readonly Omit<TractorPhoto,"originThumbUrl"|"origin
     licenseName:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",
     configurationExact:false
   },
-  // Independently licensed Commons own-work 2023 show photos; exact published UUID only.
+  // Independently licensed Commons own-work 2023 show photos; exact UUIDs and explicitly scoped OEM-family illustrations only.
   {brand:"TYM",model:"T2026",tractorId:"1aa3a3d6-822b-4346-9d13-b6c0d99bdb1e",
+    depictedModel:"2500L",
+    illustrativeOn:[{tractorId:"37c62cc5-b235-41a6-a2f0-4a1260cf4884",model:"T2026"}],
     fileId:"tym-t2026-2500l-marcelx42-2023",
     thumbUrl:W+"thumb/8/88/TYM_2500L_Agritechnica_2023_%28DSC05265%29.jpg/480px-TYM_2500L_Agritechnica_2023_%28DSC05265%29.jpg",
     displayUrl:W+"thumb/8/88/TYM_2500L_Agritechnica_2023_%28DSC05265%29.jpg/960px-TYM_2500L_Agritechnica_2023_%28DSC05265%29.jpg",
@@ -171,6 +173,8 @@ const ORIGINAL_PHOTO_ORIGINS:readonly Omit<TractorPhoto,"originThumbUrl"|"origin
     licenseName:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",
     configurationExact:false},
   {brand:"TYM",model:"T4058",tractorId:"840269b7-e7c3-4e57-80db-56a55e9fbf46",
+    depictedModel:"6225C",
+    illustrativeOn:[{tractorId:"82fbcc0b-d0b2-4fa2-940b-f8404c384840",model:"T4058"},{tractorId:"3e3c6766-5760-47d5-bcac-10a53bf8ccd2",model:"T4058"}],
     fileId:"tym-t4058-6225c-marcelx42-2023",
     thumbUrl:W+"thumb/e/ea/TYM_6225C_Agritechnica_2023_%28DSC03508%29.jpg/480px-TYM_6225C_Agritechnica_2023_%28DSC03508%29.jpg",
     displayUrl:W+"thumb/e/ea/TYM_6225C_Agritechnica_2023_%28DSC03508%29.jpg/960px-TYM_6225C_Agritechnica_2023_%28DSC03508%29.jpg",

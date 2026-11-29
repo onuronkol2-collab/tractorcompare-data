@@ -752,7 +752,7 @@ test("Wikimedia-only upstream guard rejects arbitrary resize steps and offsite a
 });
 
 
-test("Three visibly verified TYM 2500L, 6225C and T78 Commons photos publish solely on their exact variant IDs with ten-locale image rights",()=>{
+test("Three verified TYM show photos retain original variant and rights; explicit family aliases only",()=>{
   const documentation=JSON.parse(readFileSync(new URL("../docs/photo-curated-tym-exact-three-20261122.json",import.meta.url),"utf8"));
   const integrity=JSON.parse(readFileSync(new URL("../docs/photo-import-evidence-tym-exact-three-20261122.json",import.meta.url),"utf8"));
   const approved=JSON.parse(readFileSync(new URL("../docs/photo-release-evidence-tym-exact-three-20261122.json",import.meta.url),"utf8"));
@@ -815,12 +815,9 @@ test("Three visibly verified TYM 2500L, 6225C and T78 Commons photos publish sol
     matched.add(p.fileId);
   }
   assert.equal(matched.size,3);
-  // Do not add photos to the wrong existing variant, even when the family model_name is shared.
+  // Unlisted UUIDs remain excluded, even when the family model_name is shared.
   for(const [model,otherId] of [
-    ["T2026","37c62cc5-b235-41a6-a2f0-4a1260cf4884"],
     ["T2026","d8bd757c-17ae-4e98-9a50-1670b2574185"],
-    ["T4058","82fbcc0b-d0b2-4fa2-940b-f8404c384840"],
-    ["T4058","3e3c6766-5760-47d5-bcac-10a53bf8ccd2"],
     ["T4058","70765008-bf4c-42be-aadf-570d1f65c7e9"],
     ["T5075","1a2b3c4d-1234-5678-90ab-abcdef012345"],
   ]){
@@ -1373,4 +1370,21 @@ test("three newly licensed source photographs use scoped representative donor la
   }
  }
  assert.match(file("components/TractorPhoto.astro"),/photo\.depictedModel/);
+});
+
+
+test("Explicit OEM-family TYM illustrations retain pictured trim and rights across ten locales",()=>{
+  const cases=[{"model":"T2026","original":"1aa3a3d6-822b-4346-9d13-b6c0d99bdb1e","depicted":"2500L","fileId":"tym-t2026-2500l-marcelx42-2023","targets":["37c62cc5-b235-41a6-a2f0-4a1260cf4884"],"source":"https://tym.world/en/products/tractors/series-2/2500l"},{"model":"T4058","original":"840269b7-e7c3-4e57-80db-56a55e9fbf46","depicted":"6225C","fileId":"tym-t4058-6225c-marcelx42-2023","targets":["82fbcc0b-d0b2-4fa2-940b-f8404c384840","3e3c6766-5760-47d5-bcac-10a53bf8ccd2"],"source":"https://tym.world/en/products/tractors/series-4/6225"}];
+  for(const row of cases){
+    for(const id of row.targets){
+      const candidate=tractor("TYM",row.model);candidate.tractor_id=id;
+      const photos=tractorPhotos(candidate);assert.equal(photos.length,1);
+      const photo=photos[0];assert.equal(photo.fileId,row.fileId);assert.equal(photo.depictedModel,row.depicted);assert.equal(photo.configurationExact,false);assert.equal(photo.tractorId,row.original);
+      for(const locale of LOCALES){
+        const image=modelStructuredData(candidate,locale,"https://tractorvs.com/")["@graph"].find(node=>node["@type"]==="ImageObject");
+        assert.ok(image);assert.equal(image.license,photo.licenseUrl);assert.equal(image.creator.name,photo.photographer);assert.equal(image.acquireLicensePage,photo.sourcePage);
+      }
+      assert.equal(tractorPhotos({...candidate,model_name:"unrelated"}).length,0);
+    }
+  }
 });
