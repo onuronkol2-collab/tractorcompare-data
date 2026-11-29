@@ -5,6 +5,8 @@ on:
     paths:
       - "site/scripts/tractorvs-vst-batch-live-proof.mjs"
       - "site/tests/tractorvs-vst-batch-live-proof.test.mjs"
+      - "site/tests/vst-16-nominal-evidence.test.mjs"
+      - "site/docs/evidence-quality/vst-16-models-automated-review-20261129.json"
       - ".github/workflows/tractorvs-vst-batch-live-proof.yml"
       - ".github/workflows/playwright-accessibility.yml"
       - ".github/workflows/tractorvs-sitemap-history.yml"
@@ -36,7 +38,7 @@ jobs:
           node-version: "22.23.4"
       - name: Test all 160 locale/model proof cases and fail-closed behavior
         if: github.event_name == 'pull_request'
-        run: node --test site/tests/tractorvs-vst-batch-live-proof.test.mjs
+        run: node --test site/tests/tractorvs-vst-batch-live-proof.test.mjs site/tests/vst-16-nominal-evidence.test.mjs
       - name: Wait for the exact Cloudflare production release
         if: github.event_name == 'push'
         env:
