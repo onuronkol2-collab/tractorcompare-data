@@ -8,7 +8,7 @@ const {tractor,lang,mode="hero",sprite=false,slotSizes}=Astro.props;
 const photos=tractorPhotos(tractor);
 // Only the hero gallery renders all approved photos; catalog/compare cards keep one.
 const visiblePhotos=mode==="hero" ? photos : photos.slice(0,1);
-const renderedPhotos=visiblePhotos.map(photo=>({photo,mobile:approvedMobilePhotoFormats(photo.fileId)}));
+const renderedPhotos=visiblePhotos.map(photo=>({photo,mobile:photo.localOnly480?undefined:approvedMobilePhotoFormats(photo.fileId)}));
 const label=tractorPhotoAlt(tractor,lang);
 ---
 {photos.length===0 && <div class:list={["tractor-photo-gallery","tractor-photo-gallery--"+mode]}>
@@ -38,7 +38,7 @@ const label=tractorPhotoAlt(tractor,lang);
           srcset={mobile.webpUrl+" 720w"}
           sizes={mode==="hero"?(index===0?"(max-width:760px) calc(100vw - 48px), 860px":"auto, (max-width:620px) min(calc(50vw - 23px), 275px), (max-width:720px) 180px, min(calc(33.333vw - 22.667px), 294px)"):(slotSizes ?? "(max-width:680px) calc(100vw - 36px), 400px")}/>}
         <img src={mode==="hero"?photo.displayUrl:photo.thumbUrl}
-          srcset={photo.thumbUrl+" 480w, "+(mobile?mobile.jpegUrl+" 720w, ":"")+photo.displayUrl+" 960w"}
+          srcset={photo.localOnly480?photo.thumbUrl+" 480w":photo.thumbUrl+" 480w, "+(mobile?mobile.jpegUrl+" 720w, ":"")+photo.displayUrl+" 960w"}
           sizes={mode==="hero"?(index===0?"(max-width:760px) calc(100vw - 48px), 860px":"auto, (max-width:620px) min(calc(50vw - 23px), 275px), (max-width:720px) 180px, min(calc(33.333vw - 22.667px), 294px)"):(slotSizes ?? "(max-width:680px) calc(100vw - 36px), 400px")}
           width={photo.width} height={photo.height} decoding="async"
           loading={mode==="hero"&&index===0?"eager":"lazy"} fetchpriority={mode==="hero"&&index===0?"high":undefined} alt={label+(photos.length>1?" — "+(index+1):"")}/>

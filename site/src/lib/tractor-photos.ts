@@ -19,6 +19,8 @@ export interface TractorPhoto {
   configurationExact:boolean;
   /** Explicit notice for resized/re-encoded first-party derivatives. */
   resizedDerivative?:boolean;
+  /** Verified single small local JPEG; do not advertise nonexistent larger sizes. */
+  localOnly480?:boolean;
   // A holder notice is emitted ONLY after the exact Commons File page
   // independently attests Own work + self-applied license (not merely attribution).
   copyrightOwner?:string;
@@ -636,8 +638,9 @@ export const APPROVED_TRACTOR_PHOTOS:readonly TractorPhoto[]=PHOTO_ORIGINS.map(s
   originDisplayUrl:source.displayUrl,
   originFullUrl:source.width<=1920 ? source.fullUrl : source.displayUrl.replace("/960px-","/1920px-"),
   thumbUrl:"/images/tractors/"+source.fileId+"-480.jpg",
-  displayUrl:"/images/tractors/"+source.fileId+"-960.jpg",
-  fullUrl:"/images/tractors/"+source.fileId+"-1920.jpg",
+  displayUrl:"/images/tractors/"+source.fileId+(source.localOnly480?"-480.jpg":"-960.jpg"),
+  fullUrl:"/images/tractors/"+source.fileId+(source.localOnly480?"-480.jpg":"-1920.jpg"),
+  ...(source.localOnly480?{width:480,height:Math.round(source.height*480/source.width)}:{}),
 }));
 // Static, curated source inventory; preserve the first match and original order.
 const approvedByFileId=new Map<string,TractorPhoto>();
@@ -651,11 +654,16 @@ export function resolveApprovedPhotoSource(pathname:string):string|null {
   const m=/^\/images\/tractors\/([a-z0-9-]+)-(480|960|1920)\.jpg$/.exec(pathname);
   if(!m)return null;
   const photo=approvedByFileId.get(m[1]);
+  if(photo?.localOnly480&&m[2]!=="480")return null;
   const origin=photo ? m[2]==="480" ? photo.originThumbUrl
     : m[2]==="960" ? photo.originDisplayUrl : photo.originFullUrl : null;
   // Refuse unrecognized domains, invalid Commons paths and non-standard
   // Wikimedia thumbnail widths. Never fall back to another tractor image.
   return origin&&isSupportedCommonsPhotoOrigin(origin)?origin:null;
+}
+export function isLocalOnly480PhotoRoute(pathname:string):boolean{
+  const m=/^\/images\/tractors\/([a-z0-9-]+)-480\.jpg$/.exec(pathname);
+  return Boolean(m&&approvedByFileId.get(m[1])?.localOnly480);
 }
 function norm(value:string):string{
   return value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
