@@ -77,6 +77,8 @@ on:
       # VST batch proof changes must pass the full owner TEST sitemap preview.
       - "site/scripts/tractorvs-vst-batch-live-proof.mjs"
       - "site/tests/tractorvs-vst-batch-live-proof.test.mjs"
+      - "site/tests/vst-16-nominal-evidence.test.mjs"
+      - "site/docs/evidence-quality/vst-16-models-automated-review-20261129.json"
       - ".github/workflows/tractorvs-vst-batch-live-proof.yml"
       - ".github/workflows/playwright-accessibility.yml"
 
