@@ -59,6 +59,9 @@ on:
       - "site/scripts/verify-cloudflare-build-contract.mjs"
       - "site/scripts/ci-lockfile-contract.mjs"
       - "site/tests/ci-lockfile-contract.test.mjs"
+      - "site/scripts/tractorvs-vst-batch-live-proof.mjs"
+      - "site/tests/tractorvs-vst-batch-live-proof.test.mjs"
+      - ".github/workflows/tractorvs-vst-batch-live-proof.yml"
   workflow_dispatch:
   schedule:
     - cron: "23 5 * * 3"
