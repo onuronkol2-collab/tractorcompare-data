@@ -277,7 +277,7 @@ for (const p of [
   "supabase/functions/tractor-oem-free-collector/index.ts",
   "supabase/functions/tractor-ai-research/index.ts"
 ]) {
-  write(p, read(p).replaceAll("npm:@supabase/supabase-js@2", "npm:@supabase/supabase-js@2.119.2"));
+  write(p, read(p).replace(/npm:@supabase\/supabase-js@2(?![.\\d])/g, "npm:@supabase/supabase-js@2.119.2"));
 }
 
 const siteBuildPath = ".github/workflows/site-build.yml";
