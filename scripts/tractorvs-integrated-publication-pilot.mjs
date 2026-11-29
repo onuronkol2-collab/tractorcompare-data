@@ -113,7 +113,7 @@ async function publish(env){
   assertProtectedReleaseRule(await api(repoPath+"/rulesets/28247144"));
  }
  const result=await withAppToken(env,token=>openPublicationCandidate({repo:REPO,ref:env.GITHUB_REF,kind,baseSha:base,files:payload.files,token,dryRun:false,reconcileStale:env.PILOT_AUTOMATIC==="true"}),{mask:v=>console.log("::add-mask::"+v)});
- console.log("Candidate opened; token revoked; not authorized to merge. "+JSON.stringify({number:result.number,sha:result.sha,kind}));
+ console.log((result.reused?"Exact existing candidate retained":"Candidate opened")+"; token revoked; not authorized to merge. "+JSON.stringify({number:result.number,sha:result.sha,kind,reused:result.reused===true}));
 }
 async function verify(env){
  validateEnvironment(env,"verify");const n=Number(env.PILOT_PR),api=gh(env.GH_TOKEN),base=env.GITHUB_SHA;
