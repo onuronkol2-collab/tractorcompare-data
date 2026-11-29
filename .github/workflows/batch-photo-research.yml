@@ -72,6 +72,21 @@ jobs:
         if: steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred'
         continue-on-error: true
         run: node site/scripts/batch-photo-discovery.mjs --inventory-only
+      - name: Compute exact missing public model identities
+        id: coverage
+        if: (steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred') && steps.restore.outcome == 'success' && steps.inventory.outcome == 'success'
+        continue-on-error: true
+        run: node --experimental-strip-types site/scripts/photo-unified-coverage.mjs photo-discovery-report/published-model-inventory.json photo-discovery-report/coverage.json
+      # Exact source-reviewed private recovery; share the same budget and checkpoint.
+      - name: Recover reviewed original bytes and verify private Storage readback
+        id: original_recovery
+        if: steps.mode.outputs.mode == 'research' && steps.coverage.outcome == 'success'
+        continue-on-error: true
+        env:
+          TRACTORVS_ARCHIVE_EMAIL: ${{ secrets.TRACTORVS_ARCHIVE_EMAIL }}
+          TRACTORVS_ARCHIVE_PASSWORD: ${{ secrets.TRACTORVS_ARCHIVE_PASSWORD }}
+          TRACTORVS_ARCHIVE_PUBLISHABLE_KEY: sb_publishable_7hOOPc_u0sELakklInSwow_0iB8blFr
+        run: python site/scripts/photo-trusted-original-recovery.py
       # Preserve the archives and stage outcomes even when a source fails.
       # The final quality gate must still fail on any incomplete research.
       - name: Search licensed candidates for archived AND current models by brand
@@ -93,13 +108,6 @@ jobs:
         if: (steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred') && steps.inventory.outcome == 'success'
         continue-on-error: true
         run: node --experimental-strip-types site/scripts/photo-openverse-independent-batch.mjs
-      - name: Compute exact missing public model identities
-        id: coverage
-        if: (steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred') && steps.restore.outcome == 'success' && steps.inventory.outcome == 'success'
-        continue-on-error: true
-        run: node --experimental-strip-types site/scripts/photo-unified-coverage.mjs photo-discovery-report/published-model-inventory.json photo-discovery-report/coverage.json
-      # Private Commons review packets/originals are deliberately NOT collected in this public
-      # Actions lane until a separate authenticated storage and retrieval path is verified.
       - name: Independently research Finna and Library of Congress
         id: independent
         if: steps.coverage.outcome == 'success'
@@ -198,6 +206,7 @@ jobs:
           PUBLIC_GUARD_OUTCOME: ${{ steps.public_guard.outcome }}
           PUBLIC_REPORT_OUTCOME: ${{ steps.public_report.outcome }}
           INDEPENDENT_REPORT_OUTCOME: ${{ steps.independent_report.outcome }}
+          ORIGINAL_RECOVERY_OUTCOME: ${{ steps.original_recovery.outcome }}
         run: |
           test "$RESTORE_OUTCOME" = "success"
           test "$RECORDED_HOLD_OUTCOME" = "success"
@@ -222,6 +231,8 @@ jobs:
             research) ;;
             *) exit 1 ;;
           esac
+          echo "Private original recovery outcome: $ORIGINAL_RECOVERY_OUTCOME"
+          test "$ORIGINAL_RECOVERY_OUTCOME" = "success"
           echo "Live inventory outcome: $INVENTORY_OUTCOME"
           echo "Archive research outcome: $ARCHIVE_OUTCOME"
           echo "Published model research outcome: $PUBLISHED_OUTCOME"
