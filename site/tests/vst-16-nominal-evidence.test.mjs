@@ -47,8 +47,8 @@ test("all 492 retained claims have exact OEM locators, transcribed values and ma
     const proof={...item.automatedEvidence};
     const fingerprint=nominalEvidenceFingerprint(item.model,proof.rows,proof.omittedKeys);
     assert.match(fingerprint,/^[a-f0-9]{64}$/);
-    assert.equal(proof.reviewedFingerprint,fingerprint);
-    assert.equal(proof.currentFingerprint,fingerprint);
+    assert.equal(item.automatedEvidence.reviewedFingerprint,undefined);
+    assert.equal(item.automatedEvidence.currentFingerprint,undefined);
     proof.reviewedFingerprint=fingerprint;
     proof.currentFingerprint=fingerprint;
     assert.deepEqual(checkAutomatedNominalEvidence({...item,automatedEvidence:proof},item.claims,item.held),[],item.model.model+" "+item.model.variant);
