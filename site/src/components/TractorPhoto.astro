@@ -49,10 +49,12 @@ const label=tractorPhotoAlt(tractor,lang);
     {mode==="hero" ? <figcaption class="tractor-photo-caption">
       <span>{photoText(lang,"credit")}: <a href={photo.sourcePage} target="_blank" rel="noopener noreferrer">{photo.photographer}</a>
       · <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer">{photo.licenseName}</a></span>
+      {photo.depictedModel&&<small>{photoText(lang,"image")} {photo.brand} {photo.depictedModel}</small>}
       {!photo.configurationExact&&<small>{photoText(lang,"representative")}</small>}
       {(mobile||photo.resizedDerivative)&&<small>{photoText(lang,"resizedDerivative")}</small>}
     </figcaption> : <figcaption class="tractor-photo-short-credit">
       <a href={photo.sourcePage} target="_blank" rel="noopener noreferrer">{photo.photographer} · {photo.licenseName}</a>
+      {photo.depictedModel&&<small>{photoText(lang,"image")} {photo.brand} {photo.depictedModel}</small>}
       {!photo.configurationExact&&<small>{photoText(lang,"representative")}</small>}
       {(mobile||photo.resizedDerivative)&&<small>{photoText(lang,"resizedDerivative")}</small>}
     </figcaption>}
