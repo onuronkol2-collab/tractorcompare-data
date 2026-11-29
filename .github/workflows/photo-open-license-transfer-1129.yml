@@ -1,0 +1,92 @@
+name: TractorVS three open-license source transfer (review only)
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/photo-open-license-transfer-1129.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.head_ref == 'photo-open-license-transfer-1129' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    name: Transfer ${{ matrix.photo.id }} ${{ matrix.width }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        width: [480, 960, 1920]
+        photo:
+          - id: "sonalika-di30-baagban-rx-front-tagooty-2024"
+            run: 45422737022
+            artifact: "tractorvs-curated-source-review-20261124"
+            index: 2
+            sha: "39525c2280599bdaa7daf96af6ea7c5f5e439ee06e3f288a46f9d1dff6e6f810"
+            sha1: "ac40317ed03834bcd3565f1aac3a116800da7079"
+            bytes: 12005572
+            width: 3820
+            height: 3820
+          - id: "sonalika-di30-baagban-rx-side-tagooty-2024"
+            run: 45422737022
+            artifact: "tractorvs-curated-source-review-20261124"
+            index: 3
+            sha: "d94865b13f8977bced5f83ca85000b87d0bfee367fb7cd43e74c96c1760ec13e"
+            sha1: "caa62b4787365368d3795fa40b00fbd5688133a3"
+            bytes: 18957526
+            width: 6000
+            height: 4000
+          - id: "valtra-n155-eko-las-zwiadowca21-2025"
+            run: 45640677693
+            artifact: "tractorvs-hattat-tafe-valtra-photo-review-20261125"
+            index: 4
+            sha: "9ec8509c841d05d80ee1453bb5b114385853ba2113027e6fec6ea65e1ec5b200"
+            sha1: "12dac8eca039eeadf6344fa96c2b504f51596cd0"
+            bytes: 5603373
+            width: 3311
+            height: 2748
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.photo.artifact }}
+          run-id: ${{ matrix.photo.run }}
+          github-token: ${{ github.token }}
+          path: recovered
+      - run: python -m venv /tmp/photo-venv && /tmp/photo-venv/bin/pip install --disable-pip-version-check Pillow==12.0.0
+      - name: Verify original, decode and transfer only public licensed derivative
+        env:
+          PHOTO: ${{ toJSON(matrix.photo) }}
+          SIZE: ${{ matrix.width }}
+        run: |
+          /tmp/photo-venv/bin/python - <<'PY'
+          import pathlib, hashlib, base64, json, os, io
+          from PIL import Image, ImageOps
+          photo=json.loads(os.environ['PHOTO']); w=int(os.environ['SIZE'])
+          report=json.loads(next(pathlib.Path('recovered').rglob('report.json')).read_text())
+          row=report['entries'][photo['index']-1]; m=row['metadata']
+          assert m['extmetadata']['LicenseShortName']['value']=='CC BY-SA 4.0'
+          assert not m['extmetadata'].get('Restrictions',{}).get('value')
+          assert 'Own work' in m['extmetadata']['Credit']['value']
+          assert row['sha256']==photo['sha'] and m['sha1']==photo['sha1']
+          files=list(pathlib.Path('recovered').rglob('candidate-'+str(photo['index'])+'.jpg')); assert len(files)==1
+          raw=files[0].read_bytes()
+          assert len(raw)==photo['bytes']
+          assert hashlib.sha256(raw).hexdigest()==photo['sha'] and hashlib.sha1(raw).hexdigest()==photo['sha1']
+          im=Image.open(io.BytesIO(raw)); assert im.format=='JPEG' and im.n_frames==1
+          assert im.size==(photo['width'],photo['height']); im.load()
+          im=ImageOps.exif_transpose(im).convert('RGB'); assert w<=im.width
+          h=round(im.height*w/im.width)
+          p=pathlib.Path(f"{photo['id']}-{w}.jpg")
+          im.resize((w,h),Image.Resampling.LANCZOS).save(p,'JPEG',quality=84,optimize=True)
+          b=p.read_bytes()
+          with Image.open(p) as check: check.load(); assert check.format=='JPEG' and check.size==(w,h)
+          enc=base64.b64encode(b).decode()
+          chunks=[enc[i:i+12000] for i in range(0,len(enc),12000)]
+          print('PUBLIC_PHOTO_META '+json.dumps({'file':p.name,'width':w,'height':h,'sha256':hashlib.sha256(b).hexdigest(),'gitBlobSha':hashlib.sha1(b'blob '+str(len(b)).encode()+b'\x00'+b).hexdigest(),'bytes':len(b),'chunks':len(chunks)}))
+          for i,c in enumerate(chunks): print(f'PUBLIC_PHOTO_CHUNK {p.name} {i} {c}')
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: transfer-${{ matrix.photo.id }}-${{ matrix.width }}
+          path: ${{ matrix.photo.id }}-${{ matrix.width }}.jpg
+          retention-days: 7
