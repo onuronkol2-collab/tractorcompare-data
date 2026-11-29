@@ -1,0 +1,5 @@
+# Search demand follow-up — 29 November 2026
+
+DEVAM only. First-party settled Search Console page report, 20–27 November, was checked. The prior 35 locale/slug pairs are preserved. Add 17 exact observed public model landing-page pairs, including previously unserved Russian pilot language. Use only the existing comparison action; no new URL or technical claim, no new schema, no keyword stuffing. Exact model identity, all evidence sentences and advisory 160-character ceiling remain. Tests authored, not executed. No private traffic metrics included in public source.
+
+Acceptance: inspect rendered candidate metadata and no-JS compare action; preserve exact title/variant, canonical and hreflang. Assess against comparable settled periods controlling for position and device. No ranking promise. Sitemap submissions returned no reported errors; submission counts are not indexed counts. Pending tracker URLs are unknown, not failures. GA4 and CrUX are different measurements; no field-speed claim without actual field data. Retain privacy controls. Existing live source and attribution checks remain mandatory.

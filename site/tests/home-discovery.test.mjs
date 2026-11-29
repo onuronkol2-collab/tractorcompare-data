@@ -133,3 +133,10 @@ test("homepage prioritizes four real research tasks directly inside the hero",()
  assert.match(css,/\.home-task-panel \.home-action-grid/);
  assert.match(css,/grid-template-columns: auto minmax\(0,1fr\) auto/);
 });
+
+
+test("PTO discovery links only to the existing English and Turkish guide editions",()=>{
+ assert.ok(home.includes('const ptoGuideUrl = glossaryUrl ? localizedPath(lang, "/guides/pto-and-power-take-off/") : null'));
+ assert.ok(home.includes('{ptoGuideUrl && <div class="home-editorial-resource">'));
+ assert.ok(home.includes('href={ptoGuideUrl}'));
+});

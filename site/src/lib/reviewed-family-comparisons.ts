@@ -136,7 +136,7 @@ export function reviewedFamilyFor(tractor:TractorRecord,catalog:readonly Tractor
 const familyCue:Record<Locale,string>={en:'Compare documented model differences.',tr:'Belgelenmiş model farklarını karşılaştırın.',zh:'比较有资料依据的车型差异。',hi:'दर्ज मॉडल अंतरों की तुलना करें।','pt-br':'Compare diferenças documentadas entre modelos.',fr:'Comparez les différences documentées entre modèles.',de:'Dokumentierte Modellunterschiede vergleichen.',ru:'Сравните подтверждённые источниками различия моделей.',ja:'資料に基づく機種の違いを比較。',es:'Compara diferencias documentadas entre modelos.'};
 export function reviewedFamilySearchDescription(description:string, family:ReturnType<typeof reviewedFamilyFor>,lang:Locale):string {
  const cue=familyCue[lang];
- const existingCompareCue:Partial<Record<Locale,string[]>>={en:['Compare models.'],tr:['Modelleri karşılaştırın.'],de:['Modelle vergleichen.','Varianten vergleichen.'],hi:['मॉडल की तुलना करें।'],'pt-br':['Compare modelos.'],es:['Compara modelos.'],fr:['Comparez les modèles.']};
+ const existingCompareCue:Partial<Record<Locale,string[]>>={en:['Compare models.'],tr:['Modelleri karşılaştırın.'],de:['Modelle vergleichen.','Varianten vergleichen.'],hi:['मॉडल की तुलना करें।'],'pt-br':['Compare modelos.'],es:['Compara modelos.'],fr:['Comparez les modèles.'],ru:['Сравните модели.']};
  if(!family||!description.trim()||!cue||description.includes(cue)||existingCompareCue[lang]?.some(text=>description.includes(text))||description.length+1+cue.length>160)return description;
  return description+' '+cue;
 }

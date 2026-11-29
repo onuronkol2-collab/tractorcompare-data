@@ -1,7 +1,7 @@
 /** Full static sitemap release gate: only genuine indexable canonical HTML
  * is submitted. Do not inspect or remove legitimate excluded URLs.
  * Shares the live sitemap inventory and discovery graph implementations. */
-import {readFileSync,readdirSync} from "node:fs";
+import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {join} from "node:path";
 import {readIndexingHead} from "./indexing-head.mjs";
 import {blockedCanonicalPaths} from "./canonical-robots-coverage.mjs";
@@ -71,11 +71,45 @@ function verifyReverseInventory(dist,pages){
  visit(dist);
  return excluded;
 }
+/** Optional AI navigation guide must point only to the actual canonical inventory
+ * or sitemap documents. No claims of AI visibility or rank are inferred. */
+export function inspectCrawlerGuideLinks(guide,inventory,childUrls){
+ const allowed=new Set([...inventory.pages,...childUrls,ORIGIN+"/sitemap-index.xml"]);
+ const errors=[];
+ const links=[...guide.matchAll(/https:\/\/[^\s<>()\]]+/g)].map(m=>m[0].replace(/[.,;]+$/,""));
+ for(const url of new Set(links)){
+  let parsed;try{parsed=new URL(url);}catch{errors.push("invalid-guide-url");continue;}
+  if(parsed.origin!==ORIGIN||parsed.search||parsed.hash||!allowed.has(url))errors.push("unlisted-guide-url: "+url);
+ }
+ return errors;
+}
+/** Check real direct navigation for existing high-value guide and research entrypoints.
+ * Do not require unsupported translated guide editions or index excluded forums. */
+export function inspectPriorityDiscovery(pages,observed){
+ const errors=[];
+ for(const locale of Object.keys(PUBLIC_LOCALE_TAGS)){
+  const root=ORIGIN+(locale==="en"?"/":"/"+locale+"/");
+  const paths=["tractors/","compare/","articles/","farm-advisor/","guides/farm-cost-calculator/","guides/choosing-a-tractor/","reviews/basak-2075-bk/"];
+  if(locale==="en"||locale==="tr")paths.push("guides/tractor-technical-terms/","guides/pto-and-power-take-off/");
+  const direct=new Set(observed.get(root)?.targets??[]);
+  for(const path of paths){
+   const target=root+path;
+   if(!pages.has(target))errors.push("priority-page-missing: "+target);
+   else if(!direct.has(target))errors.push("priority-home-link-missing: "+root+" -> "+target);
+  }
+ }
+ return errors;
+}
 export function verifyBuiltSitemapHtml(dist){
  const indexXml=readFileSync(join(dist,"sitemap-index.xml"),"utf8");
  const children=new Map(readdirSync(dist).filter(n=>/^(?:sitemap-\d+|forum-sitemap|image-sitemap)\.xml$/.test(n))
   .map(n=>[ORIGIN+"/"+n,readFileSync(join(dist,n),"utf8")]));
  const inventory=parseProductionSitemapInventory({indexXml,children});
+ const guidePath=join(dist,"llms.txt");
+ if(existsSync(guidePath)){
+  const guideErrors=inspectCrawlerGuideLinks(readFileSync(guidePath,"utf8"),inventory,children.keys());
+  if(guideErrors.length)fail(guideErrors.slice(0,10).join(", "));
+ }
  const blocked=blockedCanonicalPaths(readFileSync(join(dist,"robots.txt"),"utf8"),[...inventory.pages].map(url=>new URL(url).pathname));
  if(blocked.length)fail("Googlebot-blocked sitemap paths: "+blocked.slice(0,10).join(", "));
  const excluded=verifyReverseInventory(dist,inventory.pages);
@@ -93,6 +127,8 @@ export function verifyBuiltSitemapHtml(dist){
   if(errors.length)fail(url+" "+errors.join(", "));
   observed.set(url,extractCanonicalAnchors(html,url,inventory.pages));
  }
+ const priorityErrors=inspectPriorityDiscovery(inventory.pages,observed);
+ if(priorityErrors.length)fail(priorityErrors.slice(0,10).join(", "));
  const roots=Object.keys(PUBLIC_LOCALE_TAGS).map(l=>ORIGIN+(l==="en"?"/":"/"+l+"/"));
  const graph=summarizeCanonicalGraph(inventory.pages,observed,{fullCoverage:true,roots});
  if(!graph.complete||graph.noIncomingCount!==0||graph.unreachableCount!==0)

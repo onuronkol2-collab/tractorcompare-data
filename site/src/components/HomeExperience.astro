@@ -37,6 +37,7 @@ const powerGroups = VALID_POWER.map(power => ({ power, count: catalogue.tractors
 const selectionGuideUrl = localizedPath(lang, "/guides/choosing-a-tractor/");
 // These two editorial language editions are actually published; never invent an untranslated route.
 const glossaryUrl = (lang==="tr" || lang==="en") ? localizedPath(lang, "/guides/tractor-technical-terms/") : null;
+const ptoGuideUrl = glossaryUrl ? localizedPath(lang, "/guides/pto-and-power-take-off/") : null;
 const basakReviewUrl = localizedPath(lang, "/reviews/basak-2075-bk/");
 const editorialCopy = editorialHubTranslation(lang);
 const editorialPreview = {
@@ -293,6 +294,10 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           {lang==="tr"?"Kaynaklı 5090 D GS / 5100 D GS karşılaştırması":"Verified 5090 D GS / 5100 D GS comparison"}
           <span aria-hidden="true">↗</span>
         </a>
+      </div>}
+      {ptoGuideUrl && <div class="home-editorial-resource">
+        <p>{lang==="tr"?"PTO (kuyruk mili) devri, motor devri ve ekipman gereksinimlerini birbirinden ayırın.":"Understand the difference between PTO speed, engine speed and implement requirements."}</p>
+        <a class="home-outline-link" href={ptoGuideUrl}>{lang==="tr"?"PTO ve kuyruk mili rehberi":"PTO and power take-off guide"} <span aria-hidden="true">↗</span></a>
       </div>}
       {glossaryUrl && <div class="home-editorial-resource">
         <p>{lang==="tr"

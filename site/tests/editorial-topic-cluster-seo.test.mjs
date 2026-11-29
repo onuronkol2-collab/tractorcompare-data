@@ -124,3 +124,28 @@ test("PTO safe-stop source includes neutral controls and remaining energy isolat
  assert.match(component,/hasPtoSafety \? "2026-11-27"/);
  assert.match(hub,/path:"\/guides\/pto-and-power-take-off\/",checked:"2026-11-27"/);
 });
+
+test("model evidence panel reuses the prepared results and retains a direct rendering fallback",()=>{
+ const detail=file("components/TractorDetail.astro");const panel=file("components/TractorIntelligencePanel.astro");
+ assert.match(detail,/prepared=\{\{evidence:intelligenceEvidence,variants:intelligenceVariants,differences:intelligenceDifferences\}\}/);
+ assert.match(panel,/prepared\?\.evidence\?\?passport\(tractor\)/);
+ assert.match(panel,/prepared\?\.variants\?\?exactVariants\(tractor,tractors\)/);
+ assert.match(panel,/prepared\?\.differences\?\?evidenceDifferences\(evidence\)/);
+});
+
+test("first model intelligence rollout preserves the existing non-pilot rendering and excludes held families",()=>{
+ const detail=file("components/TractorDetail.astro");
+ assert.ok(detail.includes("f.enabled!==false&&f.models.some(m=>m.id===tractor.tractor_id)"));
+ assert.ok(detail.includes("intelligencePilot ? reviewedFamilyFor(tractor, intelligenceCatalog) : null"));
+ assert.ok(detail.includes("preparedFamily ? passport(tractor) : []"));
+ assert.ok(detail.includes("{preparedFamily && <ReviewedFamilyComparison"));
+ assert.ok(detail.includes("preparedFamily&&(tractor.variant||tractor.market||tractor.model_year)"));
+ assert.ok(detail.includes("preparedFamily ? brandCollectionForModel(tractor,intelligenceCatalog) : null"));
+});
+
+
+test("qualified pilot models retain their evidence passport even without a duplicate variant or conflicting metric",()=>{
+ const detail=file("components/TractorDetail.astro");
+ assert.ok(detail.includes("{preparedFamily && intelligenceEvidence.length > 0 && <TractorIntelligencePanel"));
+ assert.ok(detail.includes("preparedFamily ? passport(tractor) : []"));
+});

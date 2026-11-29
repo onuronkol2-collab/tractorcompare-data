@@ -329,3 +329,25 @@ test("a source describing a power category cannot produce a measured engine answ
  const row=spec("engine_power","40","hp",{evidence_text:"Engine HP category 31–40"});
  for(const lang of LOCALES)assert.deepEqual(modelEvidenceAnswers({...base,specifications:[row]},lang),[]);
 });
+
+
+test("exact STEYR 6440 cylinder conflict cannot enter direct answers even when callers pass raw rows",()=>{
+ const source_url="https://cnhi-p-001-delivery.sitecorecontenthub.cloud/api/public/content/5f70203baa834372905d759fe9fd706f?v=fc8d3927";
+ const model={...base,tractor_id:"d9af6dd9-6768-4d0b-8484-0b537250874b",brand_name:"Steyr",model_name:"6440 CERVUS CVT",variant:"CERVUS CVT",market:"International (STEYR 2025 brochure)",model_year:null};
+ for(const value of ["6","8"])for(const lang of LOCALES){
+  const row=spec("engine_cylinders",value,"cylinders",{source_url,source_publisher:"Steyr"});
+  assert.equal(modelEvidenceAnswers({...model,specifications:[row]},lang).some(a=>a.id==="engine-cylinders"),false);
+ }
+ // Known unaffected model/measurement continues to work.
+ assert.ok(modelEvidenceAnswers({...base,specifications:[spec("engine_cylinders","4","cylinders")]}, "en").some(a=>a.id==="engine-cylinders"));
+});
+
+
+test("source-reviewed Swaraj 735 FE power category is distinct from rated or PTO output in ten locales",()=>{
+ const model={...base,tractor_id:"7c7b069f-e650-4e5b-9976-c8264d80cf5b",brand_name:"Swaraj",model_name:"735 FE",market:"India",variant:null,model_year:null,horsepower:40};
+ const row=spec("engine_power_range","31-40","HP",{source_url:"https://www.swarajtractors.com/swaraj-735-fe-tractor",source_type:"official_product_specification",source_publisher:"Swaraj",evidence_text:"Swaraj 735 FE manufacturer CLASS range, not exact output"});
+ for(const lang of LOCALES){const answers=modelEvidenceAnswers({...model,specifications:[row]},lang);assert.equal(answers.length,1);assert.equal(answers[0].id,"manufacturer-power-category");assert.match(answers[0].answer,/31–40 HP/);assert.equal(answers[0].sourceUrl,row.source_url);}
+ for(const patch of [{spec_value:"40"},{spec_value:"31-45"},{unit:"kW"},{verified_at:null},{verified_at:"2099-01-01"},{source_url:"https://example.com/"},{evidence_text:"unsupported range"},{rated_rpm:2000}])assert.deepEqual(modelEvidenceAnswers({...model,specifications:[{...row,...patch}]},"en"),[]);
+ for(const patch of [{market:"Europe"},{variant:"4WD"},{model_year:2026},{tractor_id:"other"}])assert.deepEqual(modelEvidenceAnswers({...model,...patch,specifications:[row]},"en"),[]);
+ assert.deepEqual(modelEvidenceAnswers({...model,specifications:[row,{...row,spec_id:"other",spec_value:"41-45"}]},"en"),[]);
+});

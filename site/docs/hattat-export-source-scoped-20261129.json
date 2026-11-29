@@ -1,0 +1,267 @@
+{
+  "schema": "tractorvs-offline-source-candidate-v1",
+  "status": "source_scoped_visual_review_complete_pending_import_validation",
+  "reviewed_on": "2026-11-29",
+  "no_publication": true,
+  "not_additive_to_previous_40": true,
+  "source_visual": {
+    "url": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+    "page": 1,
+    "document_date": "2019-02",
+    "verified": true
+  },
+  "scope": "Two separate historical export model candidates; do not merge into 2020 Stage 3B or current Stage V variants. Source date is not model year. Country unspecified.",
+  "models": [
+    {
+      "model": "T4100",
+      "existing_id": null,
+      "market": "Export (February 2019 manufacturer specification; country unspecified)",
+      "model_year": null,
+      "variant": "Tier 4i / 4WD / 24+24R synchro shuttle",
+      "source": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+      "page": 1,
+      "rows": [
+        {
+          "key": "engine_model",
+          "value": "Perkins 854E-E34TA",
+          "unit": null,
+          "context": "Manufacturer engine serial code",
+          "rated_rpm": null
+        },
+        {
+          "key": "engine_emission_standard",
+          "value": "Tier 4i",
+          "unit": null,
+          "context": "2019 export sheet exact emission label",
+          "rated_rpm": null
+        },
+        {
+          "key": "engine_max_power_kw",
+          "value": "75",
+          "unit": "kW",
+          "context": "Maximum power, ISO 14396, at 2200 rpm",
+          "rated_rpm": 2200
+        },
+        {
+          "key": "engine_max_power_hp",
+          "value": "102",
+          "unit": "hp",
+          "context": "Maximum power, ISO 14396, at 2200 rpm",
+          "rated_rpm": 2200
+        },
+        {
+          "key": "engine_max_torque",
+          "value": "420",
+          "unit": "Nm",
+          "context": "Maximum engine torque",
+          "rated_rpm": 1400
+        },
+        {
+          "key": "engine_displacement",
+          "value": "3387",
+          "unit": "cm³",
+          "context": "Nominal displacement",
+          "rated_rpm": null
+        },
+        {
+          "key": "engine_cylinders",
+          "value": "4",
+          "unit": "cylinders",
+          "context": "Manufacturer table",
+          "rated_rpm": null
+        },
+        {
+          "key": "fuel_tank_capacity",
+          "value": "125",
+          "unit": "L",
+          "context": "Nominal fuel tank",
+          "rated_rpm": null
+        },
+        {
+          "key": "transmission_gear_configuration",
+          "value": "24F+24R",
+          "unit": null,
+          "context": "Synchro shuttle",
+          "rated_rpm": null
+        },
+        {
+          "key": "hydraulic_pump_flow",
+          "value": "56",
+          "unit": "L/min",
+          "context": "Maximum pump capacity",
+          "rated_rpm": null
+        },
+        {
+          "key": "hydraulic_system_pressure",
+          "value": "165",
+          "unit": "bar",
+          "context": "Manufacturer pump pressure",
+          "rated_rpm": null
+        },
+        {
+          "key": "rear_lift_capacity",
+          "value": "4500",
+          "unit": "kg",
+          "context": "Maximum lifting force; measurement point unspecified; not a standardized hitch-end comparison",
+          "rated_rpm": null
+        },
+        {
+          "key": "weight_without_ballast",
+          "value": "3980",
+          "unit": "kg",
+          "context": "Weight without ballast weights; exact canonical key mapping pending",
+          "rated_rpm": null
+        },
+        {
+          "key": "overall_length",
+          "value": "4212",
+          "unit": "mm",
+          "context": "Total length; ballast condition unspecified",
+          "rated_rpm": null
+        },
+        {
+          "key": "wheelbase",
+          "value": "2390",
+          "unit": "mm",
+          "context": "Nominal wheelbase",
+          "rated_rpm": null
+        },
+        {
+          "key": "ground_clearance",
+          "value": "505",
+          "unit": "mm",
+          "context": "Manufacturer table; tire option not specified",
+          "rated_rpm": null
+        }
+      ]
+    },
+    {
+      "model": "T4110",
+      "existing_id": null,
+      "market": "Export (February 2019 manufacturer specification; country unspecified)",
+      "model_year": null,
+      "variant": "Tier 4i / 4WD / 24+24R synchro shuttle",
+      "source": "https://www.hattattraktor.com/Upload/Sayfa/10_EXPORT_STAGE_3B_T4000_TECHNICAL%20SPECIFICATIONS-2.pdf",
+      "page": 1,
+      "rows": [
+        {
+          "key": "engine_model",
+          "value": "Perkins 854E-E34TA",
+          "unit": null,
+          "context": "Manufacturer engine serial code",
+          "rated_rpm": null
+        },
+        {
+          "key": "engine_emission_standard",
+          "value": "Tier 4i",
+          "unit": null,
+          "context": "2019 export sheet exact emission label",
+          "rated_rpm": null
+        },
+        {
+          "key": "engine_max_power_kw",
+          "value": "83",
+          "unit": "kW",
+          "context": "Maximum power, ISO 14396, at 2200 rpm",
+          "rated_rpm": 2200
+        },
+        {
+          "key": "engine_max_power_hp",
+          "value": "113",
+          "unit": "hp",
+          "context": "Maximum power, ISO 14396, at 2200 rpm",
+          "rated_rpm": 2200
+        },
+        {
+          "key": "engine_max_torque",
+          "value": "450",
+          "unit": "Nm",
+          "context": "Maximum engine torque",
+          "rated_rpm": 1400
+        },
+        {
+          "key": "engine_displacement",
+          "value": "3387",
+          "unit": "cm³",
+          "context": "Nominal displacement",
+          "rated_rpm": null
+        },
+        {
+          "key": "engine_cylinders",
+          "value": "4",
+          "unit": "cylinders",
+          "context": "Manufacturer table",
+          "rated_rpm": null
+        },
+        {
+          "key": "fuel_tank_capacity",
+          "value": "125",
+          "unit": "L",
+          "context": "Nominal fuel tank",
+          "rated_rpm": null
+        },
+        {
+          "key": "transmission_gear_configuration",
+          "value": "24F+24R",
+          "unit": null,
+          "context": "Synchro shuttle",
+          "rated_rpm": null
+        },
+        {
+          "key": "hydraulic_pump_flow",
+          "value": "56",
+          "unit": "L/min",
+          "context": "Maximum pump capacity",
+          "rated_rpm": null
+        },
+        {
+          "key": "hydraulic_system_pressure",
+          "value": "165",
+          "unit": "bar",
+          "context": "Manufacturer pump pressure",
+          "rated_rpm": null
+        },
+        {
+          "key": "rear_lift_capacity",
+          "value": "4500",
+          "unit": "kg",
+          "context": "Maximum lifting force; measurement point unspecified; not a standardized hitch-end comparison",
+          "rated_rpm": null
+        },
+        {
+          "key": "weight_without_ballast",
+          "value": "4040",
+          "unit": "kg",
+          "context": "Weight without ballast weights; exact canonical key mapping pending",
+          "rated_rpm": null
+        },
+        {
+          "key": "overall_length",
+          "value": "4212",
+          "unit": "mm",
+          "context": "Total length; ballast condition unspecified",
+          "rated_rpm": null
+        },
+        {
+          "key": "wheelbase",
+          "value": "2390",
+          "unit": "mm",
+          "context": "Nominal wheelbase",
+          "rated_rpm": null
+        },
+        {
+          "key": "ground_clearance",
+          "value": "505",
+          "unit": "mm",
+          "context": "Manufacturer table; tire option not specified",
+          "rated_rpm": null
+        }
+      ]
+    }
+  ],
+  "import_holds": [
+    "No database writes in DEVAM. Exact canonical key mapping (weight_without_ballast not found in existing key inventory), source policy and deduplication required before release.",
+    "Maximum lifting force without specified measurement point not a standardized comparison value.",
+    "Confirm source-scoped market label allowed by catalog, no unsupported country assignment."
+  ]
+}

@@ -49,3 +49,16 @@ test("static comparison release gate rejects disputed length, missing warning an
   {rows:good},null,[],undefined
  ])assert.equal(auditConflictComparisonJson(bad,conflict),false);
 });
+
+
+test("STEYR cylinder conflict requires visible independent numbers and retains the exact power measurement",()=>{
+ const source="https://cnhi-p-001-delivery.sitecorecontenthub.cloud/api/public/content/5f70203baa834372905d759fe9fd706f?v=fc8d3927";
+ const issue={markers:["6440","6","8"],exactNumericMarkers:true,urls:[source],disputedKeys:["engine_cylinders","engine_cylinder_count","engine_description"],retainedKey:"engine_max_power_at_1800_hp",retainedValue:"435"};
+ const text="6440 CVT: 8 cylinders in the table, 6 in the description.";
+ const html='<aside class="model-source-conflict-banner"><p>'+text+'</p><a href="'+source+'">OEM</a></aside>';
+ assert.equal(auditConflictHtml(html,issue),true);
+ for(const wrong of ["6440 CVT: 8 cylinders","6440 CVT: 68 cylinders","6440 CVT: 8 cylinders <!-- 6 -->","6440 CVT: 8 cylinders <script>6</script>"])assert.equal(auditConflictHtml(html.replace(text,wrong),issue),false);
+ const good=[{key:"engine_max_power_at_1800_hp",value:"435",notice:text}];
+ assert.equal(auditConflictComparisonJson(good,issue),true);
+ for(const rows of [[...good,{key:"engine_cylinders",value:"6"}],[{...good[0],value:"440"}],[{...good[0],notice:"6440 CVT: 68 cylinders"}]])assert.equal(auditConflictComparisonJson(rows,issue),false);
+});
