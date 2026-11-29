@@ -1,17 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {catalogModelSlug} from "../src/lib/catalog-route-slug.mjs";
 import {checkAutomatedNominalEvidence,nominalEvidenceFingerprint} from "../../scripts/tractor-automated-nominal-evidence.mjs";
 
 const manifest=JSON.parse(readFileSync(new URL("../docs/evidence-quality/vst-16-models-automated-review-20261129.json",import.meta.url),"utf8"));
 const sourceUrls=new Set(manifest.sourceDocuments.map(source=>source.url));
 const expectedModels=["929 FENTM EX","929 FENTM VX","932 DI","939 DI","MT 180 FENTM","MT 180 HS FENTM","MT 224 1D FENTM","MT 225 1D FENTM"];
-function slugPart(value){
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
-    .replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ş/g,"s")
-    .replace(/ç/g,"c").replace(/ö/g,"o").replace(/ü/g,"u")
-    .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-}
+test("shared catalogue route keeps legacy normalized model URLs",()=>{
+  const id="12345678-1234-4123-8123-123456789abc";
+  assert.equal(catalogModelSlug("Başak","Özel 2075",id),"basak-ozel-2075-12345678");
+  assert.equal(catalogModelSlug("İŞ","Çığ",id),"is-cig-12345678");
+  assert.equal(catalogModelSlug("!!!","???",id),"tractor-12345678");
+});
 
 test("VST nominal evidence manifest covers all 16 exact India-market drivetrain variants",()=>{
   assert.equal(manifest.summary.baseModels,8);
@@ -28,7 +29,8 @@ test("VST nominal evidence manifest covers all 16 exact India-market drivetrain 
     assert.equal(item.model.market,"India");
     assert.equal(item.model.modelYear,null);
     assert.match(item.model.variant,/^(2WD|4WD)\b/);
-    assert.equal(item.model.slug,slugPart(item.model.brand+"-"+item.model.model)+"-"+item.model.tractorId.slice(0,8));
+    assert.equal(item.model.slug,catalogModelSlug(item.model.brand,item.model.model,item.model.tractorId));
+    assert.notEqual(item.model.slug,item.model.pageSlug);
     assert.match(item.model.pageSlug,/^[a-z0-9-]+-[a-f0-9]{32}$/);
     assert.ok(item.model.pageSlug.endsWith(item.model.tractorId.replace(/-/g,"")));
     assert.equal(item.claims.length,item.automatedEvidence.rows.length);
