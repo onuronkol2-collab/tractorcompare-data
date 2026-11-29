@@ -1,0 +1,253 @@
+name: TractorVS batch photo research
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'First bootstrap, verify restore, or research (no photo publication)'
+        type: choice
+        options: [bootstrap, restore, research]
+        default: restore
+  # One-time first research run after the exact protected release PR #875.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/batch-photo-research.yml"
+  # Trusted bootstrap 46162937175 and restore 46163066513 succeeded.
+  # 20:15 Europe/Istanbul (17:15 UTC), after the initial 24h migration hold.
+  # A later Commons cooldown defers ONLY Commons; independent research continues.
+  schedule:
+    - cron: "15 17 * * *"
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  # Existing #799 contract: PR validation is a separate workflow.
+  # All real provider research remains in one serialized main-only lane.
+  group: tractorvs-all-model-photo-research
+  cancel-in-progress: false
+
+jobs:
+  research_all_models:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || contains(github.event.head_commit.message, '(#875)'))
+    environment: photo-private-archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      TRACTORVS_COMMONS_BUDGET_FILE: research-state/commons-budget.json
+      TRACTORVS_REQUIRE_SHARED_COMMONS_BUDGET: '1'
+      TRACTORVS_SHARED_COMMONS_LANE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned private archive decoder before credential steps
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps Pillow==12.3.0
+      - name: Restore latest trusted shared checkpoint
+        id: restore
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOTSTRAP: ${{ inputs.mode == 'bootstrap' }}
+          TRACTORVS_ARCHIVE_EMAIL: ${{ secrets.TRACTORVS_ARCHIVE_EMAIL }}
+          TRACTORVS_ARCHIVE_PASSWORD: ${{ secrets.TRACTORVS_ARCHIVE_PASSWORD }}
+          TRACTORVS_ARCHIVE_PUBLISHABLE_KEY: sb_publishable_7hOOPc_u0sELakklInSwow_0iB8blFr
+        run: bash site/scripts/photo-restore-research-state.sh
+      - name: Apply recorded operator-reviewed Commons cooldown before provider requests
+        id: recorded_hold
+        run: node site/scripts/photo-apply-provider-hold.mjs site/docs/photo-commons-recorded-hold-20261128.json
+      - name: Resolve scheduled or manual research mode after restoring cooldown
+        id: mode
+        env:
+          REQUESTED_MODE: ${{ github.event_name == 'push' && 'research' || inputs.mode }}
+        run: node site/scripts/photo-research-run-mode.mjs
+      - name: Export only model identities from historical tractor archive
+        if: steps.mode.outputs.mode == 'research'
+        run: python site/scripts/extract-archived-tractor-inventory.py
+      # Acquire live public model identities ONCE. The next step combines this
+      # inventory with archival models in brand-batched Commons queries.
+      - name: Snapshot public published model identity from live sitemap
+        id: inventory
+        if: steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred'
+        continue-on-error: true
+        run: node site/scripts/batch-photo-discovery.mjs --inventory-only
+      - name: Compute exact missing public model identities
+        id: coverage
+        if: (steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred') && steps.restore.outcome == 'success' && steps.inventory.outcome == 'success'
+        continue-on-error: true
+        run: node --experimental-strip-types site/scripts/photo-unified-coverage.mjs photo-discovery-report/published-model-inventory.json photo-discovery-report/coverage.json
+      # Exact source-reviewed private recovery; share the same budget and checkpoint.
+      - name: Recover reviewed original bytes and verify private Storage readback
+        id: original_recovery
+        if: steps.mode.outputs.mode == 'research' && steps.coverage.outcome == 'success'
+        continue-on-error: true
+        env:
+          TRACTORVS_ARCHIVE_EMAIL: ${{ secrets.TRACTORVS_ARCHIVE_EMAIL }}
+          TRACTORVS_ARCHIVE_PASSWORD: ${{ secrets.TRACTORVS_ARCHIVE_PASSWORD }}
+          TRACTORVS_ARCHIVE_PUBLISHABLE_KEY: sb_publishable_7hOOPc_u0sELakklInSwow_0iB8blFr
+        run: python site/scripts/photo-trusted-original-recovery.py
+      # Preserve the archives and stage outcomes even when a source fails.
+      # The final quality gate must still fail on any incomplete research.
+      - name: Search licensed candidates for archived AND current models by brand
+        id: archive
+        if: steps.mode.outputs.mode == 'research'
+        continue-on-error: true
+        run: node site/scripts/archive-brand-photo-discovery.mjs
+      - name: Cross-check ALL published models against same-run Commons brand evidence
+        id: published
+        if: steps.mode.outputs.mode == 'research'
+        continue-on-error: true
+        run: node site/scripts/batch-photo-discovery.mjs
+      # Second independent index, distinct from Wikimedia Commons. No rights
+      # promotion: Openverse metadata remains a private editorial lead only.
+      # This phase has a 12-request/day cap and a hard stop on 429. Its own
+      # report records partial errors without ever changing Commons QA gates.
+      - name: Discover independent Flickr and Europeana CC candidates via Openverse (no publishing)
+        id: openverse
+        if: (steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred') && steps.inventory.outcome == 'success'
+        continue-on-error: true
+        run: node --experimental-strip-types site/scripts/photo-openverse-independent-batch.mjs
+      - name: Independently research Finna and Library of Congress
+        id: independent
+        if: steps.coverage.outcome == 'success'
+        continue-on-error: true
+        run: node site/scripts/photo-independent-archives.mjs photo-discovery-report/coverage.json research-state/independent-state.json photo-discovery-report/independent-archives.json
+      - name: Reject private collector snapshots in public checkpoint
+        id: checkpoint_privacy
+        if: always() && steps.restore.outcome == 'success' && steps.recorded_hold.outcome == 'success'
+        run: |
+          python - <<'PYCODE'
+          import json
+          with open("research-state/commons-collector.json") as f:
+              data = json.load(f)
+          if data.get("files") != {}:
+              raise SystemExit("Private collector checkpoint must remain outside public Actions")
+          PYCODE
+      - name: Seal shared checkpoint
+        id: seal
+        if: always() && steps.checkpoint_privacy.outcome == 'success'
+        run: python site/scripts/photo-research-checkpoint.py seal research-state "$GITHUB_RUN_ID"
+      - name: Retain checkpoint for the next trusted main run
+        id: persist
+        if: always() && steps.seal.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tractorvs-shared-photo-state
+          path: |
+            research-state/commons-budget.json
+            research-state/commons-collector.json
+            research-state/independent-state.json
+            research-state/checkpoint.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Seal private backup and import already-registered original evidence
+        id: private_sync
+        if: always() && steps.seal.outcome == 'success' && steps.persist.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRACTORVS_ARCHIVE_EMAIL: ${{ secrets.TRACTORVS_ARCHIVE_EMAIL }}
+          TRACTORVS_ARCHIVE_PASSWORD: ${{ secrets.TRACTORVS_ARCHIVE_PASSWORD }}
+          TRACTORVS_ARCHIVE_PUBLISHABLE_KEY: sb_publishable_7hOOPc_u0sELakklInSwow_0iB8blFr
+        run: python site/scripts/photo-private-research-sync.py sync "$GITHUB_RUN_ID" research-state
+      - name: Guard public research artifact boundary
+        id: public_guard
+        if: always() && (steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred')
+        run: python site/scripts/photo-public-artifact-guard.py photo-discovery-report
+      - name: Archive public-only source research without publishing drafts
+        id: public_report
+        if: always() && steps.mode.outputs.mode == 'research' && steps.public_guard.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tractorvs-all-model-photo-research
+          path: |
+            photo-discovery-report/archived-tractor-models.json
+            photo-discovery-report/archived-image-candidates.json
+            photo-discovery-report/published-model-inventory.json
+            photo-discovery-report/public-image-candidates.json
+            photo-discovery-report/report.json
+            photo-discovery-report/summary.csv
+            photo-discovery-report/published-photo-coverage.json
+            photo-discovery-report/openverse-independent-provider-review.json
+            photo-discovery-report/coverage.json
+            photo-discovery-report/independent-archives.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Archive independent-only research during Commons cooldown (not full coverage)
+        id: independent_report
+        if: always() && steps.mode.outputs.mode == 'deferred' && steps.public_guard.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tractorvs-independent-photo-research
+          path: |
+            photo-discovery-report/published-model-inventory.json
+            photo-discovery-report/published-photo-coverage.json
+            photo-discovery-report/openverse-independent-provider-review.json
+            photo-discovery-report/coverage.json
+            photo-discovery-report/independent-archives.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Fail closed unless both stages and research report are complete
+        if: always()
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          MODE_OUTCOME: ${{ steps.mode.outcome }}
+          INVENTORY_OUTCOME: ${{ steps.inventory.outcome }}
+          ARCHIVE_OUTCOME: ${{ steps.archive.outcome }}
+          PUBLISHED_OUTCOME: ${{ steps.published.outcome }}
+          OPENVERSE_OUTCOME: ${{ steps.openverse.outcome }}
+          RESTORE_OUTCOME: ${{ steps.restore.outcome }}
+          RECORDED_HOLD_OUTCOME: ${{ steps.recorded_hold.outcome }}
+          COVERAGE_OUTCOME: ${{ steps.coverage.outcome }}
+          INDEPENDENT_OUTCOME: ${{ steps.independent.outcome }}
+          SEAL_OUTCOME: ${{ steps.seal.outcome }}
+          PERSIST_OUTCOME: ${{ steps.persist.outcome }}
+          PRIVATE_SYNC_OUTCOME: ${{ steps.private_sync.outcome }}
+          PUBLIC_GUARD_OUTCOME: ${{ steps.public_guard.outcome }}
+          PUBLIC_REPORT_OUTCOME: ${{ steps.public_report.outcome }}
+          INDEPENDENT_REPORT_OUTCOME: ${{ steps.independent_report.outcome }}
+          ORIGINAL_RECOVERY_OUTCOME: ${{ steps.original_recovery.outcome }}
+        run: |
+          test "$RESTORE_OUTCOME" = "success"
+          test "$RECORDED_HOLD_OUTCOME" = "success"
+          test "$MODE_OUTCOME" = "success"
+          test "$SEAL_OUTCOME" = "success"
+          test "$PERSIST_OUTCOME" = "success"
+          test "$PRIVATE_SYNC_OUTCOME" = "success"
+          case "$MODE" in
+            bootstrap|restore) exit 0 ;;
+            deferred)
+              test "$INVENTORY_OUTCOME" = "success"
+              test "$ARCHIVE_OUTCOME" = "skipped"
+              test "$PUBLISHED_OUTCOME" = "skipped"
+              test "$OPENVERSE_OUTCOME" = "success"
+              test "$COVERAGE_OUTCOME" = "success"
+              test "$INDEPENDENT_OUTCOME" = "success"
+              test "$PUBLIC_GUARD_OUTCOME" = "success"
+              test "$INDEPENDENT_REPORT_OUTCOME" = "success"
+              echo "PARTIAL_RESEARCH: Commons cooldown respected; independent provider reports saved; no photo publication or full research claim"
+              exit 0 ;;
+
+            research) ;;
+            *) exit 1 ;;
+          esac
+          echo "Private original recovery outcome: $ORIGINAL_RECOVERY_OUTCOME"
+          test "$ORIGINAL_RECOVERY_OUTCOME" = "success"
+          echo "Live inventory outcome: $INVENTORY_OUTCOME"
+          echo "Archive research outcome: $ARCHIVE_OUTCOME"
+          echo "Published model research outcome: $PUBLISHED_OUTCOME"
+          echo "Independent Openverse (nonpublishing) outcome: $OPENVERSE_OUTCOME"
+          node site/scripts/photo-research-quality-gate.mjs
+          test "$INVENTORY_OUTCOME" = "success"
+          test "$ARCHIVE_OUTCOME" = "success"
+          test "$PUBLISHED_OUTCOME" = "success"
+          test "$OPENVERSE_OUTCOME" = "success"
+          test "$COVERAGE_OUTCOME" = "success"
+          test "$INDEPENDENT_OUTCOME" = "success"
+          test "$PUBLIC_GUARD_OUTCOME" = "success"
+          test "$PUBLIC_REPORT_OUTCOME" = "success"
