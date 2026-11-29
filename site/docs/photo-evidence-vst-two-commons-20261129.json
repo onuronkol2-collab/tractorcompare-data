@@ -190,5 +190,5 @@
       }
     }
   ],
-  "releaseStatus": "Six original Commons JPEG derivatives downloaded, validated and SHA-256 recorded; PR tests and first-party HTTP proof pending."
+  "releaseStatus": "PR JPEG assets staged, requires CI, first-party HTTP and release approval"
 }
