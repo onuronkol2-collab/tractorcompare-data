@@ -3,7 +3,7 @@ import {imageLicenseMetadataIssues} from "./image-license-jsonld-check.mjs";
 import {previewMetadataIssues} from "./image-preview-meta-audit.mjs";
 import {copyrightZhSitemapPages,copyrightLocaleSitemapSamples,strictCopyrightAuditMode} from "./image-copyright-live-cases.mjs";
 import {LOCALES} from "../src/lib/locales.ts";
-import {APPROVED_TRACTOR_PHOTOS} from "../src/lib/tractor-photos.ts";
+import {APPROVED_TRACTOR_PHOTOS,isLocalOnly480PhotoRoute} from "../src/lib/tractor-photos.ts";
 import {parseProductionSitemapInventory} from "./production-sitemap-inventory.mjs";
 import {classifyPublicImageSitemap} from "./image-seo-asset-boundaries.mjs";
 import {fetchPublicImageAsset,publicImageMimeOk} from "./image-seo-http.mjs";
@@ -47,7 +47,7 @@ try{
  }));
 }catch(e){fail("Image sitemap approval/integrity "+String(e));}
 for(const name of checked){
- for(const size of [960,1920]){
+ for(const size of (isLocalOnly480PhotoRoute("/images/tractors/"+name+"-480.jpg")?[480]:[960,1920])){
    const url=origin+"/images/tractors/"+name+"-"+size+".jpg";
    try{
      const {r,bytes}=await get(url);

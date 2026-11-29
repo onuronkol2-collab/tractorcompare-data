@@ -201,7 +201,7 @@ test("full-size failure prefers existing exact local 960 bytes over further netw
 test("all 72 legacy approvals retain exact local 480 on full-size failure and provider hold",async()=>{
  const {readFileSync,existsSync}=await import("node:fs");
  const {APPROVED_TRACTOR_PHOTOS}=await import("../src/lib/tractor-photos.ts");
- const legacy=APPROVED_TRACTOR_PHOTOS.filter(p=>[960,1920].some(n=>!existsSync(new URL("../public/images/tractors/"+p.fileId+"-"+n+".jpg",import.meta.url))));
+ const legacy=APPROVED_TRACTOR_PHOTOS.filter(p=>!p.localOnly480&&[960,1920].some(n=>!existsSync(new URL("../public/images/tractors/"+p.fileId+"-"+n+".jpg",import.meta.url))));
  assert.ok(legacy.length>0);
  for(const photo of legacy){
   const p="/images/tractors/"+photo.fileId+"-1920.jpg",sibling=p.replace("-1920.jpg","-480.jpg");
@@ -266,4 +266,18 @@ test("every approved local 720 JPEG serves real same-photo bytes on 960 and 1920
   checked++;
  }
  assert.ok(checked>0,"at least one reviewed mobile fallback exercised");
+});
+
+
+test("explicit small photo uses its real local 480 bytes and never makes a remote request",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const stem="/images/tractors/sonalika-worldtrac-90-rx-faridzaaroura";
+ const p=stem+"-480.jpg",bytes=readFileSync(new URL("../public"+p,import.meta.url));
+ const outside=[];
+ await withFetch(async url=>{outside.push(String(url));throw Error("unexpected network");},async()=>{
+  const env={ASSETS:{fetch:async req=>new URL(req.url).pathname===p?new Response(bytes,{headers:{"content-type":"image/jpeg"}}):new Response("missing",{status:404})}};
+  const ok=await worker.fetch(new Request("https://tractorvs.com"+p),env);assert.equal(ok.status,200);assert.deepEqual(Buffer.from(await ok.arrayBuffer()),bytes);
+  for(const w of [960,1920])assert.equal((await worker.fetch(new Request("https://tractorvs.com"+stem+"-"+w+".jpg"),env)).status,404);
+  const missing=await worker.fetch(new Request("https://tractorvs.com"+p),{ASSETS:{fetch:async()=>new Response("missing",{status:404})}});assert.equal(missing.status,502);
+ });assert.deepEqual(outside,[]);
 });
