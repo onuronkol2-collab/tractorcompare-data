@@ -151,9 +151,9 @@ const routes = {
       // Never upscale, invent bytes, fetch another tractor, or disguise the
       // fallback as an actual 960px/1920px derivative.
       if(!source&&(isFullSize||isDisplaySize)){
-        const siblingSize=isFullSize?"960":"480";
+        const siblingSize=isFullSize?"960":"720";
         const siblingPath=url.pathname.replace(/-(?:960|1920)\.jpg$/,"-"+siblingSize+".jpg");
-        if(resolveApprovedPhotoSource(siblingPath)){
+        if(isFullSize?resolveApprovedPhotoSource(siblingPath):approvedLocalMobileAsset(siblingPath)?.mime==="image/jpeg"){
           const sibling=new URL(url);sibling.pathname=siblingPath;sibling.search="";
           const local=await env.ASSETS.fetch(new Request(sibling,{method:"GET"}));
           if(local.ok&&(local.headers.get("Content-Type")||"").toLowerCase().startsWith("image/jpeg")){
@@ -172,17 +172,20 @@ const routes = {
           isFallback=Boolean(source);
         }
       }
-      // A full-size legacy request can have neither a 1920 nor a 960
-      // source during a provider incident. All remaining legacy approvals
-      // have a real local 480 sibling. Use that exact approved asset last,
-      // never an invented high-resolution file or an unrelated photo.
-      if(!source&&isFullSize){
-        const siblingPath=url.pathname.replace(/-1920\.jpg$/,"-480.jpg");
-        if(resolveApprovedPhotoSource(siblingPath)){
+      // Prefer a genuinely larger, independently SHA-reviewed local mobile JPEG
+      // over the 480px thumbnail when the high-resolution source is unavailable.
+      // The 720 route is separately allowlisted, never an external request.
+      if(!source&&(isFullSize||isDisplaySize)){
+        for(const size of isFullSize?["720","480"]:["480"]){
+          const siblingPath=url.pathname.replace(/-(?:960|1920)\.jpg$/,"-"+size+".jpg");
+          const approved=size==="720"
+            ? approvedLocalMobileAsset(siblingPath)?.mime==="image/jpeg"
+            : Boolean(resolveApprovedPhotoSource(siblingPath));
+          if(!approved)continue;
           const sibling=new URL(url);sibling.pathname=siblingPath;sibling.search="";
           const local=await env.ASSETS.fetch(new Request(sibling,{method:"GET"}));
           if(local.ok&&(local.headers.get("Content-Type")||"").toLowerCase().startsWith("image/jpeg")){
-            source=local;isFallback=true;fallbackSize="480";fallbackLocal=true;
+            source=local;isFallback=true;fallbackSize=size;fallbackLocal=true;break;
           }
         }
       }
