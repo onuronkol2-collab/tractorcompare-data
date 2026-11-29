@@ -14,7 +14,7 @@ const tractor=(brand_name,model_name)=>({
   engine:null,transmission:null,drivetrain:null,weight_kg:null,specifications:[]
 });
 test("only exact matching tractor model identity receives a verified photo",()=>{
-  assert.equal(APPROVED_TRACTOR_PHOTOS.length,175);
+  assert.equal(APPROVED_TRACTOR_PHOTOS.length,177);
   assert.equal(tractorPhotos(tractor("Belarus","82.1")).length,4);
   assert.equal(tractorPhotos(tractor("Belarus","80.1")).length,1);
   assert.equal(tractorPhotos(tractor("Belarus","132N")).length,1);
@@ -1456,4 +1456,52 @@ test("Seven additional explicit OEM-family targets reuse four verified front-qua
    }
   }
  }
+});
+
+
+test("VST 932 DI and 939 DI Commons photographs retain exact UUID scopes, CC BY-SA rights and ten-locale metadata",()=>{
+  const cases=[
+    {model:"932 DI",fileId:"vst-932-di-marcelx42-agritechnica-2025",depicted:"932 DI with VST Fieldtrac C404 front loader",
+     targets:[["1dd2b867-cd62-48ef-8a1a-e597b130d8e7","illustrative"],["c5c3e58d-5f36-4631-a61e-c8c3a0307703","illustrative"]]},
+    {model:"939 DI",fileId:"vst-939-di-4wd-marcelx42-agritechnica-2025",depicted:"939 DI 4WD",
+     targets:[["651a8b32-fb4b-4243-85f3-728734dc4883","illustrative"],["8f7851c3-ff69-4b5b-8619-904b413fa879","exact"]]}
+  ];
+  for(const row of cases){
+    for(const [id,scope] of row.targets){
+      const target={...tractor("VST",row.model),tractor_id:id};
+      const matches=tractorPhotos(target).filter(p=>p.fileId===row.fileId);
+      assert.equal(matches.length,1,row.model+" "+scope+" "+id);
+      const p=matches[0];
+      assert.equal(p.depictedModel,row.depicted);
+      assert.equal(p.configurationExact,false);
+      assert.equal(p.photographer,"MarcelX42");
+      assert.equal(p.copyrightOwner,"MarcelX42");
+      assert.equal(p.copyrightEvidence,"commons-own-work-self-license");
+      assert.equal(p.licenseName,"CC BY-SA 4.0");
+      assert.equal(p.licenseUrl,"https://creativecommons.org/licenses/by-sa/4.0/");
+      assert.match(p.sourcePage,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      assert.match(p.originThumbUrl,/\/500px-/);
+      assert.match(p.originDisplayUrl,/\/960px-/);
+      assert.match(p.originFullUrl,/\/1920px-/);
+      for(const size of [480,960,1920]){
+        const path="/images/tractors/"+p.fileId+"-"+size+".jpg";
+        const origin=resolveApprovedPhotoSource(path);
+        assert.ok(origin,path);
+        assert.ok(isSupportedCommonsPhotoOrigin(origin),origin);
+      }
+      for(const locale of LOCALES){
+        const image=modelStructuredData(target,locale,"https://tractorvs.com/")[ "@graph" ]
+          .find(x=>x["@type"]==="ImageObject");
+        assert.ok(image,row.model+" "+locale);
+        assert.equal(image.creator.name,p.photographer);
+        assert.equal(image.license,p.licenseUrl);
+        assert.equal(image.acquireLicensePage,p.sourcePage);
+        assert.equal(image.contentUrl,"https://tractorvs.com"+p.fullUrl);
+      }
+      assert.equal(tractorPhotos({...target,tractor_id:"00000000-0000-4000-8000-000000000000"}).some(p=>p.fileId===row.fileId),false);
+      assert.equal(tractorPhotos({...target,model_name:"unrelated"}).some(p=>p.fileId===row.fileId),false);
+    }
+  }
+  for(const model of ["929 FENTM EX","929 FENTM VX","MT 180 FENTM","MT 180 HS FENTM","MT 224 1D FENTM","MT 225 1D FENTM"])
+    assert.equal(tractorPhotos(tractor("VST",model)).length,0,"Do not substitute 929 HST/EGT or another VST model for "+model);
 });
