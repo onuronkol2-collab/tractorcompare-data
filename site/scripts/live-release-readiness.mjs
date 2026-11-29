@@ -65,7 +65,7 @@ export function mainDescendantVerifier({fetchFn=fetch,token=""}={}){
 // preview or a successful older build. No deployment or secret writes.
 export function trustedWorkersRelease({token,fetchFn=fetch}={}){
  return async sha=>{
-  const result=await readWorkersBuild({sha,token,fetchFn});
+  const result=await readWorkersBuild({sha,token,fetchFn,production:true});
   if(result.status==="failed")throw Error("PRODUCTION_BUILD_FAILED: "+result.reason);
   return result.status==="ready";
  };

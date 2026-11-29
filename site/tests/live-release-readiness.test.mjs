@@ -33,7 +33,7 @@ test("served release still needs trusted successful Workers build before content
 test("build gate checks exact observed SHA and fails closed",async()=>{
  const verify=conclusion=>trustedWorkersRelease({token:"test",fetchFn:async(url)=>{
   assert.ok(url.includes("/commits/"+B+"/check-runs?"));
-  return Response.json({check_runs:[{id:1,name:"Workers Builds: tractorvs-site",head_sha:B,app:{slug:"cloudflare-workers-and-pages"},status:conclusion?"completed":"in_progress",conclusion}]});
+  return Response.json({check_runs:[{id:1,name:"Workers Builds: tractorvs-site",head_sha:B,app:{id:85455,slug:"cloudflare-workers-and-pages"},details_url:"https://dash.cloudflare.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/workers/services/view/tractorvs-site/production/builds/5d0cb8c5-8bb6-45c5-99e0-a20c9f7e3001",completed_at:conclusion?"2026-11-29T17:22:13Z":null,status:conclusion?"completed":"in_progress",conclusion}]});
  }});
  assert.equal(await verify(null)(B),false);
  assert.equal(await verify("success")(B),true);

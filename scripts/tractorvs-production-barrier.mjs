@@ -2,6 +2,7 @@
 // The two protected release workflows already serialize through one concurrency group.
 import {REPO} from "./tractorvs-protected-candidate-policy.mjs";
 import {waitForProductionRelease} from "../site/scripts/live-release-readiness.mjs";
+import {productionWorkersBuilds} from "../site/scripts/workers-build-readiness.mjs";
 const workflow=".github/workflows/tractorvs-compare-live-browser-qa.yml";
 const shaOk=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
 const names=["release-readiness","live-browser-projects (chromium, chromium)","live-browser-projects (firefox, firefox)","live-browser-projects (webkit, webkit)","live-browser-projects (mobile-chromium, chromium)","production-browser"];
@@ -20,28 +21,9 @@ async function pages(api,path,key){
  }
  throw Error("Production proof pagination limit");
 }
-function productionBuildId(check,base){
- if(!check||check.head_sha!==base||check.name!=="Workers Builds: tractorvs-site"||check.app?.id!==85455)return null;
- try{
-  const url=new URL(check.details_url);
-  if(url.protocol!=="https:"||url.hostname!=="dash.cloudflare.com"||url.username||url.password||url.search||url.hash)return null;
-  const match=url.pathname.match(/^\/[^/]+\/workers\/services\/view\/tractorvs-site\/production\/builds\/([a-f0-9-]+)$/i);
-  return match?.[1]?.toLowerCase()??null;
- }catch{return null;}
-}
 export function assessProductionBarrier({base,builds,runs,jobsByRun}){
  if(!shaOk(base)||!Array.isArray(builds)||!Array.isArray(runs)||!(jobsByRun instanceof Map))throw Error("Invalid production barrier evidence");
- // Cloudflare emits separate preview and production checks, sometimes for the
- // same source SHA and build UUID. Only the exact production URL is eligible.
- // Deduplicate repeated check-run lifecycle records by Cloudflare build UUID.
- const byBuild=new Map();
- for(const check of builds){
-  const id=productionBuildId(check,base);
-  if(!id||!Number.isSafeInteger(check.id))continue;
-  const previous=byBuild.get(id);
-  if(!previous||check.id>previous.id)byBuild.set(id,check);
- }
- const production=[...byBuild.values()];
+ const production=productionWorkersBuilds(builds,base);
  if(!production.length)return {state:"pending",reason:"Trusted exact-SHA production build missing"};
  // A different older build still running can deploy after a newer build and
  // roll production backwards. Wait until every distinct production build settles.
@@ -81,7 +63,7 @@ export async function inspectProductionBarrier(api,base){
   pages(api,"/commits/"+base+"/check-runs?filter=all&check_name="+encodeURIComponent("Workers Builds: tractorvs-site")+"&app_id=85455","check_runs"),
   pages(api,"/actions/workflows/tractorvs-compare-live-browser-qa.yml/runs?head_sha="+base+"&branch=main","workflow_runs")
  ]);
- const builds=checks.filter(c=>productionBuildId(c,base)!==null);
+ const builds=checks; // retain exact provider preview lifecycle receipts for alias resolution
  const relevant=runs.filter(r=>trustedRun(r,base)&&(r.status!=="completed"||r.conclusion==="success"));
  if(relevant.length>30)throw Error("Excessive production proof run inventory");
  const jobsByRun=new Map();
