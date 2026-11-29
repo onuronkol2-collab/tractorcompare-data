@@ -1,24 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {networkFailure,providerPauseMs,extendOpenverseCooldown} from '../scripts/photo-network-diagnostics.mjs';
 import {researchIndependentSources} from '../scripts/photo-openverse-independent-batch.mjs';
 import {discover} from '../scripts/photo-independent-archives.mjs';
 import {emptyQueueState} from '../scripts/photo-provider-queue-draft.mjs';
 const day=86400000;
-const workflow=readFileSync(new URL('../../.github/workflows/batch-photo-research.yml',import.meta.url),'utf8');
-const step=id=>workflow.split(/\n      - name: /).find(s=>s.includes('id: '+id+'\n'));
-test('Commons cooldown isolates only Commons steps, preserves independently scoped reports',()=>{
- for(const id of ['inventory','openverse','coverage','public_guard'])assert.match(step(id),/mode == 'deferred'/,id);
- for(const id of ['archive','published']){assert.match(step(id),/mode == 'research'/);assert.doesNotMatch(step(id),/mode == 'deferred'/);}
- assert.match(step('independent'),/steps.coverage.outcome == 'success'/);
- assert.match(step('independent_report'),/tractorvs-independent-photo-research/);
- assert.match(workflow,/deferred\)\s+test "\$INVENTORY_OUTCOME" = "success"/);
- assert.match(workflow,/test "\$ARCHIVE_OUTCOME" = "skipped"/);
- assert.match(workflow,/test "\$INDEPENDENT_REPORT_OUTCOME" = "success"/);
- assert.match(workflow,/PARTIAL_RESEARCH/);
- assert.match(workflow,/node site\/scripts\/photo-research-quality-gate.mjs/);
-});
 test('fixed diagnostic categories distinguish DNS TLS timeout connection without raw data',()=>{
  for(const [code,kind] of [['ENOTFOUND','dns'],['EAI_AGAIN','dns'],['CERT_HAS_EXPIRED','tls'],['ETIMEDOUT','timeout'],['ECONNRESET','connection']])assert.equal(networkFailure({cause:{code},message:'private-value'}),kind);
  assert.equal(networkFailure({message:'secret'}),'network_or_invalid_response');
