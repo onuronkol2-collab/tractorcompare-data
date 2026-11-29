@@ -978,6 +978,9 @@ const candidates=[
   {"brand":"Başak Traktör","model":"5075 Compact","tractorId":"20e382ea-5464-4128-a15a-b7bc304ef01f","fileId":"basak-traktor-5075-compact-archive-510e8e5b6dd9","path":"f/f3/Ba%C5%9Fak_5075_Kompakt_Red_Power_Agritechnica_2025_%28DSC03675%29.jpg","photographer":"MarcelX42","license":"CC BY-SA 4.0","width":6102,"height":4576,"resizedDerivative":true},
   {"brand":"Solis","model":"75 DT MR","tractorId":"39a48550-4804-4700-9a81-ebb5a37ccacd","fileId":"solis-75-dt-mr-archive-efda60cc81d9","path":"1/1f/Solis_75_reddingsbrigade.JPG","photographer":"Jairvink","license":"CC BY-SA 4.0","width":4608,"height":3456,"resizedDerivative":true},
   {"brand":"Solis","model":"75 DT MR","tractorId":"39a48550-4804-4700-9a81-ebb5a37ccacd","fileId":"solis-75-dt-mr-archive-3d0ff88dfa21","path":"a/a7/Solis_75_Allrad-Traktor.jpg","photographer":"JoachimKohler-HB","license":"CC BY-SA 4.0","width":4000,"height":3500,"resizedDerivative":true},
+  {"brand":"Sonalika","model":"DI 30 Baagban","depictedModel":"DI-30 RX Baagban (4WD)","tractorId":"ad248a3c-d9af-45f9-9aff-93c54d2f45e8","fileId":"sonalika-di30-baagban-rx-front-tagooty-2024","path":"c/c8/Sonalika_Baagban_DI-30Rx_Tractor_Left_Front_Coorg_Feb24_A7C_09555.jpg","photographer":"Timothy A. Gonsalves","license":"CC BY-SA 4.0","width":3820,"height":3820,"resizedDerivative":true},
+  {"brand":"Sonalika","model":"DI 30 Baagban","depictedModel":"DI-30 RX Baagban (4WD)","tractorId":"ad248a3c-d9af-45f9-9aff-93c54d2f45e8","fileId":"sonalika-di30-baagban-rx-side-tagooty-2024","path":"9/92/Sonalika_Baagban_DI-30Rx_Tractor_Coorg_Feb24_A7C_09554.jpg","photographer":"Timothy A. Gonsalves","license":"CC BY-SA 4.0","width":6000,"height":4000,"resizedDerivative":true},
+  {"brand":"Valtra","model":"N155e","depictedModel":"N155","tractorId":"d0e4b7ae-d357-4d19-bf98-9c42faf71ca3","fileId":"valtra-n155-eko-las-zwiadowca21-2025","path":"0/02/Eko-Las_-_Valtra_N155_-_05.09.2025_13-24-29.jpg","photographer":"Radosław Drożdżewski (User:Zwiadowca21)","license":"CC BY-SA 4.0","width":3311,"height":2748,"resizedDerivative":true},
 ] as const;
 function licenseUrl(name:string):string{
   if(name==="CC0")return "https://creativecommons.org/publicdomain/zero/1.0/";
@@ -989,6 +992,7 @@ export const HISTORICAL_LICENSED_PHOTOS=candidates.map(p=>{
   const filename=p.path.split("/").at(-1)!;
   return {
     brand:p.brand,model:p.model,fileId:p.fileId,
+    ...("depictedModel" in p && typeof p.depictedModel==="string" ? {depictedModel:p.depictedModel} : {}),
     ...("tractorId" in p && typeof p.tractorId==="string" ? {tractorId:p.tractorId} : {}),
     thumbUrl:W+"thumb/"+p.path+"/480px-"+filename,
     displayUrl:W+"thumb/"+p.path+"/960px-"+filename,

@@ -1,0 +1,180 @@
+[
+  {
+    "brand": "Sonalika",
+    "model": "DI 30 Baagban",
+    "depictedModel": "DI-30 RX Baagban (4WD)",
+    "tractorId": "ad248a3c-d9af-45f9-9aff-93c54d2f45e8",
+    "fileId": "sonalika-di30-baagban-rx-front-tagooty-2024",
+    "path": "c/c8/Sonalika_Baagban_DI-30Rx_Tractor_Left_Front_Coorg_Feb24_A7C_09555.jpg",
+    "photographer": "Timothy A. Gonsalves",
+    "license": "CC BY-SA 4.0",
+    "width": 3820,
+    "height": 3820,
+    "originalSha1": "ac40317ed03834bcd3565f1aac3a116800da7079",
+    "originalSha256": "39525c2280599bdaa7daf96af6ea7c5f5e439ee06e3f288a46f9d1dff6e6f810",
+    "originalBytes": 12005572,
+    "sourceArtifact": 14934029449,
+    "angle": "front-quarter",
+    "modelSources": [
+      "https://www.sonalika.com/tractor/di-30-baagban.html",
+      "https://www.sonalika.com/media/product-brochure/di-30-baagban-1768213880.pdf",
+      "https://www.sonalika.com/media/product-brochure/di-30-baagban-english-1616472593.pdf"
+    ],
+    "modelEvidence": "Source caption and actual hood identify DI-30 RX Baagban; visible driven front axle. OEM brochure offers 2WD and 4WD within DI-30 RX Baagban family. Representative only for exact India 2WD catalogue UUID; depicted 4WD clearly disclosed.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Sonalika_Baagban_DI-30Rx_Tractor_Left_Front_Coorg_Feb24_A7C_09555.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Sonalika_Baagban_DI-30Rx_Tractor_Left_Front_Coorg_Feb24_A7C_09555.jpg",
+    "originalFormat": "JPEG",
+    "transferRun": 46227994201,
+    "scope": "Representative model family; exact configuration not asserted.",
+    "rightsEvidence": "Archived Commons API own-work and CC BY-SA 4.0; empty restrictions. Sonalika photographer requests commercial contact; public license itself allows commercial use. No extra permission asserted or required under license. Attribution, same license and modification notice retained.",
+    "changes": "Proportional resize, JPEG compression. CC BY-SA 4.0 retained.",
+    "derivatives": [
+      {
+        "file": "sonalika-di30-baagban-rx-front-tagooty-2024-480.jpg",
+        "width": 480,
+        "height": 480,
+        "bytes": 80174,
+        "sha256": "4d14de6d7cbb27c5d3917835dab047de6c59364b58e2500bab5d8e63a136fc0a",
+        "gitBlobSha": "7badc74b3c40086b6261246c969efe8083d7ee1b",
+        "transferJob": 141237256222
+      },
+      {
+        "file": "sonalika-di30-baagban-rx-front-tagooty-2024-960.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 288423,
+        "sha256": "cc8ffe1cd4e43fd41b3684454561eff6f896e388ab14fcbf5e36db5a65914a2b",
+        "gitBlobSha": "5a54f352e63becf22666635405d08e008d6f3bdc",
+        "transferJob": 141237256162
+      },
+      {
+        "file": "sonalika-di30-baagban-rx-front-tagooty-2024-1920.jpg",
+        "width": 1920,
+        "height": 1920,
+        "bytes": 991500,
+        "sha256": "6012d2585055bdf5a0a9aa2d56878da898c97de6aa537a8fcd15057d1b86e82c",
+        "gitBlobSha": "2e80a0c8d5e7da31ae1bd1c6999faf75c25a4180",
+        "transferJob": 141237256149
+      }
+    ]
+  },
+  {
+    "brand": "Sonalika",
+    "model": "DI 30 Baagban",
+    "depictedModel": "DI-30 RX Baagban (4WD)",
+    "tractorId": "ad248a3c-d9af-45f9-9aff-93c54d2f45e8",
+    "fileId": "sonalika-di30-baagban-rx-side-tagooty-2024",
+    "path": "9/92/Sonalika_Baagban_DI-30Rx_Tractor_Coorg_Feb24_A7C_09554.jpg",
+    "photographer": "Timothy A. Gonsalves",
+    "license": "CC BY-SA 4.0",
+    "width": 6000,
+    "height": 4000,
+    "originalSha1": "caa62b4787365368d3795fa40b00fbd5688133a3",
+    "originalSha256": "d94865b13f8977bced5f83ca85000b87d0bfee367fb7cd43e74c96c1760ec13e",
+    "originalBytes": 18957526,
+    "sourceArtifact": 14934029449,
+    "angle": "side",
+    "modelSources": [
+      "https://www.sonalika.com/media/product-brochure/di-30-baagban-1768213880.pdf",
+      "https://www.sonalika.com/media/product-brochure/di-30-baagban-english-1616472593.pdf"
+    ],
+    "modelEvidence": "Same tractor in independent side view, model source caption and hood family label. OEM same family 2WD/4WD; photographed equipment not the exact 2WD record.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Sonalika_Baagban_DI-30Rx_Tractor_Coorg_Feb24_A7C_09554.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/92/Sonalika_Baagban_DI-30Rx_Tractor_Coorg_Feb24_A7C_09554.jpg",
+    "originalFormat": "JPEG",
+    "transferRun": 46227994201,
+    "scope": "Representative model family; exact configuration not asserted.",
+    "rightsEvidence": "Archived Commons API own-work and CC BY-SA 4.0; empty restrictions. Sonalika photographer requests commercial contact; public license itself allows commercial use. No extra permission asserted or required under license. Attribution, same license and modification notice retained.",
+    "changes": "Proportional resize, JPEG compression. CC BY-SA 4.0 retained.",
+    "derivatives": [
+      {
+        "file": "sonalika-di30-baagban-rx-side-tagooty-2024-480.jpg",
+        "width": 480,
+        "height": 320,
+        "bytes": 55948,
+        "sha256": "65ba05542f6b74eb7d0e7fccb4c53d6eff82084e863f927c30303aca766906a7",
+        "gitBlobSha": "96eb69e5acd8ea01b73bf6cb28a39d02ed18cb37",
+        "transferJob": 141237256210
+      },
+      {
+        "file": "sonalika-di30-baagban-rx-side-tagooty-2024-960.jpg",
+        "width": 960,
+        "height": 640,
+        "bytes": 205500,
+        "sha256": "75199970795fd15d3ad21e96c2c271118e0b877c506d5b6b6c3343fa513748c2",
+        "gitBlobSha": "7a91f30823aab3817719f365eb2c975a8ffb8127",
+        "transferJob": 141237256154
+      },
+      {
+        "file": "sonalika-di30-baagban-rx-side-tagooty-2024-1920.jpg",
+        "width": 1920,
+        "height": 1280,
+        "bytes": 735721,
+        "sha256": "f81a84b77752acf69d683f8ae24ea3ea4d48f3b767fc754b49cbcbc2355f04e2",
+        "gitBlobSha": "801c3bad3d7acf9ea85bf3a417897870329ad5da",
+        "transferJob": 141237256197
+      }
+    ]
+  },
+  {
+    "brand": "Valtra",
+    "model": "N155e",
+    "depictedModel": "N155",
+    "tractorId": "d0e4b7ae-d357-4d19-bf98-9c42faf71ca3",
+    "fileId": "valtra-n155-eko-las-zwiadowca21-2025",
+    "path": "0/02/Eko-Las_-_Valtra_N155_-_05.09.2025_13-24-29.jpg",
+    "photographer": "Radosław Drożdżewski (User:Zwiadowca21)",
+    "license": "CC BY-SA 4.0",
+    "width": 3311,
+    "height": 2748,
+    "originalSha1": "12dac8eca039eeadf6344fa96c2b504f51596cd0",
+    "originalSha256": "9ec8509c841d05d80ee1453bb5b114385853ba2113027e6fec6ea65e1ec5b200",
+    "originalBytes": 5603373,
+    "sourceArtifact": 15034494127,
+    "angle": "front-quarter",
+    "modelSources": [
+      "https://www.valtra.co.uk/news-and-events/5th-generation-N-and-T-Series-are-here.html",
+      "https://www.valtra.com/int/en/products/tractors/n-series.html"
+    ],
+    "modelEvidence": "2025 source title N155, front-quarter visual N-series. OEM 2021 launch explicitly names N155 ECO; current OEM model list calls it N155e EcoPower. No assertion that EcoPower suffix or exact equipment is visible; representative N155 model family only, exact target UUID.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Eko-Las_-_Valtra_N155_-_05.09.2025_13-24-29.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Eko-Las_-_Valtra_N155_-_05.09.2025_13-24-29.jpg",
+    "originalFormat": "JPEG",
+    "transferRun": 46227994201,
+    "scope": "Representative model family; exact configuration not asserted.",
+    "rightsEvidence": "Archived Commons API own-work and CC BY-SA 4.0; empty restrictions. Sonalika photographer requests commercial contact; public license itself allows commercial use. No extra permission asserted or required under license. Attribution, same license and modification notice retained.",
+    "changes": "Proportional resize, JPEG compression. CC BY-SA 4.0 retained.",
+    "derivatives": [
+      {
+        "file": "valtra-n155-eko-las-zwiadowca21-2025-480.jpg",
+        "width": 480,
+        "height": 398,
+        "bytes": 64553,
+        "sha256": "2c29642f9d6dd3341d1e9f0610361fc98df8c708b2492403cc14b7d2adfbdb13",
+        "gitBlobSha": "ec3646960ae259a825d191f93df0aa7155e0c538",
+        "transferJob": 141237256005
+      },
+      {
+        "file": "valtra-n155-eko-las-zwiadowca21-2025-960.jpg",
+        "width": 960,
+        "height": 797,
+        "bytes": 208803,
+        "sha256": "aa3361f8492504357a4d5f46a35053e64258cdad042065a2a9995d5c622e76bd",
+        "gitBlobSha": "636c47fb32a47f8b4ea38b03c11a8b53c9be5f7c",
+        "transferJob": 141237256235
+      },
+      {
+        "file": "valtra-n155-eko-las-zwiadowca21-2025-1920.jpg",
+        "width": 1920,
+        "height": 1594,
+        "bytes": 631440,
+        "sha256": "90a475ea118b6162e7f86a5965d28c46916b490d47e1d98b9e8e0d2485d7c6af",
+        "gitBlobSha": "d74c7ff39608ee874d01856dcd09f17efb825537",
+        "transferJob": 141237256251
+      }
+    ]
+  }
+]
