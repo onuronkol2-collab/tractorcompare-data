@@ -90,5 +90,101 @@
       "variantExact": false
     }
   ],
-  "importStatus": "Pending original-byte verification and local derivative staging by the curated Commons importer."
+  "importStatus": "Pending original-byte verification and local derivative staging by the curated Commons importer.",
+  "originalBinaryHttpVerified": true,
+  "jpegContentVerified": true,
+  "firstPartyProxyHttpVerified": false,
+  "sha256": {
+    "vst-932-di-marcelx42-agritechnica-2025": {
+      "480": {
+        "bytes": 73086,
+        "sha256": "80a36105778bc608692d53e5f2a71c3ead77a53774859481693fa3400b50cc0c",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/500px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+      },
+      "960": {
+        "bytes": 200152,
+        "sha256": "6fa53b043f10f9b7cd47f139c82389105ae166e15712b5df244c3601c897ca80",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/960px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+      },
+      "1920": {
+        "bytes": 588884,
+        "sha256": "1f0e6f36368309bd99df5b048722cc05854d848ffa319ec4a606ad874db34f77",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/1920px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+      }
+    },
+    "vst-939-di-4wd-marcelx42-agritechnica-2025": {
+      "480": {
+        "bytes": 65369,
+        "sha256": "95c904c19801e3fd347d9c469510c2a0a5a747cc4930e39de4e863ee2880f2b9",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/500px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+      },
+      "960": {
+        "bytes": 180836,
+        "sha256": "33ee97d3ead04ecbadfc91f8d90ae6f2f0f8db7e49f627fe46c91805c9b9044f",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/960px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+      },
+      "1920": {
+        "bytes": 514364,
+        "sha256": "bc826af2725a3df8df0ff6139d60fd76a9d5f97492e829fed5eba00f83ab6096",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/1920px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+      }
+    }
+  },
+  "importProof": [
+    {
+      "fileId": "vst-932-di-marcelx42-agritechnica-2025",
+      "commonsSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+      "photographer": "MarcelX42",
+      "license": "CC BY-SA 4.0",
+      "artistVerified": "MarcelX42",
+      "originalWidth": 5973,
+      "originalHeight": 4480,
+      "derivatives": {
+        "480": {
+          "bytes": 73086,
+          "sha256": "80a36105778bc608692d53e5f2a71c3ead77a53774859481693fa3400b50cc0c",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/500px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+        },
+        "960": {
+          "bytes": 200152,
+          "sha256": "6fa53b043f10f9b7cd47f139c82389105ae166e15712b5df244c3601c897ca80",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/960px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+        },
+        "1920": {
+          "bytes": 588884,
+          "sha256": "1f0e6f36368309bd99df5b048722cc05854d848ffa319ec4a606ad874db34f77",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg/1920px-VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg"
+        }
+      }
+    },
+    {
+      "fileId": "vst-939-di-4wd-marcelx42-agritechnica-2025",
+      "commonsSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+      "photographer": "MarcelX42",
+      "license": "CC BY-SA 4.0",
+      "artistVerified": "MarcelX42",
+      "originalWidth": 5985,
+      "originalHeight": 4489,
+      "derivatives": {
+        "480": {
+          "bytes": 65369,
+          "sha256": "95c904c19801e3fd347d9c469510c2a0a5a747cc4930e39de4e863ee2880f2b9",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/500px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+        },
+        "960": {
+          "bytes": 180836,
+          "sha256": "33ee97d3ead04ecbadfc91f8d90ae6f2f0f8db7e49f627fe46c91805c9b9044f",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/960px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+        },
+        "1920": {
+          "bytes": 514364,
+          "sha256": "bc826af2725a3df8df0ff6139d60fd76a9d5f97492e829fed5eba00f83ab6096",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg/1920px-VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg"
+        }
+      }
+    }
+  ],
+  "releaseStatus": "PR JPEG assets staged, requires CI, first-party HTTP and release approval"
 }
