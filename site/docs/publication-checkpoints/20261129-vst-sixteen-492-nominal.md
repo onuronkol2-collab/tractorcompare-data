@@ -1,0 +1,9 @@
+# VST nominal catalogue publication checkpoint — 2026-11-29
+
+Owner authorized the scoped TEST and publication. Sixteen exact India-market variants (2WD and 4WD for eight model families: 929 FENTM EX, 929 FENTM VX, 932 DI, 939 DI, MT 180 FENTM, MT 180 HS FENTM, MT 224 1D FENTM and MT 225 1D FENTM) were committed to the production database.
+
+- Published model rows: +16. Public source-backed nominal specification rows: +492. Private before-state backups: 508 under `20261129_vst_16_nominal_492`.
+- The manufacturer technical tables were re-read via indexed PDF text; direct PDF rendering was unavailable. No inferred model years or independent field-test claims. Evidence manifest: `site/docs/evidence-quality/vst-16-models-automated-review-20261129.json`.
+- All 492 actual rows matched the reviewed model identity, canonical key, value, unit, measurement standard, publisher, source type/URL, locator, excerpt, source date and verification presence. Exact row locks and serializable transaction; duplicate and readiness checks passed. A rolled-back rehearsal verified 16 models and 492 public rows under anon and authenticated roles. Then repeated the guarded checks, backed up the exact model/spec rows, promoted the exact 16 draft IDs and rechecked the public view before commit. The two other insufficient-evidence VST drafts remained excluded.
+- #860 (merge 7ad2fc706cfd6c674ae91e56d24ea473cafcfcd0) passed PR checks and corrected the proof URLs; its two photo originals are separate from technical publication.
+- This checkpoint uses the existing protected public-catalog sync route. Static site deployment, exact Cloudflare production SHA and 160 actual locale/model URL checks remain pending; do not claim live website or photo acceptance until verified. No schema, RLS, security, forum or unrelated catalogue changes. Rollback if required is restricted to the backed-up 16 model statuses after checking subsequent changes.
