@@ -8,6 +8,8 @@ spec=importlib.util.spec_from_file_location('bridge',Path(__file__).with_name('p
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 UUID=re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 SHA=re.compile(r'[0-9a-f]{64}')
+ALLOWED_ANGLES={'front','side','front_quarter'}
+ALLOWED_DISTANCES={'close','medium'}
 
 def build(report,decisions,coverage,ledger):
     if report.get('publicationAuthorized') is not False or not isinstance(report.get('proposals'),list) or len(report['proposals'])>500:
@@ -39,7 +41,30 @@ def build(report,decisions,coverage,ledger):
         binding=(id,name)
         if binding in bindings:raise ValueError('duplicate source binding')
         bindings.add(binding)
-        approved.append(bridge.authorize(p,d,targets[id]))
+        if d.get('visual_review_passed') is not True or d.get('rear_view') is not False:
+            raise ValueError('visual review must pass and rear views are forbidden')
+        angle=d.get('angle');distance=d.get('distance')
+        if angle not in ALLOWED_ANGLES or distance not in ALLOWED_DISTANCES:
+            raise ValueError('photo must be front/side/front-quarter and close/medium distance')
+        visual_ref=d.get('visual_review_evidence_ref')
+        if not isinstance(visual_ref,str) or not visual_ref.strip() or len(visual_ref)>4096:
+            raise ValueError('visual review evidence reference required')
+        exact=d.get('model_identity_verified') is True
+        family=d.get('model_family_representative_verified') is True
+        if not exact and not family:
+            raise ValueError('exact model identity or verified model-family representation required')
+        if family:
+            if not isinstance(d.get('depicted_model'),str) or not d['depicted_model'].strip() or not isinstance(d.get('family_evidence_ref'),str) or not d['family_evidence_ref'].strip():
+                raise ValueError('representative family image requires depicted model and OEM family evidence')
+        row=bridge.authorize(p,d,targets[id])
+        row['visual_review']={
+            'passed':True,'angle':angle,'distance':distance,'rear_view':False,
+            'evidence_ref':visual_ref,
+            'identity_mode':'exact' if exact else 'representative_family',
+            'depicted_model':d.get('depicted_model') if family else targets[id]['model'],
+            'family_evidence_ref':d.get('family_evidence_ref') if family else None,
+        }
+        approved.append(row)
     return approved
 
 def main():
