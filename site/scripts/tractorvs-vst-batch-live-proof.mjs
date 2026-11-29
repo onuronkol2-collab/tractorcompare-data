@@ -32,8 +32,8 @@ function attr(tag,name){
   return match?.[1]||match?.[2]||null;
 }
 function containsNumber(text,token){
-  const special=".*+?^$()|[]{}\\\\";
-  const escaped=Array.from(token,char=>special.includes(char)?"\\\\"+char:char).join("");
+  const special=".*+?^$()|[]{}\\";
+  const escaped=Array.from(token,char=>special.includes(char)?"\\"+char:char).join("");
   const candidates=[escaped,escaped.replace(".",",")];
   return candidates.some(value=>new RegExp("(^|[^0-9])"+value+"([^0-9]|$)").test(text));
 }
