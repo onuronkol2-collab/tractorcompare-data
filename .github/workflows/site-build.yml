@@ -84,15 +84,21 @@ jobs:
       - name: Build the updated site
         run: npm run build --workspace=tractorvs-site
 
-      - name: Commit lockfiles and complete toolchain update
+      - name: Package the validated dependency refresh without bypassing workflow permissions
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -u
-          git add .github/workflows/supabase-edge-functions-typecheck.yml
+          git add -A
           git diff --cached --check
-          git commit -m "chore(deps): update runtimes, actions and dependencies"
-          git push origin HEAD:refs/heads/chore/dependencies-latest-20261129
+          git diff --cached --binary > /tmp/tractorvs-dependency-refresh.patch
+          test -s /tmp/tractorvs-dependency-refresh.patch
+          git diff --cached --stat >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload validated dependency refresh patch
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tractorvs-dependency-refresh-patch
+          path: /tmp/tractorvs-dependency-refresh.patch
+          if-no-files-found: error
+          retention-days: 1
 
   build:
     runs-on: ubuntu-latest
