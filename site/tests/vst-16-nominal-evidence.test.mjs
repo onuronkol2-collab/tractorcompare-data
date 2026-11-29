@@ -29,6 +29,8 @@ test("VST nominal evidence manifest covers all 16 exact India-market drivetrain 
     assert.equal(item.model.modelYear,null);
     assert.match(item.model.variant,/^(2WD|4WD)\b/);
     assert.equal(item.model.slug,slugPart(item.model.brand+"-"+item.model.model)+"-"+item.model.tractorId.slice(0,8));
+    assert.match(item.model.pageSlug,/^[a-z0-9-]+-[a-f0-9]{32}$/);
+    assert.ok(item.model.pageSlug.endsWith(item.model.tractorId.replace(/-/g,"")));
     assert.equal(item.claims.length,item.automatedEvidence.rows.length);
     assert.equal(item.claims.length>=8,true);
     assert.equal(item.held.length,0);
