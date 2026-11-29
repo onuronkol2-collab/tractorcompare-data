@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-11-29",
+  "scope": "VST 16-model release photo batch",
+  "rightsPolicy": "Only exact Commons file-page CC BY-SA 4.0 own-work evidence is accepted; representative family use is explicitly scoped by tractor UUID and caption.",
+  "photos": [
+    {
+      "brand": "VST",
+      "model": "932 DI",
+      "depictedModel": "VST Fieldtrac 932DI with VST Fieldtrac C404 front loader",
+      "tractorIds": [
+        "1dd2b867-cd62-48ef-8a1a-e597b130d8e7",
+        "c5c3e58d-5f36-4631-a61e-c8c3a0307703"
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_932DI_Agritechnica_2025_(DSC04159).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/VST_Fieldtrac_932DI_Agritechnica_2025_%28DSC04159%29.jpg",
+      "pageId": 184117161,
+      "photographer": "MarcelX42",
+      "source": "Own work",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceSha1": "f2a952dfc7a09d79b37519be1035a11cc5b66adf",
+      "sourceBytes": 13830731,
+      "width": 5973,
+      "height": 4480,
+      "format": "image/jpeg",
+      "originalCapture": "2025-11-09T17:43:06",
+      "sourceDescription": "Front-quarter view of VST Fieldtrac 932DI with VST Fieldtrac C404 front loader at Agritechnica 2025.",
+      "identityScope": "Same OEM 932 DI model family only; drivetrain is not asserted. Representative image for both database variants, with equipment-difference notice.",
+      "modelEvidence": "https://www.vsttractors.com/in/wp-content/uploads/2024/09/VST%20932%20%26%20939%202WD%20%26%204WD_High_Res.pdf",
+      "rightsEvidence": "Commons API reports Credit=Own work, Artist=MarcelX42, LicenseShortName=CC BY-SA 4.0, canonical license URL and empty Restrictions."
+    },
+    {
+      "brand": "VST",
+      "model": "939 DI",
+      "depictedModel": "VST Fieldtrac 939 DI 4WD",
+      "tractorIds": [
+        "651a8b32-fb4b-4243-85f3-728734dc4883",
+        "8f7851c3-ff69-4b5b-8619-904b413fa879"
+      ],
+      "exactVariantTractorId": "8f7851c3-ff69-4b5b-8619-904b413fa879",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_(DSC07263).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/VST_Fieldtrac_939_DI_4WD_Agritechnica_2025_%28DSC07263%29.jpg",
+      "pageId": 189205544,
+      "photographer": "MarcelX42",
+      "source": "Own work",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceSha1": "edec6314731e44100461cc2b2d5b71bf13511083",
+      "sourceBytes": 11851236,
+      "width": 5985,
+      "height": 4489,
+      "format": "image/jpeg",
+      "originalCapture": "2025-11-11T16:17:30",
+      "sourceDescription": "Front-quarter view of VST Fieldtrac 939 DI 4WD at Agritechnica 2025.",
+      "identityScope": "Exact for the 939 DI 4WD UUID; representative-family use on the 939 DI 2WD UUID only, with equipment-difference notice.",
+      "modelEvidence": "https://www.vsttractors.com/in/wp-content/uploads/2024/09/VST%20932%20%26%20939%202WD%20%26%204WD_High_Res.pdf",
+      "rightsEvidence": "Commons API reports Credit=Own work, Artist=MarcelX42, LicenseShortName=CC BY-SA 4.0, canonical license URL and empty Restrictions."
+    }
+  ],
+  "notCovered": "No rights-cleared exact or OEM-family-supported photo was found for the other six VST model families. 929 HST and 929 EGT are distinct from 929 FENTM EX/VX and are deliberately excluded."
+}
