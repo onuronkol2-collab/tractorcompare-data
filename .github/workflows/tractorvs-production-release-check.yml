@@ -75,6 +75,28 @@ jobs:
           npm run build:production
           node scripts/verify-brand-discovery-pilot.mjs
           node scripts/verify-manufacturer-conflicts.mjs
+      - name: Measure contextual discovery on the actual production sitemap and HTML
+        working-directory: site
+        run: |
+          node scripts/report-contextual-discovery-v87.mjs dist > "$RUNNER_TEMP/contextual-discovery.json"
+          node --input-type=module <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          import {readFileSync} from "node:fs";
+          const report=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/contextual-discovery.json","utf8"));
+          if(!Number.isSafeInteger(report.inventoryPages)||report.inventoryPages<1||report.perLocale?.length!==10||!Array.isArray(report.unassessedPages))throw Error("Invalid contextual inventory");
+          if(report.complete!==true&&report.reviewCandidates!==null)throw Error("Incomplete graph cannot assert review candidates");
+          console.log("## Contextual discovery (static build diagnostic)");
+          console.log("Inventory: "+report.inventoryPages+"; unassessed: "+report.unassessedPages.length+"; complete: "+report.complete);
+          console.log("| Locale | Pages | Observed same-locale reachable | Weak pages (review only) |");
+          console.log("|---|---:|---:|---:|");
+          for(const l of report.perLocale)console.log("| "+l.locale+" | "+l.pages+" | "+l.observedSameLocaleReachable+" | "+(l.weakPages??"unassessed")+" |");
+          NODE
+      - name: Retain contextual SEO evidence without private analytics
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: contextual-discovery-production
+          path: ${{ runner.temp }}/contextual-discovery.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Test Worker bundling without deploying
         working-directory: site
         run: npx wrangler deploy --dry-run --outdir ../.wrangler-production-audit
