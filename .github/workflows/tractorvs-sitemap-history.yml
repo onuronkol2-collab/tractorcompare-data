@@ -74,6 +74,11 @@ on:
       - "scripts/tractor-sitemap-history.mjs"
       - "scripts/tractor-sitemap-history.test.mjs"
       - ".github/workflows/tractorvs-sitemap-history.yml"
+      # VST batch proof changes must pass the full owner TEST sitemap preview.
+      - "site/scripts/tractorvs-vst-batch-live-proof.mjs"
+      - "site/tests/tractorvs-vst-batch-live-proof.test.mjs"
+      - ".github/workflows/tractorvs-vst-batch-live-proof.yml"
+      - ".github/workflows/playwright-accessibility.yml"
 
 concurrency:
   # Read-only PRs have no shared writes; keep main's single writer serialized.
