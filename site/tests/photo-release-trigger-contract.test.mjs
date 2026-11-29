@@ -12,7 +12,11 @@ test('photo research never creates a skipped main-only job on pull requests',()=
  assert.doesNotMatch(research,/^  push:/m);
  assert.match(research,/id: mode\n\s+env:/);
  assert.match(research,/MODE_OUTCOME: \$\{\{ steps\.mode\.outcome \}\}/);
- assert.match(research,/deferred\) echo "Research deferred by active Commons cooldown/);
+ const deferred=research.slice(research.indexOf('            deferred)'),research.indexOf('            research) ;;'));
+ assert.match(deferred,/test "\$ARCHIVE_OUTCOME" = "skipped"/);
+ assert.match(deferred,/test "\$PUBLISHED_OUTCOME" = "skipped"/);
+ for(const outcome of ['INVENTORY','OPENVERSE','COVERAGE','INDEPENDENT','PUBLIC_GUARD','INDEPENDENT_REPORT'])assert.ok(deferred.includes('test "$'+outcome+'_OUTCOME" = "success"'),outcome);
+ assert.match(deferred,/PARTIAL_RESEARCH/);
  assert.match(research,/options: \[bootstrap, restore, research\]/);
  assert.match(research,/default: restore/);
  assert.match(research,/research_all_models:/);
@@ -33,10 +37,12 @@ test('photo infrastructure changes trigger required release evidence',()=>{
 });
 test('bootstrap and restore never contact image providers or upload raw private review packets',()=>{
  const research=read('batch-photo-research');
- for(const id of ['inventory','archive','published','openverse','coverage']) {
-  const re=new RegExp('id: '+id+'\\n\\s+if: steps\\.mode\\.outputs\\.mode == \'research\'');
-  assert.match(research,re,id);
- }
+ const condition=id=>research.match(new RegExp('id: '+id+'\\n\\s+if: ([^\\n]+)'))?.[1];
+ assert.equal(condition('archive'),"steps.mode.outputs.mode == 'research'");
+ assert.equal(condition('published'),"steps.mode.outputs.mode == 'research'");
+ assert.equal(condition('inventory'),"steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred'");
+ assert.equal(condition('openverse'),"(steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred') && steps.inventory.outcome == 'success'");
+ assert.equal(condition('coverage'),"(steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred') && steps.restore.outcome == 'success' && steps.inventory.outcome == 'success'");
  assert.match(research,/id: independent\n\s+if: steps\.coverage\.outcome == 'success'/);
  assert.match(research,/id: checkpoint_privacy/);
  assert.match(research,/data\.get\("files"\) != \{\}/);

@@ -9,7 +9,7 @@ on:
         default: restore
   # Trusted bootstrap 46162937175 and restore 46163066513 succeeded.
   # 20:15 Europe/Istanbul (17:15 UTC), after the initial 24h migration hold.
-  # A later cooldown defers provider research without resetting the checkpoint.
+  # A later Commons cooldown defers ONLY Commons; independent research continues.
   schedule:
     - cron: "15 17 * * *"
 permissions:
@@ -69,7 +69,7 @@ jobs:
       # inventory with archival models in brand-batched Commons queries.
       - name: Snapshot public published model identity from live sitemap
         id: inventory
-        if: steps.mode.outputs.mode == 'research'
+        if: steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred'
         continue-on-error: true
         run: node site/scripts/batch-photo-discovery.mjs --inventory-only
       # Preserve the archives and stage outcomes even when a source fails.
@@ -90,12 +90,12 @@ jobs:
       # report records partial errors without ever changing Commons QA gates.
       - name: Discover independent Flickr and Europeana CC candidates via Openverse (no publishing)
         id: openverse
-        if: steps.mode.outputs.mode == 'research' && steps.inventory.outcome == 'success'
+        if: (steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred') && steps.inventory.outcome == 'success'
         continue-on-error: true
         run: node --experimental-strip-types site/scripts/photo-openverse-independent-batch.mjs
       - name: Compute exact missing public model identities
         id: coverage
-        if: steps.mode.outputs.mode == 'research' && steps.restore.outcome == 'success' && steps.inventory.outcome == 'success'
+        if: (steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred') && steps.restore.outcome == 'success' && steps.inventory.outcome == 'success'
         continue-on-error: true
         run: node --experimental-strip-types site/scripts/photo-unified-coverage.mjs photo-discovery-report/published-model-inventory.json photo-discovery-report/coverage.json
       # Private Commons review packets/originals are deliberately NOT collected in this public
@@ -144,7 +144,7 @@ jobs:
         run: python site/scripts/photo-private-research-sync.py sync "$GITHUB_RUN_ID" research-state
       - name: Guard public research artifact boundary
         id: public_guard
-        if: always() && steps.mode.outputs.mode == 'research'
+        if: always() && (steps.mode.outputs.mode == 'research' || steps.mode.outputs.mode == 'deferred')
         run: python site/scripts/photo-public-artifact-guard.py photo-discovery-report
       - name: Archive public-only source research without publishing drafts
         id: public_report
@@ -159,6 +159,20 @@ jobs:
             photo-discovery-report/public-image-candidates.json
             photo-discovery-report/report.json
             photo-discovery-report/summary.csv
+            photo-discovery-report/published-photo-coverage.json
+            photo-discovery-report/openverse-independent-provider-review.json
+            photo-discovery-report/coverage.json
+            photo-discovery-report/independent-archives.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Archive independent-only research during Commons cooldown (not full coverage)
+        id: independent_report
+        if: always() && steps.mode.outputs.mode == 'deferred' && steps.public_guard.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tractorvs-independent-photo-research
+          path: |
+            photo-discovery-report/published-model-inventory.json
             photo-discovery-report/published-photo-coverage.json
             photo-discovery-report/openverse-independent-provider-review.json
             photo-discovery-report/coverage.json
@@ -183,6 +197,7 @@ jobs:
           PRIVATE_SYNC_OUTCOME: ${{ steps.private_sync.outcome }}
           PUBLIC_GUARD_OUTCOME: ${{ steps.public_guard.outcome }}
           PUBLIC_REPORT_OUTCOME: ${{ steps.public_report.outcome }}
+          INDEPENDENT_REPORT_OUTCOME: ${{ steps.independent_report.outcome }}
         run: |
           test "$RESTORE_OUTCOME" = "success"
           test "$RECORDED_HOLD_OUTCOME" = "success"
@@ -192,7 +207,18 @@ jobs:
           test "$PRIVATE_SYNC_OUTCOME" = "success"
           case "$MODE" in
             bootstrap|restore) exit 0 ;;
-            deferred) echo "Research deferred by active Commons cooldown; checkpoint preserved"; exit 0 ;;
+            deferred)
+              test "$INVENTORY_OUTCOME" = "success"
+              test "$ARCHIVE_OUTCOME" = "skipped"
+              test "$PUBLISHED_OUTCOME" = "skipped"
+              test "$OPENVERSE_OUTCOME" = "success"
+              test "$COVERAGE_OUTCOME" = "success"
+              test "$INDEPENDENT_OUTCOME" = "success"
+              test "$PUBLIC_GUARD_OUTCOME" = "success"
+              test "$INDEPENDENT_REPORT_OUTCOME" = "success"
+              echo "PARTIAL_RESEARCH: Commons cooldown respected; independent provider reports saved; no photo publication or full research claim"
+              exit 0 ;;
+
             research) ;;
             *) exit 1 ;;
           esac

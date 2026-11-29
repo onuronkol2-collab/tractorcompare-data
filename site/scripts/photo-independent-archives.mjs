@@ -5,6 +5,7 @@ import {createHash, randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {planPhotoJobs,recordPhotoOutcome,emptyQueueState} from './photo-provider-queue-draft.mjs';
 import {matchesPhotoFileModel} from './photo-model-identity.mjs'; // existing main dependency
+import {networkFailure} from './photo-network-diagnostics.mjs';
 const DAY=86400000;
 const UA='TractorVS/1.0 (https://tractorvs.com/; public photo research)';
 export const PROVIDERS=['finna','loc'];
@@ -69,11 +70,16 @@ export async function discover(coverage,initial,{now=Date.now,fetchFn=fetch,dela
     outcome.disposition='rate_limited';outcome.retryAfterMs=7*DAY; evidence.reason='access_denied_pause_no_evasion';paused.add(target.provider);
    }else if(!response.ok){outcome.disposition='retryable';}
    else {const data=await boundedJson(response);found=archiveLeads(target.provider,data,target);outcome.disposition=found.length?'candidate_found':'no_match';evidence.leadCount=found.length;}
-  }catch(e){outcome.disposition='retryable';evidence.reason='network_or_invalid_response';paused.add(target.provider);}
+  }catch(e){outcome.disposition='retryable';evidence.reason=networkFailure(e);paused.add(target.provider);}
   // Evidence hash binds report content, not rights or identity. Keep report with state.
   evidence.disposition=outcome.disposition;evidence.leads=found;
   outcome.evidenceRef='sha256:'+createHash('sha256').update(JSON.stringify(evidence)).digest('hex');
-  state=recordPhotoOutcome(state,outcome,{now:timestamp});outcomes.push({...evidence,evidenceRef:outcome.evidenceRef});leads.push(...found);
+  state=recordPhotoOutcome(state,outcome,{now:timestamp});
+  if(evidence.reason && ['dns','tls','timeout','connection','network_or_invalid_response'].includes(evidence.reason)){
+   const until=Math.max(timestamp+3600000,state.cooldowns.find(c=>c.provider===target.provider)?.until||0);
+   state={...state,cooldowns:[...state.cooldowns.filter(c=>c.provider!==target.provider),{provider:target.provider,until}]};
+  }
+  outcomes.push({...evidence,evidenceRef:outcome.evidenceRef});leads.push(...found);
   await onState(state,{publicationAuthorized:false,outcomes,leads,providerPlan:plan.providers});
   await delay(2000);
  }
@@ -90,7 +96,8 @@ async function main(){
   // Store state and evidence together; report is an optional derived snapshot. Never interpret an absent report as approval.
   const persist=async(s,report)=>{await atomicJSON(reportPath,report);await atomicJSON(statePath,s);};
   const result=await discover(coverage,state,{onState:persist});await persist(result.state,result.report);
-  console.log(JSON.stringify({publicationAuthorized:false,attempts:result.report.outcomes.length,leads:result.report.leads.length,providers:result.report.providerPlan}));
+  console.log(JSON.stringify({publicationAuthorized:false,attempts:result.report.outcomes.length,leads:result.report.leads.length,providers:result.report.providerPlan,status:result.report.outcomes.some(o=>['retryable','rate_limited'].includes(o.disposition))?'partial':'completed_available'}));
+  if(result.report.outcomes.some(o=>['retryable','rate_limited'].includes(o.disposition)))process.exitCode=1;
  }finally{await lock.close();await unlink(lockPath);}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await main();

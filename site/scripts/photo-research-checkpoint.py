@@ -31,7 +31,7 @@ def shape(name,d):
             seen.add(key)
         seen=set()
         for c in d['cooldowns']:
-            if not isinstance(c,dict) or set(c)!={'provider','until'} or c['provider'] not in ('finna','loc') or not integer(c['until']) or c['provider'] in seen: raise ValueError('invalid provider cooldown')
+            if not isinstance(c,dict) or set(c)!={'provider','until'} or c['provider'] not in ('finna','loc','openverse') or not integer(c['until']) or c['provider'] in seen: raise ValueError('invalid provider cooldown')
             seen.add(c['provider'])
 def files(root):
     if root.is_symlink() or not root.is_dir(): raise ValueError('unsafe checkpoint root')
