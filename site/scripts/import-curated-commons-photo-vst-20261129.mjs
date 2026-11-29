@@ -32,12 +32,20 @@ const strip=s=>String(s).replace(/<[^>]*>/g," ").replace(/&[^;]+;/g," ").replace
 function validateIdentity(source,info){
   if(!info||info.mime!=="image/jpeg")throw Error("Commons did not identify a real JPEG "+source.fileId);
   if(info.width!==source.width||info.height!==source.height)throw Error("Original dimensions changed "+source.fileId);
+  if(source.sourceSha1 && String(info.sha1||"").toLowerCase()!==source.sourceSha1.toLowerCase())
+    throw Error("Original SHA-1 mismatch "+source.fileId);
+  if(source.sourceBytes && Number(info.size)!==Number(source.sourceBytes))
+    throw Error("Original byte count mismatch "+source.fileId);
   const meta=info.extmetadata||{};
   const license=strip(meta.LicenseShortName?.value||"");
   const artist=strip(meta.Artist?.value||"");
   const licenseUrl=String(meta.LicenseUrl?.value||"");
   if(license!==source.licenseName||licenseUrl.replace(/\/?$/,"/")!==source.licenseUrl)
     throw Error("Unverified Commons CC license "+source.fileId+": "+license);
+  const credit=strip(meta.Credit?.value||"");
+  const restrictions=strip(meta.Restrictions?.value||"");
+  if(!/own work/i.test(credit))throw Error("Commons does not explicitly credit this as own work "+source.fileId);
+  if(restrictions)throw Error("Additional reuse restrictions found "+source.fileId+": "+restrictions);
   const words=source.photographer.split(/\s+/).filter(x=>x.length>=4);
   if(!words.every(word=>artist.toLowerCase().includes(word.toLowerCase())))
     throw Error("Artist mismatch "+source.fileId+": "+artist);
@@ -51,7 +59,7 @@ async function main(){
   if(!Array.isArray(ledger.sources)||ledger.sources.length!==2)throw Error("Unexpected curated list");
   const titles=ledger.sources.map(s=>"File:"+s.originalFilename).join("|");
   const api="https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({
-    action:"query",prop:"imageinfo",iiprop:"url|size|mime|extmetadata",
+    action:"query",prop:"imageinfo",iiprop:"url|size|mime|sha1|extmetadata",
     titles,format:"json",formatversion:"2"
   });
   const raw=await get(api,"application/json");
