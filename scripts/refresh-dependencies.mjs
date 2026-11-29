@@ -29,8 +29,8 @@ if (!contract.includes('import {execFileSync}')) {
 contract = contract
   .replaceAll("npm@10.9.2", "npm@12.2.3")
   .replaceAll("22.23.4", "26.13.1")
-  .replace('[["astro","7.4.12"],["wrangler","4.162.0"]]',
-    '[["astro","7.4.13"],["wrangler","4.169.1"],["vite","8.4.0"],["@astrojs/sitemap","3.7.6"]]')
+  .replace('["astro","7.4.12"],["wrangler","4.162.0"]',
+    '["astro","7.4.13"],["wrangler","4.169.1"],["vite","8.4.0"],["@astrojs/sitemap","3.7.6"]')
   .replace("Pinned npm v10", "Pinned npm v12");
 const failMarker = 'const fail=(msg)=>{throw new Error("[TractorVS BUILD CONTRACT] "+msg);};';
 if (!contract.includes("const actualNode = process.versions.node;")) {
@@ -45,6 +45,12 @@ contract = contract.replace(
   'if(pkg.packageManager!=="npm@12.2.3")fail(label+" package manager is not pinned");\n' +
   ' if(pkg.engines?.node!==">=26.13.1"||pkg.engines?.npm!==">=12.2.3")fail(label+" runtime engines are not pinned");'
 );
+if (!contract.includes('["astro","7.4.13"]') ||
+    !contract.includes('["wrangler","4.169.1"]') ||
+    !contract.includes('["vite","8.4.0"]') ||
+    !contract.includes('["@astrojs/sitemap","3.7.6"]')) {
+  throw new Error("Cloudflare build contract direct dependency pins were not updated");
+}
 write(contractPath, contract);
 
 const testPath = "site/tests/ci-lockfile-contract.test.mjs";
@@ -274,5 +280,18 @@ for (const p of [
   write(p, read(p).replaceAll("npm:@supabase/supabase-js@2", "npm:@supabase/supabase-js@2.119.2"));
 }
 
+const siteBuildPath = ".github/workflows/site-build.yml";
+let siteBuild = read(siteBuildPath);
+const siteBuildLines = siteBuild.split(/\r?\n/);
+const refreshJobStart = siteBuildLines.findIndex(line => /^  refresh-dependencies:\s*$/.test(line));
+if (refreshJobStart >= 0) {
+  let refreshJobEnd = refreshJobStart + 1;
+  while (refreshJobEnd < siteBuildLines.length &&
+         !/^  [A-Za-z0-9_-]+:\s*$/.test(siteBuildLines[refreshJobEnd])) {
+    refreshJobEnd++;
+  }
+  siteBuildLines.splice(refreshJobStart, refreshJobEnd - refreshJobStart);
+  write(siteBuildPath, siteBuildLines.join("\n").replace(/\n+$/, "") + "\n");
+}
 fs.rmSync(".github/workflows/dependency-refresh-bootstrap.yml", {force:true});
 fs.rmSync("scripts/refresh-dependencies.mjs", {force:true});
