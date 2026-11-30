@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence} from "../scripts/production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren} from "../scripts/production-sitemap-inventory.mjs";
 const BASE="https://tractorvs.com";
 const langs=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 const fileNames=["sitemap-0.xml","forum-sitemap.xml","image-sitemap.xml"];
@@ -214,4 +214,16 @@ test("image sitemap must provide HTTPS image locations and deduplicated first-pa
   x=>x.replace("https://tractorvs.com/assets/photo.jpg","http://tractorvs.com/assets/photo.jpg"),
   x=>x.replace("<image:loc>","<image:loc>https://tractorvs.com/assets/other.jpg</image:loc><image:loc>")
  ]){const g=fixture();g.children[key]=bad(g.children[key]);assert.throws(()=>parseProductionSitemapInventory(g),/image/i);}
+});
+
+test("master sitemap is validated before any child request can be made",()=>{
+ const f=fixture();
+ assert.deepEqual(productionSitemapChildren(f.indexXml),f.childUrls);
+ for(const path of ["/api/visitor-country","/sitemap-0.xml?x=1","/sitemap-0.xml#fragment","/private.xml","/sitemap-0.xml/"]){
+  assert.throws(()=>productionSitemapChildren(f.indexXml.replace(BASE+"/sitemap-0.xml",BASE+path)),/sitemap child/);
+ }
+ assert.throws(()=>productionSitemapChildren(f.indexXml.replace(BASE+"/sitemap-0.xml","https://elsewhere.example/sitemap-0.xml")),/Offsite/);
+ assert.throws(()=>productionSitemapChildren(f.indexXml.replace(BASE+"/sitemap-0.xml","https://user@tractorvs.com/sitemap-0.xml")),/Offsite/);
+ const duplicate=f.indexXml.replace(BASE+"/sitemap-0.xml",BASE+"/forum-sitemap.xml");
+ assert.throws(()=>productionSitemapChildren(duplicate),/Duplicate/);
 });

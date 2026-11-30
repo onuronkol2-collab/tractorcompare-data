@@ -11,7 +11,7 @@ import {writeFileSync} from "node:fs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
 import {readOpeningTagAttribute,googleIndexingBlockedByMeta,indexBlockingResponseHeader} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations} from "./verify-published-site-inventory.mjs";
-import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence} from "./production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren} from "./production-sitemap-inventory.mjs";
 // Read-only production SEO coverage audit. No credentials or writes.
 const BASE = "https://tractorvs.com";
 const languages = {en:"en",tr:"tr",zh:"zh-Hans",hi:"hi","pt-br":"pt-BR",fr:"fr",de:"de",ru:"ru",ja:"ja",es:"es"};
@@ -40,7 +40,6 @@ async function fetchPage(url) {
   }
   throw lastFailure || Error("Unexpected HTTP retry failure");
 }
-const xmlLocs=s=>matches(s,/<loc>([^<]+)<\/loc>/g).map(x=>x.replaceAll("&amp;","&"));
 const attr=(html,name)=>readOpeningTagAttribute(html,name);
 function metadata(html,file){
  const head=/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(html)?.[1] || "";
@@ -68,10 +67,12 @@ if(robots.response.status!==200 || !/^text\/plain(?:;|$)/i.test(robots.response.
 if(!robots.body.includes("Sitemap: "+BASE+"/sitemap-index.xml"))
   error("robots-sitemap","/robots.txt","Missing production sitemap");
 const idx=await fetchPage("/sitemap-index.xml");
-if(idx.response.status!==200)error("sitemap-index","/sitemap-index.xml","HTTP "+idx.response.status);
-if(!/^(?:application|text)\/xml(?:;|$)/i.test(idx.response.headers.get("content-type")||""))error("sitemap-mime","/sitemap-index.xml","Expected XML response");
-const siteMaps=xmlLocs(idx.body);
-if(!siteMaps.length)error("sitemap-empty","/sitemap-index.xml","No sitemap loc entries");
+let siteMaps;
+try{
+ if(idx.response.status!==200)throw Error("Master sitemap HTTP "+idx.response.status);
+ if(!/^(?:application|text)\/xml(?:;|$)/i.test(idx.response.headers.get("content-type")||""))throw Error("Expected XML response");
+ siteMaps=productionSitemapChildren(idx.body);
+}catch(e){error("sitemap-index","/sitemap-index.xml",String(e?.message||e));process.exit(1); }
 const childXml=new Map();
 for(const loc of siteMaps){
  try{
@@ -349,6 +350,8 @@ if(AUDIT_MODE==="full"){
  try{
   const ending=await fetchPage("/sitemap-index.xml");
   if(ending.response.status!==200||ending.body!==idx.body)throw Error("Root sitemap changed during crawl");
+  const endingRobots=await fetchPage("/robots.txt");
+  if(endingRobots.response.status!==200||endingRobots.body!==robots.body)throw Error("Robots directives changed during crawl");
   for(const [url,initial] of childXml){
    const current=await fetchPage(url);
    if(current.response.status!==200||current.body!==initial)throw Error("Child sitemap changed during crawl: "+url);

@@ -110,11 +110,22 @@ function entries(xml,tag,{imageAssets}={}){
  }
  return urls;
 }
-export function parseProductionSitemapInventory({indexXml,children}){
+/** Validate the master index BEFORE requesting any child documents. */
+export function productionSitemapChildren(indexXml){
  const sitemapFiles=entries(indexXml,"sitemap");
  // Retain the project-specific 30-child operational guard; the protocol cap above is independent.
  if(sitemapFiles.length<3||sitemapFiles.length>30)invalid("Unexpected child sitemap count");
  if(new Set(sitemapFiles).size!==sitemapFiles.length)invalid("Duplicate sitemap child");
+ for(const file of sitemapFiles){
+  let url;try{url=new URL(file)}catch{invalid("Malformed sitemap child");}
+  if(url.origin!==SITE||url.username||url.password||url.search||url.hash||url.href!==file)invalid("Offsite/noncanonical sitemap child "+file);
+  if(!/^\/(?:sitemap-[0-9]+|image-sitemap|forum-sitemap)\.xml$/.test(url.pathname))invalid("Unexpected sitemap child "+url.pathname.slice(1));
+ }
+ if(!sitemapFiles.includes(SITE+"/image-sitemap.xml")||!sitemapFiles.includes(SITE+"/forum-sitemap.xml")||!sitemapFiles.some(file=>/^https:\/\/tractorvs\.com\/sitemap-[0-9]+\.xml$/.test(file)))invalid("Root index must include HTML, image and approved forum sitemap");
+ return sitemapFiles;
+}
+export function parseProductionSitemapInventory({indexXml,children}){
+ const sitemapFiles=productionSitemapChildren(indexXml);
  const htmlPages=new Set(),forumPages=new Set(),imagePages=new Set(),imageAssetPaths=new Set();
  let htmlChildren=0,imageChildren=0,forumChildren=0;
  for(const sitemapFile of sitemapFiles){
