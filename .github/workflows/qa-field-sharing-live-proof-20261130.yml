@@ -1,0 +1,140 @@
+name: TractorVS field sharing live browser proof
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/qa-field-sharing-live-proof-20261130.yml']
+permissions:
+  contents: read
+  checks: read
+jobs:
+  live:
+    if: github.head_ref == 'qa/field-sharing-live-proof-20261130' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        browser: [chromium, firefox, webkit, mobile-chromium]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "26.13.1"
+      - name: Verify exact trusted production release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TRACTORVS_REQUIRE_WORKERS_BUILD: "true"
+        run: node site/scripts/live-release-readiness.mjs 9a0d281d08e62e75579ab9858e3dbbc542b1e42a /guides/farm-cost-calculator/ /tr/guides/farm-cost-calculator/ /zh/guides/farm-cost-calculator/ /hi/guides/farm-cost-calculator/ /pt-br/guides/farm-cost-calculator/ /fr/guides/farm-cost-calculator/ /de/guides/farm-cost-calculator/ /ru/guides/farm-cost-calculator/ /ja/guides/farm-cost-calculator/ /es/guides/farm-cost-calculator/
+      - name: Install isolated pinned browser tools
+        env:
+          ENGINE: ${{ matrix.browser }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/field-live"
+          cd "$RUNNER_TEMP/field-live"
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.65.1
+          if [ "$ENGINE" = mobile-chromium ]; then ENGINE=chromium; fi
+          ./node_modules/.bin/playwright install --with-deps "$ENGINE"
+      - name: Read-only production sharing journeys
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          cd "$RUNNER_TEMP/field-live"
+          cat > proof.mjs <<'JS'
+          import assert from "node:assert/strict";
+          import {chromium,firefox,webkit,devices} from "playwright";
+          const expected="9a0d281d08e62e75579ab9858e3dbbc542b1e42a", origin="https://tractorvs.com";
+          const name=process.env.BROWSER, engine={chromium,firefox,webkit,"mobile-chromium":chromium}[name];
+          const browser=await engine.launch();
+          const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
+          const options=name==="mobile-chromium"?devices["Pixel 7"]:{};
+          const analytics=/google-analytics|googletagmanager|clarity\.ms|cloudflareinsights|\/cdn-cgi\/rum/i;
+          const results=[];
+          let cooldown=false;
+          async function fresh(choice,js=true){
+            const ctx=await browser.newContext({...options,javaScriptEnabled:js});
+            const attempted=[];
+            ctx.on("request",r=>{if(analytics.test(r.url()))attempted.push(new URL(r.url()).hostname);});
+            ctx.on("response",r=>{if(r.status()===429||r.headers()["retry-after"])cooldown=true;});
+            await ctx.route("**/*",r=>{
+              const req=r.request(),u=new URL(req.url());
+              return !cooldown&&u.origin===origin&&["GET","HEAD"].includes(req.method())&&!analytics.test(req.url())?r.continue():r.abort();
+            });
+            await ctx.addInitScript(choice=>{
+              try{if(localStorage.getItem("tractorvs_analytics_choice_v3")===null)localStorage.setItem("tractorvs_analytics_choice_v3",choice);}catch{}
+              Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{throw new DOMException("Denied","NotAllowedError");}}});
+            },choice);
+            return {ctx,attempted};
+          }
+          async function goto(page,path,canonical){
+            if(cooldown)throw Error("Provider cooldown, stop");
+            const r=await page.goto(new URL(path,origin).href,{waitUntil:"domcontentloaded",timeout:45000});
+            assert.equal(r?.status(),200);
+            assert.equal(await page.locator('meta[name="tractorvs-release-sha"]').getAttribute("content"),expected);
+            assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),origin+canonical);
+            assert.ok(await page.locator('link[rel="alternate"][hreflang]').count()>=10);
+          }
+          const form=p=>p.locator('[data-extra-form="scenario"]');
+          const value=(p,n)=>form(p).locator('[name="'+n+'"]').inputValue();
+          const fill=(p,n,v)=>form(p).locator('[name="'+n+'"]').fill(v);
+          try{
+            for(const lang of locales){
+              const prefix=lang==="en"?"":"/"+lang, calc=prefix+"/guides/farm-cost-calculator/", compare=prefix+"/compare/";
+              const sender=await fresh("rejected");let receiver;
+              try{
+                const p=await sender.ctx.newPage();
+                await goto(p,compare,compare);
+                assert.equal(await p.locator("[data-field-scenario-entry]").getAttribute("href"),calc+"#farm-scenarios");
+                await goto(p,calc,calc);
+                await p.locator("[data-field-share-create]").waitFor({state:"visible"});
+                await form(p).locator('[name="unit"]').selectOption("decare");
+                await fill(p,"area","170");await fill(p,"price","12345");await fill(p,"a-other","9876");
+                await p.locator("[data-field-share-create]").click();
+                const output=p.locator("[data-field-share-link]");
+                await output.waitFor({state:"visible"});
+                const href=await output.inputValue(),url=new URL(href);
+                assert.equal(url.origin,origin);assert.equal(url.pathname,calc);assert.equal(url.searchParams.get("field-share"),"1");
+                assert.ok(url.hash.startsWith("#field-scenario-v1="));assert.doesNotMatch(href,/price|other|12345|9876/);
+                const keys=[...new URLSearchParams(url.hash.slice("#field-scenario-v1=".length)).keys()];
+                assert.equal(keys.length,11);
+                assert.equal(sender.attempted.length,0,"rejected sender must not attempt analytics");
+                receiver=await fresh("accepted");
+                const q=await receiver.ctx.newPage();
+                await goto(q,href,calc);
+                await q.waitForFunction(()=>document.querySelector('[data-field-share-status]')?.textContent?.trim()&&location.hash==="#farm-scenarios");
+                assert.equal(await value(q,"area"),"170");assert.equal(await value(q,"unit"),"decare");
+                assert.equal(await value(q,"price"),"");assert.equal(await value(q,"a-other"),"0");
+                await form(q).locator('button[type="submit"]').click();
+                assert.equal(await q.locator('[data-scenario-result="left-capacity"]').textContent(),"—");
+                await fill(q,"price","2");await form(q).locator('button[type="submit"]').click();
+                await q.waitForFunction(()=>document.querySelector('[data-scenario-result="left-capacity"]')?.textContent!=="—");
+                await q.reload({waitUntil:"domcontentloaded"});
+                await q.waitForFunction(()=>document.querySelector('[data-field-share-status]')?.textContent?.trim());
+                assert.equal(await value(q,"area"),"170");assert.equal(await value(q,"price"),"");
+                assert.equal(await q.locator('[data-scenario-result="left-capacity"]').textContent(),"—");
+                assert.equal(await q.evaluate(()=>localStorage.getItem("tractorvs_analytics_choice_v3")),"accepted");
+                assert.equal(await q.locator("script[data-tractorvs-ga4],script[data-tractorvs-clarity],script[data-tractorvs-cloudflare]").count(),0);
+                assert.equal(receiver.attempted.length,0,"shared landing must not attempt analytics even with stored consent");
+                assert.equal(await q.locator('meta[name="tractorvs-release-sha"]').getAttribute("content"),expected);
+                results.push({lang,ok:true});console.log("FIELD_SHARE_LIVE_PASS",JSON.stringify({browser:name,lang,release:expected}));
+              }catch(e){results.push({lang,ok:false});console.error("FIELD_SHARE_LIVE_FAIL",name,lang,String(e));if(cooldown)break;}
+              finally{await sender.ctx.close();if(receiver)await receiver.ctx.close();}
+            }
+            if(!cooldown){
+              const {ctx}=await fresh("rejected",false);
+              try{const p=await ctx.newPage();await goto(p,"/tr/guides/farm-cost-calculator/","/tr/guides/farm-cost-calculator/");
+                assert.equal(await p.locator("[data-field-share]").isVisible(),false);
+                const controls=form(p).locator("[data-extra-controls]");
+                assert.notEqual(await controls.getAttribute("disabled"),null);
+                const fields=controls.locator("input,select,button");assert.equal(await fields.count(),15);
+                for(const f of await fields.all())assert.equal(await f.isDisabled(),true);
+                console.log("FIELD_SHARE_NO_JS_PASS",name);
+              }finally{await ctx.close();}
+            }
+            console.log("FIELD_SHARE_LIVE_RESULT",JSON.stringify({browser:name,release:expected,passed:results.filter(x=>x.ok).length,expected:10,cooldown}));
+            assert.equal(results.filter(x=>x.ok).length,10);assert.equal(cooldown,false);
+          }finally{await browser.close();}
+          JS
+          node proof.mjs
