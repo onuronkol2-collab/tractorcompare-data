@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {encodeFieldScenario,decodeFieldScenario} from "../src/lib/farm-scenario-share.mjs";
 const example={area:10,unit:"ha",dailyHours:8,"a-width":3,"a-speed":6,"a-efficiency":75,"a-fuel":8,"b-width":4,"b-speed":6,"b-efficiency":75,"b-fuel":10};
 test("field input link round trip; omit costs and unrelated data",()=>{
@@ -22,4 +23,12 @@ test("canonical shared data preserves small decimals and excludes financial valu
  assert.deepEqual(decodeFieldScenario(encodeFieldScenario(small)),small);
  assert.equal(decodeFieldScenario(encodeFieldScenario(example).replace("a-fuel=8","a-fuel=1e999")),null);
  assert.equal(decodeFieldScenario(encodeFieldScenario(example).replace("a-fuel=8","a-fuel=-1")),null);
+});
+
+test("model and comparison entry points use locale-aware public links, without inferred model inputs",()=>{
+ for(const path of ["TractorDetail.astro","TractorComparison.astro"]){
+  const src=readFileSync(new URL("../src/components/"+path,import.meta.url),"utf8");
+  assert.match(src,/data-field-scenario-entry href=\{localizedPath\(lang,"\/guides\/farm-cost-calculator\/"\)\+"#farm-scenarios"\}/);
+  assert.match(src,/\{farmExtrasText\(lang\)\.scenario\}/);
+ }
 });

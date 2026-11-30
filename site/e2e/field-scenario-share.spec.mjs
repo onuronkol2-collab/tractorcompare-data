@@ -73,3 +73,35 @@ test("editing a shared form clears the stale generated link",async({page})=>{
  await expect(page.locator("[data-field-share-link]")).toBeHidden();
  await expect(page.locator("[data-field-share-status]")).toBeEmpty();
 });
+
+test("all ten localized comparison pages link to the same-language scenario tool",async({page})=>{
+ test.setTimeout(120000);
+ const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
+ for(const lang of locales){
+  const prefix=lang==="en"?"":"/"+lang;
+  const path=prefix+"/guides/farm-cost-calculator/";
+  await page.goto(prefix+"/compare/");
+  const entry=page.locator("[data-field-scenario-entry]");
+  await expect(entry).toHaveCount(1);
+  await expect(entry).toHaveAttribute("href",path+"#farm-scenarios");
+  const label=(await entry.textContent()).trim();
+  expect(label.length).toBeGreaterThan(3);
+  await page.goto(path+"#farm-scenarios");
+  await expect(page.locator("#farm-scenarios")).toBeVisible();
+  await expect(page.locator("#farm-scenarios h2")).toHaveText(label.replace(/\s*↗\s*$/,""));
+  await expect(page.locator("[data-field-share-create]")).toBeVisible();
+  const route=new URL(page.url());
+  expect(route.pathname).toBe(path);
+ }
+});
+test("shared form link is not exposed without JavaScript; comparison link still works",async({browser,baseURL})=>{
+ const context=await browser.newContext({javaScriptEnabled:false});
+ try{
+  const page=await context.newPage();
+  await page.goto(new URL("/tr/compare/",baseURL).href);
+  await expect(page.locator("[data-field-scenario-entry]")).toHaveAttribute("href","/tr/guides/farm-cost-calculator/#farm-scenarios");
+  await page.goto(new URL("/tr/guides/farm-cost-calculator/#farm-scenarios",baseURL).href);
+  await expect(page.locator("[data-field-share]")).toBeHidden();
+  await expect(page.locator('[data-extra-form="scenario"] [data-extra-controls]')).toBeDisabled();
+ }finally{await context.close();}
+});
