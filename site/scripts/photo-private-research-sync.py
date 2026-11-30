@@ -13,6 +13,7 @@ def load(name,file):
 store=load("private_archive","photo-private-archive.py")
 pilot=load("private_pilot","photo-private-archive-pilot.py")
 checkpoint=load("research_checkpoint","photo-research-checkpoint.py")
+preflight=load("research_preflight","photo-research-preflight.py")
 UID=pilot.UID
 CONFIG=HERE.parent/"docs/photo-private-archive-integration-20261128.json"
 TABLE="/rest/v1/tc_photo_archive_index"
@@ -225,7 +226,7 @@ def sync_historical(client,inventory,items):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("mode",choices=["sync","restore"]);p.add_argument("run");p.add_argument("root",type=Path);a=p.parse_args()
-    if os.environ.get("GITHUB_REPOSITORY")!="onuronkol2-collab/tractorcompare-data" or os.environ.get("GITHUB_REF")!="refs/heads/main" or os.environ.get("GITHUB_EVENT_NAME") not in ("schedule","workflow_dispatch") or os.environ.get("GITHUB_RUN_ATTEMPT")!="1":raise ValueError("trusted main first attempt required")
+    preflight.require_trusted_context(os.environ)
     if a.mode=="sync" and a.run!=os.environ.get("GITHUB_RUN_ID"):raise ValueError("cannot seal another research run")
     key=os.environ["TRACTORVS_ARCHIVE_PUBLISHABLE_KEY"]
     config=json.loads(CONFIG.read_text())

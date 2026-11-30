@@ -14,11 +14,10 @@ test('manual restore and bootstrap do not become research',()=>{
  assert.equal(run('workflow_dispatch','research',200),'deferred');
  assert.equal(run('workflow_dispatch','research',100),'research');
 });
-test('trusted push starts research only and respects Commons cooldown',()=>{
- assert.equal(run('push','research',100),'research');
- assert.equal(run('push','research',101),'deferred');
- assert.throws(()=>run('push','restore',0));
- assert.throws(()=>run('push','',0));
+test('retired push trigger cannot start research or reuse a restored budget',()=>{
+ for(const mode of ['', 'research', 'restore', 'bootstrap']) {
+  for(const cooldownUntil of [0, 200]) assert.throws(()=>run('push',mode,cooldownUntil),/Unsupported research trigger/);
+ }
 });
 test('unknown modes and unexpected triggers fail closed',()=>{
  for(const [event,mode] of [['schedule','bootstrap'],['workflow_dispatch',''],['workflow_dispatch','invalid']]) assert.throws(()=>run(event,mode,0));

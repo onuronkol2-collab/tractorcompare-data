@@ -61,3 +61,34 @@ test("logical maxlag respects Retry-After and stops without overwhelming wiki",a
  }),CommonsCooldownError);
  assert.equal(calls,1);
 });
+
+test("busy CirrusSearch response retries within the existing bound before using valid evidence",async()=>{
+ const waited=[];
+ const replies=[response(200,"7",{error:{code:"cirrussearch-too-busy-error"}}),response(200,null,{query:{pages:[]}})];
+ let calls=0;
+ const data=await fetchCommonsJson("https://commons.wikimedia.org/w/api.php",{
+  fetchImpl:async()=>{calls++;return replies.shift();},sleep:async ms=>waited.push(ms)
+ });
+ assert.deepEqual(data,{query:{pages:[]}});
+ assert.equal(calls,2);
+ assert.deepEqual(waited,[7000]);
+});
+
+test("persistent CirrusSearch busy response is cooldown evidence, never an empty successful result",async()=>{
+ let calls=0;const waited=[];
+ await assert.rejects(fetchCommonsJson("https://commons.wikimedia.org/w/api.php",{
+  fetchImpl:async()=>{calls++;return response(200,null,{error:{code:"cirrussearch-too-busy-error"}});},
+  sleep:async ms=>waited.push(ms)
+ }),error=>error instanceof CommonsCooldownError&&error.status===503&&error.apiCode==="cirrussearch-too-busy-error");
+ assert.equal(calls,3);
+ assert.deepEqual(waited,[5000,10000]);
+});
+
+test("CirrusSearch busy response respects a long Retry-After without retrying",async()=>{
+ let calls=0;
+ await assert.rejects(fetchCommonsJson("https://commons.wikimedia.org/w/api.php",{
+  fetchImpl:async()=>{calls++;return response(200,"300",{error:{code:"cirrussearch-too-busy-error"}});},
+  sleep:async()=>assert.fail("Must not bypass provider delay")
+ }),CommonsCooldownError);
+ assert.equal(calls,1);
+});
