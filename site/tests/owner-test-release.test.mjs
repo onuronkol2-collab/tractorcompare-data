@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {browserRequiredNames,LEGACY_BROWSER_NAMES,SHARDED_BROWSER_NAMES} from "../../scripts/tractorvs-browser-checks.mjs";
-import {authorization,assessOwnerEvidence,allowedSkip,conditionalSkipEvidence,pendingOwnerChecks,waitForOwnerEvidence,matchesAuthorizedPR,OWNER,OWNER_ID,WORKFLOW} from "../../scripts/tractorvs-owner-test-release-policy.mjs";
+import {authorization,assessOwnerEvidence,allowedSkip,conditionalSkipEvidence,pendingOwnerChecks,waitForOwnerEvidence,matchesAuthorizedPR,ownerPRReadiness,OWNER,OWNER_ID,WORKFLOW} from "../../scripts/tractorvs-owner-test-release-policy.mjs";
 import {REPO,requiredCandidateChecks} from "../../scripts/tractorvs-protected-candidate-policy.mjs";
 const head="a".repeat(40),base="b".repeat(40),now=Date.parse("2026-11-27T17:00:00Z");
 const env={GITHUB_REPOSITORY:REPO,GITHUB_REF:"refs/heads/main",GITHUB_WORKFLOW_REF:REPO+"/"+WORKFLOW+"@refs/heads/main",GITHUB_ACTOR:OWNER,GITHUB_TRIGGERING_ACTOR:OWNER,GITHUB_ACTOR_ID:String(OWNER_ID),GITHUB_EVENT_NAME:"issue_comment",GITHUB_SHA:base};
@@ -131,5 +131,43 @@ test("live research QA changes trigger the mandatory owner TEST browser and site
   const yaml=readFileSync(new URL("../../.github/workflows/"+workflow+".yml",import.meta.url),"utf8");
   const pr=yaml.split("\n  pull_request:")[1]?.split(/\n  [a-z_]+:|\nconcurrency:/)[0]??"";
   for(const path of paths)assert.ok(pr.includes('      - "'+path+'"'),workflow+" missing "+path);
+ }
+});
+
+test("early scan waits for transient mergeability but final release remains strict",()=>{
+ const pr={number:42,state:"open",draft:false,user,head:{sha:head,ref:"ci/reviewed",repo:{full_name:REPO}},base:{sha:base,ref:"main",repo:{full_name:REPO}},mergeable:true,mergeable_state:"clean",changed_files:1,title:"Reviewed improvement"};
+ const files=[{filename:"site/tests/x.mjs"}],pending=[{status:"in_progress",conclusion:null}],done=[{status:"completed",conclusion:"success"}];
+ assert.equal(ownerPRReadiness(pr,selection,files,done),"verified");
+ for(const transient of [{...pr,mergeable:null,mergeable_state:"unknown"},{...pr,mergeable:true,mergeable_state:"blocked"}]){
+  assert.equal(ownerPRReadiness(transient,selection,files,pending),"pending");
+  assert.equal(matchesAuthorizedPR(transient,selection,files),false);
+ }
+ for(const invalid of [{...pr,mergeable:false,mergeable_state:"dirty"},{...pr,draft:true},{...pr,requested_reviewers:[{}]},{...pr,head:{...pr.head,sha:base}},{...pr,mergeable:true,mergeable_state:"behind"}])assert.equal(ownerPRReadiness(invalid,selection,files,pending),"invalid");
+ assert.equal(ownerPRReadiness({...pr,mergeable_state:"blocked"},selection,files,done),"invalid");
+ assert.throws(()=>ownerPRReadiness({...pr,mergeable_state:"blocked"},selection,files,[{status:"completed",conclusion:"failure"}]),/Terminal technical check/);
+});
+test("dependency-upgrade conditional skips need exact same-run successful prerequisites",()=>{
+ const cases=[
+ ["tractor-research-batch",["process"],["test"]],
+ ["tractorvs-tym-three-production-sha",["public_production_sha"],["offline_source_and_sha_regression"]],
+ ["tractorvs-forum-live-visibility-watchdog",["live","protected_recovery"],["tests"]],
+ ["tractorvs-search-discovery",["live_discovery"],["regression"]],
+ ["tractorvs-free-oem-collector",["collect"],["test"]],
+ ["tractorvs-local-m2m100",["synthetic"],["offline","dependency-smoke"]]];
+ let id=3000;
+ for(const [workflow,names,prereqs] of cases){
+  const run={id:id++,path:".github/workflows/"+workflow+".yml",event:"pull_request",head_sha:head,repository:{full_name:REPO},head_repository:{full_name:REPO},status:"completed",conclusion:"success"};
+  const mk=(name,conclusion)=>{const job=id++;return {id:job,name,app:{id:15368},head_sha:head,status:"completed",conclusion,details_url:"https://github.com/"+REPO+"/actions/runs/"+run.id+"/job/"+job};};
+  const good=prereqs.map(name=>mk(name,"success"));
+  for(const name of names){
+   const skip=mk(name,"skipped"),checks=[...good,skip];
+   assert.equal(allowedSkip(skip,[run],head,checks),true);
+   assert.equal(conditionalSkipEvidence(skip,[{...run,status:"in_progress",conclusion:null}],head,checks),"pending");
+   assert.equal(allowedSkip(skip,[run],head,checks.slice(1)),false);
+   assert.equal(allowedSkip(skip,[run],head,[{...good[0],conclusion:"failure"},...checks.slice(1)]),false);
+   assert.equal(allowedSkip(skip,[{...run,event:"workflow_dispatch"}],head,checks),false);
+   assert.equal(allowedSkip({...skip,head_sha:base},[run],head,checks),false);
+   assert.equal(allowedSkip({...skip,name:"unknown"},[run],head,checks),false);
+  }
  }
 });
