@@ -741,7 +741,7 @@ export function modelStructuredData(tractor: TractorRecord, lang: Locale, siteUr
     "@id":pageUrl+"#photo",
     contentUrl:new URL(image.fullUrl,siteUrl).toString(),
     thumbnailUrl:new URL(image.displayUrl,siteUrl).toString(),
-    caption:tractorPhotoAlt(tractor,lang),
+    caption:tractorPhotoAlt(tractor,lang,image),
     creator:{"@type":"Person",name:image.photographer},
     // A photo author is NOT automatically the current copyright owner.
     // Include the owner only for a matched, source-specific Own-work + self-license

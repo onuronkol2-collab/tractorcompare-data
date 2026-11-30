@@ -40,7 +40,7 @@ test("three retained first-party licensed JPEG sources are unique, binary integr
     }
   }
 });
-test("F50CHN has three new views and cannot leak to adjacent T3048 variants in ten locales",()=>{
+test("F50CHN keeps three exact views and only the reviewed front view illustrates two family variants",()=>{
   const record=model("T3048",F50CHN);
   const pictures=tractorPhotos(record);
   assert.equal(pictures.length,3);
@@ -59,6 +59,18 @@ test("F50CHN has three new views and cannot leak to adjacent T3048 variants in t
   for(const id of [
     "e5dd1074-88ae-4293-8748-19c57de60088",
     "5d1360a7-1494-44b9-9728-93de291ab082",
+  ]){
+    const reviewed=tractorPhotos(model("T3048",id));
+    assert.deepEqual(reviewed.map(photo=>photo.fileId),["tym-t3048-f50chn-55-marcelx42-2025"]);
+    assert.equal(reviewed[0].tractorId,F50CHN);
+    assert.equal(reviewed[0].configurationExact,false);
+    for(const locale of LOCALES){
+      const image=modelStructuredData(model("T3048",id),locale,"https://tractorvs.com/")["@graph"].find(node=>node["@type"]==="ImageObject");
+      assert.match(image.caption,/F50CHN.*HST/);
+      assert.equal(image.acquireLicensePage,reviewed[0].sourcePage);
+    }
+  }
+  for(const id of [
     "12d51778-7e30-46ac-9428-ce672a4bf4a0",
     undefined
   ])assert.equal(tractorPhotos(model("T3048",id)).length,0);

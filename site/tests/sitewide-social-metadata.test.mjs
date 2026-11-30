@@ -64,7 +64,7 @@ test("model preview and fallback must have one matching and truthful image alt p
 test("model detail passes localized alt only for its real licensed photo preview",()=>{
  const detail=readFileSync(new URL("../src/components/TractorDetail.astro",import.meta.url),"utf8");
  const layout=readFileSync(new URL("../src/layouts/SiteLayout.astro",import.meta.url),"utf8");
- assert.match(detail,/ogImageAlt=\{socialPreviewImage \? tractorPhotoAlt\(tractor,lang\) : null\}/);
+ assert.match(detail,/ogImageAlt=\{socialPreviewImage && cover \? tractorPhotoAlt\(tractor,lang,cover\) : null\}/);
  assert.match(layout,/ogImage && ogImageAlt && <meta property="og:image:alt" content=\{ogImageAlt\}/);
  assert.match(layout,/ogImage && ogImageAlt && <meta name="twitter:image:alt" content=\{ogImageAlt\}/);
 });

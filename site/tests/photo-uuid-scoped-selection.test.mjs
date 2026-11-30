@@ -24,8 +24,16 @@ test("legacy model-level photos remain available across published variants",()=>
   assert.equal(photoMatchesTractor(photo,{brand_name:"Zetor",model_name:"PROXIMA POWER 120"}),false);
 });
 
-test("approved F50CHN licensed photos are scoped only to the exact published tractor UUID",()=>{
+test("F50CHN exact views and reviewed family illustration remain UUID-scoped",()=>{
   assert.equal(tractorPhotos({brand_name:"TYM",model_name:"T3048",tractor_id:TARGET}).length,3);
-  for(const id of [F50,F50CN,undefined])
+  for(const id of [F50,F50CN]){
+    const photos=tractorPhotos({brand_name:"TYM",model_name:"T3048",tractor_id:id});
+    assert.equal(photos.length,1,"Only the separately reviewed front view may illustrate this family target");
+    assert.equal(photos[0].fileId,"tym-t3048-f50chn-55-marcelx42-2025");
+    assert.equal(photos[0].tractorId,TARGET,"The source's original variant identity is preserved");
+    assert.match(photos[0].depictedModel,/F50CHN.*HST/);
+    assert.equal(photos[0].configurationExact,false);
+  }
+  for(const id of [undefined,"00000000-0000-0000-0000-000000000000"])
     assert.equal(tractorPhotos({brand_name:"TYM",model_name:"T3048",tractor_id:id}).length,0);
 });

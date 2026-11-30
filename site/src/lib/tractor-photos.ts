@@ -1,6 +1,7 @@
 import type {TractorRecord} from "./catalog.ts";
 import type {Locale} from "./locales.ts";
 import {HISTORICAL_LICENSED_PHOTOS} from "./historical-licensed-photos.ts";
+import {COMPLETION_FAMILY_PHOTO_SCOPES,RESTORED_LOCAL_PHOTO_IDS} from "./completion-photo-batch-20261130.ts";
 
 /* Rights are NOT transferred by adding a TractorVS label. */
 export interface TractorPhoto {
@@ -691,7 +692,7 @@ export const BULK_FAMILY_PHOTO_SCOPES: readonly {fileId:string;depictedModel:str
   },
   {
     "fileId": "tafe-7515-archive-241df3db2bad",
-    "depictedModel": "7515 (2023 open station)",
+    "depictedModel": "7515 (4WD, open station, Agritechnica 2023)",
     "targets": [
       {
         "model": "5515",
@@ -761,10 +762,18 @@ export const ADDITIONAL_FAMILY_PHOTO_SCOPES: typeof BULK_FAMILY_PHOTO_SCOPES = [
     ]
   }
 ];
-const bulkFamilyByPhoto = new Map([...BULK_FAMILY_PHOTO_SCOPES,...ADDITIONAL_FAMILY_PHOTO_SCOPES].map(group=>[group.fileId,group]));
+// Later reviewed targets extend an existing source without discarding its earlier UUID scopes.
+const bulkFamilyByPhoto = new Map<string,(typeof BULK_FAMILY_PHOTO_SCOPES)[number]>();
+for(const group of [...BULK_FAMILY_PHOTO_SCOPES,...ADDITIONAL_FAMILY_PHOTO_SCOPES,...COMPLETION_FAMILY_PHOTO_SCOPES]){
+  const previous=bulkFamilyByPhoto.get(group.fileId);
+  const targets=new Map([...(previous?.targets??[]),...group.targets].map(target=>[target.tractorId+":"+target.model,target]));
+  bulkFamilyByPhoto.set(group.fileId,{...group,targets:[...targets.values()]});
+}
+const restoredLocalPhotoIds=new Set<string>(RESTORED_LOCAL_PHOTO_IDS);
 /** Stable, first-party indexable image URLs; a fixed Worker allowlist proxies only approved photos. */
 export const APPROVED_TRACTOR_PHOTOS:readonly TractorPhoto[]=PHOTO_ORIGINS.map(source=>({
   ...source,
+  ...(restoredLocalPhotoIds.has(source.fileId)?{resizedDerivative:true}:{}),
   ...(bulkFamilyByPhoto.has(source.fileId) ? {depictedModel:bulkFamilyByPhoto.get(source.fileId)!.depictedModel, configurationExact:false, illustrativeOn:[...(source.illustrativeOn??[]),...bulkFamilyByPhoto.get(source.fileId)!.targets]} : {}),
   originThumbUrl:source.thumbUrl.replace("/480px-", "/500px-"),
   originDisplayUrl:source.displayUrl,
@@ -873,5 +882,10 @@ export function photoText(locale:Locale,key:keyof typeof COPY):string{
   return COPY[key][LC.indexOf(locale)]||COPY[key][0];
 }
 export function tractorPhotoAlt(
-  tractor:Pick<TractorRecord,"brand_name"|"model_name">,locale:Locale
-):string{return photoText(locale,"image")+" "+tractor.brand_name+" "+tractor.model_name;}
+  tractor:Pick<TractorRecord,"brand_name"|"model_name">,locale:Locale,
+  photo?:Pick<TractorPhoto,"brand"|"model"|"depictedModel"|"configurationExact">
+):string{
+  const identity=photo?photo.brand+" "+(photo.depictedModel??photo.model):tractor.brand_name+" "+tractor.model_name;
+  return photoText(locale,"image")+" "+identity+
+    (photo&&!photo.configurationExact?" — "+photoText(locale,"representative"):"");
+}
