@@ -4,7 +4,7 @@
 import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {join} from "node:path";
 import {readIndexingHead} from "./indexing-head.mjs";
-import {blockedCanonicalPaths} from "./canonical-robots-coverage.mjs";
+import {inspectPublicRobotsCoverage} from "./canonical-robots-coverage.mjs";
 import {parseProductionSitemapInventory} from "./production-sitemap-inventory.mjs";
 import {scanHeadTags} from "./verify-sitewide-meta-descriptions.mjs";
 import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta} from "./seo-html-attributes.mjs";
@@ -89,7 +89,7 @@ export function inspectPriorityDiscovery(pages,observed){
  const errors=[];
  for(const locale of Object.keys(PUBLIC_LOCALE_TAGS)){
   const root=ORIGIN+(locale==="en"?"/":"/"+locale+"/");
-  const paths=["tractors/","compare/","articles/","farm-advisor/","guides/farm-cost-calculator/","guides/choosing-a-tractor/","reviews/basak-2075-bk/"];
+  const paths=["tractors/","brands/","compare/","articles/","farm-advisor/","guides/farm-cost-calculator/","guides/choosing-a-tractor/","reviews/basak-2075-bk/"];
   if(locale==="en"||locale==="tr")paths.push("guides/tractor-technical-terms/","guides/pto-and-power-take-off/");
   const direct=new Set(observed.get(root)?.targets??[]);
   for(const path of paths){
@@ -110,8 +110,8 @@ export function verifyBuiltSitemapHtml(dist){
   const guideErrors=inspectCrawlerGuideLinks(readFileSync(guidePath,"utf8"),inventory,children.keys());
   if(guideErrors.length)fail(guideErrors.slice(0,10).join(", "));
  }
- const blocked=blockedCanonicalPaths(readFileSync(join(dist,"robots.txt"),"utf8"),[...inventory.pages].map(url=>new URL(url).pathname));
- if(blocked.length)fail("Googlebot-blocked sitemap paths: "+blocked.slice(0,10).join(", "));
+ const robotsErrors=inspectPublicRobotsCoverage(readFileSync(join(dist,"robots.txt"),"utf8"),[...inventory.pages].map(url=>new URL(url).pathname),[...children.keys()]);
+ if(robotsErrors.length)fail("Public robots coverage: "+robotsErrors.slice(0,10).join(", "));
  const excluded=verifyReverseInventory(dist,inventory.pages);
  const observed=new Map();
  for(const url of inventory.pages){

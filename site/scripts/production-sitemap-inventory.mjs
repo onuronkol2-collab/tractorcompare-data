@@ -49,12 +49,13 @@ function normalized(raw){
  let parsed;
  try{parsed=new URL(url)}catch{invalid("Malformed URL "+url.slice(0,150));}
  if(parsed.origin!==SITE||parsed.search||parsed.hash||parsed.username||parsed.password||
-   !parsed.pathname.endsWith("/")||parsed.href!==url)
+   !/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(parsed.pathname)||parsed.href!==url)
   invalid("Noncanonical/offsite page URL "+url.slice(0,150));
  return url;
 }
 function entries(xml,tag){
  if(typeof xml!=="string")invalid("Missing "+tag+" XML");
+ if(Buffer.byteLength(xml,"utf8")>52_428_800)invalid("Sitemap exceeds 50 MiB uncompressed limit");
  const root=tag==="sitemap"?"sitemapindex":"urlset";
  // Comments are not entries. Never allow a DTD, entity declaration, CDATA,
  // nested root or incomplete document to create false inventory evidence.
@@ -78,6 +79,7 @@ function entries(xml,tag){
  if(body===undefined)invalid("Invalid "+root+" root");
  const re=new RegExp("<"+tag+"(?:\\s[^<>]*)?>([\\s\\S]*?)<\\/"+tag+">","g");
  const matches=[...body.matchAll(re)];
+ if(matches.length>50_000)invalid("Sitemap exceeds 50,000 entry limit");
  if(body.replace(re,"").trim())invalid("Unexpected or incomplete "+tag+" entry");
  const urls=[];
  for(const [,entry] of matches){
@@ -92,7 +94,7 @@ function entries(xml,tag){
 }
 export function parseProductionSitemapInventory({indexXml,children}){
  const sitemapFiles=entries(indexXml,"sitemap");
- if(sitemapFiles.length<3||sitemapFiles.length>30)invalid("Unexpected child sitemap count");
+ if(sitemapFiles.length<3||sitemapFiles.length>50_000)invalid("Unexpected child sitemap count");
  if(new Set(sitemapFiles).size!==sitemapFiles.length)invalid("Duplicate sitemap child");
  const htmlPages=new Set(),forumPages=new Set(),imagePages=new Set();
  let htmlChildren=0,imageChildren=0,forumChildren=0;
@@ -115,6 +117,7 @@ export function parseProductionSitemapInventory({indexXml,children}){
   for(const raw of pages){
    const url=normalized(raw);
    if(target.has(url))invalid("Duplicate "+type+" page in sitemap "+url);
+   if(type==="html" && /^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?forum(?:\/|$)/.test(new URL(url).pathname))invalid("Forum URL outside dedicated sitemap "+url);
    if(type==="forum" &&
        !/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?forum\/(?:[a-z0-9-]+\/)?$/.test(new URL(url).pathname))
       invalid("Non-forum URL in approved forum sitemap "+url);

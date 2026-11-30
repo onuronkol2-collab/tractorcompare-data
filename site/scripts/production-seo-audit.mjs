@@ -1,7 +1,7 @@
 import {localStylesheets,stylesheetProblem} from "./live-stylesheets.mjs";
 import {comparisonSampleId,comparisonDataProblems} from "./comparison-data-indexing.mjs";
 import {readIndexingHead} from "./indexing-head.mjs";
-import {blockedCanonicalPaths} from "./canonical-robots-coverage.mjs";
+import {inspectPublicRobotsCoverage} from "./canonical-robots-coverage.mjs";
 import {scanHeadTags,inspectMetaDescription,descriptionReuseGroups} from "./verify-sitewide-meta-descriptions.mjs";
 import {inspectSocialMetadata} from "./verify-sitewide-social-metadata.mjs";
 import {inspectVisibleMainImages} from "./seo-main-markup.mjs";
@@ -92,8 +92,8 @@ catch(e){
 }
 const unique=inventory.pages;
 try {
- const blocked=blockedCanonicalPaths(robots.body,[...unique].map(url=>new URL(url).pathname));
- for(const path of blocked)error("robots-path-blocked",path,"Googlebot rule disallows a canonical sitemap page");
+ const robotsErrors=inspectPublicRobotsCoverage(robots.body,[...unique].map(url=>new URL(url).pathname),siteMaps);
+ for(const reason of robotsErrors)error("robots-public-coverage","/robots.txt",reason);
 }catch(e){error("robots-unverifiable","/robots.txt",String(e?.message||e));}
 // A source-reviewed published article must not disappear from the ONE live
 // HTML sitemap while its public URL still responds. Only actual fetched XML

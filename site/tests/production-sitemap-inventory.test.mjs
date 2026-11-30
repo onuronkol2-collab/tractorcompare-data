@@ -191,3 +191,17 @@ test("full audit evidence preserves successful, failed and uninspected URLs inde
  assert.throws(()=>buildProductionSeoPageEvidence([...planned,planned[0]],results),/Invalid per-page/);
  assert.throws(()=>buildProductionSeoPageEvidence(planned,new Map([[page("/unknown/"),{}]])),/Invalid per-page/);
 });
+
+test("sitemap inventory rejects unsupported URL encodings, empty segments, and forum URLs in the HTML shard",()=>{
+ for(const path of ["/tr/tractors/%2Fmodel/","/tr//tractors/","/tr/tractors/%61-model/","/tr/forum/hidden-topic/"]){
+  const f=fixture();f.children[f.childUrls[0]]=urlset([...f.html,page(path)]);
+  assert.throws(()=>parseProductionSitemapInventory(f),/Noncanonical\/offsite|Forum URL outside dedicated sitemap/);
+ }
+});
+test("sitemap protocol size and entry limits fail closed before crawl",()=>{
+ const f=fixture();
+ f.children[f.childUrls[0]]="<urlset>"+" ".repeat(52_428_801)+"</urlset>";
+ assert.throws(()=>parseProductionSitemapInventory(f),/50 MiB/);
+ const g=fixture();g.children[g.childUrls[0]]=urlset(Array.from({length:50_001},(_,i)=>page("/entry-"+i+"/")));
+ assert.throws(()=>parseProductionSitemapInventory(g),/50,000 entry/);
+});
