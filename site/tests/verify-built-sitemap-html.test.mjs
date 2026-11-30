@@ -46,7 +46,7 @@ test("priority discovery uses actual canonical pages and direct home anchors, no
  const pages=new Set(),observed=new Map();
  for(const l of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
   const root=origin+(l==="en"?"/":"/"+l+"/");pages.add(root);
-  const paths=["tractors/","compare/","articles/","farm-advisor/","guides/farm-cost-calculator/","guides/choosing-a-tractor/","reviews/basak-2075-bk/"];
+  const paths=["tractors/","brands/","compare/","articles/","farm-advisor/","guides/farm-cost-calculator/","guides/choosing-a-tractor/","reviews/basak-2075-bk/"];
   if(l==="en"||l==="tr")paths.push("guides/tractor-technical-terms/","guides/pto-and-power-take-off/");
   const targets=paths.map(p=>root+p);for(const u of targets)pages.add(u);observed.set(root,{targets});
  }
@@ -55,4 +55,11 @@ test("priority discovery uses actual canonical pages and direct home anchors, no
  observed.get(origin+"/tr/").targets=observed.get(origin+"/tr/").targets.filter(u=>u!==pto);
  assert.deepEqual(inspectPriorityDiscovery(pages,observed),["priority-home-link-missing: "+origin+"/tr/ -> "+pto]);
  pages.delete(pto);assert.deepEqual(inspectPriorityDiscovery(pages,observed),["priority-page-missing: "+pto]);
+});
+
+test("built and reverse sitemap checks agree on real body robots meta versus inert examples",()=>{
+ const blocked=doc().replace("<main>",'<main><meta content="none" name="googlebot">');
+ assert.ok(inspectSitemapHtml(blocked,en,pages).includes("index-blocked"));
+ const inert=doc().replace("<main>",'<main><template><meta name="robots" content="noindex"></template><!-- <meta name="robots" content="noindex"> -->');
+ assert.deepEqual(inspectSitemapHtml(inert,en,pages),[]);
 });

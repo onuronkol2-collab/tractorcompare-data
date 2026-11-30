@@ -79,3 +79,15 @@ export function summarizeCanonicalGraph(inventory,observed,{fullCoverage=false,r
   noIncomingCount:noIncoming?.length??null,unreachableCount:unreachable?.length??null,
   noIncoming,unreachable};
 }
+
+/** Build and live checks must not silently pass disconnected public pages.
+ * Only a full, coherent graph can establish missing incoming links. */
+export function canonicalGraphProblems(graph,{fullCoverage=false,expectedRoots=[]}={}){
+ if(!fullCoverage)return [];
+ if(!graph.complete)return [{code:"link-graph-incomplete",url:null}];
+ const errors=[];
+ for(const root of expectedRoots)if(!graph.roots.includes(root))errors.push({code:"link-graph-missing-root",url:root});
+ for(const url of graph.noIncoming??[])errors.push({code:"link-graph-no-incoming",url});
+ for(const url of graph.unreachable??[])errors.push({code:"link-graph-unreachable",url});
+ return errors;
+}

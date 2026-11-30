@@ -16,6 +16,8 @@ export const GET: APIRoute = ({ site }) => {
     ? `User-agent: *
 Allow: /
 
+# Public canonical pages and crawlable resources remain accessible.
+# Query variants consolidate through canonical/noindex responses, not robots blocks.
 # OAI-SearchBot may index public pages for ChatGPT Search.
 User-agent: OAI-SearchBot
 Allow: /
