@@ -76,3 +76,11 @@ test("both Wrangler entrypoints route sitemap.xml to the same tested edge Worker
  assert.match(astro,/integrations: indexingEnabled/);
  assert.match(astro,/filter:/);
 });
+
+test("all public brand directories have same-language server-rendered discovery in the shared navigation and footer",()=>{
+ const layout=read("src/layouts/SiteLayout.astro");
+ assert.ok(layout.includes('const brandDirectoryPath = localizedPath(lang, "/brands/");'));
+ const link='<a href={brandDirectoryPath} aria-current={plainPath==="/brands/"?"page":undefined}>{brandDirectoryText(lang)[2]}</a>';
+ assert.equal(layout.split(link).length-1,3);
+ assert.ok(layout.includes('import {brandDirectoryText} from "../lib/brand-directory-i18n.ts";'));
+});
