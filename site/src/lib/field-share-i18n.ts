@@ -1,6 +1,7 @@
 import type {Locale} from "./locales";
-export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready"|"copied"|"imported",string>>={
+export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready"|"copied"|"imported"|"send",string>>={
   "en": {
+    "send": "Share using an app",
     "create": "Share field conditions",
     "note": "The link includes field size, working width, speed, efficiency, fuel use and daily hours. Prices and other costs are excluded. Share only with people you choose.",
     "link": "Share link",
@@ -9,6 +10,7 @@ export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready
     "imported": "Shared conditions loaded. Enter your own prices, then calculate."
   },
   "tr": {
+    "send": "Uygulamayla paylaş",
     "create": "Tarla koşullarını paylaş",
     "note": "Bağlantı tarla alanını, çalışma genişliğini, hızı, verimi, yakıt tüketimini ve günlük çalışma saatini içerir. Fiyatlar ve diğer maliyetler dahil değildir. Yalnızca seçtiğiniz kişilerle paylaşın.",
     "link": "Paylaşım bağlantısı",
@@ -17,6 +19,7 @@ export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready
     "imported": "Paylaşılan koşullar yüklendi. Kendi fiyatlarınızı girip hesaplayın."
   },
   "zh": {
+    "send": "通过应用分享",
     "create": "分享田间作业条件",
     "note": "链接包含田块面积、作业宽度、速度、效率、油耗和每日作业时间，不含价格或其他成本。请仅与您选择的人分享。",
     "link": "分享链接",
@@ -25,6 +28,7 @@ export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready
     "imported": "已载入分享的条件。请输入自己的价格后计算。"
   },
   "hi": {
+    "send": "ऐप से साझा करें",
     "create": "खेत की कार्य स्थितियाँ साझा करें",
     "note": "लिंक में खेत का क्षेत्रफल, कार्य चौड़ाई, गति, दक्षता, ईंधन खपत और दैनिक कार्य घंटे शामिल हैं। कीमतें और अन्य लागतें शामिल नहीं हैं। केवल अपने चुने हुए लोगों के साथ साझा करें।",
     "link": "साझा करने का लिंक",
@@ -33,6 +37,7 @@ export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready
     "imported": "साझा स्थितियाँ लोड हो गई हैं। अपनी कीमतें भरकर गणना करें।"
   },
   "pt-br": {
+    "send": "Compartilhar por aplicativo",
     "create": "Compartilhar condições de trabalho",
     "note": "O link inclui a área, largura de trabalho, velocidade, eficiência, consumo de combustível e horas diárias. Preços e outros custos ficam de fora. Compartilhe apenas com quem escolher.",
     "link": "Link de compartilhamento",
@@ -41,6 +46,7 @@ export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready
     "imported": "Condições compartilhadas carregadas. Informe seus preços e calcule."
   },
   "fr": {
+    "send": "Partager via une application",
     "create": "Partager les conditions de travail",
     "note": "Le lien contient la surface, la largeur de travail, la vitesse, le rendement, la consommation et les heures quotidiennes. Les prix et autres coûts sont exclus. Partagez uniquement avec les personnes de votre choix.",
     "link": "Lien de partage",
@@ -49,6 +55,7 @@ export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready
     "imported": "Conditions partagées chargées. Saisissez vos propres prix, puis calculez."
   },
   "de": {
+    "send": "Über eine App teilen",
     "create": "Feldeinsatzbedingungen teilen",
     "note": "Der Link enthält Fläche, Arbeitsbreite, Geschwindigkeit, Effizienz, Kraftstoffverbrauch und tägliche Arbeitsstunden. Preise und andere Kosten sind ausgeschlossen. Teilen Sie ihn nur mit ausgewählten Personen.",
     "link": "Freigabelink",
@@ -57,6 +64,7 @@ export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready
     "imported": "Geteilte Bedingungen geladen. Eigene Preise eingeben und berechnen."
   },
   "ru": {
+    "send": "Поделиться через приложение",
     "create": "Поделиться условиями полевых работ",
     "note": "Ссылка содержит площадь, рабочую ширину, скорость, эффективность, расход топлива и часы работы в день. Цены и другие затраты не включаются. Делитесь только с выбранными людьми.",
     "link": "Ссылка для отправки",
@@ -65,6 +73,7 @@ export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready
     "imported": "Условия загружены. Введите свои цены и выполните расчёт."
   },
   "ja": {
+    "send": "アプリで共有",
     "create": "作業条件を共有",
     "note": "リンクには圃場面積、作業幅、速度、効率、燃料消費量、1日の作業時間が含まれます。価格やその他の費用は含まれません。選んだ相手とのみ共有してください。",
     "link": "共有リンク",
@@ -73,6 +82,7 @@ export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready
     "imported": "共有された条件を読み込みました。ご自身の価格を入力して計算してください。"
   },
   "es": {
+    "send": "Compartir mediante una aplicación",
     "create": "Compartir condiciones de trabajo",
     "note": "El enlace incluye superficie, anchura de trabajo, velocidad, eficiencia, consumo y horas diarias. No incluye precios ni otros costes. Compártelo solo con las personas que elijas.",
     "link": "Enlace para compartir",

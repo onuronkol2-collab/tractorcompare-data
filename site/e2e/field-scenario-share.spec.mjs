@@ -105,3 +105,36 @@ test("shared form link is not exposed without JavaScript; comparison link still 
   await expect(page.locator('[data-extra-form="scenario"] [data-extra-controls]')).toBeDisabled();
  }finally{await context.close();}
 });
+
+test("native sharing passes only the prepared link; cancelling keeps manual copy",async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,"share",{configurable:true,value:async data=>{
+   window.__fieldShareData=data;
+   throw new DOMException("Cancelled","AbortError");
+  }});
+ });
+ await page.goto("/tr/guides/farm-cost-calculator/");
+ await page.locator("#tractorvs-analytics-reject").click();
+ const form=page.locator('[data-extra-form="scenario"]');
+ await form.locator('[name="price"]').fill("54321");
+ await page.locator("[data-field-share-create]").click();
+ const link=page.locator("[data-field-share-link]");
+ const native=page.locator("[data-field-share-native]");
+ await expect(native).toBeVisible();
+ const href=await link.inputValue();
+ await native.click();
+ await expect(native).toBeEnabled();
+ expect(await page.evaluate(()=>window.__fieldShareData)).toEqual({url:href});
+ expect(href).not.toMatch(/54321|price|other/);
+ await expect(link).toBeVisible();
+ await form.locator('[name="area"]').fill("35");
+ await expect(native).toBeHidden();
+});
+test("missing native share support does not block manual copy",async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(navigator,"share",{configurable:true,value:undefined}));
+ await page.goto("/tr/guides/farm-cost-calculator/");
+ await page.locator("#tractorvs-analytics-reject").click();
+ await page.locator("[data-field-share-create]").click();
+ await expect(page.locator("[data-field-share-link]")).toBeVisible();
+ await expect(page.locator("[data-field-share-native]")).toBeHidden();
+});

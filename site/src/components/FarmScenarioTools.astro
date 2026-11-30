@@ -42,7 +42,10 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
   <div class="field-share" data-field-share hidden data-ready={share.ready} data-copied={share.copied} data-imported={share.imported} data-invalid={common.invalid}>
    <p>{share.note}</p>
    <button type="button" data-field-share-create>{share.create}</button>
-   <label data-field-share-output hidden>{share.link}<input data-field-share-link type="text" readonly autocomplete="off" spellcheck="false" /></label>
+   <div data-field-share-output hidden>
+    <label>{share.link}<input data-field-share-link type="text" readonly autocomplete="off" spellcheck="false" dir="ltr" /></label>
+    <button type="button" data-field-share-native hidden>{share.send}</button>
+   </div>
    <p data-field-share-status role="status" aria-live="polite"></p>
   </div>
   <div class="extra-table" role="region" aria-label={c.scenario} tabindex="0" aria-live="polite"><table><thead><tr><th scope="col">{plan.metric}</th><th scope="col">{c.a}</th><th scope="col">{c.b}</th><th scope="col">{c.delta}</th></tr></thead><tbody>{metrics.map(([key,label])=><tr><th scope="row">{label}</th>{["left","right","difference"].map(side=><td data-scenario-result={side+"-"+key}>—</td>)}</tr>)}</tbody></table></div>
@@ -102,6 +105,7 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
     const button=share?.querySelector<HTMLButtonElement>("[data-field-share-create]");
     const output=share?.querySelector<HTMLElement>("[data-field-share-output]");
     const link=share?.querySelector<HTMLInputElement>("[data-field-share-link]");
+    const nativeShare=share?.querySelector<HTMLButtonElement>("[data-field-share-native]");
     const status=share?.querySelector<HTMLElement>("[data-field-share-status]");
     if(!share||!button||!output||!link||!status||!controls||!/\/guides\/farm-cost-calculator\/$/.test(location.pathname))continue;
     share.hidden=false;
@@ -109,6 +113,20 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
     let shareGeneration=0;
     form.addEventListener("input",()=>{shareGeneration++;output.hidden=true;link.value="";status.textContent="";});
     link.addEventListener("focus",()=>link.select());
+    // Native share is optional; clipboard and manual copying remain available
+    // on desktop, unsupported devices, rejected permissions and cancellation.
+    if(nativeShare&&typeof navigator.share==="function"){
+     nativeShare.hidden=false;
+     nativeShare.addEventListener("click",async()=>{
+      if(output.hidden||!link.value||nativeShare.disabled)return;
+      const generation=shareGeneration;
+      const url=link.value;
+      nativeShare.disabled=true;
+      try{await navigator.share({url});}
+      catch{if(generation===shareGeneration)status.textContent=message("ready");}
+      finally{nativeShare.disabled=false;}
+     });
+    }
     button.addEventListener("click",async()=>{
      const generation=++shareGeneration;
      try{
