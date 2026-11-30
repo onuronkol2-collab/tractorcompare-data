@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import labLabels from "../lib/field-lab/copy.json";
 import TractorPhoto from "./TractorPhoto.astro";
 import "../styles/home-experience.css";
 import { getPublicCatalog } from "../lib/catalog";
@@ -147,6 +148,16 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           <h2 id="home-choices-title">{d(lang,"startHeading")}</h2>
           <p class="home-task-intro">{d(lang,"startIntro")}</p>
           <div class="home-action-grid">
+            <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#experiment"}>
+              <span class="home-action-symbol" aria-hidden="true">≈</span>
+              <div><h3>{labLabels[lang].challenge}</h3><p>{labLabels[lang].intro}</p></div>
+              <span class="home-task-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#passport"}>
+              <span class="home-action-symbol" aria-hidden="true">↔</span>
+              <div><h3>{labLabels[lang].passport}</h3><p>{labLabels[lang].pIntro}</p></div>
+              <span class="home-task-arrow" aria-hidden="true">↗</span>
+            </a>
             <a class="home-action-card" href={catalogUrl}>
               <span class="home-action-symbol" aria-hidden="true">⌕</span>
               <div><h3>{d(lang,"taskFind")}</h3><p>{d(lang,"catalogCardBody")}</p></div>

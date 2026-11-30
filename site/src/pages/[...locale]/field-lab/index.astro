@@ -1,0 +1,24 @@
+---
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { LOCALES, localizedPath, type Locale } from "../../../lib/locales";
+import labels from "../../../lib/field-lab/copy.json";
+import farmLabels from "../../../lib/field-lab/farm-copy.json";
+import { labView } from "../../../lib/field-lab/view.mjs";
+import {farmDecisionText} from "../../../lib/farm-decision-i18n";
+import "../../../lib/field-lab/lab.css";
+
+export function getStaticPaths() {
+  return LOCALES.map(lang => ({params:{locale:lang==="en"?undefined:lang},props:{lang}}));
+}
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+---
+<SiteLayout lang={lang} title={c.title} description={c.intro+" "+c.pIntro}>
+  <noscript><p class="container">{farmDecisionText(lang).enableJs}</p></noscript>
+  <div data-field-lab data-lang={lang} data-labels={JSON.stringify(c)} data-farm={JSON.stringify(farmLabels[lang])} data-cost={localizedPath(lang,"/fuel-decision/")} set:html={labView(c,farmLabels[lang],lang)} />
+</SiteLayout>
+<script>
+  import {mountLab} from "../../../lib/field-lab/client.mjs";
+  const host=document.querySelector<HTMLElement>("[data-field-lab]");
+  if(host)mountLab(host.querySelector("#discovery"),JSON.parse(host.dataset.labels!),host.dataset.lang!,{costPath:host.dataset.cost,farmCopy:JSON.parse(host.dataset.farm!)});
+</script>
