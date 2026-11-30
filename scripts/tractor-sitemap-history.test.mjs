@@ -266,7 +266,7 @@ test("sitemap provenance runs before shared HTML inputs merge, not just componen
   const contextualSeoInputs=["site/scripts/contextual-discovery-v87.mjs","site/scripts/growth-priority-v93.mjs","site/scripts/report-contextual-discovery-v87.mjs","site/tests/contextual-discovery-v87.test.mjs","site/tests/growth-priority-v93.test.mjs","site/tests/contextual-seo-ci-contract.test.mjs"];
   const researchQaInputs=[".github/workflows/tractorvs-nonforum-research-qa.yml","site/e2e-live/tractorvs-research.spec.mjs","site/playwright.research.config.mjs","site/scripts/verify-research-qa-report.mjs","site/tests/research-qa-report.test.mjs"];
   const vstProofInputs=["site/scripts/tractorvs-vst-batch-live-proof.mjs","site/tests/tractorvs-vst-batch-live-proof.test.mjs","site/tests/vst-16-nominal-evidence.test.mjs","site/docs/evidence-quality/vst-16-models-automated-review-20261129.json",".github/workflows/tractorvs-vst-batch-live-proof.yml",".github/workflows/playwright-accessibility.yml"];
-  assert.deepEqual(patterns(pr),["supabase/**",...researchQaInputs,...contextualSeoInputs,...photoResearchInputs,"scripts/tractorvs-owner-test-release-policy.mjs","site/tests/owner-test-release.test.mjs",...releaseBarrierInputs,...expectedPr,...vstProofInputs],"Every source input, release policy, release barrier, ledger candidate and VST proof requires the premerge guard");
+  assert.deepEqual(patterns(pr),["AGENTS.md","supabase/**",...researchQaInputs,...contextualSeoInputs,...photoResearchInputs,"scripts/tractorvs-owner-test-release-policy.mjs","site/tests/owner-test-release.test.mjs",...releaseBarrierInputs,...expectedPr,...vstProofInputs],"Every source input, release policy, release barrier, ledger candidate and VST proof requires the premerge guard");
   assert.ok(expected.indexOf("!site/src/data/sitemap-lastmod.json")>expected.indexOf("site/src/**"),"Generated ledger-only updates remain excluded from the main writer trigger");
   assert.ok(!patterns(pr).includes("!site/src/data/sitemap-lastmod.json"));
   assert.ok(!patterns(push).includes("supabase/**"),"Supabase-only changes require read-only premerge evidence, not a production ledger write");
@@ -276,6 +276,15 @@ test("sitemap provenance runs before shared HTML inputs merge, not just componen
   assert.ok(workflow.includes("package(-lock)?\\.json$"),"Dependency changes invalidate the audited build");
 });
 
+
+test("AGENTS.md pull requests trigger all four owner TEST workflow groups", () => {
+  for (const name of ["site-build", "playwright-accessibility", "tractorvs-production-release-check", "tractorvs-sitemap-history"]) {
+    const source = readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), "utf8");
+    const prPaths = source.match(/^  pull_request:\n    paths:\n((?:      [^\n]*\n)+)/m);
+    assert.ok(prPaths, name);
+    assert.match(prPaths[1], /^      - "AGENTS\.md"$/m, name);
+  }
+});
 
 test("only the exact generated market-price module cache hash is ignored",()=>{
  const module=hash=>'<script type="module" src="/_astro/TractorMarketPrice.astro_astro_type_script_index_0_lang.'+hash+'.js"></script>';
