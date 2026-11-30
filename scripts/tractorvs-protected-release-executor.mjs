@@ -50,19 +50,33 @@ export function assertExecutionContext(env){
 }
 // A completed browser workflow is only a wake-up hint. Its API-proven
 // association must identify exactly one current, same-repository sitemap PR.
-export function verifiedSitemapWake(run,base){
+function trustedSitemapBrowserRun(run,base){
+ return sha(base)&&run?.path===".github/workflows/playwright-accessibility.yml"&&run.event==="pull_request"&&run.status==="completed"&&run.conclusion==="success"&&run.repository?.full_name===REPO&&run.head_repository?.full_name===REPO&&sha(run.head_sha)&&/^ops\/publication-candidate\/sitemap\/[a-f0-9]{12}-[a-f0-9]{16}$/.test(run.head_branch??"")&&run.head_branch.split("/").at(-1).startsWith(base.slice(0,12)+"-")&&Array.isArray(run.pull_requests);
+}
+export function verifiedSitemapWake(run,base,associatedPRs){
  const repoApi="https://api.github.com/repos/"+REPO;
- if(!sha(base)||run?.path!==".github/workflows/playwright-accessibility.yml"||run.event!=="pull_request"||run.status!=="completed"||run.conclusion!=="success"||run.repository?.full_name!==REPO||run.head_repository?.full_name!==REPO||!sha(run.head_sha)||!Array.isArray(run.pull_requests)||run.pull_requests.length!==1)return null;
+ if(!trustedSitemapBrowserRun(run,base))return null;
+ // Some authentic GitHub Actions runs have an empty pull_requests array.
+ // Only then use the independently fetched commit-to-PR association.
+ // Ambiguous or mismatching associations never authorize a wake-up.
+ if(run.pull_requests.length===0){
+  if(!Array.isArray(associatedPRs)||associatedPRs.length!==1)return null;
+  const p=associatedPRs[0];
+  if(!Number.isSafeInteger(p?.number)||p.number<1||p.url!==repoApi+"/pulls/"+p.number||candidateKind(p)!=="sitemap"||p.base.sha!==base||p.head.sha!==run.head_sha||p.head.ref!==run.head_branch)return null;
+  return {number:p.number,head:run.head_sha,base,kind:"sitemap"};
+ }
+ if(run.pull_requests.length!==1)return null;
  const p=run.pull_requests[0];
- if(!Number.isSafeInteger(p?.number)||p.number<1||p.url!==repoApi+"/pulls/"+p.number||p.head?.repo?.url!==repoApi||p.base?.repo?.url!==repoApi||p.base?.ref!=="main"||p.base?.sha!==base||p.head?.sha!==run.head_sha||p.head?.ref!==run.head_branch||!/^ops\/publication-candidate\/sitemap\/[a-f0-9]{12}-[a-f0-9]{16}$/.test(run.head_branch??""))return null;
+ if(!Number.isSafeInteger(p?.number)||p.number<1||p.url!==repoApi+"/pulls/"+p.number||p.head?.repo?.url!==repoApi||p.base?.repo?.url!==repoApi||p.base?.ref!=="main"||p.base?.sha!==base||p.head?.sha!==run.head_sha||p.head?.ref!==run.head_branch)return null;
  return {number:p.number,head:run.head_sha,base,kind:"sitemap"};
 }
 async function wakeSelection(api,env){
  const id=Number(env.RELEASE_TRIGGER_RUN);
  if(!Number.isSafeInteger(id)||id<1)return null;
  const run=await get(api,"/actions/runs/"+id);
- if(run?.id!==id)return null;
- return verifiedSitemapWake(run,env.GITHUB_SHA);
+ if(run?.id!==id||!trustedSitemapBrowserRun(run,env.GITHUB_SHA))return null;
+ const associated=run.pull_requests.length===0?await pages(api,"/commits/"+run.head_sha+"/pulls"):undefined;
+ return verifiedSitemapWake(run,env.GITHUB_SHA,associated);
 }
 export function assertExecutionEnabled(env){
  assertExecutionContext(env);
