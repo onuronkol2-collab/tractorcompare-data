@@ -27,6 +27,7 @@ test("public crawler groups and exact uncommented sitemap declarations are all a
  assert.ok(inspectPublicRobotsCoverage(robots+"\nUser-agent: OAI-SearchBot\nDisallow: /tr/",routes).includes("blocked:oai-searchbot:/tr/tractors/"));
  assert.ok(inspectPublicRobotsCoverage(robots+"\nUser-agent: Bingbot\nDisallow: /sitemap-0.xml",routes,["https://tractorvs.com/sitemap-0.xml"]).includes("blocked:bingbot:/sitemap-0.xml"));
  assert.ok(inspectPublicRobotsCoverage(robots+"\nUser-agent: Googlebot-Image\nDisallow: /",routes).includes("blocked:googlebot-image:/"));
+ assert.ok(inspectPublicRobotsCoverage(robots+"\nUser-agent: Googlebot-Image\nDisallow: /assets/",routes,[],["/assets/photo.jpg"]).includes("blocked:googlebot-image:/assets/photo.jpg"));
  assert.ok(inspectPublicRobotsCoverage(robots.replace("Sitemap: https://tractorvs.com/image-sitemap.xml","# Sitemap: https://tractorvs.com/image-sitemap.xml"),routes).includes("missing-sitemap-declaration:/image-sitemap.xml"));
  assert.ok(inspectPublicRobotsCoverage(robots+"\nSitemap: https://other.example/sitemap.xml",routes).includes("unexpected-sitemap-declaration:https://other.example/sitemap.xml"));
  assert.ok(inspectPublicRobotsCoverage(robots+"\n"+sitemap,routes).includes("duplicate-sitemap-declaration"));

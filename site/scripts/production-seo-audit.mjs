@@ -92,7 +92,7 @@ catch(e){
 }
 const unique=inventory.pages;
 try {
- const robotsErrors=inspectPublicRobotsCoverage(robots.body,[...unique].map(url=>new URL(url).pathname),siteMaps);
+ const robotsErrors=inspectPublicRobotsCoverage(robots.body,[...unique].map(url=>new URL(url).pathname),siteMaps,inventory.imageAssetPaths);
  for(const reason of robotsErrors)error("robots-public-coverage","/robots.txt",reason);
 }catch(e){error("robots-unverifiable","/robots.txt",String(e?.message||e));}
 // A source-reviewed published article must not disappear from the ONE live

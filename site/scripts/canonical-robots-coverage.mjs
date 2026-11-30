@@ -64,7 +64,7 @@ export function blockedCanonicalPaths(text,paths,agent="googlebot"){
  * documents. Explicit Googlebot-Image rules may override the generic group.
  * Never treat a commented-out Sitemap directive as a real declaration. */
 export const PUBLIC_DISCOVERY_AGENTS=Object.freeze(["googlebot","googlebot-image","bingbot","oai-searchbot"]);
-export function inspectPublicRobotsCoverage(text,paths,childUrls=[]){
+export function inspectPublicRobotsCoverage(text,paths,childUrls=[],imageAssetPaths=[]){
  const origin="https://tractorvs.com";
  const required=["/sitemap-index.xml","/image-sitemap.xml","/forum-sitemap.xml"];
  const declared=[];
@@ -76,7 +76,7 @@ export function inspectPublicRobotsCoverage(text,paths,childUrls=[]){
  for(const path of required)if(!declared.includes(origin+path))errors.push("missing-sitemap-declaration:"+path);
  for(const url of declared)if(!required.map(path=>origin+path).includes(url))errors.push("unexpected-sitemap-declaration:"+url);
  if(new Set(declared).size!==declared.length)errors.push("duplicate-sitemap-declaration");
- const targets=new Set([...paths,...required,...childUrls.map(url=>new URL(url).pathname)]);
+ const targets=new Set([...paths,...required,...childUrls.map(url=>new URL(url).pathname),...imageAssetPaths]);
  for(const agent of PUBLIC_DISCOVERY_AGENTS){
   const blocked=blockedCanonicalPaths(text,targets,agent);
   for(const path of blocked)errors.push("blocked:"+agent+":"+path);

@@ -37,7 +37,7 @@ test("duplicate pages inside a child, missing child, unknown child and unlisted 
  delete missing.children[missing.childUrls[2]];
  assert.throws(()=>parseProductionSitemapInventory(missing),/Missing fetched child/);
  const unlisted=fixture();
- unlisted.children[unlisted.childUrls[2]]=urlset([page("/private/forum-photo/")]);
+ unlisted.children[unlisted.childUrls[2]]=urlset([page("/private/forum-photo/")],true);
  assert.throws(()=>parseProductionSitemapInventory(unlisted),/unapproved or unlisted/);
  const alien=fixture();
  alien.indexXml=alien.indexXml.replace("image-sitemap.xml","private-sitemap.xml");
@@ -90,7 +90,7 @@ test("reviewed Deutz GS EN/TR URLs must exist in fetched HTML sitemap (not image
  assert.deepEqual(before.missing,URLs);
  // An unrelated image child entry must NOT count as a canonical HTML page.
  const imageOnly=fixture();
- imageOnly.children[imageOnly.childUrls[2]]=urlset([page("/")]);
+ imageOnly.children[imageOnly.childUrls[2]]=urlset([page("/")],true);
  assert.deepEqual(reviewedPairSitemapCoverage(parseProductionSitemapInventory(imageOnly)).missing,URLs);
  // The HTML child contains both actual published URLs: no false alarm.
  f.children[f.childUrls[0]]=urlset([...f.html,...URLs]);
@@ -204,4 +204,14 @@ test("sitemap protocol size and entry limits fail closed before crawl",()=>{
  assert.throws(()=>parseProductionSitemapInventory(f),/50 MiB/);
  const g=fixture();g.children[g.childUrls[0]]=urlset(Array.from({length:50_001},(_,i)=>page("/entry-"+i+"/")));
  assert.throws(()=>parseProductionSitemapInventory(g),/50,000 entry/);
+});
+
+test("image sitemap must provide HTTPS image locations and deduplicated first-party asset paths",()=>{
+ const f=fixture(),key=f.childUrls[2];
+ assert.deepEqual([...parseProductionSitemapInventory(f).imageAssetPaths],["/assets/photo.jpg"]);
+ for(const bad of [
+  x=>x.replace(/<image:image>[\s\S]*?<\/image:image>/g,""),
+  x=>x.replace("https://tractorvs.com/assets/photo.jpg","http://tractorvs.com/assets/photo.jpg"),
+  x=>x.replace("<image:loc>","<image:loc>https://tractorvs.com/assets/other.jpg</image:loc><image:loc>")
+ ]){const g=fixture();g.children[key]=bad(g.children[key]);assert.throws(()=>parseProductionSitemapInventory(g),/image/i);}
 });

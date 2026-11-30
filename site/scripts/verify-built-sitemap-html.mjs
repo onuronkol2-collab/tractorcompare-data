@@ -110,7 +110,7 @@ export function verifyBuiltSitemapHtml(dist){
   const guideErrors=inspectCrawlerGuideLinks(readFileSync(guidePath,"utf8"),inventory,children.keys());
   if(guideErrors.length)fail(guideErrors.slice(0,10).join(", "));
  }
- const robotsErrors=inspectPublicRobotsCoverage(readFileSync(join(dist,"robots.txt"),"utf8"),[...inventory.pages].map(url=>new URL(url).pathname),[...children.keys()]);
+ const robotsErrors=inspectPublicRobotsCoverage(readFileSync(join(dist,"robots.txt"),"utf8"),[...inventory.pages].map(url=>new URL(url).pathname),[...children.keys()],inventory.imageAssetPaths);
  if(robotsErrors.length)fail("Public robots coverage: "+robotsErrors.slice(0,10).join(", "));
  const excluded=verifyReverseInventory(dist,inventory.pages);
  const observed=new Map();

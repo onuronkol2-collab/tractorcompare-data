@@ -53,7 +53,7 @@ function normalized(raw){
   invalid("Noncanonical/offsite page URL "+url.slice(0,150));
  return url;
 }
-function entries(xml,tag){
+function entries(xml,tag,{imageAssets}={}){
  if(typeof xml!=="string")invalid("Missing "+tag+" XML");
  if(Buffer.byteLength(xml,"utf8")>52_428_800)invalid("Sitemap exceeds 50 MiB uncompressed limit");
  const root=tag==="sitemap"?"sitemapindex":"urlset";
@@ -89,14 +89,33 @@ function entries(xml,tag){
   if(locs.length!==1)invalid("Missing or repeated <loc> in "+tag+" entry");
   if(!/^\s*<loc>[^<]+<\/loc>/.test(entry))invalid("Missing direct leading page <loc>");
   urls.push(locs[0].replaceAll("&amp;","&"));
+  if(imageAssets){
+   const images=[...entry.matchAll(/<image:image(?:\s[^<>]*)?>([\s\S]*?)<\/image:image>/g)];
+   if(!images.length||images.length>1000)invalid("Invalid image count for sitemap page");
+   const seen=new Set();
+   for(const [,block] of images){
+    const loc=[...block.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)];
+    if(loc.length!==1)invalid("Missing or repeated image:loc");
+    const raw=loc[0][1].replaceAll("&amp;","&");
+    let image;try{image=new URL(raw)}catch{invalid("Malformed sitemap image URL");}
+    if(image.protocol!=="https:"||image.username||image.password||image.hash||image.href!==raw||seen.has(raw))invalid("Invalid or duplicate sitemap image URL");
+    seen.add(raw);
+    // External approved forum media is verified separately by the existing image SEO audit.
+    if(image.origin===SITE){
+     if(image.search||!/^\/[A-Za-z0-9._~/-]+$/.test(image.pathname))invalid("Unsupported first-party image path");
+     imageAssets.add(image.pathname);
+    }
+   }
+  }
  }
  return urls;
 }
 export function parseProductionSitemapInventory({indexXml,children}){
  const sitemapFiles=entries(indexXml,"sitemap");
- if(sitemapFiles.length<3||sitemapFiles.length>50_000)invalid("Unexpected child sitemap count");
+ // Retain the project-specific 30-child operational guard; the protocol cap above is independent.
+ if(sitemapFiles.length<3||sitemapFiles.length>30)invalid("Unexpected child sitemap count");
  if(new Set(sitemapFiles).size!==sitemapFiles.length)invalid("Duplicate sitemap child");
- const htmlPages=new Set(),forumPages=new Set(),imagePages=new Set();
+ const htmlPages=new Set(),forumPages=new Set(),imagePages=new Set(),imageAssetPaths=new Set();
  let htmlChildren=0,imageChildren=0,forumChildren=0;
  for(const sitemapFile of sitemapFiles){
   let u;
@@ -111,7 +130,7 @@ export function parseProductionSitemapInventory({indexXml,children}){
   else invalid("Unexpected sitemap child "+filename);
   const xml=children instanceof Map?children.get(sitemapFile):children?.[sitemapFile];
   if(typeof xml!=="string")invalid("Missing fetched child "+filename);
-  const pages=entries(xml,"url");
+  const pages=entries(xml,"url",{imageAssets:type==="image"?imageAssetPaths:undefined});
   if(type==="html" && !pages.length)invalid("Empty HTML sitemap "+filename);
   const target=type==="html"?htmlPages:type==="forum"?forumPages:imagePages;
   for(const raw of pages){
@@ -145,7 +164,7 @@ export function parseProductionSitemapInventory({indexXml,children}){
   if(models.size!==reference.size||[...reference].some(x=>!models.has(x)))
    invalid("Localized model slug parity failed: "+locale);
  return {indexChildren:sitemapFiles.length,htmlChildren,htmlPages,forumPages,imagePages,
-  pages,modelsPerLocale:reference.size,modelCount:[...modelSets.values()].reduce((s,x)=>s+x.size,0),
+  pages,imageAssetPaths,modelsPerLocale:reference.size,modelCount:[...modelSets.values()].reduce((s,x)=>s+x.size,0),
   imagePagesAlreadyInHtml:[...imagePages].filter(x=>htmlPages.has(x)).length,
   imagePagesInForumOnly:[...imagePages].filter(x=>forumPages.has(x)).length};
 }
