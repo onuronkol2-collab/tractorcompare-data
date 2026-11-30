@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {encodeFieldScenario,decodeFieldScenario} from "../src/lib/farm-scenario-share.mjs";
+const example={area:10,unit:"ha",dailyHours:8,"a-width":3,"a-speed":6,"a-efficiency":75,"a-fuel":8,"b-width":4,"b-speed":6,"b-efficiency":75,"b-fuel":10};
+test("field input link round trip; omit costs and unrelated data",()=>{
+ const link=encodeFieldScenario({...example,price:12345,"a-other":99,"b-other":66,owner:"private"});
+ assert.deepEqual(decodeFieldScenario(link),example);
+ assert.doesNotMatch(link,/price|other|owner|12345/);
+});
+test("reject malformed, duplicate and missing fields",()=>{
+ const link=encodeFieldScenario(example);
+ for(const bad of [link+"&area=20",link+"&price=2",link.replace("area=10&",""),link.replace("area=10","area=NaN"),link.replace("unit=ha","unit=unknown"),link.replace("area=10","area=0"),link.replace("dailyHours=8","dailyHours=25"),link.replace("a-efficiency=75","a-efficiency=101"),"#other",link+"x".repeat(1025)])assert.equal(decodeFieldScenario(bad),null);
+});
+test("reject out of range on encode, preserve zero fuel and non-metric units",()=>{
+ assert.throws(()=>encodeFieldScenario({...example,"a-width":0}),RangeError);
+ const fields={...example,unit:"decare","a-fuel":0};
+ assert.deepEqual(decodeFieldScenario(encodeFieldScenario(fields)),fields);
+});
