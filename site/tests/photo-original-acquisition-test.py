@@ -37,6 +37,14 @@ class AcquisitionTest(unittest.TestCase):
             a=m.acquire([r,{**r,'tractor_id':'another'}],root,state,fetcher=fetch,now=lambda:100,delay=lambda _:None);self.assertEqual(len(calls),1);self.assertEqual(a['records'][1]['status'],'provider_paused')
             b=m.acquire([r],root,state,fetcher=lambda _:raw,now=lambda:90000,delay=lambda _:None);self.assertEqual(b['records'][0]['status'],'original_prepared')
             c=m.acquire([r],root,state,fetcher=lambda _:self.fail('reused should not fetch'),now=lambda:90001,delay=lambda _:None);self.assertEqual(c['records'][0]['status'],'reused_verified_original')
+    def test_only_six_license_classes_are_acquirable(self):
+        r,_=fixture()
+        allowed=['CC0 1.0','Public Domain','CC BY 3.0','CC BY 4.0','CC BY-SA 3.0','CC BY-SA 4.0']
+        for license in allowed:
+            with self.subTest(license=license):m.validate({**r,'license':license})
+        rejected=['CC BY 2.0','CC BY 2.5','CC BY-SA 2.0','CC BY-SA 2.5','CC0 2.0','CC BY-NC 4.0','CC BY-ND 4.0']
+        for license in rejected:
+            with self.subTest(license=license),self.assertRaises(ValueError):m.validate({**r,'license':license})
     def test_flickr_original_requires_digest(self):
         r,_=fixture();r.update(provider='flickr',source_page_url='https://www.flickr.com/photos/fixture/1234/',source_image_url='https://live.staticflickr.com/123/1234_abcd_o.jpg')
         with self.assertRaises(ValueError):m.validate(r)

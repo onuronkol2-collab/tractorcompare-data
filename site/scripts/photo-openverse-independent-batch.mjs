@@ -88,17 +88,18 @@ export function classifyOpenverseResult(item,brand,model){
  if(!landing||!license)return null;
  const licenseUri=new URL(license);
  if(!["creativecommons.org","www.creativecommons.org"].includes(licenseUri.hostname))return null;
- if(!/\/licenses\/by(?:-sa)?\/[234]\.0\/?|\/publicdomain\/zero\/1\.0\/?/.test(licenseUri.pathname))return null;
  const val=String(item.license).toLowerCase(),path=licenseUri.pathname.toLowerCase();
- if(!(val==="cc0"?path.startsWith("/publicdomain/zero/"):
-   path.startsWith("/licenses/"+val+"/")))return null;
+ const cc0Path=/^\/publicdomain\/zero\/1\.0\/?$/.test(path);
+ const byMatch=path.match(/^\/licenses\/(by-sa|by)\/([34]\.0)\/?$/);
+ if(!(val==="cc0"?cc0Path:Boolean(byMatch&&byMatch[1]===val)))return null;
+ const canonicalLicense=val==="cc0"?"CC0 1.0":`CC ${val==="by-sa"?"BY-SA":"BY"} ${byMatch[2]}`;
  const matches=value=>matchesPhotoFileModel(brand,model,value)||matchesManufacturerPhotoAlias(brand,model,value);
  const tags=Array.isArray(item.tags)?item.tags.slice(0,40).map(t=>typeof t?.name==="string"?t.name.slice(0,120):"").filter(Boolean):[];
  const evidence=matches(item.title)?"title":matches(tags.join(" "))?"tags":null;
  if(!evidence)return null;
  return {brand,model,title:item.title.slice(0,250),
   source,metadata_match:evidence,creator:String(item.creator||"").slice(0,160)||null,
-  license:val,license_url:license,source_page_url:landing,
+  license:canonicalLicense,license_url:license,source_page_url:landing,
   exact_visual_model_identity_verified:false,original_author_rights_verified:false,
   allowed_to_publish:false,review_status:"external_provider_review_needed"};
 }

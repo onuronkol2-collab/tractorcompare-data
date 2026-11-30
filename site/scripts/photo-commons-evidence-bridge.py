@@ -10,10 +10,22 @@ from urllib.parse import unquote, urlsplit, quote
 S=importlib.util.spec_from_file_location('acquisition',Path(__file__).with_name('photo-original-acquisition.py'))
 acq=importlib.util.module_from_spec(S);S.loader.exec_module(acq)
 MAX_JSON=4*1024*1024
-LICENSE_URLS={'CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/'}
-for family in ('BY','BY-SA'):
-    for version in ('2.0','2.5','3.0','4.0'):
-        LICENSE_URLS[f'CC {family} {version}']=f'https://creativecommons.org/licenses/{family.lower()}/{version}/'
+LICENSE_URLS={
+    'CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/',
+    'Public Domain':'https://creativecommons.org/publicdomain/mark/1.0/',
+    'CC BY 3.0':'https://creativecommons.org/licenses/by/3.0/',
+    'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/',
+    'CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/',
+    'CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/',
+}
+def canonical_license(value):
+    name=' '.join(str(value or '').strip().lower().replace('_',' ').split())
+    return {
+        'cc0':'CC0 1.0','cc0 1.0':'CC0 1.0',
+        'public domain':'Public Domain','public domain mark 1.0':'Public Domain',
+        'cc by 3.0':'CC BY 3.0','cc by 4.0':'CC BY 4.0',
+        'cc by-sa 3.0':'CC BY-SA 3.0','cc by-sa 4.0':'CC BY-SA 4.0',
+    }.get(name)
 
 def digest(data):return hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def filename(url):
@@ -45,7 +57,7 @@ def propose(lead,snapshot,target):
     if snapshot.get('error') or not isinstance(pages,list) or len(pages)!=1:raise ValueError('ambiguous API snapshot')
     p=pages[0];info=p.get('imageinfo')
     if p.get('missing') or p.get('title','').replace(' ','_')!='File:'+n or not isinstance(info,list) or len(info)!=1:raise ValueError('file identity mismatch')
-    i=info[0];meta=i.get('extmetadata',{});license=metadata_value(meta,'LicenseShortName')
+    i=info[0];meta=i.get('extmetadata',{});license=canonical_license(metadata_value(meta,'LicenseShortName'))
     license_url=metadata_value(meta,'LicenseUrl').replace('http://creativecommons.org/','https://creativecommons.org/',1).rstrip('/')+'/'
     if LICENSE_URLS.get(license)!=license_url:raise ValueError('license mismatch or unsupported license')
     artist=metadata_value(meta,'Artist');credit=metadata_value(meta,'Credit')

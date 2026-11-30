@@ -17,6 +17,29 @@ class BridgeTest(unittest.TestCase):
         with self.assertRaises(ValueError):m.authorize(p,{'proposal_digest':'bad'},t)
     def test_explicit_review_only(self):
         l,s,t=data();p=m.propose(l,s,t);d={'proposal_digest':p['proposal_digest'],'snapshot_digest':p['snapshot_digest'],'rights_review_passed':True,'previous_hold_checked':True,'attribution_reviewed':True,'review_evidence_ref':'fixture'};r=m.authorize(p,d,t);self.assertTrue(r['acquisition_authorized']);self.assertFalse(r['publishable']);self.assertFalse(r['identity_verified'])
+    def test_only_six_exact_licenses_are_proposed(self):
+        allowed=[
+            ('CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/'),
+            ('Public domain','https://creativecommons.org/publicdomain/mark/1.0/'),
+            ('CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'),
+            ('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),
+            ('CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'),
+            ('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'),
+        ]
+        for label,url in allowed:
+            l,s,t=data();meta=s['query']['pages'][0]['imageinfo'][0]['extmetadata']
+            meta['LicenseShortName']['value']=label;meta['LicenseUrl']['value']=url
+            with self.subTest(label=label):self.assertFalse(m.propose(l,s,t)['publishable'])
+        rejected=[
+            ('CC BY 2.0','https://creativecommons.org/licenses/by/2.0/'),
+            ('CC BY-SA 2.5','https://creativecommons.org/licenses/by-sa/2.5/'),
+            ('CC0 2.0','https://creativecommons.org/publicdomain/zero/2.0/'),
+            ('Public domain','https://creativecommons.org/publicdomain/mark/2.0/'),
+        ]
+        for label,url in rejected:
+            l,s,t=data();meta=s['query']['pages'][0]['imageinfo'][0]['extmetadata']
+            meta['LicenseShortName']['value']=label;meta['LicenseUrl']['value']=url
+            with self.subTest(label=label),self.assertRaises(ValueError):m.propose(l,s,t)
     def test_ambiguous_snapshot(self):
         l,s,t=data();s['query']['pages']*=2
         with self.assertRaises(ValueError):m.propose(l,s,t)

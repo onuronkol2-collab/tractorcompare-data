@@ -26,6 +26,19 @@ export function buildArchiveURL(provider,{brand,model}) {
 }
 export function retryAfter(v,now){if(!v)return 0;if(/^\d+$/.test(v)){const n=Number(v)*1000;return Number.isSafeInteger(n)?n:0;}const t=Date.parse(v);return Number.isFinite(t)?Math.max(0,t-now):0;}
 function boundedString(v,max=400){return typeof v==='string'?v.slice(0,max):'';}
+export function canonicalArchiveLicense(value){
+ const s=String(value||'').trim().toLowerCase().replace(/[‐‑‒–—]/g,'-').replace(/[_]+/g,' ').replace(/\s+/g,' ');
+ if(!s||/non.?commercial|no.?derivatives|\bby\s*-?\s*nc\b|\bby\s*-?\s*nd\b/.test(s))return null;
+ if(/\bcc0\s+1\.0\b|creative commons zero\s+1\.0/.test(s))return 'CC0 1.0';
+ if(/\bpublic domain\b/.test(s))return 'Public Domain';
+ const version=s.match(/\b(3\.0|4\.0)\b/)?.[1];
+ if(!version)return null;
+ const shareAlike=/\bby\s*-\s*sa\b|\bby\s+sa\b|attribution\s*[- ]\s*sharealike/.test(s);
+ const attribution=/\bby\b|attribution/.test(s);
+ if(shareAlike&&attribution)return 'CC BY-SA '+version;
+ if(attribution)return 'CC BY '+version;
+ return null;
+}
 function locPage(v){try{const u=new URL(v);if(u.protocol==='https:'&&['www.loc.gov','loc.gov'].includes(u.hostname)&&!u.username&&!u.password&&!u.port&&u.pathname.startsWith('/item/'))return u.href;}catch{}return null;}
 export function archiveLeads(provider,data,target){
   const rows=provider==='finna'?data?.records:data?.results;
@@ -40,7 +53,10 @@ export function archiveLeads(provider,data,target){
     if(!evidence)continue;
     const source=provider==='finna'&&typeof row.id==='string'&&row.id.length<=250?`https://finna.fi/Record/${encodeURIComponent(row.id)}`:locPage(row.id||row.url);
     if(!source)continue;
-    leads.push({provider,source,title,metadataMatch:evidence,brand:target.brand,model:target.model,tractorIds:target.tractorIds,rightsClaim:boundedString(provider==='finna'?row.imageRights?.copyright:row.rights_advisory),rightsVerified:false,identityVerified:false,publishable:false});
+    const rightsClaim=boundedString(provider==='finna'?row.imageRights?.copyright:row.rights_advisory);
+    const license=canonicalArchiveLicense(rightsClaim);
+    if(!license)continue;
+    leads.push({provider,source,title,metadataMatch:evidence,brand:target.brand,model:target.model,tractorIds:target.tractorIds,rightsClaim,license,rightsVerified:false,identityVerified:false,publishable:false});
   }
   return [...new Map(leads.map(x=>[x.source,x])).values()];
 }

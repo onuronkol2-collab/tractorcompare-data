@@ -2,15 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {allowedPhotoReuseLicense as allowed} from "../scripts/photo-license-check.mjs";
 import {readFileSync} from "node:fs";
-test("accepts matching CC BY, CC BY-SA and CC0 metadata when link and name agree",()=>{
+test("accepts only the six exact user-authorized license classes with matching HTTPS evidence",()=>{
   for(const [label,url] of [
+    ["CC0 1.0","https://creativecommons.org/publicdomain/zero/1.0/"],
+    ["CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["Public domain","https://creativecommons.org/publicdomain/mark/1.0/"],
+    ["CC BY 3.0","https://creativecommons.org/licenses/by/3.0/"],
     ["CC BY 4.0","https://creativecommons.org/licenses/by/4.0/"],
-    ["CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
     ["CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0/"],
-    ["CC BY 2.0","https://creativecommons.org/licenses/by/2.0/"],
-    ["CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0/deed.en"],
-    ["CC0","http://creativecommons.org/publicdomain/zero/1.0/deed.en"],
-    ["Public domain","https://creativecommons.org/publicdomain/mark/1.0/"]
+    ["CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0/deed.en"]
   ])assert.equal(allowed(label,url),true,label+" "+url);
 });
 test("rejects NC, ND, contradictory or absent metadata, external redirects and fake hosts",()=>{
@@ -31,7 +31,14 @@ test("rejects NC, ND, contradictory or absent metadata, external redirects and f
     ["CC BY 4.0","https://creativecommons.org.evil.test/licenses/by/4.0/"],
     ["CC BY 4.0","https://evil.test/licenses/by/4.0/"],
     ["CC BY 4.0","https://creativecommons.org@evil.test/licenses/by/4.0/"],
-    ["CC BY 4.0","https://creativecommons.org/licenses/by/4.0/extra/"]
+    ["CC BY 4.0","https://creativecommons.org/licenses/by/4.0/extra/"],
+    ["CC BY 2.0","https://creativecommons.org/licenses/by/2.0/"],
+    ["CC BY 2.5","https://creativecommons.org/licenses/by/2.5/"],
+    ["CC BY-SA 2.0","https://creativecommons.org/licenses/by-sa/2.0/"],
+    ["CC BY-SA 2.5","https://creativecommons.org/licenses/by-sa/2.5/"],
+    ["CC0 2.0","https://creativecommons.org/publicdomain/zero/2.0/"],
+    ["Public domain","https://creativecommons.org/publicdomain/mark/2.0/"],
+    ["CC BY 3.0","http://creativecommons.org/licenses/by/3.0/"]
   ])assert.equal(allowed(label,url),false,label+" "+url);
 });
 test("both brand source and published candidate reuse share the conservative licence gate",()=>{

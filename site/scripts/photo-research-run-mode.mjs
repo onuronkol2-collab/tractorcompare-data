@@ -15,6 +15,9 @@ export function resolveResearchMode({event, requested = '', budget, now}) {
   } else if (event === 'workflow_dispatch') {
     if (!['bootstrap', 'restore', 'research'].includes(requested)) throw Error('Invalid manual mode');
     mode = requested;
+  } else if (event === 'push') {
+    if (requested !== 'research') throw Error('Invalid trusted push mode');
+    mode = 'research';
   } else throw Error('Unsupported research trigger');
   return mode === 'research' && budget.cooldownUntil > now ? 'deferred' : mode;
 }

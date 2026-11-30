@@ -28,6 +28,7 @@ test("independent provider candidate is an unapproved research lead, never an au
  const result=classifyOpenverseResult(valid(),"McCormick","X5.085");
  assert.ok(result);
  assert.equal(result.source,"flickr");
+ assert.equal(result.license,"CC BY-SA 4.0");
  assert.equal(result.allowed_to_publish,false);
  assert.equal(result.exact_visual_model_identity_verified,false);
  assert.equal(result.original_author_rights_verified,false);
@@ -221,4 +222,19 @@ test("full registry coverage counts published UUIDs, not duplicate routes or fil
  assert.deepEqual(result.missing_models.find(x=>x.brand==="TYM").missingTractorIds,["b"]);
  assert.match(result.verification,/not live HTTP/);
  assert.throws(()=>summarizePublishedPhotoCoverage([...rows,{...rows[0],status:"draft"}],photos),/non-public/);
+});
+
+test("Openverse discovery rejects excluded 2.x versions and retains only the user's six license classes",()=>{
+ const accepted=[
+  valid("McCormick X5.085 tractor","flickr","by","https://creativecommons.org/licenses/by/3.0/"),
+  valid("McCormick X5.085 tractor","flickr","by-sa","https://creativecommons.org/licenses/by-sa/4.0/"),
+  valid("McCormick X5.085 tractor","flickr","cc0","https://creativecommons.org/publicdomain/zero/1.0/"),
+ ];
+ assert.deepEqual(accepted.map(x=>classifyOpenverseResult(x,"McCormick","X5.085").license),["CC BY 3.0","CC BY-SA 4.0","CC0 1.0"]);
+ const rejected=[
+  valid("McCormick X5.085 tractor","flickr","by","https://creativecommons.org/licenses/by/2.0/"),
+  valid("McCormick X5.085 tractor","flickr","by-sa","https://creativecommons.org/licenses/by-sa/2.5/"),
+  valid("McCormick X5.085 tractor","flickr","cc0","https://creativecommons.org/publicdomain/zero/2.0/"),
+ ];
+ for(const x of rejected)assert.equal(classifyOpenverseResult(x,"McCormick","X5.085"),null);
 });
