@@ -157,7 +157,7 @@ test("dependency-upgrade conditional skips need exact same-run successful prereq
  let id=3000;
  for(const [workflow,names,prereqs] of cases){
   const run={id:id++,path:".github/workflows/"+workflow+".yml",event:"pull_request",head_sha:head,repository:{full_name:REPO},head_repository:{full_name:REPO},status:"completed",conclusion:"success"};
-  const mk=(name,conclusion)=>({id:id++,name,app:{id:15368},head_sha:head,status:"completed",conclusion,details_url:"https://github.com/"+REPO+"/actions/runs/"+run.id+"/job/"+id});
+  const mk=(name,conclusion)=>{const job=id++;return {id:job,name,app:{id:15368},head_sha:head,status:"completed",conclusion,details_url:"https://github.com/"+REPO+"/actions/runs/"+run.id+"/job/"+job};};
   const good=prereqs.map(name=>mk(name,"success"));
   for(const name of names){
    const skip=mk(name,"skipped"),checks=[...good,skip];
