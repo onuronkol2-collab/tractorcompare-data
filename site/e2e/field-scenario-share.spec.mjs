@@ -106,7 +106,11 @@ test("shared form link is not exposed without JavaScript; comparison link still 
   await expect(page.locator("[data-field-scenario-entry]")).toHaveAttribute("href","/tr/guides/farm-cost-calculator/#farm-scenarios");
   await page.goto(new URL("/tr/guides/farm-cost-calculator/#farm-scenarios",baseURL).href);
   await expect(page.locator("[data-field-share]")).toBeHidden();
-  await expect(page.locator('[data-extra-form="scenario"] [data-extra-controls]')).toBeDisabled();
+  const controls=page.locator('[data-extra-form="scenario"] [data-extra-controls]');
+  await expect(controls).toHaveAttribute("disabled","");
+  const fields=controls.locator("input,select,button");
+  await expect(fields).toHaveCount(15);
+  for(const field of await fields.all())await expect(field).toBeDisabled();
  }finally{await context.close();}
 });
 
