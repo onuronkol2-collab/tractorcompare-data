@@ -427,3 +427,22 @@ test("mass visitor-state-only release retains dates and keeps the real content g
  const genuinelyChanged=pages.map(([url,digest])=>[url,hash(digest+"actual content change")]);
  assert.throws(()=>deriveHistory({pages:genuinelyChanged,previous,now:date2}),/manual SEO review/);
 });
+
+test("sitemap ledger rejects conflicting or inert canonical tags and all real Google index blocks",()=>{
+ const html=sample(b), add=tag=>html.replace("</head>",tag+"</head>");
+ const canonical='<link rel="canonical" href="'+b+'">';
+ const digest=significantContentDigest(html,b);
+ assert.equal(significantContentDigest(html.replace(canonical,"<link href='"+b+"' REL='canonical'>"),b),digest);
+ assert.throws(()=>significantContentDigest(add(canonical),b),/Noncanonical/);
+ assert.throws(()=>significantContentDigest(add('<link rel="canonical" href="'+a+'">'),b),/Noncanonical/);
+ for(const inert of ["<!--"+canonical+"-->","<template>"+canonical+"</template>","<script>const example="+JSON.stringify(canonical)+";</script>"]){
+  assert.throws(()=>significantContentDigest(html.replace(canonical,inert),b),/Noncanonical/);
+ }
+ for(const tag of ["<meta content='NOINDEX' name='robots'>","<meta name=googlebot content=none>","<meta name='ROBOTS' content='follow, none'>"]){
+  assert.throws(()=>significantContentDigest(add(tag),b),/Noindex/);
+  assert.throws(()=>significantContentDigest(html.replace("<main>","<main>"+tag),b),/Noindex/);
+ }
+ assert.equal(significantContentDigest(add("<!--<meta name='robots' content='noindex'>-->"),b),digest);
+ assert.equal(significantContentDigest(add("<template><meta name='googlebot' content='none'></template>"),b),digest);
+ assert.equal(significantContentDigest(add("<meta name='robots' content='index,follow'>"),b),digest);
+});

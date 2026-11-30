@@ -11,6 +11,8 @@ import {execFileSync} from "node:child_process";
 import {readFileSync,writeFileSync,existsSync} from "node:fs";
 import {resolve,join,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
+import {scanHeadTags} from "../site/scripts/verify-sitewide-meta-descriptions.mjs";
+import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta} from "../site/scripts/seo-html-attributes.mjs";
 
 export const ROOT=resolve(fileURLToPath(new URL("../",import.meta.url)));
 export const ORIGIN="https://tractorvs.com";
@@ -102,10 +104,23 @@ export function significantContentDigest(html,url,{legacy=false}={}){
   const title=html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1];
   const desc=html.match(/<meta\b[^>]*name=["']description["'][^>]*>/i)?.[0]||"";
   if(!main||!title)reject("Missing significant visible content/title: "+url);
-  if(/<meta[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html))
-    reject("Noindex page included in sitemap: "+url);
-  if(!html.includes('rel="canonical" href="'+url+'"'))
+  // Validate actual HTML tags, not comments, scripts, or arbitrary substrings.
+  // Google also respects robots meta outside the head. The parser skips inert
+  // markup; a second restrictive directive cannot be hidden by an index tag.
+  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
+  if(!head)reject("Missing published sitemap head: "+url);
+  const parsed=scanHeadTags(head);
+  const canonicals=parsed.links.filter(tag=>(attr(tag,"rel")||"").toLowerCase().trim().split(/\s+/).includes("canonical"));
+  if(canonicals.length!==1||attr(canonicals[0],"href")!==url||
+     (attr(canonicals[0],"rel")||"").toLowerCase().trim().split(/\s+/).includes("alternate")||
+     attr(canonicals[0],"hreflang")!==null)
     reject("Noncanonical published sitemap page: "+url);
+  // The common case has only head robots tags. Scan the full HTML when a
+  // potential body robots directive exists; never change the digest inputs.
+  const body=html.slice(html.indexOf(head)+head.length);
+  if(googleIndexingBlockedByMeta(parsed.metas)||
+     /(?:robots|googlebot)/i.test(body)&&googleIndexingBlockedByMeta(scanHeadTags(html).metas))
+    reject("Noindex page included in sitemap: "+url);
   // HTML data-spec-id is only a source-identity marker for cross-language
   // QA; it is not visible editorial content and cannot justify a new sitemap
   // modification date. Exclude ONLY this precisely scoped, valid UUID added
