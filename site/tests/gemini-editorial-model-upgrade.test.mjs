@@ -15,6 +15,7 @@ function harness(responses) {
       calls.push(JSON.parse(options.body).model);
       const next = responses.shift();
       assert.ok(next, "Unexpected provider request");
+      if (next instanceof Error) throw next;
       return new Response(JSON.stringify(next[1]), { status: next[0] });
     },
   };
@@ -46,4 +47,16 @@ test("editorial translation rejects unauthenticated calls before accessing the p
   const h = harness([]);
   assert.equal((await h.invoke("incorrect")).status, 401);
   assert.deepEqual(h.calls, []);
+});
+
+test("upstream errors and thrown exceptions cannot leak diagnostics to clients", async () => {
+  const marker = "private-provider-internal-path";
+  const rejected = harness([[400, { error: { message: marker } }]]);
+  const rejectedResponse = await rejected.invoke();
+  assert.equal(rejectedResponse.status, 502);
+  assert.ok(!(await rejectedResponse.text()).includes(marker));
+  const failed = harness([new Error(marker), new Error(marker)]);
+  const failedResponse = await failed.invoke();
+  assert.equal(failedResponse.status, 502);
+  assert.ok(!(await failedResponse.text()).includes(marker));
 });
