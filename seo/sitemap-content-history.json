@@ -2,8 +2,8 @@
   "version": 1,
   "pages": {
     "https://tractorvs.com/": {
-      "digest": "db9b0dcf712a5d9fc33c18975e2e5898788f7e68df35be7e12d160e85cdcbdb6",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "20ff909f2e272e638c91b36c1c7b0e82d0d6bff4ac2313db1e45b408cab550eb",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/articles/": {
       "digest": "dd9e46371bcd5dd251f78dc474f12b7743c88f75897d7413f8143f9479fdf158",
@@ -90,8 +90,8 @@
       "modified": "2026-11-23T16:20:24.281Z"
     },
     "https://tractorvs.com/de/": {
-      "digest": "98fe4d121f0241a64a4d88f7d17f77c904760c6da3e2252f93dec72a2a4377c1",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "e50875d30513b4be3d7f9e48fd081e0ab76c5aa88d331bfc27a3f9772eee66ab",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/de/articles/": {
       "digest": "6b52d8e3cb89ef72111bbb94dc740e0472bde19cf46cad36e166f08683171c32",
@@ -177,13 +177,21 @@
       "digest": "2507884e572d5f92ccc8c87eb977b4f1ff97b0a8fd952bf4582c794560854e67",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/de/field-lab/": {
+      "digest": "b1050edd7f2b96cc41588dd0d7e2812d0d87a5bffd2f1ad8d6a7bd4794dcb940",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
+    "https://tractorvs.com/de/fuel-decision/": {
+      "digest": "8c46da0367e219b083aee1582341b7b3a3f2a77b8cf95f90df170e1d30ce6ce3",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/de/guides/choosing-a-tractor/": {
       "digest": "5ae172a62fab33018ee2837fb9b53139f2a95da34a1a8c6f17cd859df448d523",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/de/guides/farm-cost-calculator/": {
-      "digest": "5cfe1886131a34645ec0109352a840c9ab079511d9069965bca37428cce16883",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "efe147744615807adda1fc2d452b999bd0eaf621e4699e13c717665f1f3f961d",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/de/privacy/": {
       "digest": "660593ca17b0e847574893ae1908672d0700c273495554fac54f13e168621030",
@@ -2178,8 +2186,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/es/": {
-      "digest": "d35b0e99bd9f09d4ede65d6298cf7eaf40d7270afe082faa31c83542741b2abf",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "3a090b6d1fce6afb32013c15f261795256daf7f41cba846b6029f6d57e700c36",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/es/articles/": {
       "digest": "909902decbbda53ab278ed0070113485aa9758a61c19d2cfe49fc9f5bbcb3601",
@@ -2265,13 +2273,21 @@
       "digest": "0ad085b533e49208388f63889e0daab7c04a45816b0bb114c2e9101b1b038931",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/es/field-lab/": {
+      "digest": "8b567916dd4c3de3855322925a46a12b0e31e3ba9740049fcfc18332aef8a63b",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
+    "https://tractorvs.com/es/fuel-decision/": {
+      "digest": "c65f922b06553be99f4a9d6cbb26d1993f4122c3573c762bdaf5a6063989a47b",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/es/guides/choosing-a-tractor/": {
       "digest": "4c1ab6859b3cd42270bb2bb15f55bf3a8d290b096973d66f15d3165f7a736ecd",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/es/guides/farm-cost-calculator/": {
-      "digest": "ff0576e88f7cb8d6bc0a280d4c0d36727e2c854ca8db49b2450d1eead026f4dd",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "c14b5394716ce503e929da7da6bed8bf9e9fdfd98bf616711856c6b90ceb74b4",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/es/privacy/": {
       "digest": "5280a3acb4d9d32f3870a0fb917d9f22aafeb501c2c28aeec0b0a5c04849fc25",
@@ -4269,9 +4285,13 @@
       "digest": "0a4b5f454830a7856f60059b1d198e83de7c4b812fddba5d32834c901b0940e9",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/field-lab/": {
+      "digest": "7a7ecc621330157bc5ba76c9a5df5584b165a2fdcfa6e607ece33b70e42d49c1",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/fr/": {
-      "digest": "ec29c9e7f61b7cb56896b337f38437473b9fc9853cb75a137fc28357893ac578",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "97e1cded36a96d30c63630958bcf9ea099eee5b75b4998a0d89363f5c437cdc3",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/fr/articles/": {
       "digest": "c1ad2178f4b47a7f9d174206b3c8eff69bd7f47dad818e4f4344499067d2c108",
@@ -4357,13 +4377,21 @@
       "digest": "7cbb39e5d3096e433086f7ca74d664167d00a4f7d562890901c5d9c367c10dff",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/fr/field-lab/": {
+      "digest": "b2cc25632a7f1c1920f21bcefa9a6e531a0403e6cc28e7cf6f0090b5187ea01f",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
+    "https://tractorvs.com/fr/fuel-decision/": {
+      "digest": "8b599bb973199b79d54b1de624375776a83c3cceb9a70869d5495e7cf3c50239",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/fr/guides/choosing-a-tractor/": {
       "digest": "5d49722826b542844a89bcf1c3d49bada61b826689b573d2ef62f8b0d52b6c23",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/fr/guides/farm-cost-calculator/": {
-      "digest": "3fbad63243793a2a00c74339361026a1d36ef514e29da9ac75a7b4934140a7ec",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "0c9eca4e56ad53ee3132615b410ffd0fa8b50951e6bb6ffad5cd3eb69cf44e88",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/fr/privacy/": {
       "digest": "ac13ad482ddb61ddbb8489fe87da2f0909beee0bfc866a87c6413abd84754362",
@@ -6357,13 +6385,17 @@
       "digest": "2c94bf2f53fa35db23f9ca4a66993c6bdd18405b6c69cc764fa5bd7657865818",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/fuel-decision/": {
+      "digest": "241b9e053968dc16517e0b0bcde7bc9b2e37d58168c9e9eaa5921b273c099b02",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/guides/choosing-a-tractor/": {
       "digest": "4c1edbb69e6051e92a73985f99cb48ef1cd9dda355dcec05e34c634e3dbdf043",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/guides/farm-cost-calculator/": {
-      "digest": "c53bd802a8fef9d07e7084765ff6c603076c59769279f759378678b9d05979c2",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "c278f909840f754b139fc185465693c813ae1176ce4e4f4609288aa5c07f7b48",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/guides/pto-and-power-take-off/": {
       "digest": "5edf6699f71b6ac1a5c090739ee0464cbc10632a6c64afeaa3e066680c493dba",
@@ -6382,8 +6414,8 @@
       "modified": "2026-11-24T16:20:05.453Z"
     },
     "https://tractorvs.com/hi/": {
-      "digest": "7aeaa9b0826ed73e1a466f524b4318eafe1ad97bc9563d914438b2d12dcf2725",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "c6c4f8d4afc2b1dba6de80a49e66c70c5d3935c7196bf67ec68d47b4cfa6eba6",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/hi/articles/": {
       "digest": "5cf7abe92f8339d9219ce5fb844afc3d0cdb2a90e22933571fec1d75ea7c38a6",
@@ -6469,13 +6501,21 @@
       "digest": "6d3c888820eb599ba0d5baffb02cae7b768b0bdf0f3cf91a7a6f8b74839cfd55",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/hi/field-lab/": {
+      "digest": "e9f91fc7732b36cf19b93ce27f8a42504516fc7a58890fb5b5b9b4c75131a7b3",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
+    "https://tractorvs.com/hi/fuel-decision/": {
+      "digest": "8e2128ea8415d1f4b858e2db74c32d7903ea7630ac3a56fa37ecfe2b6abd0fd7",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/hi/guides/choosing-a-tractor/": {
       "digest": "c3cf786baa7d2e28b0b71dd790d6b06e7765fa982850fd9f3fbab88d534add44",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/hi/guides/farm-cost-calculator/": {
-      "digest": "07f4f9099761c34ec617bd8e7aa9a1ba93a29ff4f676af1665d34488633a5a93",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "2b080518280b3037d591bf3e96d4e673638a12023eedc1442e3f6e471fa4b370",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/hi/privacy/": {
       "digest": "38509a1765fbdf74b8bf0cd356e2dbd66f0de4efb4a13a2cd445bdefcba40929",
@@ -8470,8 +8510,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/ja/": {
-      "digest": "5fa269f4c0b5f9390c121cad5aeaeef1383265fa21e533fe60aed39ff1c64b74",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "2bfde400cd2e6f99664b66ed9c8312321c2e3a1a460f114bf3b6e5ee083dce02",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/ja/articles/": {
       "digest": "8e60dde226c222567464680de05344e79e52a61112da11ab7002de9230694154",
@@ -8557,13 +8597,21 @@
       "digest": "b1bba62038739e6a0c85853220674cb3ffc87076f74448d587e4fd9a080d6d09",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/ja/field-lab/": {
+      "digest": "0220e322b40b79826d5489e79144b9557cc85ec5993e48834dc447911993b199",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
+    "https://tractorvs.com/ja/fuel-decision/": {
+      "digest": "06eb82d33303f05b57730fd35e851da30749674acf714aa7f501a232fbb9da70",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/ja/guides/choosing-a-tractor/": {
       "digest": "5453df87a84de59f7a5802081160d886584a86b50c7b7ce5281429d815a746aa",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/ja/guides/farm-cost-calculator/": {
-      "digest": "14baaa49eecc17f17560c3b08e0118da1012cb29e586bcfc9a723e8d0a9e4103",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "54ab65f4e6268c69a123edaf40851344c71eedc0da6ff5b161656a37acc7eb42",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/ja/privacy/": {
       "digest": "5591a7b83eb7457a571db02782b42cbb67044984e644775425efeb8a1ff5e737",
@@ -10566,8 +10614,8 @@
       "modified": null
     },
     "https://tractorvs.com/pt-br/": {
-      "digest": "221ec44fb08b0bad37bd0756312fee60d2fccfa12f2c7ec612f0c074c7e1e444",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "6bb0d43a01664a730337464d49bf2144f8da663c18f96d94a256c0b8bb272c97",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/pt-br/articles/": {
       "digest": "bf15e9e771bcdae13a06f9eab668bc7b17dd75de04624a91c4385eaf1f51b0ec",
@@ -10653,13 +10701,21 @@
       "digest": "16f000fee9b9d0daf7447f67ee18e988db3e609ea381809df8844eb0f36e3fa1",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/pt-br/field-lab/": {
+      "digest": "73778686c64f895ebe8b3871c411eab379ebbc141c6795fb08a74197de862b24",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
+    "https://tractorvs.com/pt-br/fuel-decision/": {
+      "digest": "24547c4fd45e087cf418cb5fc53b437914836804c790d842b9f5b37e93cd382a",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/pt-br/guides/choosing-a-tractor/": {
       "digest": "7a06bade7c8e78309241ea79e3257df8446b259c9f75822e95c715039782012e",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/pt-br/guides/farm-cost-calculator/": {
-      "digest": "b1ae8ceef4c41ede205313ae2ab0fd9efe945058882f2572852a3c12827c9734",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "1d1439477d9481b4e0444e929a769eef9b7b4935753abfc87858b9aa3556ebd7",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/pt-br/privacy/": {
       "digest": "ad7a15fea0d6ddbefc64a27466458ebe4dab4dc780fd07706bac4dd5ccc99617",
@@ -12658,8 +12714,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/ru/": {
-      "digest": "5ac5e56107349bde6e3a8de27370974d8dbb3223c4fcaf39b0e606a23b259c59",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "c1db7f5902bed1543c23631ad66a083c10e561be7474064ee7a06972349e9ac1",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/ru/articles/": {
       "digest": "391f54e77e9b0bf6bbe5589af08ccd637a0a0bb4155d006b77803c2c364beb08",
@@ -12745,13 +12801,21 @@
       "digest": "79712c428109121c3b1fb505bd609de7ab8a094dd189d506b09d36d64b23cf5e",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/ru/field-lab/": {
+      "digest": "59f71a0469bd7de414b4bc71eb7111ebf949f6169cf565a42d47baf317b94b34",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
+    "https://tractorvs.com/ru/fuel-decision/": {
+      "digest": "77f31b26f5bbc8a71f7097ea0bc269f0150c974656fad36789f93458d43d283d",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/ru/guides/choosing-a-tractor/": {
       "digest": "866f97e87edc2ae96e9dad76a14b7bbd4cf3e9129960f66a3713515753e677f9",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/ru/guides/farm-cost-calculator/": {
-      "digest": "3feeadb8c9efdfc27ef6e0ee32e07e7383d0a6139da69d9664c1bbc33ec1c5ef",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "1b50c976cdbec5198bb16e7f93beafb53f0c68290637d7c22fac436cbe584d50",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/ru/privacy/": {
       "digest": "fdcf1dd126b62af7f2d6da6793752eb70d5cf774a7e887b983a816425b569fe8",
@@ -14746,8 +14810,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/tr/": {
-      "digest": "fb85280bc67da45c0312d3a773ae82b368d739b9e3153be4f35d9a34ba0e9a98",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "2c83217121be2da598df138b16dc924901cae2737584f142cde2b4196d4b9263",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/tr/articles/": {
       "digest": "4f730c90e5b5ac16bc6d6a6bb307500d7c524392d043d6437a2207d9236e6757",
@@ -14837,13 +14901,21 @@
       "digest": "ebf4895139ed653581a01412c93189aa183fa919dafdb6e519701a0cb0b23b83",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/tr/field-lab/": {
+      "digest": "bd006205a0fbf793b2c34fb138c2d995f387d7fbf2e01a89f695cd831c046c85",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
+    "https://tractorvs.com/tr/fuel-decision/": {
+      "digest": "c810d68316e8016afc5ea1c29910282929a2a8a351b6b4b03080b789bae16099",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/tr/guides/choosing-a-tractor/": {
       "digest": "c68dfee7cb296137262697a3b802ff148beaccccccb4f5f1377d52d28c1c0843",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/tr/guides/farm-cost-calculator/": {
-      "digest": "eab51f635bda998e5f2c3bc16e84be011f4a232aded23a32a3999852ab31b55c",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "b367f8ce5b3da8d6f55cc19e7461259509d5ba49351344b49c217e2423807d9f",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/tr/guides/pto-and-power-take-off/": {
       "digest": "322890ef24309f2afe750ab6e9fdd849fd3d57028d3b594a7260b8fa22eb2afe",
@@ -18842,8 +18914,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/zh/": {
-      "digest": "739f7c0967f841adbd209777358a421d9ecb6cf7574a7dd0807d59228926c3e0",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "89372dec1749e2b1ccb89c3b8ecba234be716a6da633a1a86b42ad50f914a6c9",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/zh/articles/": {
       "digest": "75e9651cbfa511fddb9d858825d88c601996cd1ae1b467956db2198ba6fe78ad",
@@ -18929,13 +19001,21 @@
       "digest": "5efbbb7164a79a919b96ece85607b51d94624f827fe5a3a84e7708cb631d79d4",
       "modified": "2026-11-30T15:40:00.958Z"
     },
+    "https://tractorvs.com/zh/field-lab/": {
+      "digest": "b10f37e4f112fcaf281a2c9ec3e1d35a7afdb8ab8c66fbfe38fd1471a43dca8e",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
+    "https://tractorvs.com/zh/fuel-decision/": {
+      "digest": "08e013c2a16b1d4aa31e4527c217cd8052b3a27f9436cc15e7bd62419fc1eefa",
+      "modified": "2026-11-30T16:49:01.192Z"
+    },
     "https://tractorvs.com/zh/guides/choosing-a-tractor/": {
       "digest": "f6fa31f85d710e5e03cf70929e9356602ffa5dba94ec080aab482eb99a315f9a",
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/zh/guides/farm-cost-calculator/": {
-      "digest": "2d71bf7a478185fd299bfc8c04874f57dbe07f80ca041da83cc49b0248db8366",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "fa57a0037b2ee04e6999991384cccb4adfb4941a2abba78df60fdefa18708d9a",
+      "modified": "2026-11-30T16:49:01.192Z"
     },
     "https://tractorvs.com/zh/privacy/": {
       "digest": "b7d88e8d5ea7a79e44d7acb696a9705b4aae023b855267c0a3a325731119207d",
