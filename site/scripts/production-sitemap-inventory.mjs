@@ -4,6 +4,7 @@
  * to those pages, not additional crawlable pages. No network/write effects.
  */
 const SITE="https://tractorvs.com";
+export const SITEMAP_LIMITS=Object.freeze({xmlBytes:52_428_800,entries:50_000,children:30,ledgerHtmlPages:20_000});
 /**
  * Real, source-reviewed, already-published EN/TR comparison. Do not require
  * translations in the other eight locales until editorial review is complete.
@@ -55,7 +56,7 @@ function normalized(raw){
 }
 function entries(xml,tag,{imageAssets,records=false}={}){
  if(typeof xml!=="string")invalid("Missing "+tag+" XML");
- if(Buffer.byteLength(xml,"utf8")>52_428_800)invalid("Sitemap exceeds 50 MiB uncompressed limit");
+ if(Buffer.byteLength(xml,"utf8")>SITEMAP_LIMITS.xmlBytes)invalid("Sitemap exceeds 50 MiB uncompressed limit");
  const root=tag==="sitemap"?"sitemapindex":"urlset";
  // Comments are not entries. Never allow a DTD, entity declaration, CDATA,
  // nested root or incomplete document to create false inventory evidence.
@@ -79,7 +80,7 @@ function entries(xml,tag,{imageAssets,records=false}={}){
  if(body===undefined)invalid("Invalid "+root+" root");
  const re=new RegExp("<"+tag+"(?:\\s[^<>]*)?>([\\s\\S]*?)<\\/"+tag+">","g");
  const matches=[...body.matchAll(re)];
- if(matches.length>50_000)invalid("Sitemap exceeds 50,000 entry limit");
+ if(matches.length>SITEMAP_LIMITS.entries)invalid("Sitemap exceeds 50,000 entry limit");
  if(body.replace(re,"").trim())invalid("Unexpected or incomplete "+tag+" entry");
  const urls=[];
  for(const [,entry] of matches){
@@ -125,7 +126,7 @@ export function canonicalSitemapRecords(xml){
 export function productionSitemapChildren(indexXml){
  const sitemapFiles=entries(indexXml,"sitemap");
  // Retain the project-specific 30-child operational guard; the protocol cap above is independent.
- if(sitemapFiles.length<3||sitemapFiles.length>30)invalid("Unexpected child sitemap count");
+ if(sitemapFiles.length<3||sitemapFiles.length>SITEMAP_LIMITS.children)invalid("Unexpected child sitemap count");
  if(new Set(sitemapFiles).size!==sitemapFiles.length)invalid("Duplicate sitemap child");
  for(const file of sitemapFiles){
   let url;try{url=new URL(file)}catch{invalid("Malformed sitemap child");}
@@ -256,4 +257,26 @@ export function buildProductionSeoPageEvidence(planned,results,problems=[],warni
   }
  }
  return [...lookup.values()].map(row=>({...row,outcome:row.errors.length?"error":row.inspected?"inspected":"incomplete"}));
+}
+
+/** Early warning is operational telemetry, not a search ranking metric.
+ * Do not increase a hard guard merely to hide a capacity warning. */
+export function sitemapCapacityReport({indexXml,children,inventory}){
+ const count=(xml,tag)=>entries(xml,tag).length;
+ const files=productionSitemapChildren(indexXml);
+ const docs=[{url:SITE+"/sitemap-index.xml",bytes:Buffer.byteLength(indexXml,"utf8"),entries:files.length,limit:SITEMAP_LIMITS.children}];
+ for(const url of files){
+  const xml=children instanceof Map?children.get(url):children?.[url];
+  if(typeof xml!=="string")invalid("Missing capacity input "+url);
+  docs.push({url,bytes:Buffer.byteLength(xml,"utf8"),entries:count(xml,"url"),limit:SITEMAP_LIMITS.entries});
+ }
+ if(!(inventory?.htmlPages instanceof Set))invalid("Missing parsed HTML sitemap inventory");
+ const ledger={used:inventory.htmlPages.size,limit:SITEMAP_LIMITS.ledgerHtmlPages,remaining:SITEMAP_LIMITS.ledgerHtmlPages-inventory.htmlPages.size};
+ const warnings=[];
+ for(const doc of docs){
+  if(doc.bytes>=SITEMAP_LIMITS.xmlBytes*.8)warnings.push({url:doc.url,kind:"xml-bytes",used:doc.bytes,limit:SITEMAP_LIMITS.xmlBytes});
+  if(doc.entries>=doc.limit*.8)warnings.push({url:doc.url,kind:"entries",used:doc.entries,limit:doc.limit});
+ }
+ if(ledger.used>=ledger.limit*.8)warnings.push({url:SITE+"/sitemap-index.xml",kind:"ledger-html-pages",used:ledger.used,limit:ledger.limit});
+ return {documents:docs,ledger,warnings};
 }

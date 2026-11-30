@@ -14,7 +14,7 @@ import {fileURLToPath} from "node:url";
 import {scanHeadTags} from "../site/scripts/verify-sitewide-meta-descriptions.mjs";
 import {readOpeningTagAttribute as attr} from "../site/scripts/seo-html-attributes.mjs";
 import {googleIndexingBlockedInHtml} from "../site/scripts/indexing-head.mjs";
-import {canonicalSitemapRecords,productionSitemapChildren} from "../site/scripts/production-sitemap-inventory.mjs";
+import {canonicalSitemapRecords,productionSitemapChildren,SITEMAP_LIMITS} from "../site/scripts/production-sitemap-inventory.mjs";
 
 export const ROOT=resolve(fileURLToPath(new URL("../",import.meta.url)));
 export const ORIGIN="https://tractorvs.com";
@@ -60,7 +60,7 @@ function loadJson(path,fallback){
   try{return JSON.parse(readFileSync(path,"utf8"));}
   catch{reject("Invalid JSON checkpoint: "+path);}
 }
-export const MAX_LEDGER_HTML_PAGES=20_000;
+export const MAX_LEDGER_HTML_PAGES=SITEMAP_LIMITS.ledgerHtmlPages;
 export function extractPublishedUrls(dist){
   const index=readFileSync(join(dist,"sitemap-index.xml"),"utf8");
   const files=productionSitemapChildren(index);

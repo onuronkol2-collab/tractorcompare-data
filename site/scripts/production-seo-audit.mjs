@@ -11,7 +11,7 @@ import {writeFileSync} from "node:fs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
 import {readOpeningTagAttribute,indexBlockingResponseHeader} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations} from "./verify-published-site-inventory.mjs";
-import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren} from "./production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,sitemapCapacityReport} from "./production-sitemap-inventory.mjs";
 // Read-only production SEO coverage audit. No credentials or writes.
 const BASE = "https://tractorvs.com";
 const languages = {en:"en",tr:"tr",zh:"zh-Hans",hi:"hi","pt-br":"pt-BR",fr:"fr",de:"de",ru:"ru",ja:"ja",es:"es"};
@@ -92,6 +92,9 @@ catch(e){
  process.exit(1); // Never crawl thousands of pages after a broken public inventory.
 }
 const unique=inventory.pages;
+const capacity=sitemapCapacityReport({indexXml:idx.body,children:childXml,inventory});
+console.log("TRACTORVS_SITEMAP_CAPACITY "+JSON.stringify(capacity));
+for(const item of capacity.warnings)warn("sitemap-capacity",item.url,"Reviewed sitemap capacity approaching its limit",item);
 try {
  const robotsErrors=inspectPublicRobotsCoverage(robots.body,[...unique].map(url=>new URL(url).pathname),siteMaps,inventory.imageAssetPaths);
  for(const reason of robotsErrors)error("robots-public-coverage","/robots.txt",reason);
@@ -361,6 +364,7 @@ if(AUDIT_MODE==="full"){
 const pageEvidence=buildProductionSeoPageEvidence(urls,pageResults,problems,warnings);
 const report={
   site:BASE,mode:AUDIT_MODE,sitemaps:siteMaps.length,sitemapUrls:unique.size,
+  sitemapCapacity:capacity,
   htmlPages:inventory.htmlPages.size,forumPages:inventory.forumPages.size,
   imagePageReferences:inventory.imagePages.size,
   plannedPages:urls.length,checkedPages:valid,coverageComplete:coverage!==null,fullCoverage:coverage?.fullCoverage===true,modelPages,modelsPerLocale:Object.fromEntries(Object.entries(modelByLocale).map(([k,v])=>[k,v.size])),

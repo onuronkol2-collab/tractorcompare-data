@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,canonicalSitemapRecords} from "../scripts/production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,canonicalSitemapRecords,sitemapCapacityReport,SITEMAP_LIMITS} from "../scripts/production-sitemap-inventory.mjs";
 const BASE="https://tractorvs.com";
 const langs=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 const fileNames=["sitemap-0.xml","forum-sitemap.xml","image-sitemap.xml"];
@@ -232,4 +232,19 @@ test("canonical record dates exclude commented markup and preserve explicit last
  const xml='<urlset><url><loc>'+page("/")+'</loc><!-- <lastmod>2030-01-01</lastmod> --><lastmod>2026-11-27</lastmod></url><url><loc>'+page("/tr/")+'</loc></url></urlset>';
  assert.deepEqual(canonicalSitemapRecords(xml),[{url:page("/"),lastmod:"2026-11-27"},{url:page("/tr/"),lastmod:null}]);
  assert.throws(()=>canonicalSitemapRecords(xml.replace("</lastmod></url>","</lastmod><lastmod/></url>")),/lastmod/);
+});
+
+test("capacity telemetry preserves hard limits and warns before ledger exhaustion",()=>{
+ const f=fixture(),inventory=parseProductionSitemapInventory(f);
+ const report=sitemapCapacityReport({...f,inventory});
+ assert.equal(report.documents.length,4);
+ assert.equal(report.ledger.used,31);
+ assert.equal(report.ledger.limit,20_000);
+ assert.equal(report.ledger.remaining,19_969);
+ assert.deepEqual(report.warnings,[]);
+ const large={htmlPages:new Set(Array.from({length:16_000},(_,i)=>page("/synthetic-"+i+"/")))};
+ const near=sitemapCapacityReport({...f,inventory:large});
+ assert.equal(near.warnings.some(w=>w.kind==="ledger-html-pages"),true);
+ assert.equal(SITEMAP_LIMITS.children,30);
+ assert.equal(SITEMAP_LIMITS.entries,50_000);
 });
