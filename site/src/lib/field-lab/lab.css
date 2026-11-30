@@ -1,0 +1,33 @@
+#discovery{--ink:#152e40;--green:#eaf9bd;--line:#b8c8c8;--sea:#25575a;max-width:1090px;margin:0 auto 3rem;padding:clamp(12px,3vw,36px);font:16px/1.53 system-ui,sans-serif;color:var(--ink);color-scheme:light}
+#discovery *{box-sizing:border-box}#discovery [hidden]{display:none!important}
+#discovery h1,#discovery h2,#discovery h3{color:inherit;line-height:1.1;text-wrap:balance;margin:0}
+#discovery .lab-head{background:var(--ink);color:#fff;padding:clamp(24px,5vw,55px);border-radius:22px}
+#discovery h1{font:600 clamp(36px,6vw,68px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:.3em 0}
+#discovery .lab-head nav,#discovery .lab-controls,#discovery .passport-card div{display:flex;gap:12px;flex-wrap:wrap}
+#discovery a{color:var(--sea);font-weight:650;text-underline-offset:.2em}
+#discovery .lab-head a{color:var(--green);padding-block:8px}
+#discovery .lab-section{margin-block:24px;background:#f9fbf7;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,36px);scroll-margin:24px}
+#discovery h2{font:600 clamp(27px,4vw,42px)/1.05 Georgia,serif}
+#discovery h3{font-size:clamp(21px,3vw,32px);margin:.5em 0}
+#discovery .lab-game{border-left:5px solid #30816f;border-radius:6px;background:#e3f1eb;padding:clamp(16px,3vw,30px)}
+#discovery .lab-game small,#discovery .passport-card small{font-weight:750;letter-spacing:.04em;color:#375552}
+#discovery label{font-weight:620;display:grid;gap:5px}
+#discovery .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+#discovery select{font:inherit;color:var(--ink);background:white;border:1px solid #729093;padding:8px;border-radius:6px;min-height:44px}
+#discovery [data-own] output{display:block}
+#discovery fieldset{border:0;padding:0;margin:0;min-inline-size:0}
+#discovery input,#discovery button{font:inherit;min-height:44px;max-width:100%;border-radius:6px;padding:8px 13px;color:var(--ink);background:white;border:1px solid #729093}
+#discovery input:focus-visible,#discovery button:focus-visible,#discovery a:focus-visible{outline:3px solid #be620b;outline-offset:3px}
+#discovery button{cursor:pointer;font-weight:650}
+#discovery form button{background:var(--ink);color:white;margin-block:10px}
+#discovery button:disabled{opacity:.5;cursor:default}
+#discovery [data-work]{margin-top:25px}#discovery details{margin-top:20px}
+#discovery .work-inputs,#discovery .passport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#discovery table{border-collapse:collapse;width:100%;margin-top:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+#discovery th,#discovery td{text-align:start;padding:10px 5px;border-bottom:1px solid var(--line)}
+#discovery .passport-grid{margin-top:14px}#discovery .passport-card{padding:16px;border:1px solid var(--line);border-radius:10px;background:white}
+#discovery .passport-card h3{font:650 18px/1.65 system-ui,sans-serif}
+#discovery .passport-card span{color:#597967}
+#discovery .passport-card a{display:inline-flex;align-items:center;min-height:44px}
+#discovery [data-status]{overflow-wrap:anywhere}
+@media(max-width:660px){#discovery .work-inputs,#discovery .passport-grid{grid-template-columns:1fr}#discovery{padding:8px}#discovery input{width:100%}#discovery table{font-size:.88rem}}

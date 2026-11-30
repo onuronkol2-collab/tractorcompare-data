@@ -104,6 +104,7 @@ const c = analyticsText(lang);
     analyticsWindow.gtag("js", new Date());
     analyticsWindow.gtag("config", GA4_MEASUREMENT_ID, {
       send_page_view: true,
+      ...(/\/(fuel-decision|field-lab)\/$/.test(window.location.pathname) ? { page_location: window.location.origin + window.location.pathname } : {}),
       ...(isGoogleAccountReferral(document.referrer) ? { ignore_referrer: true } : {}),
     });
     // Product engagement is measured only after explicit analytics consent.
@@ -269,6 +270,13 @@ const c = analyticsText(lang);
     trackAnonymousAction(PRODUCT_ACTION_EVENTS.advisorCalculated);
   });
 
+  window.addEventListener("tractorvs:fuel-complete", () => trackAnonymousAction(PRODUCT_ACTION_EVENTS.fuelComplete));
+  window.addEventListener("tractorvs:blind-prediction", () => trackAnonymousAction(PRODUCT_ACTION_EVENTS.blindPrediction));
+  window.addEventListener("tractorvs:blind-response", () => trackAnonymousAction(PRODUCT_ACTION_EVENTS.blindResponse));
+  window.addEventListener("tractorvs:passport-report", () => trackAnonymousAction(PRODUCT_ACTION_EVENTS.passportReport));
+  window.addEventListener("tractorvs:farm-response", () => trackAnonymousAction(PRODUCT_ACTION_EVENTS.farmResponse));
+  window.addEventListener("tractorvs:fuel-remix", () => trackAnonymousAction(PRODUCT_ACTION_EVENTS.fuelRemix));
+  window.addEventListener("tractorvs:fuel-return", () => trackAnonymousAction(PRODUCT_ACTION_EVENTS.fuelReturn));
   window.addEventListener(FARM_TOOL_DONE_EVENT, () => {trackAnonymousAction(PRODUCT_ACTION_EVENTS.farmToolCalculated);});
 
   accept?.addEventListener("click", () => choose("accepted"));
@@ -390,4 +398,3 @@ const c = analyticsText(lang);
     .tractorvs-analytics-actions button { min-height: 44px; }
   }
 </style>
-

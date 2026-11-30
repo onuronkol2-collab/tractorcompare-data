@@ -1,0 +1,32 @@
+#fuel-lab{--ink:#183c32;--paper:#faf8ef;max-width:1070px;margin:24px auto;padding:clamp(16px,4vw,42px);background:var(--paper);color:var(--ink);border:1px solid #d4ddd1;border-radius:20px;font:16px/1.5 system-ui,sans-serif;color-scheme:light}
+#fuel-lab *{box-sizing:border-box}
+#fuel-lab [hidden]{display:none!important}
+#fuel-lab .fuel-heading span,#fuel-lab small{font-size:.83rem;letter-spacing:.04em;font-weight:650}
+#fuel-lab h1{font:600 clamp(32px,5vw,62px)/1.07 Georgia,serif;color:var(--ink);letter-spacing:-.035em;margin:16px 0}
+#fuel-lab h2{font-size:1.18rem;color:inherit;line-height:1.3;margin:0 0 .6rem}
+#fuel-lab .fuel-heading p{font-size:1.12rem;margin:0 0 1.6rem}
+#fuel-lab .fuel-bench{border-block:1px solid #bac9ba;padding:16px 0;margin:16px 0 24px}
+#fuel-lab .fuel-pair,#fuel-lab .fuel-grid,#fuel-lab .fuel-layout{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#fuel-lab .fuel-pair a{color:#214e41;text-decoration:none;padding:10px 0;display:grid;border-bottom:2px solid #82a691}
+#fuel-lab a:hover{text-decoration:underline}
+#fuel-lab .fuel-pair strong{font-size:1.5rem}#fuel-lab .fuel-pair small{color:#46594d}
+#fuel-lab label{display:grid;align-content:end;gap:4px;font-size:.9rem;font-weight:600}
+#fuel-lab input:not([type=checkbox]),#fuel-lab select,#fuel-lab button{min-height:44px;min-width:0;width:100%;padding:8px;border:1px solid #82998e;border-radius:7px;font:inherit;color:#183c32;background:white}
+#fuel-lab input[type=range]{padding:0;accent-color:#20755b}
+#fuel-lab .fuel-slide{margin-top:12px}
+#fuel-lab .fuel-check{display:flex;align-items:center;min-height:44px}
+#fuel-lab .fuel-check input{width:20px;height:20px}
+#fuel-lab fieldset{min-width:0;border:1px solid #bccabd;margin:10px 0;padding:12px}
+#fuel-lab button{cursor:pointer;font-weight:650}
+#fuel-lab button[type=submit]{background:#20553e;color:white}
+#fuel-lab :focus-visible{outline:3px solid #c87912;outline-offset:3px}
+#fuel-lab .fuel-result{background:#183e33;color:#fffdf3;border-radius:12px;padding:clamp(16px,3vw,30px);align-self:start}
+#fuel-lab .fuel-result h2{margin:12px 0}
+#fuel-lab [data-threshold]{display:block;font:600 clamp(25px,3.5vw,46px)/1.15 Georgia,serif;color:#f4d985;overflow-wrap:anywhere}
+#fuel-lab .fuel-scale{height:8px;border-radius:4px;background:#547464;margin:20px 0;overflow:hidden}
+#fuel-lab .fuel-scale i{display:block;height:100%;background:#f4d985}
+#fuel-lab .fuel-result p{font-size:.9rem;color:#e3ebe2}
+#fuel-lab .fuel-next{border-top:1px solid #658575;padding-top:12px}
+#fuel-lab .fuel-actions{display:flex;gap:8px;flex-wrap:wrap}#fuel-lab .fuel-actions button{width:auto;font-size:.9rem}
+#fuel-lab [data-status]{display:block;margin-top:8px}#fuel-lab [data-notice]{background:#f4df99;padding:10px}
+@media(max-width:700px){#fuel-lab{margin:8px auto;border-radius:12px}#fuel-lab .fuel-layout{grid-template-columns:1fr}#fuel-lab .fuel-grid{gap:10px}}
