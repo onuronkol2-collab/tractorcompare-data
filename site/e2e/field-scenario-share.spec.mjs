@@ -138,3 +138,31 @@ test("missing native share support does not block manual copy",async({page})=>{
  await expect(page.locator("[data-field-share-link]")).toBeVisible();
  await expect(page.locator("[data-field-share-native]")).toBeHidden();
 });
+
+test("in-page navigation does not overwrite edited conditions",async({page})=>{
+ const hash="#field-scenario-v1=area=12&unit=ha&dailyHours=8&a-width=3&a-speed=6&a-efficiency=75&a-fuel=8&b-width=4&b-speed=6&b-efficiency=75&b-fuel=10";
+ await page.goto("/tr/guides/farm-cost-calculator/?field-share=1"+hash);
+ const form=page.locator('[data-extra-form="scenario"]');
+ await expect(form.locator('[name="area"]')).toHaveValue("12");
+ await form.locator('[name="area"]').fill("22");
+ await form.locator('[name="price"]').fill("3");
+ await page.evaluate(()=>{location.hash="farm-service";});
+ await expect(page).toHaveURL(/#farm-service$/);
+ await page.evaluate(()=>{location.hash="farm-scenarios";});
+ await expect(page).toHaveURL(/#farm-scenarios$/);
+ await expect(form.locator('[name="area"]')).toHaveValue("22");
+ await expect(form.locator('[name="price"]')).toHaveValue("3");
+});
+test("all ten locale share imports preserve numeric conditions and omit costs",async({page})=>{
+ test.setTimeout(120000);
+ const hash="#field-scenario-v1=area=25&unit=ha&dailyHours=8&a-width=3&a-speed=6&a-efficiency=75&a-fuel=8&b-width=4&b-speed=6&b-efficiency=75&b-fuel=10";
+ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+  const path=(lang==="en"?"":"/"+lang)+"/guides/farm-cost-calculator/";
+  await page.goto(path+"?field-share=1"+hash);
+  const form=page.locator('[data-extra-form="scenario"]');
+  await expect(form.locator('[name="area"]')).toHaveValue("25");
+  await expect(form.locator('[name="price"]')).toHaveValue("");
+  await expect(page.locator("[data-field-share-status]")).not.toBeEmpty();
+  await expect(page.locator("script[data-tractorvs-ga4],script[data-tractorvs-clarity],script[data-tractorvs-cloudflare]")).toHaveCount(0);
+ }
+});

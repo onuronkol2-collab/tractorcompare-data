@@ -41,8 +41,8 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
   </fieldset></form>
   <div class="field-share" data-field-share hidden data-ready={share.ready} data-copied={share.copied} data-imported={share.imported} data-invalid={common.invalid}>
    <p>{share.note}</p>
-   <button type="button" data-field-share-create>{share.create}</button>
-   <div data-field-share-output hidden>
+   <button type="button" data-field-share-create aria-controls="field-share-output">{share.create}</button>
+   <div id="field-share-output" data-field-share-output hidden>
     <label>{share.link}<input data-field-share-link type="text" readonly autocomplete="off" spellcheck="false" dir="ltr" /></label>
     <button type="button" data-field-share-native hidden>{share.send}</button>
    </div>
@@ -144,12 +144,12 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
     // No local/session storage or financial fields. Reload restores the
     // originally shared conditions; later edits are not silently saved.
     const marker=new URLSearchParams(location.search).get("field-share")==="1";
-    function importSharedConditions(){
+    function importSharedConditions(restoreHistory=false){
      if(!marker)return;
      const incoming=location.hash.startsWith("#field-scenario-v1=");
      const previous=history.state;
      const saved=previous&&typeof previous==="object"?previous.tractorvsFieldScenarioV1:null;
-     if(!incoming&&(location.hash!=="#farm-scenarios"||typeof saved!=="string"))return;
+     if(!incoming&&(!restoreHistory||typeof saved!=="string"))return;
      const imported=decodeFieldScenario(incoming?location.hash:saved);
      if(incoming){
       try{
@@ -178,8 +178,8 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
      status!.textContent=message("imported");
      if(incoming)section!.scrollIntoView({block:"start"});
     }
-    importSharedConditions();
-    if(marker)window.addEventListener("hashchange",importSharedConditions);
+    importSharedConditions(true);
+    if(marker)window.addEventListener("hashchange",()=>importSharedConditions());
    }
   }
  }
@@ -195,6 +195,7 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
  .field-share{margin-block:1rem;padding:.75rem;border:1px solid #708478;border-radius:.5rem}
  .field-share[hidden],.field-share [hidden]{display:none!important}
  .field-share input{width:100%}
+ .field-share button:focus-visible,.field-share input:focus-visible{outline:3px solid currentColor;outline-offset:3px}
  .field-share p{overflow-wrap:anywhere}
  .extra-table{max-width:100%;overflow-x:auto;margin-block:1rem;overscroll-behavior-inline:contain}
  .scenario-worked{margin-top:1.5rem;border-top:1px solid #708478;padding-top:1rem}

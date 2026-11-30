@@ -8,7 +8,7 @@ export function analyticsEnvironment(href: string): AnalyticsEnvironment {
   if (url.username || url.password) return "off";
   // A shared field scenario carries explicitly disclosed physical inputs,
   // not tracking parameters. Keep the entire marked landing page unmeasured.
-  if (/\/guides\/farm-cost-calculator\/$/.test(url.pathname) &&
+  if (/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?guides\/farm-cost-calculator\/$/.test(url.pathname) &&
       (url.searchParams.has("field-share") || url.hash.startsWith("#field-scenario-v1="))) return "off";
   for (const params of [url.searchParams, new URLSearchParams(url.hash.slice(1))]) {
     for (const key of params.keys()) if (AUTH_KEYS.has(key.toLowerCase())) return "off";
