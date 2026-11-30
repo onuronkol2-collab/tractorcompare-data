@@ -31,14 +31,14 @@ function harness(responses) {
 test("two transient primary failures use a genuinely distinct Gemini fallback", async () => {
   const h = harness([[503, {}], [503, {}], [200, { id: "test-interaction" }]]);
   const result = await h.result;
-  assert.deepEqual(h.calls, ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.6-flash"]);
-  assert.equal(result.model, "gemini-3.6-flash");
+  assert.deepEqual(h.calls, ["gemini-4-hydrogen", "gemini-4-hydrogen", "gemini-3.8-flash"]);
+  assert.equal(result.model, "gemini-3.8-flash");
   assert.equal(result.attempts, 3);
 });
 
 test("daily quota does not trigger fallback or additional provider requests", async () => {
   const h = harness([[429, { error: { message: "Daily quota exceeded" } }]]);
   const result = await h.result;
-  assert.deepEqual(h.calls, ["gemini-3.8-flash"]);
+  assert.deepEqual(h.calls, ["gemini-4-hydrogen"]);
   assert.equal(result.response.status, 429);
 });
