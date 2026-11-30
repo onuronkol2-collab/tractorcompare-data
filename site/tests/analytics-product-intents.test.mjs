@@ -10,6 +10,13 @@ test("product-action events use only non-identifying names",()=>{
  assert.deepEqual(PRODUCT_ACTION_EVENTS,{
   compareLaunch:"tractor_compare_launch",
   advisorCalculated:"tractor_advisor_calculated",
+  fuelComplete:"tractor_fuel_decision_complete",
+  fuelRemix:"tractor_fuel_shared_remix",
+  fuelReturn:"tractor_fuel_saved_return",
+  blindPrediction:"tractor_blind_prediction",
+  blindResponse:"tractor_blind_response",
+  passportReport:"tractor_passport_report",
+  farmResponse:"tractor_field_response",
   farmToolCalculated:"tractor_farm_tool_calculated"
  });
  for(const value of Object.values(PRODUCT_ACTION_EVENTS)){

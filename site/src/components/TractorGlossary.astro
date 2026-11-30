@@ -27,9 +27,13 @@ const description=tr?
 const site=Astro.site||new URL("https://tractorvs.com");
 const pageUrl=new URL(pagePath,site).toString();
 const publicImage=hero?new URL(hero.displayUrl,site).toString():undefined;
+const organizationUrl=new URL("/",site).toString();
+const organizationId=organizationUrl+"#organization";
 const structuredData={
  "@context":"https://schema.org",
  "@graph":[
+  {"@type":"Organization","@id":organizationId,name:"TractorVS",url:organizationUrl,
+   logo:new URL("/images/tractorvs-organization-logo.svg",organizationUrl).toString()},
   {
    "@type":"TechArticle",
    "@id":pageUrl+"#article",
@@ -38,8 +42,8 @@ const structuredData={
    "inLanguage":lang,
    "url":pageUrl,
    "mainEntityOfPage":{"@type":"WebPage","@id":pageUrl},
-   "author":{"@type":"Organization","name":"TractorVS"},
-   "publisher":{"@type":"Organization","name":"TractorVS"},
+   "author":{"@id":organizationId},
+   "publisher":{"@id":organizationId},
    "datePublished":"2026-11-20",
    "dateModified":"2026-11-20",
    "isAccessibleForFree":true,

@@ -11,6 +11,10 @@ import {execFileSync} from "node:child_process";
 import {readFileSync,writeFileSync,existsSync} from "node:fs";
 import {resolve,join,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
+import {scanHeadTags} from "../site/scripts/verify-sitewide-meta-descriptions.mjs";
+import {readOpeningTagAttribute as attr} from "../site/scripts/seo-html-attributes.mjs";
+import {googleIndexingBlockedInHtml} from "../site/scripts/indexing-head.mjs";
+import {canonicalSitemapRecords,productionSitemapChildren,SITEMAP_LIMITS} from "../site/scripts/production-sitemap-inventory.mjs";
 
 export const ROOT=resolve(fileURLToPath(new URL("../",import.meta.url)));
 export const ORIGIN="https://tractorvs.com";
@@ -56,42 +60,25 @@ function loadJson(path,fallback){
   try{return JSON.parse(readFileSync(path,"utf8"));}
   catch{reject("Invalid JSON checkpoint: "+path);}
 }
-function locs(xml){return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1].replaceAll("&amp;","&"));}
+export const MAX_LEDGER_HTML_PAGES=SITEMAP_LIMITS.ledgerHtmlPages;
 export function extractPublishedUrls(dist){
   const index=readFileSync(join(dist,"sitemap-index.xml"),"utf8");
-  if(!index.includes("<sitemapindex"))reject("Missing generated sitemap index");
-  const files=locs(index);
-  if(files.length<3||files.length>30)reject("Unexpected number of sitemaps");
+  const files=productionSitemapChildren(index);
   const seen=new Set();
-  const seenChildren=new Set();
-  let htmlChildCount=0;
   for(const file of files){
-    const u=new URL(file);
-    if(u.origin!==ORIGIN||u.search||u.hash||
-       !/^\/(?:sitemap-[0-9]+|forum-sitemap|image-sitemap)\.xml$/.test(u.pathname))
-      reject("Unexpected sitemap child URL: "+file);
-    if(seenChildren.has(u.pathname))reject("Duplicate sitemap child URL: "+file);
-    seenChildren.add(u.pathname);
-    const content=readFileSync(join(dist,u.pathname.slice(1)),"utf8");
-    if(!/<urlset(?:\s|>)/.test(content))reject("Missing generated urlset: "+file);
-    // Moderated forum entries and licensed image entries have their own
-    // sitemap rules; the rendered-HTML content hash ledger intentionally
-    // tracks Astro-generated page routes only. This prevents forum/image
-    // duplicates from creating artificial lastmod changes.
-    if(u.pathname==="/forum-sitemap.xml"||u.pathname==="/image-sitemap.xml")continue;
-    htmlChildCount++;
-    for(const url of locs(content)){
-      const parsed=new URL(url);
-      if(parsed.origin!==ORIGIN||parsed.search||parsed.hash||!parsed.pathname.endsWith("/"))
-        reject("Noncanonical published URL "+url);
+    const path=new URL(file).pathname;
+    const content=readFileSync(join(dist,path.slice(1)),"utf8");
+    // Validate the XML envelope and page entries even for non-ledger files;
+    // their approved content, image identity and licensing have separate gates.
+    const records=canonicalSitemapRecords(content);
+    if(!/^\/sitemap-[0-9]+\.xml$/.test(path))continue;
+    if(!records.length)reject("Empty HTML sitemap child: "+file);
+    for(const {url} of records){
       if(seen.has(url))reject("Duplicate sitemap URL "+url);
       seen.add(url);
-      if(seen.size>20000)reject("Generated sitemap unexpectedly large");
+      if(seen.size>MAX_LEDGER_HTML_PAGES)reject("Generated sitemap exceeds reviewed ledger capacity");
     }
   }
-  if(!htmlChildCount||!seenChildren.has("/forum-sitemap.xml")||
-     !seenChildren.has("/image-sitemap.xml"))
-    reject("Root sitemap must contain HTML, image and forum child documents");
   if(!seen.size)reject("No HTML page URL listed in generated sitemaps");
   return [...seen].sort();
 }
@@ -102,10 +89,19 @@ export function significantContentDigest(html,url,{legacy=false}={}){
   const title=html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1];
   const desc=html.match(/<meta\b[^>]*name=["']description["'][^>]*>/i)?.[0]||"";
   if(!main||!title)reject("Missing significant visible content/title: "+url);
-  if(/<meta[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html))
-    reject("Noindex page included in sitemap: "+url);
-  if(!html.includes('rel="canonical" href="'+url+'"'))
+  // Validate actual HTML tags, not comments, scripts, or arbitrary substrings.
+  // Google also respects robots meta outside the head. The parser skips inert
+  // markup; a second restrictive directive cannot be hidden by an index tag.
+  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
+  if(!head)reject("Missing published sitemap head: "+url);
+  const parsed=scanHeadTags(head);
+  const canonicals=parsed.links.filter(tag=>(attr(tag,"rel")||"").toLowerCase().trim().split(/\s+/).includes("canonical"));
+  if(canonicals.length!==1||attr(canonicals[0],"href")!==url||
+     (attr(canonicals[0],"rel")||"").toLowerCase().trim().split(/\s+/).includes("alternate")||
+     attr(canonicals[0],"hreflang")!==null)
     reject("Noncanonical published sitemap page: "+url);
+  if(googleIndexingBlockedInHtml(html,parsed.metas))
+    reject("Noindex page included in sitemap: "+url);
   // HTML data-spec-id is only a source-identity marker for cross-language
   // QA; it is not visible editorial content and cannot justify a new sitemap
   // modification date. Exclude ONLY this precisely scoped, valid UUID added
@@ -321,17 +317,15 @@ export function verifyRebuiltCheckpoint({dist=join(ROOT,"site/dist"),historyPath
   if(sorted(expectedDates)!==sorted(map.dates))reject("Rebuilt sitemap date map differs from history");
   const index=readFileSync(join(dist,"sitemap-index.xml"),"utf8");
   const seen=new Set();
-  for(const child of locs(index)){
+  for(const child of productionSitemapChildren(index)){
     const path=new URL(child).pathname;
     if(!/^\/sitemap-[0-9]+\.xml$/.test(path))continue;
     const xml=readFileSync(join(dist,path.slice(1)),"utf8");
-    for(const [,entry] of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)){
-      const entries=locs(entry);
-      if(entries.length!==1||!history.pages[entries[0]]||seen.has(entries[0]))reject("Invalid rebuilt sitemap URL");
-      const url=entries[0];seen.add(url);
-      const dates=[...entry.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]);
+    for(const {url,lastmod} of canonicalSitemapRecords(xml)){
+      if(!history.pages[url]||seen.has(url))reject("Invalid rebuilt sitemap URL");
+      seen.add(url);
       const expected=history.pages[url].modified;
-      if(expected==null?dates.length!==0:dates.length!==1||!Number.isFinite(Date.parse(dates[0]))||Date.parse(dates[0])!==Date.parse(expected))
+      if(expected==null?lastmod!==null:lastmod===null||!Number.isFinite(Date.parse(lastmod))||Date.parse(lastmod)!==Date.parse(expected))
         reject("Rebuilt sitemap XML lastmod mismatch: "+url);
     }
   }

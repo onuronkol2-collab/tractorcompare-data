@@ -54,14 +54,17 @@ jobs:
       CI: "true"
       RESEARCH_QA_PREDEPLOY: ${{ github.event_name == 'pull_request' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "22.23.4"
+          node-version: "26.13.1"
+          package-manager-cache: false
           cache: npm
           cache-dependency-path: package-lock.json
       # Exact trusted production revision, not evergreen UI markers.
       # The same SHA is required on every live journey.
+      - name: Install pinned npm 12.2.3
+        run: npm install --global npm@12.2.3
       - name: Await exact trusted production release (bounded)
         id: release
         if: github.event_name != 'pull_request'
@@ -97,7 +100,7 @@ jobs:
           echo '### Production: all 40 required language/browser journeys executed and passed; no skipped or flaky tests.' >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve screenshots and traces on failures
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tractorvs-nonforum-research-browser-evidence
           path: |

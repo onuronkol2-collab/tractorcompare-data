@@ -1,6 +1,10 @@
 name: TractorVS protected candidate release executor
 # Disabled by default. Read-only manual scan available before owner cutover.
 on:
+  workflow_run:
+    workflows: ["TractorVS browser smoke and accessibility baseline"]
+    types: [completed]
+    branches: ["ops/publication-candidate/sitemap/**"]
   workflow_dispatch:
     inputs:
       execute:
@@ -16,7 +20,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scan:
-    if: github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.TRACTORVS_PR_ONLY_CUTOVER == 'true')
+    if: >-
+      github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.TRACTORVS_PR_ONLY_CUTOVER == 'true' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'ops/publication-candidate/sitemap/')))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -31,7 +41,7 @@ jobs:
       head: ${{ steps.scan.outputs.head }}
       kind: ${{ steps.scan.outputs.kind }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -42,11 +52,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CUTOVER_ENABLED: ${{ vars.TRACTORVS_PR_ONLY_CUTOVER }}
-          EXECUTE_RELEASE: ${{ github.event_name == 'schedule' || inputs.execute }}
+          EXECUTE_RELEASE: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_run' || inputs.execute }}
+          RELEASE_TRIGGER_RUN: ${{ github.event.workflow_run.id }}
         run: node scripts/tractorvs-protected-release-executor.mjs scan
   merge:
     needs: scan
-    if: needs.scan.outputs.ready == 'true' && vars.TRACTORVS_PR_ONLY_CUTOVER == 'true' && (github.event_name == 'schedule' || inputs.execute) && github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main'
+    if: needs.scan.outputs.ready == 'true' && vars.TRACTORVS_PR_ONLY_CUTOVER == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_run' || inputs.execute) && github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     environment: secure-publisher
@@ -59,7 +70,7 @@ jobs:
     outputs:
       merged_sha: ${{ steps.release.outputs.merged_sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -74,6 +85,7 @@ jobs:
           APP_PRIVATE_KEY: ${{ secrets.TRACTORVS_PUBLISHER_PRIVATE_KEY }}
           CUTOVER_ENABLED: ${{ vars.TRACTORVS_PR_ONLY_CUTOVER }}
           EXECUTE_RELEASE: "true"
+          RELEASE_TRIGGER_RUN: ${{ github.event.workflow_run.id }}
           RELEASE_PR: ${{ needs.scan.outputs.number }}
           RELEASE_HEAD: ${{ needs.scan.outputs.head }}
           RELEASE_KIND: ${{ needs.scan.outputs.kind }}
@@ -87,7 +99,7 @@ jobs:
       contents: read
       checks: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false

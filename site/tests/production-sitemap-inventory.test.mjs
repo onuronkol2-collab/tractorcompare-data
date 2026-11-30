@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage} from "../scripts/production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,canonicalSitemapRecords,sitemapCapacityReport,SITEMAP_LIMITS,validSitemapLastmod,inspectSitemapDates} from "../scripts/production-sitemap-inventory.mjs";
 const BASE="https://tractorvs.com";
 const langs=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 const fileNames=["sitemap-0.xml","forum-sitemap.xml","image-sitemap.xml"];
@@ -37,7 +37,7 @@ test("duplicate pages inside a child, missing child, unknown child and unlisted 
  delete missing.children[missing.childUrls[2]];
  assert.throws(()=>parseProductionSitemapInventory(missing),/Missing fetched child/);
  const unlisted=fixture();
- unlisted.children[unlisted.childUrls[2]]=urlset([page("/private/forum-photo/")]);
+ unlisted.children[unlisted.childUrls[2]]=urlset([page("/private/forum-photo/")],true);
  assert.throws(()=>parseProductionSitemapInventory(unlisted),/unapproved or unlisted/);
  const alien=fixture();
  alien.indexXml=alien.indexXml.replace("image-sitemap.xml","private-sitemap.xml");
@@ -90,7 +90,7 @@ test("reviewed Deutz GS EN/TR URLs must exist in fetched HTML sitemap (not image
  assert.deepEqual(before.missing,URLs);
  // An unrelated image child entry must NOT count as a canonical HTML page.
  const imageOnly=fixture();
- imageOnly.children[imageOnly.childUrls[2]]=urlset([page("/")]);
+ imageOnly.children[imageOnly.childUrls[2]]=urlset([page("/")],true);
  assert.deepEqual(reviewedPairSitemapCoverage(parseProductionSitemapInventory(imageOnly)).missing,URLs);
  // The HTML child contains both actual published URLs: no false alarm.
  f.children[f.childUrls[0]]=urlset([...f.html,...URLs]);
@@ -176,4 +176,86 @@ test("comments cannot splice a malformed tag or canonical URL into valid invento
  assert.throws(()=>parseProductionSitemapInventory(g));
  const h=fixture();h.children[key]=h.children[key].replace("</urlset>","<!-- malformed -- inside --></urlset>");
  assert.throws(()=>parseProductionSitemapInventory(h),/malformed comment/);
+});
+
+test("full audit evidence preserves successful, failed and uninspected URLs independently",()=>{
+ const planned=[page("/"),page("/tr/"),page("/de/"),page("/ja/")];
+ const results=new Map([[planned[0],{httpStatus:200,contentType:"text/html",inspected:true}],[planned[1],{httpStatus:404,contentType:"text/html",inspected:false}],[planned[2],{httpStatus:200,contentType:"text/html",inspected:true}]]);
+ const rows=buildProductionSeoPageEvidence(planned,results,[{page:"/tr/",code:"page-http"},{page:planned[2],code:"canonical"}],[{page:"/",code:"title-length-guidance"}]);
+ assert.equal(rows.length,4);
+ assert.deepEqual(rows.map(r=>r.outcome),["inspected","error","error","incomplete"]);
+ assert.deepEqual(rows.map(r=>r.httpStatus),[200,404,200,null]);
+ assert.deepEqual(rows[0].warnings,["title-length-guidance"]);
+ assert.deepEqual(rows[2].errors,["canonical"]);
+ assert.equal(rows[2].inspected,true);
+ assert.throws(()=>buildProductionSeoPageEvidence([...planned,planned[0]],results),/Invalid per-page/);
+ assert.throws(()=>buildProductionSeoPageEvidence(planned,new Map([[page("/unknown/"),{}]])),/Invalid per-page/);
+});
+
+test("sitemap inventory rejects unsupported URL encodings, empty segments, and forum URLs in the HTML shard",()=>{
+ for(const path of ["/tr/tractors/%2Fmodel/","/tr//tractors/","/tr/tractors/%61-model/","/tr/forum/hidden-topic/"]){
+  const f=fixture();f.children[f.childUrls[0]]=urlset([...f.html,page(path)]);
+  assert.throws(()=>parseProductionSitemapInventory(f),/Noncanonical\/offsite|Forum URL outside dedicated sitemap/);
+ }
+});
+test("sitemap protocol size and entry limits fail closed before crawl",()=>{
+ const f=fixture();
+ f.children[f.childUrls[0]]="<urlset>"+" ".repeat(52_428_801)+"</urlset>";
+ assert.throws(()=>parseProductionSitemapInventory(f),/50 MiB/);
+ const g=fixture();g.children[g.childUrls[0]]=urlset(Array.from({length:50_001},(_,i)=>page("/entry-"+i+"/")));
+ assert.throws(()=>parseProductionSitemapInventory(g),/50,000 entry/);
+});
+
+test("image sitemap must provide HTTPS image locations and deduplicated first-party asset paths",()=>{
+ const f=fixture(),key=f.childUrls[2];
+ assert.deepEqual([...parseProductionSitemapInventory(f).imageAssetPaths],["/assets/photo.jpg"]);
+ for(const bad of [
+  x=>x.replace(/<image:image>[\s\S]*?<\/image:image>/g,""),
+  x=>x.replace("https://tractorvs.com/assets/photo.jpg","http://tractorvs.com/assets/photo.jpg"),
+  x=>x.replace("<image:loc>","<image:loc>https://tractorvs.com/assets/other.jpg</image:loc><image:loc>")
+ ]){const g=fixture();g.children[key]=bad(g.children[key]);assert.throws(()=>parseProductionSitemapInventory(g),/image/i);}
+});
+
+test("master sitemap is validated before any child request can be made",()=>{
+ const f=fixture();
+ assert.deepEqual(productionSitemapChildren(f.indexXml),f.childUrls);
+ for(const path of ["/api/visitor-country","/sitemap-0.xml?x=1","/sitemap-0.xml#fragment","/private.xml","/sitemap-0.xml/"]){
+  assert.throws(()=>productionSitemapChildren(f.indexXml.replace(BASE+"/sitemap-0.xml",BASE+path)),/sitemap child/);
+ }
+ assert.throws(()=>productionSitemapChildren(f.indexXml.replace(BASE+"/sitemap-0.xml","https://elsewhere.example/sitemap-0.xml")),/Offsite/);
+ assert.throws(()=>productionSitemapChildren(f.indexXml.replace(BASE+"/sitemap-0.xml","https://user@tractorvs.com/sitemap-0.xml")),/Offsite/);
+ const duplicate=f.indexXml.replace(BASE+"/sitemap-0.xml",BASE+"/forum-sitemap.xml");
+ assert.throws(()=>productionSitemapChildren(duplicate),/Duplicate/);
+});
+
+test("canonical record dates exclude commented markup and preserve explicit lastmod values",()=>{
+ const xml='<urlset><url><loc>'+page("/")+'</loc><!-- <lastmod>2030-01-01</lastmod> --><lastmod>2026-11-27</lastmod></url><url><loc>'+page("/tr/")+'</loc></url></urlset>';
+ assert.deepEqual(canonicalSitemapRecords(xml),[{url:page("/"),lastmod:"2026-11-27"},{url:page("/tr/"),lastmod:null}]);
+ assert.throws(()=>canonicalSitemapRecords(xml.replace("</lastmod></url>","</lastmod><lastmod/></url>")),/lastmod/);
+});
+
+test("capacity telemetry preserves hard limits and warns before ledger exhaustion",()=>{
+ const f=fixture(),inventory=parseProductionSitemapInventory(f);
+ const report=sitemapCapacityReport({...f,inventory});
+ assert.equal(report.documents.length,4);
+ assert.equal(report.ledger.used,31);
+ assert.equal(report.ledger.limit,20_000);
+ assert.equal(report.ledger.remaining,19_969);
+ assert.deepEqual(report.warnings,[]);
+ const large={htmlPages:new Set(Array.from({length:16_000},(_,i)=>page("/synthetic-"+i+"/")))};
+ const near=sitemapCapacityReport({...f,inventory:large});
+ assert.equal(near.warnings.some(w=>w.kind==="ledger-html-pages"),true);
+ assert.equal(SITEMAP_LIMITS.children,30);
+ assert.equal(SITEMAP_LIMITS.entries,50_000);
+});
+
+test("live lastmod validates calendar dates and explicit timestamps without inventing missing dates",()=>{
+ const now=Date.parse("2026-11-30T15:00:00Z");
+ for(const value of ["2024-02-29","2026-11-29","2026-11-30T14:59:59.123Z","2026-11-30T17:00:00+03:00"])assert.equal(validSitemapLastmod(value,now),true,value);
+ for(const value of ["2026-02-29","2026-11-31","2026-11-30T12:00","2026-12-01","2026-11-30T15:00:01Z","11/29/2026","2026-11-30T24:00:00Z"])assert.equal(validSitemapLastmod(value,now),false,value);
+ const f=fixture();f.children[f.childUrls[0]]=f.children[f.childUrls[0]].replace("</loc>","</loc><lastmod>2026-11-31</lastmod>");
+ const report=inspectSitemapDates({...f,now});
+ assert.equal(report.errors.length,1);
+ assert.equal(report.documents.find(x=>x.url===f.childUrls[0]).dated,1);
+ assert.equal(report.documents.find(x=>x.url===f.childUrls[0]).undated,30);
 });

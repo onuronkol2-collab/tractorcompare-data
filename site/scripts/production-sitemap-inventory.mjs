@@ -4,6 +4,7 @@
  * to those pages, not additional crawlable pages. No network/write effects.
  */
 const SITE="https://tractorvs.com";
+export const SITEMAP_LIMITS=Object.freeze({xmlBytes:52_428_800,entries:50_000,children:30,ledgerHtmlPages:20_000});
 /**
  * Real, source-reviewed, already-published EN/TR comparison. Do not require
  * translations in the other eight locales until editorial review is complete.
@@ -49,12 +50,13 @@ function normalized(raw){
  let parsed;
  try{parsed=new URL(url)}catch{invalid("Malformed URL "+url.slice(0,150));}
  if(parsed.origin!==SITE||parsed.search||parsed.hash||parsed.username||parsed.password||
-   !parsed.pathname.endsWith("/")||parsed.href!==url)
+   !/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(parsed.pathname)||parsed.href!==url)
   invalid("Noncanonical/offsite page URL "+url.slice(0,150));
  return url;
 }
-function entries(xml,tag){
+function entries(xml,tag,{imageAssets,records=false}={}){
  if(typeof xml!=="string")invalid("Missing "+tag+" XML");
+ if(Buffer.byteLength(xml,"utf8")>SITEMAP_LIMITS.xmlBytes)invalid("Sitemap exceeds 50 MiB uncompressed limit");
  const root=tag==="sitemap"?"sitemapindex":"urlset";
  // Comments are not entries. Never allow a DTD, entity declaration, CDATA,
  // nested root or incomplete document to create false inventory evidence.
@@ -78,6 +80,7 @@ function entries(xml,tag){
  if(body===undefined)invalid("Invalid "+root+" root");
  const re=new RegExp("<"+tag+"(?:\\s[^<>]*)?>([\\s\\S]*?)<\\/"+tag+">","g");
  const matches=[...body.matchAll(re)];
+ if(matches.length>SITEMAP_LIMITS.entries)invalid("Sitemap exceeds 50,000 entry limit");
  if(body.replace(re,"").trim())invalid("Unexpected or incomplete "+tag+" entry");
  const urls=[];
  for(const [,entry] of matches){
@@ -86,15 +89,88 @@ function entries(xml,tag){
   const locs=[...entry.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   if(locs.length!==1)invalid("Missing or repeated <loc> in "+tag+" entry");
   if(!/^\s*<loc>[^<]+<\/loc>/.test(entry))invalid("Missing direct leading page <loc>");
-  urls.push(locs[0].replaceAll("&amp;","&"));
+  const url=locs[0].replaceAll("&amp;","&");
+  if(records){
+   const dates=[...entry.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]);
+   const lastmodTags=[...entry.matchAll(/<lastmod(?=[\s/>])/g)].length;
+   if(lastmodTags!==dates.length||dates.length>1)invalid("Invalid or repeated sitemap lastmod: "+url);
+   urls.push({url,lastmod:dates[0]??null});
+  }else urls.push(url);
+  if(imageAssets){
+   const images=[...entry.matchAll(/<image:image(?:\s[^<>]*)?>([\s\S]*?)<\/image:image>/g)];
+   if(!images.length||images.length>1000)invalid("Invalid image count for sitemap page");
+   const seen=new Set();
+   for(const [,block] of images){
+    const loc=[...block.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)];
+    if(loc.length!==1)invalid("Missing or repeated image:loc");
+    const raw=loc[0][1].replaceAll("&amp;","&");
+    let image;try{image=new URL(raw)}catch{invalid("Malformed sitemap image URL");}
+    if(image.protocol!=="https:"||image.username||image.password||image.hash||image.href!==raw||seen.has(raw))invalid("Invalid or duplicate sitemap image URL");
+    seen.add(raw);
+    // External approved forum media is verified separately by the existing image SEO audit.
+    if(image.origin===SITE){
+     if(image.search||!/^\/[A-Za-z0-9._~/-]+$/.test(image.pathname))invalid("Unsupported first-party image path");
+     imageAssets.add(image.pathname);
+    }
+   }
+  }
  }
  return urls;
 }
-export function parseProductionSitemapInventory({indexXml,children}){
+/** Dates are optional; when provided, require a real W3C date or complete
+ * timestamp with timezone, not a locale-dependent Date.parse guess. */
+export function validSitemapLastmod(value,now=Date.now()){
+ if(typeof value!=="string"||!Number.isFinite(now))return false;
+ const m=/^(\d{4})-(\d{2})-(\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/.exec(value);
+ if(!m)return false;
+ const [year,month,day]=m.slice(1,4).map(Number);
+ const leap=year%4===0&&(year%100!==0||year%400===0);
+ const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+ if(year<1||month<1||month>12||day<1||day>days[month-1])return false;
+ const time=Date.parse(value);
+ return Number.isFinite(time)&&time<=now;
+}
+export function inspectSitemapDates({indexXml,children,now=Date.now()}){
+ const errors=[],documents=[];
+ const inspect=(url,xml,tag)=>{
+  const records=entries(xml,tag,{records:true});
+  let dated=0;
+  for(const {url:loc,lastmod} of records){
+   if(lastmod===null)continue;
+   dated++;
+   if(!validSitemapLastmod(lastmod,now))errors.push({document:url,url:loc,lastmod});
+  }
+  documents.push({url,entries:records.length,dated,undated:records.length-dated});
+ };
+ inspect(SITE+"/sitemap-index.xml",indexXml,"sitemap");
+ for(const url of productionSitemapChildren(indexXml)){
+  const xml=children instanceof Map?children.get(url):children?.[url];
+  inspect(url,xml,"url");
+ }
+ return {documents,errors};
+}
+/** The history ledger needs HTML entries and their actual date tags, but
+ * must not interpret image or forum entries as HTML content history. */
+export function canonicalSitemapRecords(xml){
+ return entries(xml,"url",{records:true}).map(({url,lastmod})=>({url:normalized(url),lastmod}));
+}
+/** Validate the master index BEFORE requesting any child documents. */
+export function productionSitemapChildren(indexXml){
  const sitemapFiles=entries(indexXml,"sitemap");
- if(sitemapFiles.length<3||sitemapFiles.length>30)invalid("Unexpected child sitemap count");
+ // Retain the project-specific 30-child operational guard; the protocol cap above is independent.
+ if(sitemapFiles.length<3||sitemapFiles.length>SITEMAP_LIMITS.children)invalid("Unexpected child sitemap count");
  if(new Set(sitemapFiles).size!==sitemapFiles.length)invalid("Duplicate sitemap child");
- const htmlPages=new Set(),forumPages=new Set(),imagePages=new Set();
+ for(const file of sitemapFiles){
+  let url;try{url=new URL(file)}catch{invalid("Malformed sitemap child");}
+  if(url.origin!==SITE||url.username||url.password||url.search||url.hash||url.href!==file)invalid("Offsite/noncanonical sitemap child "+file);
+  if(!/^\/(?:sitemap-[0-9]+|image-sitemap|forum-sitemap)\.xml$/.test(url.pathname))invalid("Unexpected sitemap child "+url.pathname.slice(1));
+ }
+ if(!sitemapFiles.includes(SITE+"/image-sitemap.xml")||!sitemapFiles.includes(SITE+"/forum-sitemap.xml")||!sitemapFiles.some(file=>/^https:\/\/tractorvs\.com\/sitemap-[0-9]+\.xml$/.test(file)))invalid("Root index must include HTML, image and approved forum sitemap");
+ return sitemapFiles;
+}
+export function parseProductionSitemapInventory({indexXml,children}){
+ const sitemapFiles=productionSitemapChildren(indexXml);
+ const htmlPages=new Set(),forumPages=new Set(),imagePages=new Set(),imageAssetPaths=new Set();
  let htmlChildren=0,imageChildren=0,forumChildren=0;
  for(const sitemapFile of sitemapFiles){
   let u;
@@ -109,12 +185,13 @@ export function parseProductionSitemapInventory({indexXml,children}){
   else invalid("Unexpected sitemap child "+filename);
   const xml=children instanceof Map?children.get(sitemapFile):children?.[sitemapFile];
   if(typeof xml!=="string")invalid("Missing fetched child "+filename);
-  const pages=entries(xml,"url");
+  const pages=entries(xml,"url",{imageAssets:type==="image"?imageAssetPaths:undefined});
   if(type==="html" && !pages.length)invalid("Empty HTML sitemap "+filename);
   const target=type==="html"?htmlPages:type==="forum"?forumPages:imagePages;
   for(const raw of pages){
    const url=normalized(raw);
    if(target.has(url))invalid("Duplicate "+type+" page in sitemap "+url);
+   if(type==="html" && /^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?forum(?:\/|$)/.test(new URL(url).pathname))invalid("Forum URL outside dedicated sitemap "+url);
    if(type==="forum" &&
        !/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?forum\/(?:[a-z0-9-]+\/)?$/.test(new URL(url).pathname))
       invalid("Non-forum URL in approved forum sitemap "+url);
@@ -142,7 +219,7 @@ export function parseProductionSitemapInventory({indexXml,children}){
   if(models.size!==reference.size||[...reference].some(x=>!models.has(x)))
    invalid("Localized model slug parity failed: "+locale);
  return {indexChildren:sitemapFiles.length,htmlChildren,htmlPages,forumPages,imagePages,
-  pages,modelsPerLocale:reference.size,modelCount:[...modelSets.values()].reduce((s,x)=>s+x.size,0),
+  pages,imageAssetPaths,modelsPerLocale:reference.size,modelCount:[...modelSets.values()].reduce((s,x)=>s+x.size,0),
   imagePagesAlreadyInHtml:[...imagePages].filter(x=>htmlPages.has(x)).length,
   imagePagesInForumOnly:[...imagePages].filter(x=>forumPages.has(x)).length};
 }
@@ -190,4 +267,48 @@ export function verifyProductionSeoCoverage(inventory,planned,inspected,mode) {
  if(inspectedSet.size!==plannedSet.size || [...plannedSet].some(url=>!inspectedSet.has(url)))
   invalid("Incomplete or mismatched live SEO inspection: "+inspectedSet.size+" of "+plannedSet.size);
  return {plannedPages:plannedSet.size,checkedPages:inspectedSet.size,totalIndexablePages:inventory.pages.size,fullCoverage:inspectedSet.size===inventory.pages.size};
+}
+
+/** One evidence row per planned URL, including unsuccessful and uninspected
+ * pages. Counts are never inferred from a successful network request. */
+export function buildProductionSeoPageEvidence(planned,results,problems=[],warnings=[]){
+ const expected=new Set(planned);
+ if(expected.size!==planned.length||!(results instanceof Map)||[...results.keys()].some(url=>!expected.has(url)))invalid("Invalid per-page audit inventory");
+ const lookup=new Map(planned.map(url=>[url,{url,httpStatus:null,contentType:null,inspected:false,errors:[],warnings:[]}]));
+ for(const [url,result] of results){
+  const row=lookup.get(url);
+  row.httpStatus=Number.isInteger(result.httpStatus)?result.httpStatus:null;
+  row.contentType=typeof result.contentType==="string"?result.contentType:null;
+  row.inspected=result.inspected===true;
+ }
+ for(const [issues,field] of [[problems,"errors"],[warnings,"warnings"]]){
+  for(const issue of issues){
+   const key=typeof issue.page==="string"&&issue.page.startsWith("/")?SITE+issue.page:issue.page;
+   const row=lookup.get(key);
+   if(row)row[field].push(issue.code);
+  }
+ }
+ return [...lookup.values()].map(row=>({...row,outcome:row.errors.length?"error":row.inspected?"inspected":"incomplete"}));
+}
+
+/** Early warning is operational telemetry, not a search ranking metric.
+ * Do not increase a hard guard merely to hide a capacity warning. */
+export function sitemapCapacityReport({indexXml,children,inventory}){
+ const count=(xml,tag)=>entries(xml,tag).length;
+ const files=productionSitemapChildren(indexXml);
+ const docs=[{url:SITE+"/sitemap-index.xml",bytes:Buffer.byteLength(indexXml,"utf8"),entries:files.length,limit:SITEMAP_LIMITS.children}];
+ for(const url of files){
+  const xml=children instanceof Map?children.get(url):children?.[url];
+  if(typeof xml!=="string")invalid("Missing capacity input "+url);
+  docs.push({url,bytes:Buffer.byteLength(xml,"utf8"),entries:count(xml,"url"),limit:SITEMAP_LIMITS.entries});
+ }
+ if(!(inventory?.htmlPages instanceof Set))invalid("Missing parsed HTML sitemap inventory");
+ const ledger={used:inventory.htmlPages.size,limit:SITEMAP_LIMITS.ledgerHtmlPages,remaining:SITEMAP_LIMITS.ledgerHtmlPages-inventory.htmlPages.size};
+ const warnings=[];
+ for(const doc of docs){
+  if(doc.bytes>=SITEMAP_LIMITS.xmlBytes*.8)warnings.push({url:doc.url,kind:"xml-bytes",used:doc.bytes,limit:SITEMAP_LIMITS.xmlBytes});
+  if(doc.entries>=doc.limit*.8)warnings.push({url:doc.url,kind:"entries",used:doc.entries,limit:doc.limit});
+ }
+ if(ledger.used>=ledger.limit*.8)warnings.push({url:SITE+"/sitemap-index.xml",kind:"ledger-html-pages",used:ledger.used,limit:ledger.limit});
+ return {documents:docs,ledger,warnings};
 }

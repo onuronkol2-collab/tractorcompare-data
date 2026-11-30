@@ -86,14 +86,14 @@ test("missing one child, duplicate child, unexpected child or malformed XML fail
  try{
   const base=readFileSync(join(ctx.dist,"sitemap-index.xml"),"utf8");
   writeFileSync(join(ctx.dist,"sitemap-index.xml"),base.replace("<sitemap><loc>"+ORIGIN+"/forum-sitemap.xml</loc></sitemap>",""));
-  assert.throws(()=>extractPublishedUrls(ctx.dist),/Unexpected number of sitemaps|Root sitemap must contain/);
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Unexpected child sitemap count|Root index must include/);
   writeFileSync(join(ctx.dist,"sitemap-index.xml"),base.replace("</sitemapindex>","<sitemap><loc>"+ORIGIN+"/sitemap-0.xml</loc></sitemap></sitemapindex>"));
   assert.throws(()=>extractPublishedUrls(ctx.dist),/Duplicate sitemap child/);
   writeFileSync(join(ctx.dist,"sitemap-index.xml"),base.replace("forum-sitemap.xml","private-sitemap.xml"));
-  assert.throws(()=>extractPublishedUrls(ctx.dist),/Unexpected sitemap child URL/);
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Unexpected sitemap child/);
   writeFileSync(join(ctx.dist,"sitemap-index.xml"),base);
   writeFileSync(join(ctx.dist,"forum-sitemap.xml"),"not xml");
-  assert.throws(()=>extractPublishedUrls(ctx.dist),/Missing generated urlset/);
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Invalid urlset root/);
  }finally{rmSync(ctx.root,{recursive:true,force:true});}
 });
 
@@ -248,31 +248,43 @@ test("sitemap provenance runs before shared HTML inputs merge, not just componen
   const expected=["site/src/**","!site/src/data/sitemap-lastmod.json","site/public/**",
     "site/astro.config.mjs","site/package.json","site/package-lock.json",
     "site/scripts/production-release-gate.mjs","site/scripts/verify-*.mjs",
+    "site/scripts/production-sitemap-inventory.mjs","site/scripts/indexing-head.mjs","site/scripts/seo-html-attributes.mjs","site/scripts/built-html-documents.mjs",
     "scripts/tractor-sitemap-history.mjs","scripts/tractor-sitemap-history.test.mjs",
     "scripts/tractorvs-protected-release-executor.mjs",".github/workflows/tractorvs-protected-release-executor.yml",
     ".github/workflows/tractorvs-compare-live-browser-qa.yml",".github/workflows/tractorvs-release-readiness.yml",
+    "site/scripts/workers-build-readiness.mjs","site/scripts/live-release-readiness.mjs",
     ".github/workflows/tractorvs-sitemap-history.yml"];
   assert.deepEqual(patterns(push),expected);
   // Preserve all significant source inputs. Candidate-only revisions must
   // also be checked before merge without creating a main writer loop.
-  const expectedPr=expected.filter(p=>!["scripts/tractorvs-protected-release-executor.mjs",".github/workflows/tractorvs-protected-release-executor.yml",".github/workflows/tractorvs-compare-live-browser-qa.yml",".github/workflows/tractorvs-release-readiness.yml"].includes(p)).flatMap(p=>p==="!site/src/data/sitemap-lastmod.json"?
+  const expectedPr=expected.filter(p=>!["scripts/tractorvs-protected-release-executor.mjs",".github/workflows/tractorvs-protected-release-executor.yml",".github/workflows/tractorvs-compare-live-browser-qa.yml",".github/workflows/tractorvs-release-readiness.yml","site/scripts/workers-build-readiness.mjs","site/scripts/live-release-readiness.mjs"].includes(p)).flatMap(p=>p==="!site/src/data/sitemap-lastmod.json"?
     ["seo/sitemap-content-history.json","scripts/tractorvs-publication-candidate.mjs","site/tests/publication-candidate.test.mjs"]:[p]);
-  const releaseBarrierInputs=["scripts/tractorvs-production-barrier.mjs","scripts/tractorvs-owner-test-release.mjs","scripts/tractorvs-protected-release-executor.mjs",".github/workflows/tractorvs-protected-release-executor.yml","site/tests/production-release-barrier.test.mjs",".github/workflows/tractorvs-compare-live-browser-qa.yml",".github/workflows/tractorvs-release-readiness.yml"];
+  const releaseBarrierInputs=["scripts/tractorvs-production-barrier.mjs","scripts/tractorvs-owner-test-release.mjs","scripts/tractorvs-protected-release-executor.mjs",".github/workflows/tractorvs-protected-release-executor.yml","site/tests/production-release-barrier.test.mjs",".github/workflows/tractorvs-compare-live-browser-qa.yml",".github/workflows/tractorvs-release-readiness.yml","site/scripts/workers-build-readiness.mjs","site/scripts/live-release-readiness.mjs","site/tests/workers-build-readiness.test.mjs","site/tests/live-release-readiness.test.mjs"];
   // Photo infrastructure requires the same premerge evidence, but must not start the main ledger writer.
   const photoResearchInputs=[".github/workflows/batch-photo-research.yml",".github/workflows/photo-research-validation.yml","site/scripts/photo-*.mjs","site/scripts/photo-*.py","site/scripts/batch-photo-discovery.mjs","site/scripts/archive-brand-photo-discovery.mjs","site/scripts/extract-archived-tractor-inventory.py","site/tests/photo-*.test.mjs","site/tests/photo-*.py","site/tests/fixtures/photo-offline-fetch.mjs"];
   // Contextual SEO diagnostics require premerge proof without a new main-writer loop.
   const contextualSeoInputs=["site/scripts/contextual-discovery-v87.mjs","site/scripts/growth-priority-v93.mjs","site/scripts/report-contextual-discovery-v87.mjs","site/tests/contextual-discovery-v87.test.mjs","site/tests/growth-priority-v93.test.mjs","site/tests/contextual-seo-ci-contract.test.mjs"];
   const researchQaInputs=[".github/workflows/tractorvs-nonforum-research-qa.yml","site/e2e-live/tractorvs-research.spec.mjs","site/playwright.research.config.mjs","site/scripts/verify-research-qa-report.mjs","site/tests/research-qa-report.test.mjs"];
   const vstProofInputs=["site/scripts/tractorvs-vst-batch-live-proof.mjs","site/tests/tractorvs-vst-batch-live-proof.test.mjs","site/tests/vst-16-nominal-evidence.test.mjs","site/docs/evidence-quality/vst-16-models-automated-review-20261129.json",".github/workflows/tractorvs-vst-batch-live-proof.yml",".github/workflows/playwright-accessibility.yml"];
-  assert.deepEqual(patterns(pr),[...researchQaInputs,...contextualSeoInputs,...photoResearchInputs,"scripts/tractorvs-owner-test-release-policy.mjs","site/tests/owner-test-release.test.mjs",...releaseBarrierInputs,...expectedPr,...vstProofInputs],"Every source input, release policy, release barrier, ledger candidate and VST proof requires the premerge guard");
+  assert.deepEqual(patterns(pr),["AGENTS.md","supabase/**",...researchQaInputs,...contextualSeoInputs,...photoResearchInputs,"scripts/tractorvs-owner-test-release-policy.mjs","site/tests/owner-test-release.test.mjs",...releaseBarrierInputs,...expectedPr,...vstProofInputs],"Every source input, release policy, release barrier, ledger candidate and VST proof requires the premerge guard");
   assert.ok(expected.indexOf("!site/src/data/sitemap-lastmod.json")>expected.indexOf("site/src/**"),"Generated ledger-only updates remain excluded from the main writer trigger");
   assert.ok(!patterns(pr).includes("!site/src/data/sitemap-lastmod.json"));
+  assert.ok(!patterns(push).includes("supabase/**"),"Supabase-only changes require read-only premerge evidence, not a production ledger write");
   assert.ok(workflow.includes("git diff --exit-code HEAD -- seo/sitemap-content-history.json site/src/data/sitemap-lastmod.json"),"A candidate preview must reject repaired submitted bytes");
   assert.match(workflow,/if ! changed_paths="\$\(git diff --name-only "\$AUDITED_BASE" origin\/main\)"; then/);
   assert.ok(workflow.includes("seo/sitemap-content-history\\.json$"),"A concurrent history checkpoint invalidates the audited baseline");
   assert.ok(workflow.includes("package(-lock)?\\.json$"),"Dependency changes invalidate the audited build");
 });
 
+
+test("AGENTS.md pull requests trigger all four owner TEST workflow groups", () => {
+  for (const name of ["site-build", "playwright-accessibility", "tractorvs-production-release-check", "tractorvs-sitemap-history"]) {
+    const source = readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), "utf8");
+    const prPaths = source.match(/^  pull_request:\n    paths:\n((?:      [^\n]*\n)+)/m);
+    assert.ok(prPaths, name);
+    assert.match(prPaths[1], /^      - "AGENTS\.md"$/m, name);
+  }
+});
 
 test("only the exact generated market-price module cache hash is ignored",()=>{
  const module=hash=>'<script type="module" src="/_astro/TractorMarketPrice.astro_astro_type_script_index_0_lang.'+hash+'.js"></script>';
@@ -424,4 +436,39 @@ test("mass visitor-state-only release retains dates and keeps the real content g
  assert.ok(Object.values(result.lastmod.dates).every(x=>x===date1.toISOString()));
  const genuinelyChanged=pages.map(([url,digest])=>[url,hash(digest+"actual content change")]);
  assert.throws(()=>deriveHistory({pages:genuinelyChanged,previous,now:date2}),/manual SEO review/);
+});
+
+test("sitemap ledger rejects conflicting or inert canonical tags and all real Google index blocks",()=>{
+ const html=sample(b), add=tag=>html.replace("</head>",tag+"</head>");
+ const canonical='<link rel="canonical" href="'+b+'">';
+ const digest=significantContentDigest(html,b);
+ assert.equal(significantContentDigest(html.replace(canonical,"<link href='"+b+"' REL='canonical'>"),b),digest);
+ assert.throws(()=>significantContentDigest(add(canonical),b),/Noncanonical/);
+ assert.throws(()=>significantContentDigest(add('<link rel="canonical" href="'+a+'">'),b),/Noncanonical/);
+ for(const inert of ["<!--"+canonical+"-->","<template>"+canonical+"</template>","<script>const example="+JSON.stringify(canonical)+";</script>"]){
+  assert.throws(()=>significantContentDigest(html.replace(canonical,inert),b),/Noncanonical/);
+ }
+ for(const tag of ["<meta content='NOINDEX' name='robots'>","<meta name=googlebot content=none>","<meta name='ROBOTS' content='follow, none'>"]){
+  assert.throws(()=>significantContentDigest(add(tag),b),/Noindex/);
+  assert.throws(()=>significantContentDigest(html.replace("<main>","<main>"+tag),b),/Noindex/);
+ }
+ assert.equal(significantContentDigest(add("<!--<meta name='robots' content='noindex'>-->"),b),digest);
+ assert.equal(significantContentDigest(add("<template><meta name='googlebot' content='none'></template>"),b),digest);
+ assert.equal(significantContentDigest(add("<meta name='robots' content='index,follow'>"),b),digest);
+});
+
+test("ledger ignores commented sitemap URLs and rejects ambiguous or incomplete XML records",()=>{
+ const ctx=setup();
+ try{
+  const path=join(ctx.dist,"sitemap-0.xml"),original=readFileSync(path,"utf8");
+  const fake="<url><loc>"+ORIGIN+"/not-a-page/</loc></url>";
+  writeFileSync(path,original.replace("</urlset>","<!--"+fake+"--></urlset>"));
+  assert.deepEqual(extractPublishedUrls(ctx.dist),[a,b].sort());
+  writeFileSync(path,original.replace("</urlset>",fake+fake+"</urlset>"));
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Duplicate sitemap URL/);
+  writeFileSync(path,original.replace("</urlset>",""));
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Invalid urlset root/);
+  writeFileSync(path,original.replace("</loc>","</loc><lastmod>2026-11-20</lastmod><lastmod>2026-11-21</lastmod>"));
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/repeated sitemap lastmod/);
+ }finally{rmSync(ctx.root,{recursive:true,force:true})}
 });

@@ -1,0 +1,25 @@
+---
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { LOCALES, type Locale } from "../../../lib/locales";
+import copy from "../../../lib/fuel-decision/copy.json";
+import { fuelDecisionView } from "../../../lib/fuel-decision/view.mjs";
+import "../../../lib/fuel-decision/fuel.css";
+
+export function getStaticPaths() {
+  return LOCALES.map(lang => ({
+    params: { locale: lang === "en" ? undefined : lang },
+    props: { lang },
+  }));
+}
+
+const { lang } = Astro.props as { lang: Locale };
+const c = copy[lang];
+---
+<SiteLayout lang={lang} title={c.title + " | DLG PowerMix | TractorVS"} description={c.intro}>
+  <div data-fuel-decision data-copy={JSON.stringify(c)} set:html={fuelDecisionView(c,lang)} />
+</SiteLayout>
+<script>
+  import { mountDecision } from "../../../lib/fuel-decision/client.mjs";
+  const host = document.querySelector<HTMLElement>("[data-fuel-decision]");
+  if (host) mountDecision(host.querySelector("#fuel-lab"),JSON.parse(host.dataset.copy!));
+</script>

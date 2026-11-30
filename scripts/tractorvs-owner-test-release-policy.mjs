@@ -18,9 +18,23 @@ export function authorization(event,env,now=Date.now()){
  if(!Number.isSafeInteger(number)||number<1||!sha(head)||!sha(base)||head===base||env.GITHUB_SHA!==base)return null;
  return {number,head,base,commentId};
 }
-export function matchesAuthorizedPR(pr,selection,files){
- return pr?.number===selection.number&&pr.state==="open"&&!pr.draft&&pr.user?.id===OWNER_ID&&pr.user?.login===OWNER&&pr.head?.repo?.full_name===REPO&&pr.base?.repo?.full_name===REPO&&pr.base?.ref==="main"&&pr.head.sha===selection.head&&pr.base.sha===selection.base&&pr.mergeable===true&&["clean","unstable","has_hooks"].includes(pr.mergeable_state)&&!pr.requested_reviewers?.length&&!pr.requested_teams?.length&&!/^(qa|research|dependabot)\//i.test(pr.head.ref??"")&&!/\b(QA only|research only|draft|TEST only)\b/i.test(pr.title??"")&&Array.isArray(files)&&files.length===pr.changed_files&&files.length>0&&files.length<=300;
+function matchesOwnerPRIdentity(pr,selection,files){
+ return pr?.number===selection.number&&pr.state==="open"&&!pr.draft&&pr.user?.id===OWNER_ID&&pr.user?.login===OWNER&&pr.head?.repo?.full_name===REPO&&pr.base?.repo?.full_name===REPO&&pr.base?.ref==="main"&&pr.head.sha===selection.head&&pr.base.sha===selection.base&&!pr.requested_reviewers?.length&&!pr.requested_teams?.length&&!/^(qa|research|dependabot)\//i.test(pr.head.ref??"")&&!/\b(QA only|research only|draft|TEST only)\b/i.test(pr.title??"")&&Array.isArray(files)&&files.length===pr.changed_files&&files.length>0&&files.length<=300;
 }
+export function matchesAuthorizedPR(pr,selection,files){
+ return matchesOwnerPRIdentity(pr,selection,files)&&pr.mergeable===true&&["clean","unstable","has_hooks"].includes(pr.mergeable_state);
+}
+// Only the read-only scan may wait for GitHub's transient mergeability
+// calculation or checks. Exact identity and all final merge gates stay strict.
+export function ownerPRReadiness(pr,selection,files,checks){
+ if(!matchesOwnerPRIdentity(pr,selection,files))return "invalid";
+ if(matchesAuthorizedPR(pr,selection,files))return "verified";
+ if(pr.mergeable===false)return "invalid";
+ if(pr.mergeable===null&&(pr.mergeable_state==="unknown"||pr.mergeable_state==null))return "pending";
+ if(pr.mergeable===true&&pr.mergeable_state==="blocked"&&pendingOwnerChecks(checks))return "pending";
+ return "invalid";
+}
+
 const origin=(c,r,runs,head)=>c.name===r.name&&c.app?.id===r.appId&&(!r.path||runs.some(x=>x.id===actionRunId(c)&&x.path===r.path&&x.event===r.event&&x.repository?.full_name===REPO&&x.head_repository?.full_name===REPO&&x.head_sha===head&&x.status==="completed"&&x.conclusion==="success"));
 // A PR may omit only a known production writer/manual status job. Its exact
 // same-run read-only prerequisite must have succeeded; no general skip exemption.
@@ -28,7 +42,13 @@ const conditionalJobs=new Map([
  [wf("tractorvs-sitemap-history"),{names:["build_and_reconcile","protected_candidate"],prerequisite:"tests"}],
  [wf("tractorvs-publication-autosync"),{names:["sync_public_only","protected_candidate"],prerequisite:"tests"}],
  [wf("tractorvs-forum-publication-autosync"),{names:["sync","protected_candidate"],prerequisite:"validate"}],
- [wf("tractorvs-forum-translation"),{names:["status"],prerequisite:"check"}]
+ [wf("tractorvs-forum-translation"),{names:["status"],prerequisite:"check"}],
+ [wf("tractor-research-batch"),{names:["process"],prerequisite:"test"}],
+ [wf("tractorvs-tym-three-production-sha"),{names:["public_production_sha"],prerequisite:"offline_source_and_sha_regression"}],
+ [wf("tractorvs-forum-live-visibility-watchdog"),{names:["live","protected_recovery"],prerequisite:"tests"}],
+ [wf("tractorvs-search-discovery"),{names:["live_discovery"],prerequisite:"regression"}],
+ [wf("tractorvs-free-oem-collector"),{names:["collect"],prerequisite:"test"}],
+ [wf("tractorvs-local-m2m100"),{names:["synthetic"],prerequisites:["offline","dependency-smoke"]}]
 ]);
 // A conditional writer is never accepted by its name alone. Both evaluators
 // share this exact same-repository, same-head, same-run prerequisite check.
@@ -38,8 +58,10 @@ export function conditionalSkipEvidence(c,runs,head,checks){
  if(!run||run.event!=="pull_request"||run.repository?.full_name!==REPO||run.head_repository?.full_name!==REPO||run.head_sha!==head)return "invalid";
  const rule=conditionalJobs.get(run.path);
  if(!rule?.names.includes(c.name))return "invalid";
- const prerequisite=checks.filter(x=>x.name===rule.prerequisite&&x.app?.id===15368&&x.head_sha===head&&actionRunId(x)===run.id);
- if(prerequisite.length!==1||prerequisite[0].status!=="completed"||prerequisite[0].conclusion!=="success")return "invalid";
+ for(const name of rule.prerequisites??[rule.prerequisite]){
+  const prerequisite=checks.filter(x=>x.name===name&&x.app?.id===15368&&x.head_sha===head&&actionRunId(x)===run.id);
+  if(prerequisite.length!==1||prerequisite[0].status!=="completed"||prerequisite[0].conclusion!=="success")return "invalid";
+ }
  if(run.status==="completed")return run.conclusion==="success"?"verified":"invalid";
  return ["queued","in_progress","waiting","pending","requested"].includes(run.status)&&run.conclusion==null?"pending":"invalid";
 }

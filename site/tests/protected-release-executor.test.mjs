@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {candidateKind,assertExecutionEnabled,mergeExact,releaseFreshUntil,hasReleaseBudget,SCAN_RESERVE_MS,WRITE_RESERVE_MS,safeReleaseErrorCode} from "../../scripts/tractorvs-protected-release-executor.mjs";
+import {candidateKind,assertExecutionEnabled,mergeExact,releaseFreshUntil,hasReleaseBudget,SCAN_RESERVE_MS,WRITE_RESERVE_MS,safeReleaseErrorCode,verifiedSitemapWake} from "../../scripts/tractorvs-protected-release-executor.mjs";
+import {validateEnvironment} from "../../scripts/tractorvs-integrated-publication-pilot.mjs";
 import {assessRecovery,verifyRecovery,recoveryRecord,confirmedDeliveryDrift} from "../../scripts/tractorvs-forum-recovery-evidence.mjs";
 const repo="onuronkol2-collab/tractorcompare-data",base="a".repeat(40),head="b".repeat(40),merged="c".repeat(40);
 const env={GITHUB_REPOSITORY:repo,GITHUB_REF:"refs/heads/main",GITHUB_SHA:base,GITHUB_EVENT_NAME:"schedule",CUTOVER_ENABLED:"true",EXECUTE_RELEASE:"true"};
@@ -72,4 +73,30 @@ test("release credential stays in trusted merge job and watchdog recovery switch
  assert.doesNotMatch(merge,/npm ci|contents: write|pull-requests: write/);assert.doesNotMatch(live,/APP_PRIVATE_KEY/);
  const watch=readFileSync(new URL("../../.github/workflows/tractorvs-forum-live-visibility-watchdog.yml",import.meta.url),"utf8");
  assert.match(watch,/vars\.TRACTORVS_PR_ONLY_CUTOVER != 'true'/);assert.match(watch,/kind: forum-recovery/);assert.match(watch,/vars\.TRACTORVS_PR_ONLY_CUTOVER == 'true'/);
+});
+
+test("browser completion wakes only the API-associated exact current sitemap candidate",()=>{
+ const branch="ops/publication-candidate/sitemap/"+base.slice(0,12)+"-"+head.slice(0,16);
+ const repoApi="https://api.github.com/repos/"+repo;
+ const link={url:repoApi+"/pulls/885",number:885,head:{sha:head,ref:branch,repo:{url:repoApi}},base:{sha:base,ref:"main",repo:{url:repoApi}}};
+ const run={id:123,path:".github/workflows/playwright-accessibility.yml",event:"pull_request",status:"completed",conclusion:"success",repository:{full_name:repo},head_repository:{full_name:repo},head_sha:head,head_branch:branch,pull_requests:[link]};
+ assert.deepEqual(verifiedSitemapWake(run,base),{number:885,head,base,kind:"sitemap"});
+ // The real #886 browser run (46453079625) had pull_requests: [].
+ // Its exact commit association was available independently from GitHub.
+ const empty={...run,pull_requests:[]};
+ const exact={...link,state:"open",draft:false,title:"Publication candidate: sitemap",user:{login:"tractorvs-secure-publisher[bot]"},head:{...link.head,repo:{full_name:repo}},base:{...link.base,repo:{full_name:repo}}};
+ assert.deepEqual(verifiedSitemapWake(empty,base,[exact]),{number:885,head,base,kind:"sitemap"});
+ for(const entries of [[],[exact,exact],[{...exact,state:"closed"}],[{...exact,draft:true}],[{...exact,user:{login:"other"}}],[{...exact,head:{...exact.head,sha:merged}}],[{...exact,base:{...exact.base,sha:merged}}],[{...exact,head:{...exact.head,repo:{full_name:"other/repo"}}}]])assert.equal(verifiedSitemapWake(empty,base,entries),null);
+ assert.equal(verifiedSitemapWake({...empty,conclusion:"failure"},base,[exact]),null);
+ assert.equal(verifiedSitemapWake({...run,pull_requests:[{...link,number:123}]},base,[exact]),null);
+
+ for(const x of [{...run,path:"other"},{...run,event:"push"},{...run,conclusion:"failure"},{...run,head_repository:{full_name:"other/repo"}},{...run,pull_requests:[]},{...run,pull_requests:[link,link]},{...run,head_sha:merged},{...run,head_branch:"ops/other"},{...run,pull_requests:[{...link,base:{...link.base,sha:merged}}]}])assert.equal(verifiedSitemapWake(x,base),null);
+ const wake={...env,GITHUB_EVENT_NAME:"workflow_run",GITHUB_WORKFLOW_REF:repo+"/.github/workflows/tractorvs-protected-release-executor.yml@refs/heads/main",RELEASE_TRIGGER_RUN:"123",RELEASE_KIND:"sitemap",PILOT_PROTECTED_EXECUTOR:"true",PILOT_AUTOMATIC:"true"};
+ assertExecutionEnabled(wake);validateEnvironment(wake,"publish");
+ for(const x of [{...wake,GITHUB_WORKFLOW_REF:"other"},{...wake,RELEASE_TRIGGER_RUN:"0"},{...wake,CUTOVER_ENABLED:"false"}]){
+  assert.throws(()=>assertExecutionEnabled(x));assert.throws(()=>validateEnvironment(x,"publish"));
+ }
+ assert.throws(()=>validateEnvironment({...wake,RELEASE_KIND:"catalog"},"publish"));
+ assert.throws(()=>validateEnvironment({...wake,PILOT_PROTECTED_EXECUTOR:"false"},"publish"));
+ assert.throws(()=>validateEnvironment(wake,"verify"));
 });

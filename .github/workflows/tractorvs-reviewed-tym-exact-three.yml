@@ -15,17 +15,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v4
+          python-version: "3.15.2"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "22.23.4"
+          node-version: "26.13.1"
       - name: Install pinned Pillow only
-        run: python -m pip install --quiet 'Pillow==11.3.0'
+        run: python -m pip install --quiet 'Pillow==13.0.0'
       - name: Verify model UUID, source rights evidence and local scripts without network
         run: |
           python -m py_compile site/scripts/stage-reviewed-commons-20261122.py site/scripts/stage-reviewed-tym-exact-three-20261122.py
@@ -70,7 +70,7 @@ jobs:
           print("TRACTORVS_TYM_3_OWN_WORK_IMAGES_9_JPEGS_INTEGRITY_OK_REVIEW_ONLY")
           PY
       - name: Preserve artifact for independent visual inspection — not approved or live
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tractorvs-tym-2500l-6225c-t78-three-source-nine-jpeg-review
           path: tym-exact-three-photo-review/
