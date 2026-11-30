@@ -7,11 +7,8 @@ on:
         type: choice
         options: [bootstrap, restore, research]
         default: restore
-  # One-time first research run after the exact protected release PR #875.
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/batch-photo-research.yml"
+  # The one-time #875 push has run. Credential-bearing research accepts only
+  # scheduled or explicitly dispatched main runs; recovery uses a new run ID.
   # Trusted bootstrap 46162937175 and restore 46163066513 succeeded.
   # 20:15 Europe/Istanbul (17:15 UTC), after the initial 24h migration hold.
   # A later Commons cooldown defers ONLY Commons; independent research continues.
@@ -29,7 +26,7 @@ concurrency:
 
 jobs:
   research_all_models:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || contains(github.event.head_commit.message, '(#875)'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     environment: photo-private-archive
     runs-on: ubuntu-latest
     timeout-minutes: 50
@@ -47,6 +44,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Validate trusted research context before credentials or provider requests
+        env:
+          REQUESTED_MODE: ${{ inputs.mode }}
+        run: python site/scripts/photo-research-preflight.py
       - name: Install pinned private archive decoder before credential steps
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps Pillow==12.3.0
@@ -65,7 +66,7 @@ jobs:
       - name: Resolve scheduled or manual research mode after restoring cooldown
         id: mode
         env:
-          REQUESTED_MODE: ${{ github.event_name == 'push' && 'research' || inputs.mode }}
+          REQUESTED_MODE: ${{ inputs.mode }}
         run: node site/scripts/photo-research-run-mode.mjs
       - name: Export only model identities from historical tractor archive
         if: steps.mode.outputs.mode == 'research'

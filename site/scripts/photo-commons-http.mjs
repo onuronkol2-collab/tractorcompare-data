@@ -9,12 +9,13 @@ import {reserveSharedCommons,pauseSharedCommons} from "./photo-shared-commons-bu
 
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export class CommonsCooldownError extends Error {
-  constructor(status,retryMs) {
-    super("Commons HTTP "+status+" cooldown; further requests paused"+
+  constructor(status,retryMs,apiCode=null) {
+    super((apiCode?"Commons API "+apiCode:"Commons HTTP "+status)+" cooldown; further requests paused"+
       (retryMs!=null?" (Retry-After "+Math.ceil(retryMs/1000)+"s)":""));
     this.name="CommonsCooldownError";
     this.status=status;
     this.retryMs=retryMs;
+    this.apiCode=apiCode;
   }
 }
 
@@ -62,12 +63,13 @@ export async function fetchCommonsJson(url,{
       // The Action API may also describe quota/replica-lag limits in an HTTP
       // 200 JSON "error", not only via an HTTP 429/503 response.
       const logicalCode=body?.error?.code;
-      if(logicalCode==="ratelimited"||logicalCode==="maxlag"){
+      if(logicalCode==="ratelimited"||logicalCode==="maxlag"||logicalCode==="cirrussearch-too-busy-error"){
+        const status=logicalCode==="ratelimited"?429:503;
         const supplied=parseRetryAfterMs(response.headers?.get?.("retry-after"),now());
         const cooldown=Math.max(5000,supplied??(5000*2**i));
-        if(shared){await pauseSharedCommons(Math.max(86400000,cooldown),now());throw new CommonsCooldownError(logicalCode==="maxlag"?503:429,Math.max(86400000,cooldown));}
+        if(shared){await pauseSharedCommons(Math.max(86400000,cooldown),now());throw new CommonsCooldownError(status,Math.max(86400000,cooldown),logicalCode);}
         if(cooldown>maxWaitMs||i===maxAttempts-1)
-          throw new CommonsCooldownError(logicalCode==="maxlag"?503:429,cooldown);
+          throw new CommonsCooldownError(status,cooldown,logicalCode);
         await sleep(cooldown);
         continue;
       }
