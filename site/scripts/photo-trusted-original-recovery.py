@@ -102,7 +102,7 @@ def run(client,rows,coverage,*,fetch=acq.get_bytes,budget=acq.shared_commons_com
     return stats
 
 def main():
-    if os.environ.get("GITHUB_REPOSITORY")!="onuronkol2-collab/tractorcompare-data" or os.environ.get("GITHUB_REF")!="refs/heads/main" or os.environ.get("GITHUB_EVENT_NAME") not in ("schedule","workflow_dispatch") or os.environ.get("GITHUB_RUN_ATTEMPT")!="1" or os.environ.get("TRACTORVS_SHARED_COMMONS_LANE")!="1":raise ValueError("trusted serialized main first attempt only")
+    sync.preflight.require_trusted_context(os.environ)
     # Source host receives no credentials; storage uses its separate scoped client.
     key=os.environ["TRACTORVS_ARCHIVE_PUBLISHABLE_KEY"]
     opener=store.build_opener(store.ProxyHandler({}),acq.NoRedirect())
