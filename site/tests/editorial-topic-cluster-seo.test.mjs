@@ -149,3 +149,17 @@ test("qualified pilot models retain their evidence passport even without a dupli
  assert.ok(detail.includes("{preparedFamily && intelligenceEvidence.length > 0 && <TractorIntelligencePanel"));
  assert.ok(detail.includes("preparedFamily ? passport(tractor) : []"));
 });
+
+
+test("technical guide and glossary use the same identified first-party Organization as the home page",()=>{
+ for(const path of ["components/TractorTechnicalDeepDive.astro","components/TractorGlossary.astro"]){
+  const s=file(path);
+  assert.ok(s.includes('const organizationId=organizationUrl+"#organization";'),path);
+  assert.ok(s.includes('"@type":"Organization","@id":organizationId,name:"TractorVS",url:organizationUrl'),path);
+  assert.ok(s.includes('logo:new URL("/images/tractorvs-organization-logo.svg",organizationUrl).toString()'),path);
+  assert.match(s,/"?author"?:\{"@id":organizationId\}/,path);
+  assert.match(s,/"?publisher"?:\{"@id":organizationId\}/,path);
+  assert.equal(s.split('"@type":"Organization"').length-1,1,path);
+  assert.ok(s.includes('availableLocales={["en","tr"]}'),path);
+ }
+});
