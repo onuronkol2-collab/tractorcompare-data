@@ -42,6 +42,7 @@ on:
       - ".github/workflows/tractorvs-sitemap-history.yml"
   pull_request:
     paths:
+      - "AGENTS.md"
       # Protected owner TEST requires exact-head checks for every Supabase change.
       - "supabase/**"
       # Required owner TEST evidence must also run for live research QA changes.
