@@ -1,6 +1,5 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import {farmExtrasText} from "../lib/farm-extras-i18n";
 import ResearchWorkspace from "./ResearchWorkspace.astro";
 import {brandCollectionForModel} from "../lib/brand-discovery-pilot.mjs";
 import {brandDirectoryText} from "../lib/brand-directory-i18n.ts";
@@ -186,7 +185,6 @@ const summaryItems = [
     <div class="model-bottom-actions">
       <a class="button button-primary" href={compareUrl} rel="nofollow">{cx(lang,"cta")} <span aria-hidden="true">⇄</span></a>
       <a class="button button-secondary" href={listingUrl}>{t(lang,"backToCatalog")} <span aria-hidden="true">↗</span></a>
-      <a class="button button-secondary" data-field-scenario-entry href={localizedPath(lang,"/guides/farm-cost-calculator/")+"#farm-scenarios"}>{farmExtrasText(lang).scenario} <span aria-hidden="true">↗</span></a>
     </div>
   </div></section>
   {moreModels.length > 0 && <section class="model-more-section">

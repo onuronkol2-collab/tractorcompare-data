@@ -25,10 +25,15 @@ test("canonical shared data preserves small decimals and excludes financial valu
  assert.equal(decodeFieldScenario(encodeFieldScenario(example).replace("a-fuel=8","a-fuel=-1")),null);
 });
 
-test("model and comparison entry points use locale-aware public links, without inferred model inputs",()=>{
- for(const path of ["TractorDetail.astro","TractorComparison.astro"]){
+test("comparison entry point uses locale-aware public links, without inferred model inputs",()=>{
+ for(const path of ["TractorComparison.astro"]){
   const src=readFileSync(new URL("../src/components/"+path,import.meta.url),"utf8");
   assert.match(src,/data-field-scenario-entry href=\{localizedPath\(lang,"\/guides\/farm-cost-calculator\/"\)\+"#farm-scenarios"\}/);
   assert.match(src,/\{farmExtrasText\(lang\)\.scenario\}/);
  }
+});
+
+test("model detail remains untouched by this broad release cohort",()=>{
+ const src=readFileSync(new URL("../src/components/TractorDetail.astro",import.meta.url),"utf8");
+ assert.doesNotMatch(src,/data-field-scenario-entry/);
 });
