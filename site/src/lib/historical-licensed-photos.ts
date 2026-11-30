@@ -3,6 +3,7 @@
  * All photos are illustrative of the MODEL, never claims about exact variant
  * or original copyright ownership. Only public models render in Astro pages.
  */
+import {BULK_COMPLETION_PHOTOS} from "./completion-photo-batch-20261130.ts";
 const W="https://upload.wikimedia.org/wikipedia/commons/";
 const candidates=[
   {
@@ -333,7 +334,8 @@ const candidates=[
   },
   {
     "brand": "Zetor",
-    "model": "FORTERRA 110",
+    "model": "FORTERRA 110 HSX",
+    "depictedModel": "FORTERRA 110 HSX",
     "fileId": "zetor-forterra-110-536b7625",
     "path": "4/48/Zetor_Forterra_110_HSX_%28Leipzig_2023%29.jpg",
     "photographer": "Manataworf",
@@ -844,7 +846,9 @@ const candidates=[
   {"brand":"TYM","model":"T2025P","fileId":"tym-t2025p-t25-marcelx42-2025","path":"0/0b/TYM_T25_Agritechnica_2025_%28DSC04615%29.jpg","photographer":"MarcelX42","license":"CC BY-SA 4.0","width":6011,"height":4508},
 
   // 23 Nov 2026: three independently verified exact F50CHN views (PR #465).
-  // These photographs MUST NOT appear on F50, F50CN or an ID-less T3048 page.
+  // Keep these original exact UUID bindings. The 30 Nov OEM review permits only
+  // DSC04655 as a labelled F50CHN/HST family illustration on two explicit UUIDs
+  // in COMPLETION_FAMILY_PHOTO_SCOPES; all ID-less and other UUIDs stay excluded.
   {"brand":"TYM","model":"T3048","tractorId":"458be7b8-f6b8-4319-b264-dc6c7cc36ae7","fileId":"tym-t3048-f50chn-55-marcelx42-2025","path":"c/c2/TYM_F50Chn_Agritechnica_2025_%28DSC04655%29.jpg","photographer":"MarcelX42","license":"CC BY-SA 4.0","width":5904,"height":4428},
   {"brand":"TYM","model":"T3048","tractorId":"458be7b8-f6b8-4319-b264-dc6c7cc36ae7","fileId":"tym-t3048-f50chn-57-marcelx42-2025","path":"2/27/TYM_F50Chn_Agritechnica_2025_%28DSC04657%29.jpg","photographer":"MarcelX42","license":"CC BY-SA 4.0","width":5897,"height":4423},
   {"brand":"TYM","model":"T3048","tractorId":"458be7b8-f6b8-4319-b264-dc6c7cc36ae7","fileId":"tym-t3048-f50chn-73-marcelx42-2025","path":"6/60/TYM_F50Chn_Agritechnica_2025_%28DSC04673%29.jpg","photographer":"MarcelX42","license":"CC BY-SA 4.0","width":5962,"height":4472},
@@ -987,6 +991,8 @@ const candidates=[
   {"brand":"Belarus","model":"1025.2","tractorId":"0c77919f-fb63-42b0-aacd-52fca2468691","fileId":"belarus-1025-dgolnik-archive","depictedModel":"1025","path":"5/55/Belarus_1025.jpg","photographer":"Dgolnik","license":"CC BY-SA 3.0","width":2048,"height":1366,"resizedDerivative":true},
   {"brand":"Solis","model":"90 DT MR","tractorId":"33e556bc-40bc-4269-82e6-0b297f1516bc","fileId":"solis-s90-shuttle-xl-rops-marcelx42-2023","depictedModel":"S90 Shuttle XL ROPS (Stage V)","path":"2/2c/Solis_S90_Shuttle_XL_ROPS_Agritechnica_2023_%28DSC05275%29.jpg","photographer":"MarcelX42","license":"CC BY-SA 4.0","width":6854,"height":3857,"resizedDerivative":true},
   {"brand":"Solis","model":"90 HVAC Stage V","tractorId":"8760f728-4121-4f22-85c5-dbf5c99ab64b","fileId":"solis-s90-shuttle-xl-cabin-marcelx42-2025-dsc07324","depictedModel":"S90 Shuttle XL Cabin (Stage V)","path":"2/24/Solis_S90_Shuttle_XL_Cabin_Agritechnica_2025_%28DSC07324%29.jpg","photographer":"MarcelX42","license":"CC BY-SA 4.0","width":5932,"height":4449,"resizedDerivative":true},
+  // Source and UUID evidence: docs/photo-bulk-completion-evidence-20261130.json.
+  ...BULK_COMPLETION_PHOTOS,
 ] as const;
 function licenseUrl(name:string):string{
   if(name==="CC0")return "https://creativecommons.org/publicdomain/zero/1.0/";

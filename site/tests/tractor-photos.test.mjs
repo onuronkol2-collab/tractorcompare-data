@@ -14,7 +14,7 @@ const tractor=(brand_name,model_name)=>({
   engine:null,transmission:null,drivetrain:null,weight_kg:null,specifications:[]
 });
 test("only exact matching tractor model identity receives a verified photo",()=>{
-  assert.equal(APPROVED_TRACTOR_PHOTOS.length,179);
+  assert.equal(APPROVED_TRACTOR_PHOTOS.length,192);
   assert.equal(tractorPhotos(tractor("Belarus","82.1")).length,4);
   assert.equal(tractorPhotos(tractor("Belarus","80.1")).length,1);
   assert.equal(tractorPhotos(tractor("Belarus","132N")).length,1);
@@ -621,7 +621,7 @@ test("McCormick X5.085 and TYM T6115/T2025P have exact licensed files, source pr
 });
 
 test("historic photo batch is staged with rights and does not create records",()=>{
-  assert.equal(HISTORICAL_LICENSED_PHOTOS.length,160);
+  assert.equal(HISTORICAL_LICENSED_PHOTOS.length,173);
   const all=new Set(HISTORICAL_LICENSED_PHOTOS.map(x=>x.fileId));
   assert.equal(all.size,HISTORICAL_LICENSED_PHOTOS.length,"All historical photo IDs must be unique");
   assert.ok(HISTORICAL_LICENSED_PHOTOS.every(x=>x.configurationExact===false));
@@ -963,12 +963,21 @@ test("2026 McCormick X7.621 P6 Drive exact source and three SHA-verified JPEGs n
  ];
  for(const [model,id] of nonP6){
    const other=tractor("McCormick",model);other.tractor_id=id;
-   assert.equal(tractorPhotos(other).length,0,
+   assert.ok(!tractorPhotos(other).some(p=>p.fileId===photo.fileId),
      "P6-Drive photograph must not appear on another gearbox/model/UUID");
-   assert.equal(primaryTractorPhoto(other),null,
+   assert.notEqual(primaryTractorPhoto(other)?.fileId,photo.fileId,
      "Never leak the photographed P6-Drive into another model hero image");
    const graph=modelStructuredData(other,"tr","https://tractorvs.com/")["@graph"];
-   assert.equal(graph.some(x=>x["@type"]==="ImageObject"),false);
+   assert.ok(!graph.some(x=>x["@type"]==="ImageObject"&&x.acquireLicensePage===photo.sourcePage));
+   if(model==="X7.621 VT-Drive"){
+     assert.equal(tractorPhotos(other).length,1);
+     assert.equal(primaryTractorPhoto(other).fileId,"mccormick-x7-624-vt-drive-marcelx42-2023");
+     assert.match(primaryTractorPhoto(other).depictedModel,/X7\.624 VT-Drive/);
+     assert.equal(primaryTractorPhoto(other).configurationExact,false);
+   }else{
+     assert.equal(tractorPhotos(other).length,0);
+     assert.equal(graph.some(x=>x["@type"]==="ImageObject"),false);
+   }
  }
 });
 
@@ -1184,9 +1193,17 @@ test("Three retained Solis and TYM photos retain rights; retired rear image stay
  assert.equal(retirement.reason,"rear_quarter");
  assert.ok(!APPROVED_TRACTOR_PHOTOS.some(x=>x.fileId===retired.fileId));
  const retiredTractor={...tractor(retired.brand,retired.model),tractor_id:retired.tractorId};
- assert.equal(tractorPhotos(retiredTractor).length,0);
+ const replacement=tractorPhotos(retiredTractor);
+ assert.equal(replacement.length,1);
+ assert.equal(replacement[0].fileId,"tym-t495sh-front-marcelx42-2025-dsc04679");
+ assert.match(replacement[0].sourcePage,/DSC04679/);
+ assert.notEqual(replacement[0].sourcePage,retired.sourcePage);
  for(const d of retired.derivatives){assert.ok(!existsSync(new URL("../public/images/tractors/"+d.file,import.meta.url)));assert.equal(resolveApprovedPhotoSource("/images/tractors/"+d.file),null);}
- for(const locale of LOCALES)assert.ok(!modelStructuredData(retiredTractor,locale,"https://tractorvs.com/")["@graph"].some(x=>x["@type"]==="ImageObject"));
+ for(const locale of LOCALES){
+   const image=modelStructuredData(retiredTractor,locale,"https://tractorvs.com/")["@graph"].find(x=>x["@type"]==="ImageObject");
+   assert.ok(image);assert.equal(image.acquireLicensePage,replacement[0].sourcePage);
+   assert.ok(!image.contentUrl.includes(retired.fileId));
+ }
  const retained=entries.filter(e=>e.fileId!==retirement.fileId);assert.equal(retained.length,3);
  for(const e of retained){
  const exact={...tractor(e.brand,e.model),tractor_id:e.tractorId};const p=tractorPhotos(exact).find(x=>x.fileId===e.fileId);

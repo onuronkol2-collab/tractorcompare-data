@@ -8,8 +8,7 @@ const {tractor,lang,mode="hero",sprite=false,slotSizes}=Astro.props;
 const photos=tractorPhotos(tractor);
 // Only the hero gallery renders all approved photos; catalog/compare cards keep one.
 const visiblePhotos=mode==="hero" ? photos : photos.slice(0,1);
-const renderedPhotos=visiblePhotos.map(photo=>({photo,mobile:photo.localOnly480?undefined:approvedMobilePhotoFormats(photo.fileId)}));
-const label=tractorPhotoAlt(tractor,lang);
+const renderedPhotos=visiblePhotos.map(photo=>({photo,label:tractorPhotoAlt(tractor,lang,photo),mobile:photo.localOnly480?undefined:approvedMobilePhotoFormats(photo.fileId)}));
 ---
 {photos.length===0 && <div class:list={["tractor-photo-gallery","tractor-photo-gallery--"+mode]}>
   <div class="tractor-photo-placeholder" role="note">
@@ -26,7 +25,7 @@ const label=tractorPhotoAlt(tractor,lang);
   </div>
 </div>}
 {photos.length>0 && <div class:list={["tractor-photo-gallery","tractor-photo-gallery--"+mode]}>
-  {renderedPhotos.map(({photo,mobile},index)=><figure class="tractor-photo-frame">
+  {renderedPhotos.map(({photo,mobile,label},index)=><figure class="tractor-photo-frame">
     <button class="tractor-photo-button" type="button" data-tractor-photo
       data-photo-url={photo.fullUrl} data-photo-label={label+(photos.length>1?" — "+(index+1):"")}
       data-photo-credit={photo.photographer} data-photo-source={photo.sourcePage}
