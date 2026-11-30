@@ -18,7 +18,7 @@ function matches(path,pattern){
  }
  return true;
 }
-export function googlebotRules(text){
+export function crawlerRules(text,agent="googlebot"){
  if(typeof text!=="string"||Buffer.byteLength(text)>500_000)throw Error("Unsupported robots.txt size");
  const groups=[];
  let group=null,hasRules=false;
@@ -41,11 +41,12 @@ export function googlebotRules(text){
    group.rules.push({allow:key==="allow",pattern});
   }
  }
- const explicit=groups.filter(g=>g.agents.includes("googlebot"));
+ const explicit=groups.filter(g=>g.agents.includes(agent.toLowerCase()));
  return (explicit.length?explicit:groups.filter(g=>g.agents.includes("*"))).flatMap(g=>g.rules);
 }
-export function blockedCanonicalPaths(text,paths){
- const rules=googlebotRules(text);
+export function googlebotRules(text){return crawlerRules(text,"googlebot");}
+export function blockedCanonicalPaths(text,paths,agent="googlebot"){
+ const rules=crawlerRules(text,agent);
  return [...paths].filter(path=>{
   if(!/^\/[A-Za-z0-9._~/-]*$/.test(path))throw Error("Unsupported canonical crawl path");
   let winner=null;
@@ -56,4 +57,29 @@ export function blockedCanonicalPaths(text,paths){
   }
   return winner!==null&&!winner.allow;
  });
+}
+
+/** TractorVS publication contract, not a general-purpose robots validator.
+ * All four public discovery agents must reach canonical pages and sitemap
+ * documents. Explicit Googlebot-Image rules may override the generic group.
+ * Never treat a commented-out Sitemap directive as a real declaration. */
+export const PUBLIC_DISCOVERY_AGENTS=Object.freeze(["googlebot","googlebot-image","bingbot","oai-searchbot"]);
+export function inspectPublicRobotsCoverage(text,paths,childUrls=[],imageAssetPaths=[]){
+ const origin="https://tractorvs.com";
+ const required=["/sitemap-index.xml","/image-sitemap.xml","/forum-sitemap.xml"];
+ const declared=[];
+ for(const line of text.replace(/^\uFEFF/,"").split(/\r?\n/)){
+  const match=/^\s*sitemap\s*:\s*(\S+)\s*$/i.exec(line.split("#",1)[0]);
+  if(match)declared.push(match[1]);
+ }
+ const errors=[];
+ for(const path of required)if(!declared.includes(origin+path))errors.push("missing-sitemap-declaration:"+path);
+ for(const url of declared)if(!required.map(path=>origin+path).includes(url))errors.push("unexpected-sitemap-declaration:"+url);
+ if(new Set(declared).size!==declared.length)errors.push("duplicate-sitemap-declaration");
+ const targets=new Set([...paths,...required,...childUrls.map(url=>new URL(url).pathname),...imageAssetPaths]);
+ for(const agent of PUBLIC_DISCOVERY_AGENTS){
+  const blocked=blockedCanonicalPaths(text,targets,agent);
+  for(const path of blocked)errors.push("blocked:"+agent+":"+path);
+ }
+ return errors;
 }

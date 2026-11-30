@@ -137,3 +137,22 @@ test("Astro native customSitemaps configuration and production release gate rema
  assert.match(gate,/verifyUnifiedSitemapIndex\(\{dist,origin\}\)/);
  assert.match(config,/forum\(\?:/); // Existing forum exclusion is intentional
 });
+
+test("forum sitemap uses parsed canonical and robots metadata, not substring matches",()=>{
+ const f=fixture();
+ try{
+  const path="tr/forum/approved-topic/index.html";
+  const original=readFileSync(join(f.dir,path),"utf8");
+  const canonical='<link rel="canonical" href="'+origin+'/tr/forum/approved-topic/">';
+  f.put(path,original.replace(canonical,"<!--"+canonical+"-->"));
+  assert.throws(()=>verifyUnifiedSitemapIndex({dist:f.dir,origin}),/unique self-canonical/);
+  f.put(path,original.replace("</head>",canonical+"</head>"));
+  assert.throws(()=>verifyUnifiedSitemapIndex({dist:f.dir,origin}),/unique self-canonical/);
+  f.put(path,original.replace("<main>",'<main><meta name="googlebot" content="none">'));
+  assert.throws(()=>verifyUnifiedSitemapIndex({dist:f.dir,origin}),/Noindex forum page/);
+  f.put(path,original.replace("</head>",'<meta http-equiv="refresh" content="0; url=/"></head>'));
+  assert.throws(()=>verifyUnifiedSitemapIndex({dist:f.dir,origin}),/Meta-refresh forum page/);
+  f.put(path,original.replace("</head>",'<!-- <meta name="robots" content="noindex"> --></head>'));
+  assert.equal(verifyUnifiedSitemapIndex({dist:f.dir,origin}).forum_urls,2);
+ }finally{rmSync(f.dir,{recursive:true,force:true})}
+});

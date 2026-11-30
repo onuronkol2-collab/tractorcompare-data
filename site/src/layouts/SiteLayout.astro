@@ -10,11 +10,13 @@ import { isInfolinksRoute } from "../lib/infolinks-policy.mjs";
 import { analyticsText } from "../lib/analytics-i18n.ts";
 import { brand } from "../config/brand";
 import {farmCostText} from "../lib/farm-cost-i18n";
+import {brandDirectoryText} from "../lib/brand-directory-i18n.ts";
 import { LOCALES, LOCALE_NAMES, LOCALE_TAGS, localizedPath, unlocalizedPath, type Locale } from "../lib/locales";
 import { t } from "../lib/ui";
 import {languageRouteSuffix} from "../lib/language-route-state.mjs";
 import { verifiedReleaseSha } from "../lib/release-provenance.mjs";
 import { reviewedTechnicalGuideMetadataTitle } from "../lib/editorial-seo-title.mjs";
+import { enrichReviewedGuideOrganization } from "../lib/editorial-organization.mjs";
 import { advisorText as tx } from "../lib/advisor-i18n";
 import {forumText as forumCopy} from "../lib/forum-i18n.ts";
 import {memberText as memberCopy} from "../lib/member-i18n.ts";
@@ -34,7 +36,8 @@ interface Props {
 
 const { lang, title: sourceTitle, description, structuredData = null, ogImage = null, ogImageAlt = null, ogType = "website", indexable = true, availableLocales = LOCALES, indexableLocales = availableLocales } = Astro.props;
 // Escape literal HTML opener characters before embedding JSON-LD from database text.
-const structuredJson = structuredData ? JSON.stringify(structuredData).replace(/</g, "\\u003c") : null;
+const reviewedStructuredData = enrichReviewedGuideOrganization(unlocalizedPath(Astro.url.pathname), structuredData, Astro.site?.toString() || "https://tractorvs.com");
+const structuredJson = reviewedStructuredData ? JSON.stringify(reviewedStructuredData).replace(/</g, "\\u003c") : null;
 // Cloudflare Workers Builds provides this public commit identity at build time.
 // It is not a deployment signature; the live workflow compares it with the push SHA.
 const releaseSha = verifiedReleaseSha(import.meta.env.WORKERS_CI_COMMIT_SHA);
@@ -48,6 +51,7 @@ const infolinksPending = indexingEnabled && Astro.site?.origin === "https://trac
 // Metadata-only curation: preserve the exact reviewed article rendering blob.
 const title = reviewedTechnicalGuideMetadataTitle(plainPath, lang, sourceTitle);
 const catalogPath = localizedPath(lang, "/tractors/");
+const brandDirectoryPath = localizedPath(lang, "/brands/");
 const comparePath = localizedPath(lang, "/compare/");
 const advisorPath = localizedPath(lang, "/farm-advisor/");
 const forumPath = localizedPath(lang, "/forum/");
@@ -191,6 +195,7 @@ const openGraphLocale: Record<Locale, string> = {
             <summary class:list={{"is-current-section":section==="resources"}}>{t(lang,"navResources")} <span aria-hidden="true">▾</span></summary>
             <div class="resource-nav-links">
               <a href={guidePath}>{t(lang,"guideLink")}</a>
+              <a href={brandDirectoryPath} aria-current={plainPath==="/brands/"?"page":undefined}>{brandDirectoryText(lang)[2]}</a>
               <a href={localizedPath(lang,"/guides/farm-cost-calculator/")}>{farmCostText(lang).nav}</a>
               <a href={glossaryPath}>{t(lang,"navTechnicalTerms")}{lang!=="tr"&&lang!=="en"?" (EN)":""}</a>
               <a href={methodologyPath}>{t(lang,"methodologyLink")}{lang!=="tr"&&lang!=="en"?" (EN)":""}</a>
@@ -248,6 +253,7 @@ const openGraphLocale: Record<Locale, string> = {
               <a href={forumPath+"#forum-register-heading"}>{memberCopy(lang,"register")}</a>
               <div class="mobile-nav-group-label">{t(lang,"navResources")}</div>
               <a href={guidePath}>{t(lang,"guideLink")}</a>
+              <a href={brandDirectoryPath} aria-current={plainPath==="/brands/"?"page":undefined}>{brandDirectoryText(lang)[2]}</a>
               <a href={localizedPath(lang,"/guides/farm-cost-calculator/")}>{farmCostText(lang).nav}</a>
               <a href={glossaryPath}>{t(lang,"navTechnicalTerms")}{lang!=="tr"&&lang!=="en"?" (EN)":""}</a>
               <a href={methodologyPath}>{t(lang,"methodologyLink")}{lang!=="tr"&&lang!=="en"?" (EN)":""}</a>
@@ -303,6 +309,7 @@ const openGraphLocale: Record<Locale, string> = {
             <h2>{t(lang,"navResources")}</h2>
             <a href={articlesPath}>{editorialLabel[lang]}</a>
             <a href={guidePath}>{t(lang,"guideLink")}</a>
+              <a href={brandDirectoryPath} aria-current={plainPath==="/brands/"?"page":undefined}>{brandDirectoryText(lang)[2]}</a>
               <a href={localizedPath(lang,"/guides/farm-cost-calculator/")}>{farmCostText(lang).nav}</a>
             <a href={glossaryPath}>{t(lang,"navTechnicalTerms")}{lang!=="tr"&&lang!=="en"?" (EN)":""}</a>
             <a href={methodologyPath}>{t(lang,"methodologyLink")}{lang!=="tr"&&lang!=="en"?" (EN)":""}</a>
