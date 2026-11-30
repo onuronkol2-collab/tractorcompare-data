@@ -1,5 +1,6 @@
 ---
 import FarmPartialBudgetV157 from "./FarmPartialBudgetV157.astro";
+import {FIELD_SHARE_COPY} from "../lib/field-share-i18n.ts";
 import {farmExtrasText,farmScenarioDensityText,farmScenarioWindowText} from "../lib/farm-extras-i18n";
 import {farmCostText} from "../lib/farm-cost-i18n";
 import {FARM_SCENARIO_EXAMPLE_COPY,FARM_EXAMPLE_BAR_NOTE,exampleBarWidths,farmScenarioExample} from "../lib/farm-scenario-example.ts";
@@ -7,6 +8,7 @@ import {farmModelText} from "../lib/farm-model-context-i18n";
 import {LOCALE_TAGS,type Locale} from "../lib/locales";
 interface Props{lang:Locale}
 const {lang}=Astro.props;
+const share=FIELD_SHARE_COPY[lang];
 const c=farmExtrasText(lang), common=farmCostText(lang), m=farmModelText(lang);
 const fields=[["width",3,4,0.01,100],["speed",6,6,0.01,100],["efficiency",75,75,0.01,100],["fuel",8,10,0,10000],["other",0,0,0,1e12]] as const;
 const density=farmScenarioDensityText(lang), plan=farmScenarioWindowText(lang);
@@ -37,6 +39,12 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
    <div class="extra-grid">{["a","b"].map(side=><fieldset><legend>{side==="a"?c.a:c.b}</legend>{fields.map(([key,a,b,min,max])=><label>{common[key]}<input name={side+"-"+key} type="number" min={min} max={max} step="any" value={side==="a"?a:b} required /></label>)}</fieldset>)}</div>
    <button type="submit">{common.calculate}</button><p data-extra-error role="alert" hidden>{common.invalid}</p>
   </fieldset></form>
+  <div class="field-share" data-field-share hidden data-ready={share.ready} data-copied={share.copied} data-imported={share.imported} data-invalid={common.invalid}>
+   <p>{share.note}</p>
+   <button type="button" data-field-share-create>{share.create}</button>
+   <label data-field-share-output hidden>{share.link}<input data-field-share-link type="text" readonly autocomplete="off" spellcheck="false" /></label>
+   <p data-field-share-status role="status" aria-live="polite"></p>
+  </div>
   <div class="extra-table" role="region" aria-label={c.scenario} tabindex="0" aria-live="polite"><table><thead><tr><th scope="col">{plan.metric}</th><th scope="col">{c.a}</th><th scope="col">{c.b}</th><th scope="col">{c.delta}</th></tr></thead><tbody>{metrics.map(([key,label])=><tr><th scope="row">{label}</th>{["left","right","difference"].map(side=><td data-scenario-result={side+"-"+key}>—</td>)}</tr>)}</tbody></table></div>
   <div class="scenario-worked">
    <h3 id="scenario-worked-heading">{workedCopy[0]}</h3>
@@ -66,6 +74,7 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
 <script>
  import {compareFieldScenarios,serviceInterval} from "../lib/farm-extras.mjs";
  import {bindFarmAreaInputBounds} from "../lib/farm-area-input.mjs";
+ import {encodeFieldScenario,decodeFieldScenario} from "../lib/farm-scenario-share.mjs";
  import {FARM_TOOL_DONE_EVENT} from "../lib/analytics-product-actions";
  const root=document.querySelector<HTMLElement>("[data-extra-tools]");
  if(root){
@@ -88,6 +97,47 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
    }catch{if(error)error.hidden=false;for(const el of results)el.textContent="—";}});
    if(form.dataset.extraForm==="scenario")bindFarmAreaInputBounds(form,"unit");
    const controls=form.querySelector<HTMLFieldSetElement>("[data-extra-controls]");if(controls)controls.disabled=false;
+   if(form.dataset.extraForm==="scenario"){
+    const share=section.querySelector<HTMLElement>("[data-field-share]");
+    const button=share?.querySelector<HTMLButtonElement>("[data-field-share-create]");
+    const output=share?.querySelector<HTMLElement>("[data-field-share-output]");
+    const link=share?.querySelector<HTMLInputElement>("[data-field-share-link]");
+    const status=share?.querySelector<HTMLElement>("[data-field-share-status]");
+    if(!share||!button||!output||!link||!status||!controls||!/\/guides\/farm-cost-calculator\/$/.test(location.pathname))continue;
+    share.hidden=false;
+    const message=(key:string)=>share.dataset[key]||"";
+    form.addEventListener("input",()=>{output.hidden=true;link.value="";status.textContent="";});
+    button.addEventListener("click",async()=>{
+     try{
+      const data=new FormData(form);
+      const inputs=Object.fromEntries([...data].map(([key,value])=>[key,key==="unit"?String(value):String(value).trim()===""?NaN:Number(value)]));
+      const hash=encodeFieldScenario(inputs);
+      const target=new URL(location.pathname,location.origin);
+      target.searchParams.set("field-share","1");
+      target.hash=hash;
+      link.value=target.href;output.hidden=false;status.textContent=message("ready");
+      try{await navigator.clipboard.writeText(target.href);if(link.value===target.href)status.textContent=message("copied");}catch{/* manual copy remains available */}
+     }catch{output.hidden=true;link.value="";status.textContent=message("invalid");}
+    });
+    // Marker causes a new page navigation and keeps all three analytics
+    // providers disabled for the shared landing page, even after hash removal.
+    if(new URLSearchParams(location.search).get("field-share")==="1"&&location.hash.startsWith("#field-scenario-v1=")){
+     const imported=decodeFieldScenario(location.hash);
+     try{history.replaceState(history.state,"",location.pathname+location.search+"#farm-scenarios");}catch{/* marker still disables providers */}
+     if(imported){
+      const unit=form.elements.namedItem("unit");
+      if(unit instanceof HTMLSelectElement){
+       unit.value=String(imported.unit);unit.dispatchEvent(new Event("change"));
+       for(const [key,value] of Object.entries(imported)){
+        const field=form.elements.namedItem(key);
+        if(field instanceof HTMLInputElement)field.value=String(value);
+       }
+       status.textContent=message("imported");
+       section.scrollIntoView({block:"start"});
+      }
+     }else status.textContent=message("invalid");
+    }
+   }
   }
  }
 </script>
@@ -99,6 +149,10 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
  label{display:grid;gap:.35rem;margin-block:.5rem;min-width:0}
  input,select,button{font:inherit;min-height:44px;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #708478;border-radius:.4rem;padding:.5rem;color:inherit;background:transparent}
  button{background:#245b39;color:white;cursor:pointer}
+ .field-share{margin-block:1rem;padding:.75rem;border:1px solid #708478;border-radius:.5rem}
+ .field-share[hidden],.field-share [hidden]{display:none!important}
+ .field-share input{width:100%}
+ .field-share p{overflow-wrap:anywhere}
  .extra-table{max-width:100%;overflow-x:auto;margin-block:1rem;overscroll-behavior-inline:contain}
  .scenario-worked{margin-top:1.5rem;border-top:1px solid #708478;padding-top:1rem}
  .extra-table:focus-visible{outline:3px solid currentColor;outline-offset:3px}

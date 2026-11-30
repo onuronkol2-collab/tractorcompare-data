@@ -1,0 +1,83 @@
+import type {Locale} from "./locales";
+export const FIELD_SHARE_COPY:Record<Locale,Record<"create"|"note"|"link"|"ready"|"copied"|"imported",string>>={
+  "en": {
+    "create": "Share field conditions",
+    "note": "The link includes field size, working width, speed, efficiency, fuel use and daily hours. Prices and other costs are excluded. Share only with people you choose.",
+    "link": "Share link",
+    "ready": "Link ready. Copy it manually if needed.",
+    "copied": "Link copied.",
+    "imported": "Shared conditions loaded. Enter your own prices, then calculate."
+  },
+  "tr": {
+    "create": "Tarla koşullarını paylaş",
+    "note": "Bağlantı tarla alanını, çalışma genişliğini, hızı, verimi, yakıt tüketimini ve günlük çalışma saatini içerir. Fiyatlar ve diğer maliyetler dahil değildir. Yalnızca seçtiğiniz kişilerle paylaşın.",
+    "link": "Paylaşım bağlantısı",
+    "ready": "Bağlantı hazır. Gerekirse elle kopyalayın.",
+    "copied": "Bağlantı kopyalandı.",
+    "imported": "Paylaşılan koşullar yüklendi. Kendi fiyatlarınızı girip hesaplayın."
+  },
+  "zh": {
+    "create": "分享田间作业条件",
+    "note": "链接包含田块面积、作业宽度、速度、效率、油耗和每日作业时间，不含价格或其他成本。请仅与您选择的人分享。",
+    "link": "分享链接",
+    "ready": "链接已生成，必要时请手动复制。",
+    "copied": "链接已复制。",
+    "imported": "已载入分享的条件。请输入自己的价格后计算。"
+  },
+  "hi": {
+    "create": "खेत की कार्य स्थितियाँ साझा करें",
+    "note": "लिंक में खेत का क्षेत्रफल, कार्य चौड़ाई, गति, दक्षता, ईंधन खपत और दैनिक कार्य घंटे शामिल हैं। कीमतें और अन्य लागतें शामिल नहीं हैं। केवल अपने चुने हुए लोगों के साथ साझा करें।",
+    "link": "साझा करने का लिंक",
+    "ready": "लिंक तैयार है। ज़रूरत होने पर इसे स्वयं कॉपी करें।",
+    "copied": "लिंक कॉपी हो गया।",
+    "imported": "साझा स्थितियाँ लोड हो गई हैं। अपनी कीमतें भरकर गणना करें।"
+  },
+  "pt-br": {
+    "create": "Compartilhar condições de trabalho",
+    "note": "O link inclui a área, largura de trabalho, velocidade, eficiência, consumo de combustível e horas diárias. Preços e outros custos ficam de fora. Compartilhe apenas com quem escolher.",
+    "link": "Link de compartilhamento",
+    "ready": "Link pronto. Copie manualmente se necessário.",
+    "copied": "Link copiado.",
+    "imported": "Condições compartilhadas carregadas. Informe seus preços e calcule."
+  },
+  "fr": {
+    "create": "Partager les conditions de travail",
+    "note": "Le lien contient la surface, la largeur de travail, la vitesse, le rendement, la consommation et les heures quotidiennes. Les prix et autres coûts sont exclus. Partagez uniquement avec les personnes de votre choix.",
+    "link": "Lien de partage",
+    "ready": "Lien prêt. Copiez-le manuellement si nécessaire.",
+    "copied": "Lien copié.",
+    "imported": "Conditions partagées chargées. Saisissez vos propres prix, puis calculez."
+  },
+  "de": {
+    "create": "Feldeinsatzbedingungen teilen",
+    "note": "Der Link enthält Fläche, Arbeitsbreite, Geschwindigkeit, Effizienz, Kraftstoffverbrauch und tägliche Arbeitsstunden. Preise und andere Kosten sind ausgeschlossen. Teilen Sie ihn nur mit ausgewählten Personen.",
+    "link": "Freigabelink",
+    "ready": "Link bereit. Bei Bedarf manuell kopieren.",
+    "copied": "Link kopiert.",
+    "imported": "Geteilte Bedingungen geladen. Eigene Preise eingeben und berechnen."
+  },
+  "ru": {
+    "create": "Поделиться условиями полевых работ",
+    "note": "Ссылка содержит площадь, рабочую ширину, скорость, эффективность, расход топлива и часы работы в день. Цены и другие затраты не включаются. Делитесь только с выбранными людьми.",
+    "link": "Ссылка для отправки",
+    "ready": "Ссылка готова. При необходимости скопируйте её вручную.",
+    "copied": "Ссылка скопирована.",
+    "imported": "Условия загружены. Введите свои цены и выполните расчёт."
+  },
+  "ja": {
+    "create": "作業条件を共有",
+    "note": "リンクには圃場面積、作業幅、速度、効率、燃料消費量、1日の作業時間が含まれます。価格やその他の費用は含まれません。選んだ相手とのみ共有してください。",
+    "link": "共有リンク",
+    "ready": "リンクを作成しました。必要に応じて手動でコピーしてください。",
+    "copied": "リンクをコピーしました。",
+    "imported": "共有された条件を読み込みました。ご自身の価格を入力して計算してください。"
+  },
+  "es": {
+    "create": "Compartir condiciones de trabajo",
+    "note": "El enlace incluye superficie, anchura de trabajo, velocidad, eficiencia, consumo y horas diarias. No incluye precios ni otros costes. Compártelo solo con las personas que elijas.",
+    "link": "Enlace para compartir",
+    "ready": "Enlace listo. Cópialo manualmente si es necesario.",
+    "copied": "Enlace copiado.",
+    "imported": "Condiciones compartidas cargadas. Introduce tus propios precios y calcula."
+  }
+};
