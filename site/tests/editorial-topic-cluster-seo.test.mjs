@@ -152,7 +152,7 @@ test("qualified pilot models retain their evidence passport even without a dupli
 
 
 test("technical guide and glossary use the same identified first-party Organization as the home page",()=>{
- for(const path of ["components/TractorTechnicalDeepDive.astro","components/TractorGlossary.astro"]){
+ for(const path of ["components/TractorTechnicalDeepDive.astro","components/TractorGlossary.astro","components/Basak2075Review.astro","components/TractorSelectionGuide.astro"]){
   const s=file(path);
   assert.ok(s.includes('const organizationId=organizationUrl+"#organization";'),path);
   assert.ok(s.includes('"@type":"Organization","@id":organizationId,name:"TractorVS",url:organizationUrl'),path);
@@ -160,6 +160,6 @@ test("technical guide and glossary use the same identified first-party Organizat
   assert.match(s,/"?author"?:\{"@id":organizationId\}/,path);
   assert.match(s,/"?publisher"?:\{"@id":organizationId\}/,path);
   assert.equal(s.split('"@type":"Organization"').length-1,1,path);
-  assert.ok(s.includes('availableLocales={["en","tr"]}'),path);
+  assert.ok(s.includes(path.includes("DeepDive")||path.includes("Glossary")?'availableLocales={["en","tr"]}':"availableLocales={LOCALES}"),path);
  }
 });

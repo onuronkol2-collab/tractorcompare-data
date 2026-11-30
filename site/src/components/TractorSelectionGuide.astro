@@ -212,14 +212,18 @@ const editorialName=editorialHubTranslation(lang)?.hub ?? (tr?"Makaleler":"Artic
 const relatedTechnicalGuides=lang==="en"||lang==="tr"?TECHNICAL_DEEP_DIVES.map(guide=>({href:localizedPath(lang,"/guides/"+guide.slug+"/"),label:guide.title[lang]})):[];
 const pageUrl=new URL(localizedPath(lang,"/guides/choosing-a-tractor/"),Astro.site||"https://tractorvs.com").toString();
 const langTag=lang==="zh"?"zh-Hans":lang==="pt-br"?"pt-BR":lang;
+const organizationUrl=new URL("/",Astro.site||"https://tractorvs.com").toString();
+const organizationId=organizationUrl+"#organization";
 const schema={
  "@context":"https://schema.org",
  "@graph":[
+  {"@type":"Organization","@id":organizationId,name:"TractorVS",url:organizationUrl,
+   logo:new URL("/images/tractorvs-organization-logo.svg",organizationUrl).toString()},
   {"@type":"TechArticle","@id":pageUrl+"#article",headline:copy.h1,
     description:copy.meta,url:pageUrl,inLanguage:langTag,
     datePublished:"2026-11-19",dateModified:reviewedOn,isAccessibleForFree:true,
-    author:{"@type":"Organization",name:"TractorVS"},
-    publisher:{"@type":"Organization",name:"TractorVS"},
+    author:{"@id":organizationId},
+    publisher:{"@id":organizationId},
     mainEntityOfPage:{"@id":pageUrl+"#webpage"},citation:[...sources.map(source=>source.url),POWER_SOURCE]},
   {"@type":"WebPage","@id":pageUrl+"#webpage",url:pageUrl,
     name:copy.h1,description:copy.meta,inLanguage:langTag,
