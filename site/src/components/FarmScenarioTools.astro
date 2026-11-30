@@ -144,22 +144,23 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
     // No local/session storage or financial fields. Reload restores the
     // originally shared conditions; later edits are not silently saved.
     const marker=new URLSearchParams(location.search).get("field-share")==="1";
-    function importSharedConditions(restoreHistory=false){
+    const importSharedConditions=(restoreHistory=false)=>{
      if(!marker)return;
      const incoming=location.hash.startsWith("#field-scenario-v1=");
-     const previous=history.state;
-     const saved=previous&&typeof previous==="object"?previous.tractorvsFieldScenarioV1:null;
+     const previous:unknown=history.state;
+     const state=previous&&typeof previous==="object"&&!Array.isArray(previous)?previous as Record<string,unknown>:{};
+     const saved=state.tractorvsFieldScenarioV1;
      if(!incoming&&(!restoreHistory||typeof saved!=="string"))return;
      const imported=decodeFieldScenario(incoming?location.hash:saved);
      if(incoming){
       try{
-       const next=previous&&typeof previous==="object"&&!Array.isArray(previous)?{...previous}:{};
+       const next={...state};
        delete next.tractorvsFieldScenarioV1;
        if(imported)next.tractorvsFieldScenarioV1=encodeFieldScenario(imported);
        history.replaceState(next,"",location.pathname+location.search+"#farm-scenarios");
       }catch{/* keep fragment if history is unavailable; marker still disables providers */}
      }
-     if(!imported){status!.textContent=message("invalid");return;}
+     if(!imported){status.textContent=message("invalid");return;}
      const unit=form.elements.namedItem("unit");
      const price=form.elements.namedItem("price");
      if(!(unit instanceof HTMLSelectElement)||!(price instanceof HTMLInputElement))return;
@@ -175,9 +176,9 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
       if(field instanceof HTMLInputElement)field.value=field.defaultValue;
      }
      form.dispatchEvent(new Event("input",{bubbles:true}));
-     status!.textContent=message("imported");
-     if(incoming)section!.scrollIntoView({block:"start"});
-    }
+     status.textContent=message("imported");
+     if(incoming)section.scrollIntoView({block:"start"});
+    };
     importSharedConditions(true);
     if(marker)window.addEventListener("hashchange",()=>importSharedConditions());
    }

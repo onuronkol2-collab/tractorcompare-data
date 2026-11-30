@@ -1,6 +1,11 @@
 import {test,expect} from "@playwright/test";
 test.beforeEach(async({page})=>{
  await page.route("**/*",route=>["127.0.0.1","localhost"].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
+ await page.addInitScript(()=>{
+  try{if(localStorage.getItem("tractorvs_analytics_choice_v3")===null)localStorage.setItem("tractorvs_analytics_choice_v3","rejected");}catch{}
+  // Deliberately exercise manual fallback without real OS clipboard access.
+  Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{throw new DOMException("Denied","NotAllowedError");}}});
+ });
 });
 test("share field conditions without prices and restore without analytics",async({page})=>{
  await page.goto("/tr/guides/farm-cost-calculator/");
@@ -23,7 +28,7 @@ test("share field conditions without prices and restore without analytics",async
  await expect(form.locator('[name="price"]')).toHaveValue("");
  await expect(form.locator('[name="a-other"]')).toHaveValue("0");
  await expect(page.locator("[data-field-share-status]")).not.toBeEmpty();
- expect(new URL(page.url()).hash).toBe("#farm-scenarios");
+ await expect(page).toHaveURL(/#farm-scenarios$/);
  await expect(page.locator("script[data-tractorvs-ga4],script[data-tractorvs-clarity],script[data-tractorvs-cloudflare]")).toHaveCount(0);
  expect(await page.evaluate(()=>localStorage.getItem("tractorvs_analytics_choice_v3"))).toBe("accepted");
  await form.locator('button[type="submit"]').click();
@@ -41,8 +46,8 @@ test("share field conditions without prices and restore without analytics",async
 });
 test("invalid shared payload does not change inputs; ordinary path keeps consent controls",async({page})=>{
  await page.goto("/tr/guides/farm-cost-calculator/?field-share=1#field-scenario-v1=area=99999999");
- await expect(page.locator('[data-extra-form="scenario"] [name="area"]')).toHaveValue("10");
  await expect(page.locator("[data-field-share-status]")).not.toBeEmpty();
+ await expect(page.locator('[data-extra-form="scenario"] [name="area"]')).toHaveValue("10");
  await page.evaluate(()=>localStorage.setItem("tractorvs_analytics_choice_v3","accepted"));
  await page.goto("/tr/guides/farm-cost-calculator/");
  await expect(page.locator("script[data-tractorvs-ga4]")).toHaveCount(1);
@@ -66,7 +71,6 @@ test("new shared hash in a marked page resets the previously entered costs and r
 });
 test("editing a shared form clears the stale generated link",async({page})=>{
  await page.goto("/tr/guides/farm-cost-calculator/");
- await page.locator("#tractorvs-analytics-reject").click();
  await page.locator("[data-field-share-create]").click();
  await expect(page.locator("[data-field-share-link]")).toBeVisible();
  await page.locator('[data-extra-form="scenario"] [name="area"]').fill("40");
@@ -114,7 +118,6 @@ test("native sharing passes only the prepared link; cancelling keeps manual copy
   }});
  });
  await page.goto("/tr/guides/farm-cost-calculator/");
- await page.locator("#tractorvs-analytics-reject").click();
  const form=page.locator('[data-extra-form="scenario"]');
  await form.locator('[name="price"]').fill("54321");
  await page.locator("[data-field-share-create]").click();
@@ -123,8 +126,8 @@ test("native sharing passes only the prepared link; cancelling keeps manual copy
  await expect(native).toBeVisible();
  const href=await link.inputValue();
  await native.click();
+ await expect.poll(()=>page.evaluate(()=>window.__fieldShareData)).toEqual({url:href});
  await expect(native).toBeEnabled();
- expect(await page.evaluate(()=>window.__fieldShareData)).toEqual({url:href});
  expect(href).not.toMatch(/54321|price|other/);
  await expect(link).toBeVisible();
  await form.locator('[name="area"]').fill("35");
@@ -133,7 +136,6 @@ test("native sharing passes only the prepared link; cancelling keeps manual copy
 test("missing native share support does not block manual copy",async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(navigator,"share",{configurable:true,value:undefined}));
  await page.goto("/tr/guides/farm-cost-calculator/");
- await page.locator("#tractorvs-analytics-reject").click();
  await page.locator("[data-field-share-create]").click();
  await expect(page.locator("[data-field-share-link]")).toBeVisible();
  await expect(page.locator("[data-field-share-native]")).toBeHidden();
