@@ -3,6 +3,7 @@ name: Site build validation
 on:
   pull_request:
     paths:
+      - "AGENTS.md"
       - "site/**"
       - "package.json"
       - "package-lock.json"
