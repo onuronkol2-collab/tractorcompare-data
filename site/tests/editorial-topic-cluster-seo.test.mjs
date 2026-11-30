@@ -6,6 +6,7 @@ import {join} from "node:path";
 import {verifyCrawlerGuide} from "../scripts/verify-crawler-guide.mjs";
 import {localizedPath,LOCALES} from "../src/lib/locales.ts";
 import {editorialHubTranslation} from "../src/lib/editorial-hub-i18n.ts";
+import {enrichReviewedGuideOrganization} from "../src/lib/editorial-organization.mjs";
 
 const file=(path)=>readFileSync(new URL("../src/"+path,import.meta.url),"utf8");
 
@@ -152,7 +153,7 @@ test("qualified pilot models retain their evidence passport even without a dupli
 
 
 test("technical guide and glossary use the same identified first-party Organization as the home page",()=>{
- for(const path of ["components/TractorTechnicalDeepDive.astro","components/TractorGlossary.astro","components/Basak2075Review.astro","components/TractorSelectionGuide.astro"]){
+ for(const path of ["components/TractorGlossary.astro","components/Basak2075Review.astro"]){
   const s=file(path);
   assert.ok(s.includes('const organizationId=organizationUrl+"#organization";'),path);
   assert.ok(s.includes('"@type":"Organization","@id":organizationId,name:"TractorVS",url:organizationUrl'),path);
@@ -162,4 +163,22 @@ test("technical guide and glossary use the same identified first-party Organizat
   assert.equal(s.split('"@type":"Organization"').length-1,1,path);
   assert.ok(s.includes(path.includes("DeepDive")||path.includes("Glossary")?'availableLocales={["en","tr"]}':"availableLocales={LOCALES}"),path);
  }
+});
+
+test("reviewed guide metadata enriches exact existing organization without modifying pinned editorial source or citations",()=>{
+ const org={"@type":"Organization",name:"TractorVS"};
+ const article={"@type":"TechArticle","@id":"https://tractorvs.com/guides/pto-and-power-take-off/#article",author:org,publisher:org,citation:["https://www.oecd.org/en/topics/tractors.html"],dateModified:"2026-11-27"};
+ const data={"@context":"https://schema.org","@graph":[article,{"@type":"WebPage","@id":"page"}]};
+ const before=JSON.stringify(data);
+ for(const path of ["/guides/choosing-a-tractor/","/guides/pto-and-power-take-off/","/guides/tractor-engine-power-and-torque/","/guides/tractor-hydraulic-lift-explained/"]){
+  const result=enrichReviewedGuideOrganization(path,data,"https://tractorvs.com");
+  assert.deepEqual(result["@graph"][0],{"@type":"Organization","@id":"https://tractorvs.com/#organization",name:"TractorVS",url:"https://tractorvs.com/",logo:"https://tractorvs.com/images/tractorvs-organization-logo.svg"});
+  assert.deepEqual(result["@graph"][1],{...article,author:{"@id":"https://tractorvs.com/#organization"},publisher:{"@id":"https://tractorvs.com/#organization"}});
+  assert.equal(enrichReviewedGuideOrganization(path,result,"https://tractorvs.com"),result);
+ }
+ assert.equal(JSON.stringify(data),before);
+ assert.equal(enrichReviewedGuideOrganization("/forum/",data,"https://tractorvs.com"),data);
+ const external={...data,"@graph":[{...article,author:{"@type":"Person",name:"External author"}}]};
+ assert.equal(enrichReviewedGuideOrganization("/guides/choosing-a-tractor/",external,"https://tractorvs.com"),external);
+ assert.match(file("layouts/SiteLayout.astro"),/enrichReviewedGuideOrganization\(unlocalizedPath\(Astro.url.pathname\), structuredData,/);
 });

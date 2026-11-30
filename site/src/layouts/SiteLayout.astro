@@ -16,6 +16,7 @@ import { t } from "../lib/ui";
 import {languageRouteSuffix} from "../lib/language-route-state.mjs";
 import { verifiedReleaseSha } from "../lib/release-provenance.mjs";
 import { reviewedTechnicalGuideMetadataTitle } from "../lib/editorial-seo-title.mjs";
+import { enrichReviewedGuideOrganization } from "../lib/editorial-organization.mjs";
 import { advisorText as tx } from "../lib/advisor-i18n";
 import {forumText as forumCopy} from "../lib/forum-i18n.ts";
 import {memberText as memberCopy} from "../lib/member-i18n.ts";
@@ -35,7 +36,8 @@ interface Props {
 
 const { lang, title: sourceTitle, description, structuredData = null, ogImage = null, ogImageAlt = null, ogType = "website", indexable = true, availableLocales = LOCALES, indexableLocales = availableLocales } = Astro.props;
 // Escape literal HTML opener characters before embedding JSON-LD from database text.
-const structuredJson = structuredData ? JSON.stringify(structuredData).replace(/</g, "\\u003c") : null;
+const reviewedStructuredData = enrichReviewedGuideOrganization(unlocalizedPath(Astro.url.pathname), structuredData, Astro.site?.toString() || "https://tractorvs.com");
+const structuredJson = reviewedStructuredData ? JSON.stringify(reviewedStructuredData).replace(/</g, "\\u003c") : null;
 // Cloudflare Workers Builds provides this public commit identity at build time.
 // It is not a deployment signature; the live workflow compares it with the push SHA.
 const releaseSha = verifiedReleaseSha(import.meta.env.WORKERS_CI_COMMIT_SHA);

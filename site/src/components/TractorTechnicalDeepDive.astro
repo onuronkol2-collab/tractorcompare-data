@@ -64,17 +64,13 @@ const citedDocuments=[
  ...(hasHydraulicSafety?["https://www.hse.gov.uk/agriculture/topics/machinery/fluid.htm"]:[]),
  ...(hasPtoSafety?["https://www.hse.gov.uk/agriculture/topics/machinery/safe-use-1.htm"]:[])
 ];
-const organizationUrl=new URL("/",base).toString();
-const organizationId=organizationUrl+"#organization";
 const structuredData={
  "@context":"https://schema.org",
  "@graph":[
-  {"@type":"Organization","@id":organizationId,name:"TractorVS",url:organizationUrl,
-   logo:new URL("/images/tractorvs-organization-logo.svg",organizationUrl).toString()},
   {"@type":"TechArticle","@id":url+"#article",headline,description,url,
    inLanguage:lang,mainEntityOfPage:{"@id":url+"#webpage"},
-   author:{"@id":organizationId},
-   publisher:{"@id":organizationId},
+   author:{"@type":"Organization",name:"TractorVS"},
+   publisher:{"@type":"Organization",name:"TractorVS"},
    isAccessibleForFree:true,datePublished:"2026-11-20",dateModified:editedOn,
    citation:citedDocuments,
    ...(image?{image}:{}),
