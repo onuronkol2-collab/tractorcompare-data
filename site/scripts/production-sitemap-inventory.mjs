@@ -53,7 +53,7 @@ function normalized(raw){
   invalid("Noncanonical/offsite page URL "+url.slice(0,150));
  return url;
 }
-function entries(xml,tag,{imageAssets}={}){
+function entries(xml,tag,{imageAssets,records=false}={}){
  if(typeof xml!=="string")invalid("Missing "+tag+" XML");
  if(Buffer.byteLength(xml,"utf8")>52_428_800)invalid("Sitemap exceeds 50 MiB uncompressed limit");
  const root=tag==="sitemap"?"sitemapindex":"urlset";
@@ -88,7 +88,13 @@ function entries(xml,tag,{imageAssets}={}){
   const locs=[...entry.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   if(locs.length!==1)invalid("Missing or repeated <loc> in "+tag+" entry");
   if(!/^\s*<loc>[^<]+<\/loc>/.test(entry))invalid("Missing direct leading page <loc>");
-  urls.push(locs[0].replaceAll("&amp;","&"));
+  const url=locs[0].replaceAll("&amp;","&");
+  if(records){
+   const dates=[...entry.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]);
+   const lastmodTags=[...entry.matchAll(/<lastmod(?=[\s/>])/g)].length;
+   if(lastmodTags!==dates.length||dates.length>1)invalid("Invalid or repeated sitemap lastmod: "+url);
+   urls.push({url,lastmod:dates[0]??null});
+  }else urls.push(url);
   if(imageAssets){
    const images=[...entry.matchAll(/<image:image(?:\s[^<>]*)?>([\s\S]*?)<\/image:image>/g)];
    if(!images.length||images.length>1000)invalid("Invalid image count for sitemap page");
@@ -109,6 +115,11 @@ function entries(xml,tag,{imageAssets}={}){
   }
  }
  return urls;
+}
+/** The history ledger needs HTML entries and their actual date tags, but
+ * must not interpret image or forum entries as HTML content history. */
+export function canonicalSitemapRecords(xml){
+ return entries(xml,"url",{records:true}).map(({url,lastmod})=>({url:normalized(url),lastmod}));
 }
 /** Validate the master index BEFORE requesting any child documents. */
 export function productionSitemapChildren(indexXml){

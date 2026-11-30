@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren} from "../scripts/production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,canonicalSitemapRecords} from "../scripts/production-sitemap-inventory.mjs";
 const BASE="https://tractorvs.com";
 const langs=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 const fileNames=["sitemap-0.xml","forum-sitemap.xml","image-sitemap.xml"];
@@ -226,4 +226,10 @@ test("master sitemap is validated before any child request can be made",()=>{
  assert.throws(()=>productionSitemapChildren(f.indexXml.replace(BASE+"/sitemap-0.xml","https://user@tractorvs.com/sitemap-0.xml")),/Offsite/);
  const duplicate=f.indexXml.replace(BASE+"/sitemap-0.xml",BASE+"/forum-sitemap.xml");
  assert.throws(()=>productionSitemapChildren(duplicate),/Duplicate/);
+});
+
+test("canonical record dates exclude commented markup and preserve explicit lastmod values",()=>{
+ const xml='<urlset><url><loc>'+page("/")+'</loc><!-- <lastmod>2030-01-01</lastmod> --><lastmod>2026-11-27</lastmod></url><url><loc>'+page("/tr/")+'</loc></url></urlset>';
+ assert.deepEqual(canonicalSitemapRecords(xml),[{url:page("/"),lastmod:"2026-11-27"},{url:page("/tr/"),lastmod:null}]);
+ assert.throws(()=>canonicalSitemapRecords(xml.replace("</lastmod></url>","</lastmod><lastmod/></url>")),/lastmod/);
 });

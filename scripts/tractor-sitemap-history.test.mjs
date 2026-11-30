@@ -86,14 +86,14 @@ test("missing one child, duplicate child, unexpected child or malformed XML fail
  try{
   const base=readFileSync(join(ctx.dist,"sitemap-index.xml"),"utf8");
   writeFileSync(join(ctx.dist,"sitemap-index.xml"),base.replace("<sitemap><loc>"+ORIGIN+"/forum-sitemap.xml</loc></sitemap>",""));
-  assert.throws(()=>extractPublishedUrls(ctx.dist),/Unexpected number of sitemaps|Root sitemap must contain/);
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Unexpected child sitemap count|Root index must include/);
   writeFileSync(join(ctx.dist,"sitemap-index.xml"),base.replace("</sitemapindex>","<sitemap><loc>"+ORIGIN+"/sitemap-0.xml</loc></sitemap></sitemapindex>"));
   assert.throws(()=>extractPublishedUrls(ctx.dist),/Duplicate sitemap child/);
   writeFileSync(join(ctx.dist,"sitemap-index.xml"),base.replace("forum-sitemap.xml","private-sitemap.xml"));
-  assert.throws(()=>extractPublishedUrls(ctx.dist),/Unexpected sitemap child URL/);
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Unexpected sitemap child/);
   writeFileSync(join(ctx.dist,"sitemap-index.xml"),base);
   writeFileSync(join(ctx.dist,"forum-sitemap.xml"),"not xml");
-  assert.throws(()=>extractPublishedUrls(ctx.dist),/Missing generated urlset/);
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Invalid urlset root/);
  }finally{rmSync(ctx.root,{recursive:true,force:true});}
 });
 
@@ -248,6 +248,7 @@ test("sitemap provenance runs before shared HTML inputs merge, not just componen
   const expected=["site/src/**","!site/src/data/sitemap-lastmod.json","site/public/**",
     "site/astro.config.mjs","site/package.json","site/package-lock.json",
     "site/scripts/production-release-gate.mjs","site/scripts/verify-*.mjs",
+    "site/scripts/production-sitemap-inventory.mjs","site/scripts/indexing-head.mjs","site/scripts/seo-html-attributes.mjs","site/scripts/built-html-documents.mjs",
     "scripts/tractor-sitemap-history.mjs","scripts/tractor-sitemap-history.test.mjs",
     "scripts/tractorvs-protected-release-executor.mjs",".github/workflows/tractorvs-protected-release-executor.yml",
     ".github/workflows/tractorvs-compare-live-browser-qa.yml",".github/workflows/tractorvs-release-readiness.yml",
@@ -445,4 +446,20 @@ test("sitemap ledger rejects conflicting or inert canonical tags and all real Go
  assert.equal(significantContentDigest(add("<!--<meta name='robots' content='noindex'>-->"),b),digest);
  assert.equal(significantContentDigest(add("<template><meta name='googlebot' content='none'></template>"),b),digest);
  assert.equal(significantContentDigest(add("<meta name='robots' content='index,follow'>"),b),digest);
+});
+
+test("ledger ignores commented sitemap URLs and rejects ambiguous or incomplete XML records",()=>{
+ const ctx=setup();
+ try{
+  const path=join(ctx.dist,"sitemap-0.xml"),original=readFileSync(path,"utf8");
+  const fake="<url><loc>"+ORIGIN+"/not-a-page/</loc></url>";
+  writeFileSync(path,original.replace("</urlset>","<!--"+fake+"--></urlset>"));
+  assert.deepEqual(extractPublishedUrls(ctx.dist),[a,b].sort());
+  writeFileSync(path,original.replace("</urlset>",fake+fake+"</urlset>"));
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Duplicate sitemap URL/);
+  writeFileSync(path,original.replace("</urlset>",""));
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/Invalid urlset root/);
+  writeFileSync(path,original.replace("</loc>","</loc><lastmod>2026-11-20</lastmod><lastmod>2026-11-21</lastmod>"));
+  assert.throws(()=>extractPublishedUrls(ctx.dist),/repeated sitemap lastmod/);
+ }finally{rmSync(ctx.root,{recursive:true,force:true})}
 });
