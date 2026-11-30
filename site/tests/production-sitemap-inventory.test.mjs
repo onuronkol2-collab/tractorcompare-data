@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,canonicalSitemapRecords,sitemapCapacityReport,SITEMAP_LIMITS} from "../scripts/production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,canonicalSitemapRecords,sitemapCapacityReport,SITEMAP_LIMITS,validSitemapLastmod,inspectSitemapDates} from "../scripts/production-sitemap-inventory.mjs";
 const BASE="https://tractorvs.com";
 const langs=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 const fileNames=["sitemap-0.xml","forum-sitemap.xml","image-sitemap.xml"];
@@ -247,4 +247,15 @@ test("capacity telemetry preserves hard limits and warns before ledger exhaustio
  assert.equal(near.warnings.some(w=>w.kind==="ledger-html-pages"),true);
  assert.equal(SITEMAP_LIMITS.children,30);
  assert.equal(SITEMAP_LIMITS.entries,50_000);
+});
+
+test("live lastmod validates calendar dates and explicit timestamps without inventing missing dates",()=>{
+ const now=Date.parse("2026-11-30T15:00:00Z");
+ for(const value of ["2024-02-29","2026-11-29","2026-11-30T14:59:59.123Z","2026-11-30T17:00:00+03:00"])assert.equal(validSitemapLastmod(value,now),true,value);
+ for(const value of ["2026-02-29","2026-11-31","2026-11-30T12:00","2026-12-01","2026-11-30T15:00:01Z","11/29/2026","2026-11-30T24:00:00Z"])assert.equal(validSitemapLastmod(value,now),false,value);
+ const f=fixture();f.children[f.childUrls[0]]=f.children[f.childUrls[0]].replace("</loc>","</loc><lastmod>2026-11-31</lastmod>");
+ const report=inspectSitemapDates({...f,now});
+ assert.equal(report.errors.length,1);
+ assert.equal(report.documents.find(x=>x.url===f.childUrls[0]).dated,1);
+ assert.equal(report.documents.find(x=>x.url===f.childUrls[0]).undated,30);
 });

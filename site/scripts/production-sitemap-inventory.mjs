@@ -117,6 +117,38 @@ function entries(xml,tag,{imageAssets,records=false}={}){
  }
  return urls;
 }
+/** Dates are optional; when provided, require a real W3C date or complete
+ * timestamp with timezone, not a locale-dependent Date.parse guess. */
+export function validSitemapLastmod(value,now=Date.now()){
+ if(typeof value!=="string"||!Number.isFinite(now))return false;
+ const m=/^(\d{4})-(\d{2})-(\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/.exec(value);
+ if(!m)return false;
+ const [year,month,day]=m.slice(1,4).map(Number);
+ const leap=year%4===0&&(year%100!==0||year%400===0);
+ const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+ if(year<1||month<1||month>12||day<1||day>days[month-1])return false;
+ const time=Date.parse(value);
+ return Number.isFinite(time)&&time<=now;
+}
+export function inspectSitemapDates({indexXml,children,now=Date.now()}){
+ const errors=[],documents=[];
+ const inspect=(url,xml,tag)=>{
+  const records=entries(xml,tag,{records:true});
+  let dated=0;
+  for(const {url:loc,lastmod} of records){
+   if(lastmod===null)continue;
+   dated++;
+   if(!validSitemapLastmod(lastmod,now))errors.push({document:url,url:loc,lastmod});
+  }
+  documents.push({url,entries:records.length,dated,undated:records.length-dated});
+ };
+ inspect(SITE+"/sitemap-index.xml",indexXml,"sitemap");
+ for(const url of productionSitemapChildren(indexXml)){
+  const xml=children instanceof Map?children.get(url):children?.[url];
+  inspect(url,xml,"url");
+ }
+ return {documents,errors};
+}
 /** The history ledger needs HTML entries and their actual date tags, but
  * must not interpret image or forum entries as HTML content history. */
 export function canonicalSitemapRecords(xml){

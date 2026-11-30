@@ -8,10 +8,10 @@ import {inspectVisibleMainImages} from "./seo-main-markup.mjs";
 import {inspectDocumentImageAlts,inspectUndocumentedEmptyImageAlts} from "./verify-sitewide-image-alts.mjs";
 import {hasBibliographicTitleLeak,inspectSeoTitle,crossLocaleModelTitleGroups} from "./verify-sitewide-seo-titles.mjs";
 import {writeFileSync} from "node:fs";
-import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
+import {extractCanonicalAnchors,summarizeCanonicalGraph,canonicalGraphProblems} from "./production-internal-link-graph.mjs";
 import {readOpeningTagAttribute,indexBlockingResponseHeader} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations} from "./verify-published-site-inventory.mjs";
-import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,sitemapCapacityReport} from "./production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,sitemapCapacityReport,inspectSitemapDates} from "./production-sitemap-inventory.mjs";
 // Read-only production SEO coverage audit. No credentials or writes.
 const BASE = "https://tractorvs.com";
 const languages = {en:"en",tr:"tr",zh:"zh-Hans",hi:"hi","pt-br":"pt-BR",fr:"fr",de:"de",ru:"ru",ja:"ja",es:"es"};
@@ -92,6 +92,10 @@ catch(e){
  process.exit(1); // Never crawl thousands of pages after a broken public inventory.
 }
 const unique=inventory.pages;
+let dateEvidence=null;
+try{dateEvidence=inspectSitemapDates({indexXml:idx.body,children:childXml});
+ for(const item of dateEvidence.errors)error("sitemap-lastmod",item.url,"Invalid or future lastmod in "+item.document+": "+item.lastmod);
+}catch(err){error("sitemap-lastmod","/sitemap-index.xml",String(err?.message||err));}
 const capacity=sitemapCapacityReport({indexXml:idx.body,children:childXml,inventory});
 console.log("TRACTORVS_SITEMAP_CAPACITY "+JSON.stringify(capacity));
 for(const item of capacity.warnings)warn("sitemap-capacity",item.url,"Reviewed sitemap capacity approaching its limit",item);
@@ -337,7 +341,8 @@ if(fetchFailures===0 && valid===urls.length){
 let coverage=null;
 try{coverage=verifyProductionSeoCoverage(inventory,urls,inspectedPages,AUDIT_MODE);}
 catch(e){error("crawl-coverage","/sitemap-index.xml",String(e?.message||e));}
-const internalLinks=summarizeCanonicalGraph(unique,observedAnchors,{fullCoverage:coverage?.fullCoverage===true,roots:Object.keys(languages).map(lang=>BASE+(lang==="en"?"/":"/"+lang+"/"))});
+const expectedRoots=Object.keys(languages).map(lang=>BASE+(lang==="en"?"/":"/"+lang+"/"));
+const internalLinks=summarizeCanonicalGraph(unique,observedAnchors,{fullCoverage:coverage?.fullCoverage===true,roots:expectedRoots});
 const {noIncoming,unreachable,...internalLinkSummary}=internalLinks;
 console.log("TRACTORVS_INTERNAL_LINK_GRAPH "+JSON.stringify(internalLinkSummary));
 // Report graph candidates separately from SEO errors/title advisories. A static
@@ -349,7 +354,9 @@ const descriptionReuse=descriptionReuseGroups(descriptionRecords);
 for(const group of descriptionReuse.sameLocale)warn("same-locale-description-reuse",group.files[0],"Review repeated description on distinct observed canonical pages",group);
 for(const group of descriptionReuse.crossLocale)warn("cross-locale-model-description",group.files[0],"Review identical model description in multiple observed languages",group);
 // A long full crawl must not silently blend two changing sitemap inventories.
+let coherentInventory=null;
 if(AUDIT_MODE==="full"){
+ coherentInventory=false;
  try{
   const ending=await fetchPage("/sitemap-index.xml");
   if(ending.response.status!==200||ending.body!==idx.body)throw Error("Root sitemap changed during crawl");
@@ -359,15 +366,19 @@ if(AUDIT_MODE==="full"){
    const current=await fetchPage(url);
    if(current.response.status!==200||current.body!==initial)throw Error("Child sitemap changed during crawl: "+url);
   }
+  coherentInventory=true;
  }catch(e){error("crawl-inventory-drift","/sitemap-index.xml",String(e?.message||e));}
+}
+if(AUDIT_MODE==="full"&&coherentInventory===true){
+ for(const issue of canonicalGraphProblems(internalLinks,{fullCoverage:true,expectedRoots}))error(issue.code,issue.url??"/sitemap-index.xml","Full canonical discovery graph failed");
 }
 const pageEvidence=buildProductionSeoPageEvidence(urls,pageResults,problems,warnings);
 const report={
   site:BASE,mode:AUDIT_MODE,sitemaps:siteMaps.length,sitemapUrls:unique.size,
-  sitemapCapacity:capacity,
+  sitemapCapacity:capacity,sitemapDateEvidence:dateEvidence,coherentInventory,
   htmlPages:inventory.htmlPages.size,forumPages:inventory.forumPages.size,
   imagePageReferences:inventory.imagePages.size,
-  plannedPages:urls.length,checkedPages:valid,coverageComplete:coverage!==null,fullCoverage:coverage?.fullCoverage===true,modelPages,modelsPerLocale:Object.fromEntries(Object.entries(modelByLocale).map(([k,v])=>[k,v.size])),
+  plannedPages:urls.length,checkedPages:valid,coverageComplete:coverage!==null,fullCoverage:coverage?.fullCoverage===true&&(AUDIT_MODE!=="full"||coherentInventory===true),modelPages,modelsPerLocale:Object.fromEntries(Object.entries(modelByLocale).map(([k,v])=>[k,v.size])),
   fullPublishedModelsPerLocale:inventory.modelsPerLocale,
   titleAdvisories:titleLengths,
   crossLocaleTitleGroups:crossLocaleTitleCandidates.length,

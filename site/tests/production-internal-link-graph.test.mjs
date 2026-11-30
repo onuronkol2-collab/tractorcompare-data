@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {extractCanonicalAnchors,summarizeCanonicalGraph} from "../scripts/production-internal-link-graph.mjs";
+import {extractCanonicalAnchors,summarizeCanonicalGraph,canonicalGraphProblems} from "../scripts/production-internal-link-graph.mjs";
 const root="https://tractorvs.com/",a=root+"brands/a/",b=root+"tractors/b/",c=root+"tractors/c/",d=root+"tr/";
 const inventory=new Set([root,a,b,c,d]);
 const read=(html,source=root)=>extractCanonicalAnchors(html,source,inventory);
@@ -30,4 +30,12 @@ test("partial or unresolved coverage never labels unobserved pages orphan",()=>{
  const full=new Map([...inventory].map(url=>[url,read("",url)]));
  full.set(a,read('<base href="/foo/">',a));
  assert.equal(summarizeCanonicalGraph(inventory,full,{fullCoverage:true,roots:[root]}).complete,false);
+});
+
+test("full live crawl cannot silently pass disconnected URLs or missing roots; daily sampling stays advisory",()=>{
+ const graph={complete:true,roots:[root],noIncoming:[b],unreachable:[b,c]};
+ assert.deepEqual(canonicalGraphProblems(graph),[]);
+ assert.deepEqual(canonicalGraphProblems(graph,{fullCoverage:true,expectedRoots:[root,d]}),[
+  {code:"link-graph-missing-root",url:d},{code:"link-graph-no-incoming",url:b},{code:"link-graph-unreachable",url:b},{code:"link-graph-unreachable",url:c}]);
+ assert.deepEqual(canonicalGraphProblems({complete:false},{fullCoverage:true}),[{code:"link-graph-incomplete",url:null}]);
 });
