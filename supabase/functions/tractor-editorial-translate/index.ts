@@ -114,16 +114,15 @@ Deno.serve(async req=>{
      console.log("TractorVS editorial translation: "+model+" accepted, status="+String(data.status||"unknown"));
      return json(200,{interaction_id:data.id,status:data.status||"in_progress",target,model});
     }
-    const msg=String(data?.error?.message||"").slice(0,250);
     // Use a distinct stable model only for transient primary capacity failures.
     if(model===MODEL&&[500,502,503,504].includes(res.status)){
      console.warn("Primary Gemini model capacity issue; one fallback attempt");
      continue;
     }
-    return json(502,{error:"Gemini request rejected",providerStatus:res.status,details:msg});
-   }catch(err){
+    return json(502,{error:"Gemini request rejected",providerStatus:res.status});
+   }catch{
     if(model===MODEL)continue;
-    return json(502,{error:"Translation provider unavailable",reason:String(err).slice(0,160)});
+    return json(502,{error:"Translation provider unavailable"});
    }
   }
   return json(503,{error:"Neither approved Gemini model is currently available"})
@@ -136,7 +135,7 @@ Deno.serve(async req=>{
    const res=await fetch(API+"/"+encodeURIComponent(body.interaction_id),{headers:{
     "x-goog-api-key":API_KEY,"Api-Revision":"2026-05-20"},signal:AbortSignal.timeout(24000)});
    const data=await res.json().catch(()=>({}));
-   if(!res.ok)return json(502,{error:"Gemini status failed",providerStatus:res.status,details:String(data?.error?.message||"").slice(0,200)});
+   if(!res.ok)return json(502,{error:"Gemini status failed",providerStatus:res.status});
    const status=String(data.status||"").toLowerCase();
    if(status==="failed"||status==="cancelled"||status==="incomplete")return json(409,{error:"Model interaction did not complete",status});
    if(status!=="completed")return json(200,{status,complete:false});
@@ -145,7 +144,7 @@ Deno.serve(async req=>{
    try{output=JSON.parse(txt.trim().replace(/^\x60\x60\x60(?:json)?/i,"").replace(/\x60\x60\x60$/,""))}
    catch{return json(422,{error:"Translation JSON is not parseable",status})}
    try{inspectResult(rows,target,output)}
-   catch(e){return json(422,{error:"Automated technical translation QA failed",reason:String(e).slice(0,350),status})}
+   catch{return json(422,{error:"Automated technical translation QA failed",status})}
    return json(200,{status,complete:true,target,records:output.records,model:MODEL,usage:data.usage||null});
   }catch{return json(502,{error:"Translation interaction status unreachable"})}
  }
