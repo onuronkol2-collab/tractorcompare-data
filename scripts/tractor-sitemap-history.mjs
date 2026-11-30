@@ -12,7 +12,8 @@ import {readFileSync,writeFileSync,existsSync} from "node:fs";
 import {resolve,join,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {scanHeadTags} from "../site/scripts/verify-sitewide-meta-descriptions.mjs";
-import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta} from "../site/scripts/seo-html-attributes.mjs";
+import {readOpeningTagAttribute as attr} from "../site/scripts/seo-html-attributes.mjs";
+import {googleIndexingBlockedInHtml} from "../site/scripts/indexing-head.mjs";
 
 export const ROOT=resolve(fileURLToPath(new URL("../",import.meta.url)));
 export const ORIGIN="https://tractorvs.com";
@@ -115,11 +116,7 @@ export function significantContentDigest(html,url,{legacy=false}={}){
      (attr(canonicals[0],"rel")||"").toLowerCase().trim().split(/\s+/).includes("alternate")||
      attr(canonicals[0],"hreflang")!==null)
     reject("Noncanonical published sitemap page: "+url);
-  // The common case has only head robots tags. Scan the full HTML when a
-  // potential body robots directive exists; never change the digest inputs.
-  const body=html.slice(html.indexOf(head)+head.length);
-  if(googleIndexingBlockedByMeta(parsed.metas)||
-     /(?:robots|googlebot)/i.test(body)&&googleIndexingBlockedByMeta(scanHeadTags(html).metas))
+  if(googleIndexingBlockedInHtml(html,parsed.metas))
     reject("Noindex page included in sitemap: "+url);
   // HTML data-spec-id is only a source-identity marker for cross-language
   // QA; it is not visible editorial content and cannot justify a new sitemap

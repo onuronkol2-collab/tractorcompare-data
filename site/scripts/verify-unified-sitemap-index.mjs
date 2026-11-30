@@ -7,6 +7,7 @@
 import {readFileSync,existsSync,readdirSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
+import {readIndexingHead} from "./indexing-head.mjs";
 
 function insist(condition,message){if(!condition)throw Error("[TractorVS MASTER SITEMAP BLOCKED] "+message)}
 const originDefault="https://tractorvs.com";
@@ -78,10 +79,11 @@ export function verifyUnifiedSitemapIndex({dist=resolve(fileURLToPath(new URL(".
   const file=join(dist,parsed.pathname.slice(1),"index.html");
   insist(existsSync(file),"Moderated forum sitemap page was not built: "+u);
   const html=readFileSync(file,"utf8");
-  insist(html.includes('rel="canonical" href="'+u+'"'),
-    "Moderated forum sitemap page lacks self-canonical: "+u);
-  insist(!/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html),
-    "Noindex forum page found in public sitemap: "+u);
+  const head=readIndexingHead(html);
+  insist(head.hasHead&&head.canonical.length===1&&head.canonical[0]===u,
+    "Moderated forum sitemap page lacks unique self-canonical: "+u);
+  insist(!head.noindex,"Noindex forum page found in public sitemap: "+u);
+  insist(!head.refresh,"Meta-refresh forum page found in public sitemap: "+u);
  }
  const imageURLs=pageUrls(image);
  const seenImagePages=new Set();

@@ -1,6 +1,6 @@
 import {localStylesheets,stylesheetProblem} from "./live-stylesheets.mjs";
 import {comparisonSampleId,comparisonDataProblems} from "./comparison-data-indexing.mjs";
-import {readIndexingHead} from "./indexing-head.mjs";
+import {readIndexingHead,googleIndexingBlockedInHtml} from "./indexing-head.mjs";
 import {inspectPublicRobotsCoverage} from "./canonical-robots-coverage.mjs";
 import {scanHeadTags,inspectMetaDescription,descriptionReuseGroups} from "./verify-sitewide-meta-descriptions.mjs";
 import {inspectSocialMetadata} from "./verify-sitewide-social-metadata.mjs";
@@ -9,7 +9,7 @@ import {inspectDocumentImageAlts,inspectUndocumentedEmptyImageAlts} from "./veri
 import {hasBibliographicTitleLeak,inspectSeoTitle,crossLocaleModelTitleGroups} from "./verify-sitewide-seo-titles.mjs";
 import {writeFileSync} from "node:fs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
-import {readOpeningTagAttribute,googleIndexingBlockedByMeta,indexBlockingResponseHeader} from "./seo-html-attributes.mjs";
+import {readOpeningTagAttribute,indexBlockingResponseHeader} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations} from "./verify-published-site-inventory.mjs";
 import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren} from "./production-sitemap-inventory.mjs";
 // Read-only production SEO coverage audit. No credentials or writes.
@@ -52,7 +52,7 @@ function metadata(html,file){
   links,
   title:title?.title||"",titleErrors:title?.errors||["missing-document-title"],
   description:description?.description||"",descriptionErrors:description?.errors||[], robots:m("robots")||"",
-  noindex:googleIndexingBlockedByMeta(metas),
+  noindex:googleIndexingBlockedInHtml(html,metas),
   canonical:annotations.canonical,
   alternates:annotations.alternates,
   annotationErrors:annotations.errors,

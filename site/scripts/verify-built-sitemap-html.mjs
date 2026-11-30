@@ -3,11 +3,11 @@
  * Shares the live sitemap inventory and discovery graph implementations. */
 import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {join} from "node:path";
-import {readIndexingHead} from "./indexing-head.mjs";
+import {readIndexingHead,googleIndexingBlockedInHtml} from "./indexing-head.mjs";
 import {inspectPublicRobotsCoverage} from "./canonical-robots-coverage.mjs";
 import {parseProductionSitemapInventory} from "./production-sitemap-inventory.mjs";
 import {scanHeadTags} from "./verify-sitewide-meta-descriptions.mjs";
-import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta} from "./seo-html-attributes.mjs";
+import {readOpeningTagAttribute as attr} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations,PUBLIC_LOCALE_TAGS} from "./verify-published-site-inventory.mjs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
 const ORIGIN="https://tractorvs.com";
@@ -20,7 +20,7 @@ export function inspectSitemapHtml(html,url,pages){
  const a=inspectLocaleAnnotations(links);
  if(a.errors.length)errors.push(...a.errors);
  if(a.canonical.length!==1||a.canonical[0]!==url)errors.push("wrong-or-duplicate-canonical");
- if(googleIndexingBlockedByMeta(metas))errors.push("index-blocked");
+ if(googleIndexingBlockedInHtml(html,metas))errors.push("index-blocked");
  if(metas.some(tag=>(attr(tag,"http-equiv")||"").trim().toLowerCase()==="refresh"))
   errors.push("meta-refresh");
  const pathname=new URL(url).pathname;

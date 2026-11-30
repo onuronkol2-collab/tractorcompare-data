@@ -56,3 +56,10 @@ test("priority discovery uses actual canonical pages and direct home anchors, no
  assert.deepEqual(inspectPriorityDiscovery(pages,observed),["priority-home-link-missing: "+origin+"/tr/ -> "+pto]);
  pages.delete(pto);assert.deepEqual(inspectPriorityDiscovery(pages,observed),["priority-page-missing: "+pto]);
 });
+
+test("built and reverse sitemap checks agree on real body robots meta versus inert examples",()=>{
+ const blocked=doc().replace("<main>",'<main><meta content="none" name="googlebot">');
+ assert.ok(inspectSitemapHtml(blocked,en,pages).includes("index-blocked"));
+ const inert=doc().replace("<main>",'<main><template><meta name="robots" content="noindex"></template><!-- <meta name="robots" content="noindex"> -->');
+ assert.deepEqual(inspectSitemapHtml(inert,en,pages),[]);
+});
