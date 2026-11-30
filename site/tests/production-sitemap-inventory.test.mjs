@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage} from "../scripts/production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,REVIEWED_PAIR_PATHS,reviewedPairSitemapCoverage,FARM_TOOL_PATHS,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence} from "../scripts/production-sitemap-inventory.mjs";
 const BASE="https://tractorvs.com";
 const langs=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 const fileNames=["sitemap-0.xml","forum-sitemap.xml","image-sitemap.xml"];
@@ -176,4 +176,18 @@ test("comments cannot splice a malformed tag or canonical URL into valid invento
  assert.throws(()=>parseProductionSitemapInventory(g));
  const h=fixture();h.children[key]=h.children[key].replace("</urlset>","<!-- malformed -- inside --></urlset>");
  assert.throws(()=>parseProductionSitemapInventory(h),/malformed comment/);
+});
+
+test("full audit evidence preserves successful, failed and uninspected URLs independently",()=>{
+ const planned=[page("/"),page("/tr/"),page("/de/"),page("/ja/")];
+ const results=new Map([[planned[0],{httpStatus:200,contentType:"text/html",inspected:true}],[planned[1],{httpStatus:404,contentType:"text/html",inspected:false}],[planned[2],{httpStatus:200,contentType:"text/html",inspected:true}]]);
+ const rows=buildProductionSeoPageEvidence(planned,results,[{page:"/tr/",code:"page-http"},{page:planned[2],code:"canonical"}],[{page:"/",code:"title-length-guidance"}]);
+ assert.equal(rows.length,4);
+ assert.deepEqual(rows.map(r=>r.outcome),["inspected","error","error","incomplete"]);
+ assert.deepEqual(rows.map(r=>r.httpStatus),[200,404,200,null]);
+ assert.deepEqual(rows[0].warnings,["title-length-guidance"]);
+ assert.deepEqual(rows[2].errors,["canonical"]);
+ assert.equal(rows[2].inspected,true);
+ assert.throws(()=>buildProductionSeoPageEvidence([...planned,planned[0]],results),/Invalid per-page/);
+ assert.throws(()=>buildProductionSeoPageEvidence(planned,new Map([[page("/unknown/"),{}]])),/Invalid per-page/);
 });

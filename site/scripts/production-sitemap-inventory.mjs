@@ -191,3 +191,25 @@ export function verifyProductionSeoCoverage(inventory,planned,inspected,mode) {
   invalid("Incomplete or mismatched live SEO inspection: "+inspectedSet.size+" of "+plannedSet.size);
  return {plannedPages:plannedSet.size,checkedPages:inspectedSet.size,totalIndexablePages:inventory.pages.size,fullCoverage:inspectedSet.size===inventory.pages.size};
 }
+
+/** One evidence row per planned URL, including unsuccessful and uninspected
+ * pages. Counts are never inferred from a successful network request. */
+export function buildProductionSeoPageEvidence(planned,results,problems=[],warnings=[]){
+ const expected=new Set(planned);
+ if(expected.size!==planned.length||!(results instanceof Map)||[...results.keys()].some(url=>!expected.has(url)))invalid("Invalid per-page audit inventory");
+ const lookup=new Map(planned.map(url=>[url,{url,httpStatus:null,contentType:null,inspected:false,errors:[],warnings:[]}]));
+ for(const [url,result] of results){
+  const row=lookup.get(url);
+  row.httpStatus=Number.isInteger(result.httpStatus)?result.httpStatus:null;
+  row.contentType=typeof result.contentType==="string"?result.contentType:null;
+  row.inspected=result.inspected===true;
+ }
+ for(const [issues,field] of [[problems,"errors"],[warnings,"warnings"]]){
+  for(const issue of issues){
+   const key=typeof issue.page==="string"&&issue.page.startsWith("/")?SITE+issue.page:issue.page;
+   const row=lookup.get(key);
+   if(row)row[field].push(issue.code);
+  }
+ }
+ return [...lookup.values()].map(row=>({...row,outcome:row.errors.length?"error":row.inspected?"inspected":"incomplete"}));
+}

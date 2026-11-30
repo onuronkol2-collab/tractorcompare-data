@@ -11,7 +11,7 @@ import {writeFileSync} from "node:fs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
 import {readOpeningTagAttribute,googleIndexingBlockedByMeta,indexBlockingResponseHeader} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations} from "./verify-published-site-inventory.mjs";
-import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage} from "./production-sitemap-inventory.mjs";
+import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence} from "./production-sitemap-inventory.mjs";
 // Read-only production SEO coverage audit. No credentials or writes.
 const BASE = "https://tractorvs.com";
 const languages = {en:"en",tr:"tr",zh:"zh-Hans",hi:"hi","pt-br":"pt-BR",fr:"fr",de:"de",ru:"ru",ja:"ja",es:"es"};
@@ -69,6 +69,7 @@ if(!robots.body.includes("Sitemap: "+BASE+"/sitemap-index.xml"))
   error("robots-sitemap","/robots.txt","Missing production sitemap");
 const idx=await fetchPage("/sitemap-index.xml");
 if(idx.response.status!==200)error("sitemap-index","/sitemap-index.xml","HTTP "+idx.response.status);
+if(!/^(?:application|text)\/xml(?:;|$)/i.test(idx.response.headers.get("content-type")||""))error("sitemap-mime","/sitemap-index.xml","Expected XML response");
 const siteMaps=xmlLocs(idx.body);
 if(!siteMaps.length)error("sitemap-empty","/sitemap-index.xml","No sitemap loc entries");
 const childXml=new Map();
@@ -76,6 +77,7 @@ for(const loc of siteMaps){
  try{
   const r=await fetchPage(loc);
   if(r.response.status!==200){error("sitemap-child",loc,"HTTP "+r.response.status);continue;}
+  if(!/^(?:application|text)\/xml(?:;|$)/i.test(r.response.headers.get("content-type")||"")){error("sitemap-mime",loc,"Expected XML response");continue;}
   childXml.set(loc,r.body);
  }catch(e){error("sitemap-fetch",loc,String(e));}
 }
@@ -86,7 +88,7 @@ let inventory;
 try{inventory=parseProductionSitemapInventory({indexXml:idx.body,children:childXml});}
 catch(e){
  error("sitemap-inventory","/sitemap-index.xml",String(e?.message||e));
- process.exit(1); // Never make 3,882 page requests after a broken public inventory.
+ process.exit(1); // Never crawl thousands of pages after a broken public inventory.
 }
 const unique=inventory.pages;
 try {
@@ -136,6 +138,7 @@ console.log("TRACTORVS_EDITORIAL_SITEMAP "+
 const modelByLocale=Object.fromEntries(Object.keys(languages).map(k=>[k,new Set()]));
 let valid=0, modelPages=0, modelSample=[], fetchFailures=0;
 const inspectedPages=[];
+const pageResults=new Map();
 const observedAnchors=new Map();
 const titlesByLocale=new Map();
 const modelTitleRecords=[];
@@ -148,7 +151,7 @@ const comparisonSamples=new Map();
 // model/variant/market/year disambiguators or blocking correct long titles.
 const titleLengths={over60:0,over105:0,byLocale:Object.fromEntries(
  Object.keys(languages).map(locale=>[locale,{over60:0,over105:0}]))};
-// All 3,882 URLs are verified in the source sitemap daily. To keep the
+// All currently listed URLs are inventoried from the source sitemap daily. To keep the
 // daily audit within GitHub time/network budgets, HTTP/canonical/hreflang
 // checks cover EVERY non-model page plus a rotating, equal-sized sample
 // of models in each language. The Sunday run uses mode=full.
@@ -167,6 +170,7 @@ for(let i=0;i<urls.length;i+=8){
     error("sitemap-invalid",page,"Noncanonical sitemap URL");return;
    }
    const {body,response}=await fetchPage(page);
+   pageResults.set(page,{httpStatus:response.status,contentType:response.headers.get("content-type"),inspected:false});
    if(response.status!==200){error("page-http",p,"HTTP "+response.status);return;}
    if(indexBlockingResponseHeader(response.headers.get("x-robots-tag")))
     error("blocked-header",p,"Restrictive X-Robots-Tag on production; review directive scope");
@@ -286,6 +290,7 @@ for(let i=0;i<urls.length;i+=8){
     if(modelSample.length<6)modelSample.push({path:p,title:meta.title,description:meta.description,linkedManufacturerSources:count,entityType:subject?.["@type"],htmlBytes:Buffer.byteLength(body)});
    }
    observedAnchors.set(page,extractCanonicalAnchors(body,page,unique));
+   pageResults.get(page).inspected=true;
    inspectedPages.push(page);
    valid++;
   }catch(e){fetchFailures++;error("page-fetch",page,String(e));}
@@ -339,6 +344,18 @@ for(const group of crossLocaleTitleCandidates)warn("cross-locale-model-title",gr
 const descriptionReuse=descriptionReuseGroups(descriptionRecords);
 for(const group of descriptionReuse.sameLocale)warn("same-locale-description-reuse",group.files[0],"Review repeated description on distinct observed canonical pages",group);
 for(const group of descriptionReuse.crossLocale)warn("cross-locale-model-description",group.files[0],"Review identical model description in multiple observed languages",group);
+// A long full crawl must not silently blend two changing sitemap inventories.
+if(AUDIT_MODE==="full"){
+ try{
+  const ending=await fetchPage("/sitemap-index.xml");
+  if(ending.response.status!==200||ending.body!==idx.body)throw Error("Root sitemap changed during crawl");
+  for(const [url,initial] of childXml){
+   const current=await fetchPage(url);
+   if(current.response.status!==200||current.body!==initial)throw Error("Child sitemap changed during crawl: "+url);
+  }
+ }catch(e){error("crawl-inventory-drift","/sitemap-index.xml",String(e?.message||e));}
+}
+const pageEvidence=buildProductionSeoPageEvidence(urls,pageResults,problems,warnings);
 const report={
   site:BASE,mode:AUDIT_MODE,sitemaps:siteMaps.length,sitemapUrls:unique.size,
   htmlPages:inventory.htmlPages.size,forumPages:inventory.forumPages.size,
@@ -351,6 +368,8 @@ const report={
   sameLocaleDescriptionGroups:descriptionReuse.sameLocale.length,
   crossLocaleDescriptionGroups:descriptionReuse.crossLocale.length,
   internalLinkSummary,comparisonDataChecked,
+  pageEvidenceRows:pageEvidence.length,
+  incompletePageEvidence:pageEvidence.filter(row=>!row.inspected).length,
   errors:problems.length,warnings:warnings.length,
 };
 console.log("TRACTORVS_SEO_AUDIT_REPORT "+JSON.stringify(report));
@@ -358,6 +377,6 @@ console.log("TRACTORVS_SEO_MODEL_SAMPLES "+JSON.stringify(modelSample));
 if(warnings.length)console.log("TRACTORVS_SEO_WARNINGS "+JSON.stringify(warnings.slice(0,30)));
 // CI retains the complete review inventory rather than just 30 console samples.
 if(process.env.TRACTORVS_SEO_EVIDENCE_PATH){
- writeFileSync(process.env.TRACTORVS_SEO_EVIDENCE_PATH,JSON.stringify({report,warnings,problems,internalLinks,crossLocaleTitleCandidates,descriptionReuse},null,2)+"\n");
+ writeFileSync(process.env.TRACTORVS_SEO_EVIDENCE_PATH,JSON.stringify({report,pageEvidence,warnings,problems,internalLinks,crossLocaleTitleCandidates,descriptionReuse},null,2)+"\n");
 }
 if(problems.length)process.exitCode=1;
