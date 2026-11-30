@@ -12,8 +12,8 @@ const DB_SECRET_KEY = Deno.env.get("DB_SECRET_KEY") ?? "";
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const TC_QUEUE_SECRET = Deno.env.get("TC_QUEUE_SECRET") ?? "";
 const GEMINI_MODEL = "gemini-3.8-flash";
-// Previous-generation stable fallback for transient primary-model capacity errors.
-const GEMINI_FALLBACK_MODEL = "gemini-3.7-flash";
+// Distinct previous-generation model: 3.7 is redirected to 3.8 and is not an independent fallback.
+const GEMINI_FALLBACK_MODEL = "gemini-3.6-flash";
 const GEMINI_START_TIMEOUT_MS = 30_000;
 
 // TractorCompare AI policy: every AI finding requires human approval.
