@@ -15,7 +15,10 @@ MAX_BYTES=35*1024*1024
 MAX_PIXELS=40_000_000
 Image.MAX_IMAGE_PIXELS=MAX_PIXELS
 FORMATS={'image/jpeg':('JPEG','jpg'),'image/png':('PNG','png'),'image/webp':('WEBP','webp')}
-LICENSES={'CC0 1.0','CC BY 2.0','CC BY 2.5','CC BY 3.0','CC BY 4.0','CC BY-SA 2.0','CC BY-SA 2.5','CC BY-SA 3.0','CC BY-SA 4.0','verified_public_domain'}
+LICENSES={'CC0 1.0','Public Domain','CC BY 3.0','CC BY 4.0','CC BY-SA 3.0','CC BY-SA 4.0'}
+def canonical_license(value):
+    # Internal historic marker is normalized to the user's Public Domain class.
+    return 'Public Domain' if value == 'verified_public_domain' else value
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs): return None
 class StatePersistenceError(RuntimeError):
@@ -39,6 +42,7 @@ def safe_url(value):
 def validate(r):
     for k in ('tractor_id','brand','model','source_page_url','source_image_url','rights_evidence_ref','original_evidence_ref','photographer'):
         if not isinstance(r.get(k),str) or not r[k].strip() or len(r[k])>4096: raise ValueError('missing '+k)
+    r['license']=canonical_license(r.get('license'))
     if r.get('acquisition_authorized') is not True or r.get('license') not in LICENSES or r.get('rights_conflict') is True: raise ValueError('explicit rights review needed before download')
     if r.get('previous_rejection'): raise ValueError('previous rejection held; separately reopen with evidence')
     if r.get('model_status')!='published' or r.get('has_approved_photo') is not False: raise ValueError('not a published missing-photo target')

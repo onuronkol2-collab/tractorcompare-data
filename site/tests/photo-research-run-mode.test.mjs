@@ -14,8 +14,14 @@ test('manual restore and bootstrap do not become research',()=>{
  assert.equal(run('workflow_dispatch','research',200),'deferred');
  assert.equal(run('workflow_dispatch','research',100),'research');
 });
+test('trusted push starts research only and respects Commons cooldown',()=>{
+ assert.equal(run('push','research',100),'research');
+ assert.equal(run('push','research',101),'deferred');
+ assert.throws(()=>run('push','restore',0));
+ assert.throws(()=>run('push','',0));
+});
 test('unknown modes and unexpected triggers fail closed',()=>{
- for(const [event,mode] of [['push','research'],['schedule','bootstrap'],['workflow_dispatch',''],['workflow_dispatch','invalid']]) assert.throws(()=>run(event,mode,0));
+ for(const [event,mode] of [['schedule','bootstrap'],['workflow_dispatch',''],['workflow_dispatch','invalid']]) assert.throws(()=>run(event,mode,0));
  assert.throws(()=>run('schedule','',0,-1));
  assert.throws(()=>resolveResearchMode({event:'schedule',budget:{version:1},now:100}));
  assert.throws(()=>resolveResearchMode({event:'schedule',budget:{...budget(0),requests:[101]},now:100}));
