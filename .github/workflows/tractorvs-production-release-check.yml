@@ -3,6 +3,7 @@ name: TractorVS production bundle safety check (no deploy)
 on:
   pull_request:
     paths:
+      - "AGENTS.md"
       - "site/**"
       - "package.json"
       - "package-lock.json"
