@@ -1,5 +1,5 @@
 name: Supabase Edge Functions typecheck
-# Keep strict Deno type-checking active for both deployed functions, including nullable source links.
+# Keep strict Deno type-checking active for all three tracked deployed functions, including nullable source links.
 
 on:
   workflow_dispatch:
@@ -7,12 +7,14 @@ on:
     paths:
       - "supabase/functions/tractor-ai-research/**"
       - "supabase/functions/tractor-oem-free-collector/**"
+      - "supabase/functions/tractor-editorial-translate/**"
       - ".github/workflows/supabase-edge-functions-typecheck.yml"
   push:
     branches: [main]
     paths:
       - "supabase/functions/tractor-ai-research/**"
       - "supabase/functions/tractor-oem-free-collector/**"
+      - "supabase/functions/tractor-editorial-translate/**"
       - ".github/workflows/supabase-edge-functions-typecheck.yml"
 permissions:
   contents: read
@@ -29,3 +31,5 @@ jobs:
         run: deno check --no-config supabase/functions/tractor-ai-research/index.ts
       - name: Type-check official OEM collector function
         run: deno check --no-config supabase/functions/tractor-oem-free-collector/index.ts
+      - name: Type-check editorial translation function
+        run: deno check --no-config supabase/functions/tractor-editorial-translate/index.ts

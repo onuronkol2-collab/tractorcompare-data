@@ -2,6 +2,8 @@ name: Site health isolated RLS and dependency safety
 on:
   pull_request:
     paths:
+      # Protected owner TEST requires exact-head checks for every Supabase change.
+      - "supabase/**"
       - 'supabase/maintenance/site-health-20261126/**'
       - 'supabase/verification/forum_solutions_reporting_*.sql'
       - 'supabase/sql/forum_solutions_reporting_candidate.sql'
