@@ -39,3 +39,16 @@ test("every provider checks the environment and local fixtures cannot execute sc
   assert.equal(source.split("document.head.appendChild(script);").length-1,3);
   assert.ok(source.includes("isGoogleAccountReferral(document.referrer) ? { ignore_referrer: true } : {}"));
 });
+
+test("shared scenario landings are excluded without disabling ordinary routes",()=>{
+ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+  const path=(lang==="en"?"":"/"+lang)+"/guides/farm-cost-calculator/";
+  for(const origin of ["https://tractorvs.com","http://127.0.0.1:4173"]){
+   for(const suffix of ["?field-share=1","#field-scenario-v1=area=10","?field-share=1#farm-scenarios","?field-share=broken"]){
+    assert.equal(analyticsEnvironment(origin+path+suffix),"off");
+   }
+   assert.equal(analyticsEnvironment(origin+path+"#farm-scenarios"),origin.startsWith("https")?"production":"local-fixture");
+  }
+ }
+ assert.equal(analyticsEnvironment("https://tractorvs.com/tr/compare/?field-share=1"),"production");
+});
