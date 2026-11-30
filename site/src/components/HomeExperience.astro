@@ -148,16 +148,6 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           <h2 id="home-choices-title">{d(lang,"startHeading")}</h2>
           <p class="home-task-intro">{d(lang,"startIntro")}</p>
           <div class="home-action-grid">
-            <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#experiment"}>
-              <span class="home-action-symbol" aria-hidden="true">≈</span>
-              <div><h3>{labLabels[lang].challenge}</h3><p>{labLabels[lang].intro}</p></div>
-              <span class="home-task-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#passport"}>
-              <span class="home-action-symbol" aria-hidden="true">↔</span>
-              <div><h3>{labLabels[lang].passport}</h3><p>{labLabels[lang].pIntro}</p></div>
-              <span class="home-task-arrow" aria-hidden="true">↗</span>
-            </a>
             <a class="home-action-card" href={catalogUrl}>
               <span class="home-action-symbol" aria-hidden="true">⌕</span>
               <div><h3>{d(lang,"taskFind")}</h3><p>{d(lang,"catalogCardBody")}</p></div>
@@ -197,6 +187,26 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           <div><strong>{homeNumber.format(count)}</strong><span>{t(lang,"publishedModels")}</span></div>
           <div><strong>{homeNumber.format(brandCounts.size)}</strong><span>{d(lang,"brandsCount")}</span></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-field-lab" aria-labelledby="home-field-lab-title">
+    <div class="container">
+      <div class="home-section-heading">
+        <h2 id="home-field-lab-title">{labLabels[lang].title}</h2>
+      </div>
+      <div class="home-action-grid">
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#experiment"}>
+          <span class="home-action-symbol" aria-hidden="true">≈</span>
+          <div><h3>{labLabels[lang].challenge}</h3><p>{labLabels[lang].intro}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#passport"}>
+          <span class="home-action-symbol" aria-hidden="true">↔</span>
+          <div><h3>{labLabels[lang].passport}</h3><p>{labLabels[lang].pIntro}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   </section>
