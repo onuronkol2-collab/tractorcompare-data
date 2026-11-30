@@ -106,8 +106,11 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
     if(!share||!button||!output||!link||!status||!controls||!/\/guides\/farm-cost-calculator\/$/.test(location.pathname))continue;
     share.hidden=false;
     const message=(key:string)=>share.dataset[key]||"";
-    form.addEventListener("input",()=>{output.hidden=true;link.value="";status.textContent="";});
+    let shareGeneration=0;
+    form.addEventListener("input",()=>{shareGeneration++;output.hidden=true;link.value="";status.textContent="";});
+    link.addEventListener("focus",()=>link.select());
     button.addEventListener("click",async()=>{
+     const generation=++shareGeneration;
      try{
       const data=new FormData(form);
       const inputs=Object.fromEntries([...data].map(([key,value])=>[key,key==="unit"?String(value):String(value).trim()===""?NaN:Number(value)]));
@@ -116,27 +119,49 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
       target.searchParams.set("field-share","1");
       target.hash=hash;
       link.value=target.href;output.hidden=false;status.textContent=message("ready");
-      try{await navigator.clipboard.writeText(target.href);if(link.value===target.href)status.textContent=message("copied");}catch{/* manual copy remains available */}
+      try{await navigator.clipboard.writeText(target.href);if(generation===shareGeneration&&link.value===target.href)status.textContent=message("copied");}catch{/* manual copy remains available */}
      }catch{output.hidden=true;link.value="";status.textContent=message("invalid");}
     });
-    // Marker causes a new page navigation and keeps all three analytics
-    // providers disabled for the shared landing page, even after hash removal.
-    if(new URLSearchParams(location.search).get("field-share")==="1"&&location.hash.startsWith("#field-scenario-v1=")){
-     const imported=decodeFieldScenario(location.hash);
-     try{history.replaceState(history.state,"",location.pathname+location.search+"#farm-scenarios");}catch{/* marker still disables providers */}
-     if(imported){
-      const unit=form.elements.namedItem("unit");
-      if(unit instanceof HTMLSelectElement){
-       unit.value=String(imported.unit);unit.dispatchEvent(new Event("change"));
-       for(const [key,value] of Object.entries(imported)){
-        const field=form.elements.namedItem(key);
-        if(field instanceof HTMLInputElement)field.value=String(value);
-       }
-       status.textContent=message("imported");
-       section.scrollIntoView({block:"start"});
-      }
-     }else status.textContent=message("invalid");
+    // Keep only the validated physical fields in this marked history entry.
+    // No local/session storage or financial fields. Reload restores the
+    // originally shared conditions; later edits are not silently saved.
+    const marker=new URLSearchParams(location.search).get("field-share")==="1";
+    function importSharedConditions(){
+     if(!marker)return;
+     const incoming=location.hash.startsWith("#field-scenario-v1=");
+     const previous=history.state;
+     const saved=previous&&typeof previous==="object"?previous.tractorvsFieldScenarioV1:null;
+     if(!incoming&&(location.hash!=="#farm-scenarios"||typeof saved!=="string"))return;
+     const imported=decodeFieldScenario(incoming?location.hash:saved);
+     if(incoming){
+      try{
+       const next=previous&&typeof previous==="object"&&!Array.isArray(previous)?{...previous}:{};
+       delete next.tractorvsFieldScenarioV1;
+       if(imported)next.tractorvsFieldScenarioV1=encodeFieldScenario(imported);
+       history.replaceState(next,"",location.pathname+location.search+"#farm-scenarios");
+      }catch{/* keep fragment if history is unavailable; marker still disables providers */}
+     }
+     if(!imported){status!.textContent=message("invalid");return;}
+     const unit=form.elements.namedItem("unit");
+     const price=form.elements.namedItem("price");
+     if(!(unit instanceof HTMLSelectElement)||!(price instanceof HTMLInputElement))return;
+     unit.value=String(imported.unit);unit.dispatchEvent(new Event("change"));
+     for(const [key,value] of Object.entries(imported)){
+      const field=form.elements.namedItem(key);
+      if(field instanceof HTMLInputElement)field.value=String(value);
+     }
+     // Never infer the recipient's price from the example or from a prior scenario.
+     price.value="";
+     for(const key of ["a-other","b-other"]){
+      const field=form.elements.namedItem(key);
+      if(field instanceof HTMLInputElement)field.value=field.defaultValue;
+     }
+     form.dispatchEvent(new Event("input",{bubbles:true}));
+     status!.textContent=message("imported");
+     if(incoming)section!.scrollIntoView({block:"start"});
     }
+    importSharedConditions();
+    if(marker)window.addEventListener("hashchange",importSharedConditions);
    }
   }
  }

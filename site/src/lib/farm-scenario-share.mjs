@@ -19,7 +19,9 @@ function clean(input){
 }
 export function encodeFieldScenario(input){
  const fields=clean(input);
- return PREFIX+new URLSearchParams(KEYS.map(key=>[key,String(fields[key])])).toString();
+ const hash=PREFIX+new URLSearchParams(KEYS.map(key=>[key,String(fields[key])])).toString();
+ if(hash.length>1024)throw new RangeError("Field link too long");
+ return hash;
 }
 export function decodeFieldScenario(hash){
  if(typeof hash!=="string"||!hash.startsWith(PREFIX)||hash.length>1024)return null;

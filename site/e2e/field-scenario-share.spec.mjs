@@ -20,14 +20,24 @@ test("share field conditions without prices and restore without analytics",async
  await page.goto(href);
  await expect(form.locator('[name="area"]')).toHaveValue("170");
  await expect(form.locator('[name="unit"]')).toHaveValue("decare");
- await expect(form.locator('[name="price"]')).toHaveValue("1");
+ await expect(form.locator('[name="price"]')).toHaveValue("");
  await expect(form.locator('[name="a-other"]')).toHaveValue("0");
  await expect(page.locator("[data-field-share-status]")).not.toBeEmpty();
  expect(new URL(page.url()).hash).toBe("#farm-scenarios");
  await expect(page.locator("script[data-tractorvs-ga4],script[data-tractorvs-clarity],script[data-tractorvs-cloudflare]")).toHaveCount(0);
  expect(await page.evaluate(()=>localStorage.getItem("tractorvs_analytics_choice_v3"))).toBe("accepted");
  await form.locator('button[type="submit"]').click();
+ await expect(page.locator('[data-scenario-result="left-capacity"]')).toHaveText("—");
+ await form.locator('[name="price"]').fill("2");
+ await form.locator('button[type="submit"]').click();
  await expect(page.locator('[data-scenario-result="left-capacity"]')).not.toHaveText("—");
+ await page.reload();
+ await expect(form.locator('[name="area"]')).toHaveValue("170");
+ await expect(form.locator('[name="unit"]')).toHaveValue("decare");
+ await expect(form.locator('[name="price"]')).toHaveValue("");
+ await expect(page.locator('[data-scenario-result="left-capacity"]')).toHaveText("—");
+ await expect(page.locator("script[data-tractorvs-ga4],script[data-tractorvs-clarity],script[data-tractorvs-cloudflare]")).toHaveCount(0);
+ expect(await page.evaluate(()=>JSON.stringify(history.state))).not.toMatch(/price|other|12345|9876/);
 });
 test("invalid shared payload does not change inputs; ordinary path keeps consent controls",async({page})=>{
  await page.goto("/tr/guides/farm-cost-calculator/?field-share=1#field-scenario-v1=area=99999999");
@@ -36,4 +46,30 @@ test("invalid shared payload does not change inputs; ordinary path keeps consent
  await page.evaluate(()=>localStorage.setItem("tractorvs_analytics_choice_v3","accepted"));
  await page.goto("/tr/guides/farm-cost-calculator/");
  await expect(page.locator("script[data-tractorvs-ga4]")).toHaveCount(1);
+});
+
+test("new shared hash in a marked page resets the previously entered costs and results",async({page})=>{
+ const path="/tr/guides/farm-cost-calculator/?field-share=1";
+ const hash="#field-scenario-v1=area=12&unit=ha&dailyHours=8&a-width=3&a-speed=6&a-efficiency=75&a-fuel=8&b-width=4&b-speed=6&b-efficiency=75&b-fuel=10";
+ await page.goto(path+hash);
+ const form=page.locator('[data-extra-form="scenario"]');
+ await expect(form.locator('[name="area"]')).toHaveValue("12");
+ await form.locator('[name="price"]').fill("7");
+ await form.locator('[name="a-other"]').fill("30");
+ await form.locator('button[type="submit"]').click();
+ await expect(page.locator('[data-scenario-result="left-capacity"]')).not.toHaveText("—");
+ await page.evaluate(hash=>{location.hash=hash;},hash.replace("area=12","area=25"));
+ await expect(form.locator('[name="area"]')).toHaveValue("25");
+ await expect(form.locator('[name="price"]')).toHaveValue("");
+ await expect(form.locator('[name="a-other"]')).toHaveValue("0");
+ await expect(page.locator('[data-scenario-result="left-capacity"]')).toHaveText("—");
+});
+test("editing a shared form clears the stale generated link",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/");
+ await page.locator("#tractorvs-analytics-reject").click();
+ await page.locator("[data-field-share-create]").click();
+ await expect(page.locator("[data-field-share-link]")).toBeVisible();
+ await page.locator('[data-extra-form="scenario"] [name="area"]').fill("40");
+ await expect(page.locator("[data-field-share-link]")).toBeHidden();
+ await expect(page.locator("[data-field-share-status]")).toBeEmpty();
 });

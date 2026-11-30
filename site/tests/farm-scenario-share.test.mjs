@@ -16,3 +16,10 @@ test("reject out of range on encode, preserve zero fuel and non-metric units",()
  const fields={...example,unit:"decare","a-fuel":0};
  assert.deepEqual(decodeFieldScenario(encodeFieldScenario(fields)),fields);
 });
+
+test("canonical shared data preserves small decimals and excludes financial values",()=>{
+ const small={...example,area:0.0001,"a-width":0.01,"a-fuel":1e-7};
+ assert.deepEqual(decodeFieldScenario(encodeFieldScenario(small)),small);
+ assert.equal(decodeFieldScenario(encodeFieldScenario(example).replace("a-fuel=8","a-fuel=1e999")),null);
+ assert.equal(decodeFieldScenario(encodeFieldScenario(example).replace("a-fuel=8","a-fuel=-1")),null);
+});
