@@ -60,3 +60,13 @@ test("upstream errors and thrown exceptions cannot leak diagnostics to clients",
   assert.equal(failedResponse.status, 502);
   assert.ok(!(await failedResponse.text()).includes(marker));
 });
+
+test("Supabase changes trigger every mandatory owner TEST evidence workflow", () => {
+  for (const file of ["site-health-safety.yml", "playwright-accessibility.yml", "tractorvs-sitemap-history.yml"]) {
+    const yaml = readFileSync(new URL("../../.github/workflows/" + file, import.meta.url), "utf8");
+    const pr = yaml.split("  pull_request:\n")[1];
+    assert.ok(pr, file);
+    const paths = pr.split(/\n  [a-z_]+:|\n[a-z_]+:/)[0];
+    assert.ok(paths.includes('"supabase/**"'), file);
+  }
+});
