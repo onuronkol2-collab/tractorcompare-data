@@ -79,3 +79,20 @@ test("planning deep links open and field window reports a real shortfall, then c
  await form.locator('button[type="submit"]').click();
  await expect(form.locator('[data-window="remainingHours"]')).toHaveText("20");
 });
+
+test("model-specific decision archive saves checks and rejects invalid import",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/");
+ await page.locator("#tractorvs-analytics-reject").click();
+ const select=page.locator("[data-equipment-model]"),root=page.locator("[data-decision-workbench]");
+ await expect(select).toBeEnabled();const first=await select.locator("option").nth(1).getAttribute("value");expect(first).toBeTruthy();
+ await select.selectOption(first);await expect(root.locator("[data-review-controls]")).toBeEnabled();
+ await root.locator("[data-review-check]").first().check();await root.locator("[data-review-save]").click();
+ const history=root.locator("[data-review-history]");await expect(history).toContainText("1/8");
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs:purchase-decisions:v1"))[0].checked)).toEqual(["identity"]);
+ await page.reload();await expect(history).toContainText("1/8");
+ await history.getByRole("button",{name:"Güncel kanıtlarla yeniden değerlendir"}).click();
+ await expect(history).toContainText("Bu kayıttan beri");
+ await root.locator("[data-review-import]").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+ await expect(root.locator("[data-review-status]")).toContainText("Geçersiz");
+ await expect(history).toContainText("1/8");
+});
