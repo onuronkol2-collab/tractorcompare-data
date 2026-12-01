@@ -227,13 +227,19 @@ export function sourceBackedHorsepower(
     const genericName = (spec.spec_name || "").trim().toLowerCase();
     if (!acceptable.has(key) && !(key === "" &&
       ["engine power","rated engine power","nominal engine power"].includes(genericName))) continue;
-    if (categoryOrRange.test((spec.spec_name || "") + " " + (spec.evidence_text || ""))) continue;
-    if (!/^(hp|bhp)$/i.test((spec.unit || "").trim())) continue;
-    if (!spec.evidence_text?.trim() || verifiedTimestamp(spec.verified_at) === null || !technicalEvidenceUrl(spec.source_url)) continue;
+    // Do not make an exact HP headline by dropping an ambiguous HP row
+    // in the same field. Other explicitly recorded power units are not
+    // converted, averaged or treated as corroboration of the HP value.
+    if (categoryOrRange.test((spec.spec_name || "") + " " + (spec.evidence_text || ""))) return null;
+    const unit = (spec.unit || "").trim().toLowerCase();
+    if (["kw","ps","cv"].includes(unit)) continue;
+    if (!/^(hp|bhp)$/.test(unit)) return null;
+    if (!spec.evidence_text?.trim() || verifiedTimestamp(spec.verified_at) === null || !technicalEvidenceUrl(spec.source_url)) return null;
     const raw = (spec.spec_value || "").trim();
-    if (!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(raw)) continue;
+    if (!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(raw)) return null;
     const value = Number(raw.replace(",","."));
-    if (Number.isFinite(value) && value >= 5 && value <= 999) values.push(value);
+    if (!Number.isFinite(value) || value < 5 || value > 999) return null;
+    values.push(value);
   }
   if (!values.length) return null;
   // 75 vs 75.0 is equivalent; 74.5 vs 75 is a substantive conflict.
@@ -2810,7 +2816,9 @@ export function groupSpecifications(specifications: PublicSpec[], lang: Locale) 
   const groups = new Map<string, PublicSpec[]>();
   for (const spec of specifications) {
     const key = spec.comparison_class || "other";
-    groups.set(key, [...(groups.get(key) || []), spec]);
+    const group = groups.get(key);
+    if (group) group.push(spec);
+    else groups.set(key, [spec]);
   }
   return [...groups.entries()].map(([key, items]) => ({
     key,
