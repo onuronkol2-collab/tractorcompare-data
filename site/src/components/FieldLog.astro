@@ -1,0 +1,40 @@
+---
+import labels from "../lib/field-log-copy.json";
+import type {Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+---
+<section id="field-log" class="field-log" data-field-log data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="field-log-heading">
+ <h2 id="field-log-heading">{c[0]}</h2><p>{c[1]}</p><p>{c[11]}</p>
+ <form data-log-form>
+  <fieldset disabled data-log-ready>
+   <label>{c[2]}<input name="date" type="date" min="1900-01-01" max="2100-12-31" required /></label>
+   <label>{c[15]}<select name="kind">{["plough","harrow","seed","other"].map((k,i)=><option value={k}>{c[16+i]}</option>)}</select></label>
+   <label>{c[3]}<input name="area" type="number" inputmode="decimal" min=".001" max="100000" step="any" required /></label>
+   <label>{c[4]}<input name="fuel" type="number" inputmode="decimal" min="0" max="1000000" step="any" required /></label>
+   <label>{c[5]}<input name="hours" type="number" inputmode="decimal" min=".01" max="10000" step="any" required /></label>
+   <button type="submit">{c[6]}</button>
+  </fieldset>
+ </form>
+ <p role="status" data-log-status></p>
+ <label>{c[24]}<select data-log-year><option value="">{c[25]}</option></select></label>
+ <dl data-log-totals></dl>
+ <h3>{c[26]}</h3><ul data-log-operations></ul>
+ <button type="button" data-log-export disabled>{c[14]}</button>
+ <h3>{c[8]}</h3><ul data-log-list></ul>
+</section>
+<style>
+ .field-log{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}
+ .field-log fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem;border:0;padding:0;margin:1rem 0}
+ .field-log label{display:grid;gap:.3rem;min-width:0}
+ .field-log input,.field-log select,.field-log button{min-height:44px;padding:.5rem;font:inherit;max-width:100%}
+ .field-log button{align-self:end;cursor:pointer}
+ .field-log dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem}
+ .field-log dd{margin:0;font-size:1.25rem;font-weight:700}
+ .field-log li{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;padding:.5rem 0}
+ .field-log ul{list-style:none;padding:0}
+</style>
+<script>
+ import {mountFieldLog} from "../lib/field-log-client.mjs";
+ for(const root of document.querySelectorAll("[data-field-log]"))mountFieldLog(root);
+</script>
