@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "26.13.1"
+          node-version: "26.14.0"
       - name: Prove missing and removed forum content is detected
         run: node --test scripts/tractor-forum-live-visibility-audit.test.mjs scripts/tractor-forum-recover-stale-deployment.test.mjs scripts/tractor-forum-live-ui-smoke.test.mjs
 
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "26.13.1"
+          node-version: "26.14.0"
       - name: Compare public Supabase rows with deployed HTML, forum hub and sitemap
         id: verify
         continue-on-error: true

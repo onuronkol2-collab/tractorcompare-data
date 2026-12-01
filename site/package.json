@@ -15,14 +15,16 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "build:production": "node scripts/production-release-gate.mjs preflight && npm run build && node scripts/production-release-gate.mjs postflight",
     "deploy:verified": "node scripts/production-release-gate.mjs postflight && wrangler deploy",
-    "build:cloudflare": "node scripts/cloudflare-build.mjs"
+    "build:cloudflare": "node scripts/cloudflare-build.mjs",
+    "audit:versions": "node scripts/dependency-version-audit.mjs",
+    "prepare:latest": "node scripts/prepare-latest-lockfiles.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
     "astro": "7.4.13"
   },
   "devDependencies": {
-    "wrangler": "4.169.1"
+    "wrangler": "4.170.0"
   },
   "packageManager": "npm@12.2.3"
 }

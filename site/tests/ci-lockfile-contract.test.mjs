@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {verifyDependencyContract,verifyWorkerRouteContract} from '../scripts/ci-lockfile-contract.mjs';
+import {runtimePolicy,verifyRuntimeVersion} from '../scripts/node-runtime-policy.mjs';
+import {verifyDependencyContract,verifyWorkerRouteContract,verifyRegistryIntegrity,verifyWranglerChain} from '../scripts/ci-lockfile-contract.mjs';
 const sample=()=>{
- const sitePkg={name:'tractorvs-site',dependencies:{astro:'7.4.13','@astrojs/sitemap':'3.7.6'},devDependencies:{wrangler:'4.169.1'}};
+ const sitePkg={name:'tractorvs-site',dependencies:{astro:'7.4.13','@astrojs/sitemap':'3.7.6'},devDependencies:{wrangler:'4.170.0'}};
  const nodes=Object.fromEntries(Object.entries({...sitePkg.dependencies,...sitePkg.devDependencies}).map(([n,v])=>['node_modules/'+n,{version:v,integrity:'sha512-fixture'}]));
  return {sitePkg,repoLock:{packages:{site:structuredClone(sitePkg),...structuredClone(nodes)}},siteLock:{packages:{'':structuredClone(sitePkg),...structuredClone(nodes)}}};
 };
@@ -22,9 +23,35 @@ test("release readiness uses a YAML block scalar for the Workers Builds check",(
 test('Node version selectors and both Cloudflare runtime dates stay synchronized',()=>{
  const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
  const version=read('.node-version').trim();
- assert.equal(version,'26.13.1');
+ assert.equal(version,runtimePolicy.cloudflare);
  for(const p of ['site/.node-version','site/.nvmrc']) assert.equal(read(p).trim(),version,p);
  const root=JSON.parse(read('wrangler.jsonc')),site=JSON.parse(read('site/wrangler.jsonc'));
  assert.equal(root.compatibility_date,'2026-11-29');
  assert.equal(site.compatibility_date,root.compatibility_date);
+});
+
+test('all registry lock records have canonical SHA-512 values and consistent Wrangler platform versions',()=>{
+ for(const name of ['package-lock.json','site/package-lock.json']){
+  const lock=JSON.parse(readFileSync(new URL('../../'+name,import.meta.url),'utf8'));
+  assert.doesNotThrow(()=>verifyRegistryIntegrity(lock,name));
+  assert.doesNotThrow(()=>verifyWranglerChain(lock,name));
+  const k='node_modules/@cloudflare/workerd-linux-arm64';
+  const bad=structuredClone(lock);bad.packages[k].integrity=bad.packages[k].integrity.slice(0,-3)+'==';
+  assert.throws(()=>verifyRegistryIntegrity(bad,name),/invalid SHA-512/);
+  const mismatch=structuredClone(lock);mismatch.packages[k].version='0.0.0';
+  assert.throws(()=>verifyWranglerChain(mismatch,name),/platform binary drift/);
+  const wrongOrigin=structuredClone(lock);wrongOrigin.packages[k].resolved='https://example.invalid/payload.tgz';
+  assert.throws(()=>verifyRegistryIntegrity(wrongOrigin,name),/unreviewed registry origin/);
+ }
+});
+
+test("temporary Cloudflare build pin is explicit; latest CI is retained and arbitrary fallback rejected",()=>{
+ const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
+ assert.equal(runtimePolicy.ci,"26.14.0");assert.equal(runtimePolicy.cloudflare,"26.13.1");
+ for(const p of ["package.json","site/package.json"])assert.equal(JSON.parse(read(p)).engines.node,">="+runtimePolicy.cloudflare);
+ for(const [p,k] of [["package-lock.json",""],["package-lock.json","site"],["site/package-lock.json",""]])assert.equal(JSON.parse(read(p)).packages[k].engines.node,">="+runtimePolicy.cloudflare);
+ assert.doesNotThrow(()=>verifyRuntimeVersion(runtimePolicy.ci,runtimePolicy.ci));
+ assert.doesNotThrow(()=>verifyRuntimeVersion(runtimePolicy.cloudflare,runtimePolicy.cloudflare));
+ assert.throws(()=>verifyRuntimeVersion(runtimePolicy.cloudflare,runtimePolicy.ci),/Unapproved/);
+ assert.throws(()=>verifyRuntimeVersion("24.22.1","24.22.1"),/Unapproved/);
 });

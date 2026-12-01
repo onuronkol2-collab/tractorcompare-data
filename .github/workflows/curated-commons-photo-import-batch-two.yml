@@ -24,7 +24,7 @@ jobs:
           persist-credentials: true
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "26.13.1"
+          node-version: "26.14.0"
       - name: Verify three exact Commons File titles, copyright, CC BY-SA license, and all first-party JPEGs
         run: node site/scripts/import-curated-commons-photos-batch-two.mjs
       - name: Commit only licensed binaries and signed-off measured SHA-256 ledger to candidate

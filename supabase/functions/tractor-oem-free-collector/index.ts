@@ -2,7 +2,7 @@
 // Source-only cache: no model/spec status writes, no LLM, no publishing.
 // Auth: verify_jwt=true at gateway PLUS existing TC_QUEUE_SECRET.
 // Only a short excerpt and SHA-256 are persisted, never whole copyrighted docs.
-import {createClient} from "npm:@supabase/supabase-js@2.119.2";
+import {createClient} from "npm:@supabase/supabase-js@2.120.0";
 import {
  allowedOemUrl,readOemDocument,robotsAllowed,validModelMention,aggregateResults,
  MAX_PER_RUN,CACHE_HOURS,draftIdBatches,safeCollectorQueryFailure,

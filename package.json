@@ -14,7 +14,9 @@
     "build:production": "npm run build:production --workspace=tractorvs-site",
     "deploy:verified": "npm run deploy:verified --workspace=tractorvs-site",
     "build:cloudflare": "npm run build:cloudflare --workspace=tractorvs-site",
-    "deploy": "npm run deploy:verified --workspace=tractorvs-site"
+    "deploy": "npm run deploy:verified --workspace=tractorvs-site",
+    "audit:versions": "node site/scripts/dependency-version-audit.mjs",
+    "prepare:latest": "node site/scripts/prepare-latest-lockfiles.mjs"
   },
   "packageManager": "npm@12.2.3"
 }

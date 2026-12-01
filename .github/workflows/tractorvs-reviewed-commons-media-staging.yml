@@ -25,7 +25,7 @@ jobs:
           python-version: "3.15.2"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "26.13.1"
+          node-version: "26.14.0"
       - name: Check generator syntax without network
         run: python -m py_compile site/scripts/stage-reviewed-commons-20261122.py
       - name: Install pinned JPEG decoder
