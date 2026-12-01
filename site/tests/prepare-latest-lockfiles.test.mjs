@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {solverArgs,diffLockVersions} from "../scripts/prepare-latest-lockfiles.mjs";
+test("latest preparation runs the dependency solver without forcing incompatible ranges or executing install scripts",()=>{
+ const args=solverArgs();
+ assert.equal(args[0],"update");assert.ok(args.includes("--package-lock-only"));
+ assert.ok(args.includes("--ignore-scripts"));assert.ok(args.includes("--strict-ssl=true"));
+ assert.ok(args.includes("--registry=https://registry.npmjs.org/"));
+ for(const forbidden of ["--force","--legacy-peer-deps","--save","--dangerously-allow-all-scripts"])assert.ok(!args.includes(forbidden));
+});
+test("resolution diff records additions, removals, versions and integrity changes",()=>{
+ const old={packages:{"":{},"node_modules/a":{version:"1.0.0",integrity:"old"},"node_modules/b":{version:"1.0.0",integrity:"same"},"node_modules/c":{version:"1.0.0"}}};
+ const next={packages:{"":{},"node_modules/a":{version:"1.0.1",integrity:"new"},"node_modules/b":{version:"1.0.0",integrity:"changed"},"node_modules/d":{version:"1.0.0"}}};
+ const diff=diffLockVersions(old,next);
+ assert.equal(diff.length,4);assert.deepEqual(diff.find(x=>x.path==="node_modules/a"),{path:"node_modules/a",from:"1.0.0",to:"1.0.1",integrityChanged:true});
+ assert.equal(diff.find(x=>x.path==="node_modules/c").to,null);assert.equal(diff.find(x=>x.path==="node_modules/d").from,null);
+ assert.equal(diff.find(x=>x.path==="node_modules/b").integrityChanged,true);
+});

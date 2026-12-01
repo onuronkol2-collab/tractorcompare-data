@@ -16,7 +16,8 @@
     "build:production": "node scripts/production-release-gate.mjs preflight && npm run build && node scripts/production-release-gate.mjs postflight",
     "deploy:verified": "node scripts/production-release-gate.mjs postflight && wrangler deploy",
     "build:cloudflare": "node scripts/cloudflare-build.mjs",
-    "audit:versions": "node scripts/dependency-version-audit.mjs"
+    "audit:versions": "node scripts/dependency-version-audit.mjs",
+    "prepare:latest": "node scripts/prepare-latest-lockfiles.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
