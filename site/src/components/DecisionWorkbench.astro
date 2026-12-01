@@ -6,7 +6,7 @@ import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang],d=farmDecisionText(lang);
 ---
-<section data-decision-workbench data-copy={JSON.stringify(c)} data-lang={lang} data-clarity-mask="true" id="purchase-review" aria-labelledby="purchase-review-title">
+<section data-decision-workbench data-copy={JSON.stringify(c)} data-lang={lang} data-measure-labels={JSON.stringify([d.pto.replace(/\s*\([^)]*\)\s*$/,""),d.flow,d.lift])} data-clarity-mask="true" id="purchase-review" aria-labelledby="purchase-review-title">
  <h3 id="purchase-review-title">{c[0]}</h3><p>{c[1]}</p><p data-review-model>—</p>
  <ul data-review-facts></ul>
  <fieldset data-review-controls disabled><legend>{d.used}</legend>

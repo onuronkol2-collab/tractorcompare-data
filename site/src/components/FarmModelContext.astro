@@ -10,7 +10,7 @@ import type {Locale} from "../lib/locales";
 interface Props{lang:Locale}
 const {lang}=Astro.props;
 const c=farmModelText(lang), x=farmExtrasText(lang);
-const models=(await getPublicCatalog()).tractors.map(tractor=>equipmentContext(tractor,lang)).sort((a,b)=>a.name.localeCompare(b.name));
+const models=(await getPublicCatalog()).tractors.map(tractor=>equipmentContext(tractor,lang,true)).sort((a,b)=>a.name.localeCompare(b.name));
 ---
 <div class="model-context" data-model-context data-empty={c.empty} data-source={advisorText(lang,"factSource")} data-no-match={c.noMatch} data-matches={c.matches} data-empty-list={x.empty} data-remove={x.remove} data-full={x.full} data-storage-error={x.storageError} data-compare-path={localizedPath(lang,"/compare/")}>
  <label>{c.search}<input type="search" data-model-search maxlength="120" autocomplete="off" disabled /></label><p role="status" data-model-search-status></p>
