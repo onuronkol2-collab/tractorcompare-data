@@ -74,7 +74,7 @@ const checklist=["identity","history","safety","engine","drive","hydraulic","tyr
 </div>
 <FarmFieldObservationV157 lang={lang} />
 <script>
- import {ownershipCost,convertFarmUnit,implementScreenDetails,validateMaintenanceNote,readMaintenanceHistory,appendMaintenanceRecord,maintenanceTotals,MAX_MAINTENANCE_RECORDS,parseMaintenanceExport} from "../lib/farm-decision.mjs";
+ import {ownershipCost,convertFarmUnit,implementScreenDetails,validateMaintenanceNote,readMaintenanceHistory,appendMaintenanceRecord,maintenanceTotals,MAX_MAINTENANCE_RECORDS,parseMaintenanceExport,MAX_MAINTENANCE_EXPORT_BYTES} from "../lib/farm-decision.mjs";
  import {FARM_TOOL_DONE_EVENT} from "../lib/analytics-product-actions";
  const root=document.querySelector<HTMLElement>("[data-farm-decisions]");
  const key="tractorvs:maintenance-note:v1";
@@ -86,6 +86,7 @@ const checklist=["identity","history","safety","engine","drive","hydraulic","tyr
   const read=(data:FormData,name:string)=>{const val=data.get(name);return typeof val==="string"&&val.trim()!==""?Number(val):NaN;};
   const status=root.querySelector<HTMLElement>("[data-journal-status]");
   const journal=forms.find(form=>form.dataset.decision==="journal");
+  let maintenanceImportRevision=0;
   const journalStatus=(name:"saved"|"storageError")=>{if(status)status.textContent=status.dataset[name]||"";};
   const history=()=>{const raw=localStorage.getItem(key);return readMaintenanceHistory(raw===null?null:JSON.parse(raw));};
   const renderHistory=(records:ReturnType<typeof readMaintenanceHistory>)=>{
@@ -134,7 +135,7 @@ const checklist=["identity","history","safety","engine","drive","hydraulic","tyr
       if(result.state!=="unknown")window.dispatchEvent(new Event(FARM_TOOL_DONE_EVENT));
      }else if(form.dataset.decision==="journal"){
       const note=validateMaintenanceNote({model:data.get("model"),meter:read(data,"meter"),fuel:read(data,"fuel"),cost:read(data,"cost")});
-      try{const records=history();if(records.length>=MAX_MAINTENANCE_RECORDS){if(status)status.textContent=root.dataset.limit||"";return;}const next=appendMaintenanceRecord(records,note);localStorage.setItem(key,JSON.stringify(next));renderHistory(next.records);for(const name of ["fuel","cost"]){const field=form.elements.namedItem(name);if(field instanceof HTMLInputElement)field.value="";}journalStatus("saved");}catch{journalStatus("storageError");}
+      try{const records=history();if(records.length>=MAX_MAINTENANCE_RECORDS){if(status)status.textContent=root.dataset.limit||"";return;}const next=appendMaintenanceRecord(records,note);localStorage.setItem(key,JSON.stringify(next));maintenanceImportRevision++;renderHistory(next.records);for(const name of ["fuel","cost"]){const field=form.elements.namedItem(name);if(field instanceof HTMLInputElement)field.value="";}journalStatus("saved");}catch{journalStatus("storageError");}
      }
     }catch{if(error)error.hidden=false;const copy=form.querySelector<HTMLButtonElement>("[data-copy]");if(copy)copy.disabled=true;}
    });
@@ -149,8 +150,30 @@ const checklist=["identity","history","safety","engine","drive","hydraulic","tyr
    const refresh=()=>{const checked=boxes.filter(box=>box.checked).length;if(progress){progress.max=boxes.length;progress.value=checked;}if(count)count.textContent=fmt.format(checked)+" / "+fmt.format(boxes.length);if(reset)reset.disabled=checked===0;};
    if(block)block.hidden=false;if(reset){reset.hidden=false;reset.addEventListener("click",()=>{for(const box of boxes)box.checked=false;refresh();});}for(const box of boxes)box.addEventListener("change",refresh);refresh();
   }
-  root.querySelector("[data-delete]")?.addEventListener("click",()=>{if(!window.confirm(root.dataset.confirmDelete||""))return;try{localStorage.removeItem(key);journal?.reset();renderHistory([]);if(status)status.textContent="";}catch{journalStatus("storageError");}});
-  const upload=root.querySelector<HTMLInputElement>("[data-import-history]");if(upload){upload.disabled=false;upload.addEventListener("change",async()=>{const file=upload.files?.[0];upload.value="";if(!file)return;try{if(file.size>262144)throw new RangeError("File too large");const imported=parseMaintenanceExport(await file.text());if(!window.confirm(root.dataset.confirmImport||""))return;localStorage.setItem(key,JSON.stringify(imported));journal?.reset();renderHistory(imported.records);if(status)status.textContent=root.dataset.imported||"";}catch{if(status)status.textContent=root.dataset.invalidFile||"";}});}
+  root.querySelector("[data-delete]")?.addEventListener("click",()=>{if(!window.confirm(root.dataset.confirmDelete||""))return;try{localStorage.removeItem(key);maintenanceImportRevision++;journal?.reset();renderHistory([]);if(status)status.textContent="";}catch{journalStatus("storageError");}});
+  const upload=root.querySelector<HTMLInputElement>("[data-import-history]");
+  if(upload){
+   upload.disabled=false;
+   upload.addEventListener("change",async()=>{
+    const ticket=++maintenanceImportRevision,file=upload.files?.[0];
+    upload.value="";if(!file)return;
+    try{
+     if(file.size>MAX_MAINTENANCE_EXPORT_BYTES)throw new RangeError("File too large");
+     const original=localStorage.getItem(key);
+     const imported=parseMaintenanceExport(await file.text());
+     // A newer file choice, local save or deletion invalidates the old read.
+     if(ticket!==maintenanceImportRevision)return;
+     if(localStorage.getItem(key)!==original){journalStatus("storageError");return}
+     if(!window.confirm(root.dataset.confirmImport||""))return;
+     // Recheck even after confirmation: another tab can change local storage.
+     if(ticket!==maintenanceImportRevision)return;
+     if(localStorage.getItem(key)!==original){journalStatus("storageError");return}
+     localStorage.setItem(key,JSON.stringify(imported));maintenanceImportRevision++;
+     journal?.reset();renderHistory(imported.records);
+     if(status)status.textContent=root.dataset.imported||"";
+    }catch{if(ticket===maintenanceImportRevision&&status)status.textContent=root.dataset.invalidFile||"";}
+   });
+  }
   root.querySelector("[data-export]")?.addEventListener("click",()=>{try{const records=history();if(!records.length)return;const url=URL.createObjectURL(new Blob([JSON.stringify({version:2,records},null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download="tractorvs-maintenance.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{journalStatus("storageError");}});
  }
 </script>

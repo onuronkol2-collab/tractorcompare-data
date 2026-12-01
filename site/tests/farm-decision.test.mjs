@@ -1,5 +1,5 @@
 import {test} from "node:test";import assert from "node:assert/strict";
-import {ownershipCost,convertFarmUnit,implementScreen,implementScreenDetails,FARM_AREA_UNITS,validateMaintenanceNote,readMaintenanceHistory,appendMaintenanceRecord,maintenanceTotals,parseMaintenanceExport} from "../src/lib/farm-decision.mjs";
+import {ownershipCost,convertFarmUnit,implementScreen,implementScreenDetails,FARM_AREA_UNITS,validateMaintenanceNote,readMaintenanceHistory,appendMaintenanceRecord,maintenanceTotals,parseMaintenanceExport,MAX_MAINTENANCE_EXPORT_BYTES} from "../src/lib/farm-decision.mjs";
 import {farmDecisionText} from "../src/lib/farm-decision-i18n.ts";
 import {LOCALES} from "../src/lib/locales.ts";
 const base={purchase:50000,deposit:10000,rate:5,months:60,resale:20000,years:10,rent:50,hours:200,operating:20};
@@ -43,4 +43,20 @@ test("equipment margins preserve deficits, exact equality and missing evidence",
 test("decision detail and checklist copy are complete in all ten locales",()=>{
  for(const locale of LOCALES){const copy=farmDecisionEnhancementText(locale);assert.equal(Object.keys(copy).length,6);assert.ok(Object.values(copy).every(v=>typeof v==="string"&&v.trim()));}
  assert.equal(new Set(LOCALES.map(l=>farmDecisionEnhancementText(l).progress)).size,10);
+});
+
+test("tiny positive interest cannot underflow small principal payments to zero",()=>{
+ const fixture={...base,purchase:0.01,deposit:0,resale:0,months:60,rate:Number.MIN_VALUE*1200};
+ const result=ownershipCost(fixture);
+ assert.ok(result.payment>0&&Number.isFinite(result.payment));
+ assert.ok(Math.abs(result.payment-0.01/60)<1e-12);
+ assert.equal(ownershipCost({...fixture,deposit:0.01}).payment,0);
+ assert.ok(Number.isFinite(ownershipCost({...base,rate:Number.MIN_VALUE}).payment));
+});
+test("maintenance file limits count UTF-8 bytes as well as string length",()=>{
+ const valid={version:2,records:[],padding:"界".repeat(Math.floor(MAX_MAINTENANCE_EXPORT_BYTES/2))};
+ const raw=JSON.stringify(valid);
+ assert.ok(raw.length<MAX_MAINTENANCE_EXPORT_BYTES);
+ assert.ok(new TextEncoder().encode(raw).byteLength>MAX_MAINTENANCE_EXPORT_BYTES);
+ assert.throws(()=>parseMaintenanceExport(raw),/Invalid history file/);
 });

@@ -5,7 +5,11 @@ export function ownershipCost(x){
  if(!Number.isInteger(months))throw new RangeError("Invalid term");
  const resale=number(x.resale,0,purchase),years=number(x.years,0.1,100),rent=number(x.rent,0,1e9),hours=number(x.hours,0,8760),operating=number(x.operating,0,1e9);
  const principal=purchase-deposit;
- const payment=rate===0?principal/months:principal*rate/(-Math.expm1(-months*Math.log1p(rate)));
+ const discount=-Math.expm1(-months*Math.log1p(rate));
+ // Compute the dimensionless annuity factor before multiplying by principal:
+ // tiny positive interest rates must not underflow a small principal to zero.
+ const payment=rate===0||discount===0?principal/months:principal*(rate/discount);
+ if(!Number.isFinite(payment))throw new RangeError("Unrepresentable payment");
  const depreciation=(purchase-resale)/years;
  const breakEven=rent>operating&&depreciation>0?depreciation/(rent-operating):null;
  return {payment,interest:Math.max(0,payment*months-principal),depreciation,ownership:depreciation+operating*hours,rental:rent*hours,breakEven:Number.isFinite(breakEven)?breakEven:null};
@@ -58,4 +62,5 @@ export function maintenanceTotals(records){
 }
 
 /** Parse only a versioned export. Never treat arbitrary files as trusted records. */
-export function parseMaintenanceExport(raw){if(typeof raw!=="string"||raw.length>262144)throw new RangeError("Invalid history file");const value=JSON.parse(raw);if(!value||value.version!==2)throw new RangeError("Unsupported export");return {version:2,records:readMaintenanceHistory(value)};}
+export const MAX_MAINTENANCE_EXPORT_BYTES=262144;
+export function parseMaintenanceExport(raw){if(typeof raw!=="string"||raw.length>MAX_MAINTENANCE_EXPORT_BYTES||new TextEncoder().encode(raw).byteLength>MAX_MAINTENANCE_EXPORT_BYTES)throw new RangeError("Invalid history file");const value=JSON.parse(raw);if(!value||value.version!==2)throw new RangeError("Unsupported export");return {version:2,records:readMaintenanceHistory(value)};}
