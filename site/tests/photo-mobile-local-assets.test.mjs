@@ -81,8 +81,7 @@ test("picture uses allowlisted local 720px WebP only on mobile <=2x, retains cra
  assert.match(component,/<picture>/);
  assert.match(component,/type="image\/webp"/);
  assert.match(component,/max-resolution:2dppx/);
- assert.match(component,/mobile\.jpegUrl\+" 720w/);
- assert.match(component,/photo\.displayUrl\+" 960w"/);
+ assert.ok(component.includes("srcset={tractorPhotoSrcset(photo,mobile)}"));
  assert.match(component,/data-photo-url=\{photo\.fullUrl\}/);
  assert.match(component,/data-photo-credit=\{photo\.photographer\}/);
  assert.match(component,/data-photo-license=\{photo\.licenseUrl\}/);

@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "newUniquePhotos": 0,
+  "proposedAdditionalUUIDs": 9,
+  "groups": [
+    {
+      "fileId": "tym-t2026-2500l-marcelx42-2023",
+      "depictedModel": "2500L",
+      "configurationExact": false,
+      "targets": [
+        {
+          "tractorId": "71e2b971-0585-4b12-920a-993c31559c43",
+          "model": "T2024"
+        },
+        {
+          "tractorId": "2de80a0e-4aac-4bc8-ad69-397fbf2c44cb",
+          "model": "T2024"
+        }
+      ],
+      "existingBindingsToPreserve": {
+        "tractorId": "1aa3a3d6-822b-4346-9d13-b6c0d99bdb1e",
+        "model": "T2026",
+        "illustrativeOn": [
+          {
+            "tractorId": "37c62cc5-b235-41a6-a2f0-4a1260cf4884",
+            "model": "T2026"
+          }
+        ]
+      },
+      "caveat": "Pictured TYM 2500L with ROPS, a family representative for T2024 (2500). The donor has a longer wheelbase (1672 versus 1502 mm) and different dimensions/equipment. The photo does not verify the target transmission.",
+      "evidenceKeys": [
+        "tym_2500_2023",
+        "tym_2500_current",
+        "tym_2500_brochure"
+      ],
+      "brand": "TYM",
+      "sourceRights": {
+        "mode": "reused_existing_approved_registry_and_unchanged_local_evidence",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:TYM_2500L_Agritechnica_2023_(DSC05265).jpg",
+        "photographer": "MarcelX42",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "newSourceGrantObtained": false,
+        "newCommonsRetrievalPerformed": false
+      },
+      "sourceDimensions": {
+        "width": 7008,
+        "height": 3944
+      },
+      "priorVisualObservation": "Front three-quarter red ROPS tractor. 2500L is readable on the hood and exhibition signage. The foreground placard obscures part of the side/step; engine, front axle, front wheels and ROPS remain visible. Other background tractors are not part of the identity claim.",
+      "nativeSizeCaveat": null,
+      "derivatives": [
+        {
+          "routeLabel": 480,
+          "width": 480,
+          "height": 270,
+          "bytes": 38167,
+          "sha256": "31c74f2f73b5def286b9fdd26fad13114ffb5ba96f0e41d21ae62222dc0024d0",
+          "path": "site/public/images/tractors/tym-t2026-2500l-marcelx42-2023-480.jpg",
+          "currentGitBlobSha": "930336ebd62530adc3abeb693c947a4c59416e44"
+        },
+        {
+          "routeLabel": 960,
+          "width": 960,
+          "height": 540,
+          "bytes": 124205,
+          "sha256": "cdc837f49eb0d9ecb8c6b5669bea3c70318256e41a11429eb7e6b0248c07ed23",
+          "path": "site/public/images/tractors/tym-t2026-2500l-marcelx42-2023-960.jpg",
+          "currentGitBlobSha": "735bf97074de79ce280996555ab697b102cfe434"
+        },
+        {
+          "routeLabel": 1920,
+          "width": 1920,
+          "height": 1081,
+          "bytes": 405446,
+          "sha256": "19a582817450f516b65e4ba15ae3cb387075eccf1e08d1c621a0ee1959edf64b",
+          "path": "site/public/images/tractors/tym-t2026-2500l-marcelx42-2023-1920.jpg",
+          "currentGitBlobSha": "829cc64fb95c885b8a9491fc1f10284690f8b477"
+        }
+      ],
+      "targetRows": [
+        {
+          "brand": "TYM",
+          "model": "T2024",
+          "tractorId": "71e2b971-0585-4b12-920a-993c31559c43",
+          "sourceFileIds": []
+        },
+        {
+          "brand": "TYM",
+          "model": "T2024",
+          "tractorId": "2de80a0e-4aac-4bc8-ad69-397fbf2c44cb",
+          "sourceFileIds": []
+        }
+      ]
+    },
+    {
+      "fileId": "tym-t5075-t78-marcelx42-2023",
+      "depictedModel": "T78 cab (Agritechnica 2023)",
+      "configurationExact": false,
+      "targets": [
+        {
+          "tractorId": "3156002b-c2a4-428d-a63d-1853d4a89812",
+          "model": "T5068"
+        }
+      ],
+      "existingBindingsToPreserve": {
+        "tractorId": "d12085d4-5bdf-4017-85f5-7071a6d72e6f",
+        "model": "T5075",
+        "illustrativeOn": []
+      },
+      "caveat": "Pictured TYM T78 cab, the same-generation T68/T78 family representative for T5068 (T68). Power, equipment and fitted transmission are not claimed identical.",
+      "evidenceKeys": [
+        "tym_t68_current",
+        "tym_t68_2024",
+        "tym_t68_brochure"
+      ],
+      "brand": "TYM",
+      "sourceRights": {
+        "mode": "reused_existing_approved_registry_and_unchanged_local_evidence",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:TYM_T78_Agritechnica_2023_(DSC03605).jpg",
+        "photographer": "MarcelX42",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "newSourceGrantObtained": false,
+        "newCommonsRetrievalPerformed": false
+      },
+      "sourceDimensions": {
+        "width": 7008,
+        "height": 3944
+      },
+      "priorVisualObservation": "Clear front three-quarter cab tractor, visible T78 hood badge and frontal ballast. The exhibition panel itself pairs T68 and T78. Full main tractor is visible; power/transmission details cannot be established from pixels.",
+      "nativeSizeCaveat": null,
+      "derivatives": [
+        {
+          "routeLabel": 480,
+          "width": 480,
+          "height": 270,
+          "bytes": 39521,
+          "sha256": "88a732099e8a96d7f6f23034b90d5e2d994166d31cf32e5cfcc38572ae55236b",
+          "path": "site/public/images/tractors/tym-t5075-t78-marcelx42-2023-480.jpg",
+          "currentGitBlobSha": "bf55bda24b5f08b53aaad5f59f582af2af078ed2"
+        },
+        {
+          "routeLabel": 960,
+          "width": 960,
+          "height": 540,
+          "bytes": 129991,
+          "sha256": "937b8f89ec67177218e5945d980936c1f5febc81288e74ad3f063a668a08c2d5",
+          "path": "site/public/images/tractors/tym-t5075-t78-marcelx42-2023-960.jpg",
+          "currentGitBlobSha": "86d36a0c52032de0c74b3699c64effdf90a5ff27"
+        },
+        {
+          "routeLabel": 1920,
+          "width": 1920,
+          "height": 1081,
+          "bytes": 441173,
+          "sha256": "acaf7488737369c5d15228ffd3a3fd6b2510701966825811b28dc554f083d274",
+          "path": "site/public/images/tractors/tym-t5075-t78-marcelx42-2023-1920.jpg",
+          "currentGitBlobSha": "20aaab0d6670052d5d5546e30e6157fbb3932f79"
+        }
+      ],
+      "targetRows": [
+        {
+          "brand": "TYM",
+          "model": "T5068",
+          "tractorId": "3156002b-c2a4-428d-a63d-1853d4a89812",
+          "sourceFileIds": []
+        }
+      ]
+    },
+    {
+      "fileId": "tym-t4058-6225c-marcelx42-2023",
+      "depictedModel": "6225C",
+      "configurationExact": false,
+      "targets": [
+        {
+          "tractorId": "e92e0124-064f-49f3-a189-a4cfab682fb4",
+          "model": "T4048"
+        },
+        {
+          "tractorId": "cff4bd2c-cb82-43dc-aabe-dc4e4a5f910e",
+          "model": "T4048"
+        },
+        {
+          "tractorId": "02aa9c86-2df5-4b64-96e2-7f6a9b1df830",
+          "model": "T4048"
+        },
+        {
+          "tractorId": "efd5ab99-1bc3-4dde-b0e8-581d7559e490",
+          "model": "T4048"
+        }
+      ],
+      "existingBindingsToPreserve": {
+        "tractorId": "840269b7-e7c3-4e57-80db-56a55e9fbf46",
+        "model": "T4058",
+        "illustrativeOn": [
+          {
+            "tractorId": "82fbcc0b-d0b2-4fa2-940b-f8404c384840",
+            "model": "T4058"
+          },
+          {
+            "tractorId": "3e3c6766-5760-47d5-bcac-10a53bf8ccd2",
+            "model": "T4058"
+          }
+        ]
+      },
+      "caveat": "Pictured TYM 6225C cab, a representative of the 5025/6225 platform family. Target ROPS versus cab, HST versus shuttle, engine, power and equipment differences must remain explicit.",
+      "evidenceKeys": [
+        "branson_25_catalogue",
+        "tym_5025_current",
+        "tym_5025c_current",
+        "tym_6225_current"
+      ],
+      "brand": "TYM",
+      "sourceRights": {
+        "mode": "reused_existing_approved_registry_and_unchanged_local_evidence",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:TYM_6225C_Agritechnica_2023_(DSC03508).jpg",
+        "photographer": "MarcelX42",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "newSourceGrantObtained": false,
+        "newCommonsRetrievalPerformed": false
+      },
+      "sourceDimensions": {
+        "width": 6545,
+        "height": 3683
+      },
+      "priorVisualObservation": "Red cab tractor viewed from front three-quarter. 6225C is readable both on the hood and foreground exhibit placard. Placard covers part of the left side/rear wheel, while bonnet, cab, front axle and both front wheels are clear.",
+      "nativeSizeCaveat": null,
+      "derivatives": [
+        {
+          "routeLabel": 480,
+          "width": 480,
+          "height": 270,
+          "bytes": 32702,
+          "sha256": "ca0c3fd28b085ebcdef559a1a931f9ba776bdcad31ea5835564f14f861254cc7",
+          "path": "site/public/images/tractors/tym-t4058-6225c-marcelx42-2023-480.jpg",
+          "currentGitBlobSha": "6d6977a721eb31d781929ee3e4f417da62f0137b"
+        },
+        {
+          "routeLabel": 960,
+          "width": 960,
+          "height": 540,
+          "bytes": 109627,
+          "sha256": "751f83c012d31abb5c0bfbedd0812276871f86cd4a25db5423aa29f2a5928fce",
+          "path": "site/public/images/tractors/tym-t4058-6225c-marcelx42-2023-960.jpg",
+          "currentGitBlobSha": "20ff69e4622e3a6d0fedb7d54528a464f87f8c57"
+        },
+        {
+          "routeLabel": 1920,
+          "width": 1920,
+          "height": 1080,
+          "bytes": 400508,
+          "sha256": "8a0fd7395d8ae799e9a30379ec98198eaa97714ab4d27c6b37bdeb323ed70d17",
+          "path": "site/public/images/tractors/tym-t4058-6225c-marcelx42-2023-1920.jpg",
+          "currentGitBlobSha": "6cd9786fa5e35a4e4f0cf3e91c441bd39f258195"
+        }
+      ],
+      "targetRows": [
+        {
+          "brand": "TYM",
+          "model": "T4048",
+          "tractorId": "e92e0124-064f-49f3-a189-a4cfab682fb4",
+          "sourceFileIds": []
+        },
+        {
+          "brand": "TYM",
+          "model": "T4048",
+          "tractorId": "cff4bd2c-cb82-43dc-aabe-dc4e4a5f910e",
+          "sourceFileIds": []
+        },
+        {
+          "brand": "TYM",
+          "model": "T4048",
+          "tractorId": "02aa9c86-2df5-4b64-96e2-7f6a9b1df830",
+          "sourceFileIds": []
+        },
+        {
+          "brand": "TYM",
+          "model": "T4048",
+          "tractorId": "efd5ab99-1bc3-4dde-b0e8-581d7559e490",
+          "sourceFileIds": []
+        }
+      ]
+    },
+    {
+      "fileId": "belarus-622-homoatrox-2021",
+      "depictedModel": "622 cab with front blade and rear municipal implement (2021)",
+      "configurationExact": false,
+      "targets": [
+        {
+          "tractorId": "17f5c6be-1920-4040-b7e2-fc6607171a10",
+          "model": "422.4"
+        }
+      ],
+      "existingBindingsToPreserve": {
+        "tractorId": null,
+        "model": "622",
+        "illustrativeOn": []
+      },
+      "caveat": "Pictured Belarus 622 cab with municipal tires and implements, a family representative for 422.4. Do not infer the target LDW2204 engine, power, cabin, tire or implement configuration from this photo.",
+      "evidenceKeys": [
+        "mtw_400_600_catalogue"
+      ],
+      "brand": "Belarus",
+      "sourceRights": {
+        "mode": "reused_existing_approved_registry_and_unchanged_local_evidence",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Belarus_622_tractor.jpg",
+        "photographer": "Homoatrox",
+        "licenseName": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "newSourceGrantObtained": false,
+        "newCommonsRetrievalPerformed": false
+      },
+      "sourceDimensions": {
+        "width": 5393,
+        "height": 3595
+      },
+      "priorVisualObservation": "Clear front three-quarter view with readable 622 bonnet badge and cab. Municipal/turf tires, front blade and rear municipal attachment differ from a plain agricultural setup. The blade partly obscures the front lower area. The rear implement is recorded generically; the earlier candidate description of a mower is not independently confirmed.",
+      "nativeSizeCaveat": "The legacy -480.jpg is 500 x 333. Previously missing 960/1920 assets are now present and match photo-bulk-completion-evidence-20261130.json; this review does not revive missing or held legacy bytes.",
+      "derivatives": [
+        {
+          "routeLabel": 480,
+          "width": 500,
+          "height": 333,
+          "bytes": 63050,
+          "sha256": "4621c8917dd3e5347df8f99165f8a54d0cb9dd2692dd41d885685ac71eaa0270",
+          "path": "site/public/images/tractors/belarus-622-homoatrox-2021-480.jpg",
+          "currentGitBlobSha": "676d44d19fb0516cc11697765b1bd07afdb8873d"
+        },
+        {
+          "routeLabel": 960,
+          "width": 960,
+          "height": 640,
+          "bytes": 195195,
+          "sha256": "e05629761c17565563d23cd20a0d44e6c46e32d749b9d9f122504eb46eb7048e",
+          "path": "site/public/images/tractors/belarus-622-homoatrox-2021-960.jpg",
+          "currentGitBlobSha": "cf659f86cf49f1fdfc602039e9d0b5a62bcdcadf"
+        },
+        {
+          "routeLabel": 1920,
+          "width": 1920,
+          "height": 1280,
+          "bytes": 662502,
+          "sha256": "cdf624be06542cb4474127f6523d8d51f0a96ba4b891c99653156133b8079358",
+          "path": "site/public/images/tractors/belarus-622-homoatrox-2021-1920.jpg",
+          "currentGitBlobSha": "0dd2672225b504a86538215c6bde72f7c997074d"
+        }
+      ],
+      "targetRows": [
+        {
+          "brand": "Belarus",
+          "model": "422.4",
+          "tractorId": "17f5c6be-1920-4040-b7e2-fc6607171a10",
+          "sourceFileIds": []
+        }
+      ]
+    },
+    {
+      "fileId": "belarus-451-homoatrox-open-day-2017",
+      "depictedModel": "451 with canopy (factory open day 2017)",
+      "configurationExact": false,
+      "targets": [
+        {
+          "tractorId": "1fe0c072-0c88-43f2-b8b1-7f43133317df",
+          "model": "651"
+        }
+      ],
+      "existingBindingsToPreserve": {
+        "tractorId": null,
+        "model": "451",
+        "illustrativeOn": []
+      },
+      "caveat": "Pictured Belarus 451 with canopy, a family representative for 651. The target LDW2204T turbo engine is not demonstrated by the photo. Power, engine, canopy/cab and equipment are not claimed identical.",
+      "evidenceKeys": [
+        "mtw_400_600_catalogue"
+      ],
+      "brand": "Belarus",
+      "sourceRights": {
+        "mode": "reused_existing_approved_registry_and_unchanged_local_evidence",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Belarus_451_%28open_day_2017%29_1.jpg",
+        "photographer": "Homoatrox",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "newSourceGrantObtained": false,
+        "newCommonsRetrievalPerformed": false
+      },
+      "sourceDimensions": {
+        "width": 1480,
+        "height": 2216
+      },
+      "priorVisualObservation": "Portrait front three-quarter view. 451 is clearly readable on the exhibit board and side hood. Square headlamp bonnet and canopy/open operator station are visible. The board obscures one front wheel; the opposite wheel, axle and main body remain clear.",
+      "nativeSizeCaveat": "The legacy -1920.jpg route contains the native 1480 x 2216 original. It is not a 1920-pixel-wide derivative and must not be enlarged or advertised as such. The -480.jpg file is the existing 500 x 749 upstream derivative.",
+      "derivatives": [
+        {
+          "routeLabel": 480,
+          "width": 500,
+          "height": 749,
+          "bytes": 119374,
+          "sha256": "2ee4a14ec3533bb89ade9393ea94c8e8e18a51b3a103d12a178e50e99417b357",
+          "path": "site/public/images/tractors/belarus-451-homoatrox-open-day-2017-480.jpg",
+          "currentGitBlobSha": "dd0a4c2a38a65a20d9a36c985fb910f237598aa5"
+        },
+        {
+          "routeLabel": 960,
+          "width": 960,
+          "height": 1437,
+          "bytes": 345365,
+          "sha256": "ce880b2ae594984c4481f0d7e795be965d3c331cd4f0eeffd3c23f3c58f356a2",
+          "path": "site/public/images/tractors/belarus-451-homoatrox-open-day-2017-960.jpg",
+          "currentGitBlobSha": "5b74cc59d2daa221a4d46a2ef431167fccc2cd04"
+        },
+        {
+          "routeLabel": 1920,
+          "width": 1480,
+          "height": 2216,
+          "bytes": 1192936,
+          "sha256": "5d1d6ee5cb010a8133f9f62462aed3193b70ffce0f5b71a4dc1f81510e3b4fdb",
+          "path": "site/public/images/tractors/belarus-451-homoatrox-open-day-2017-1920.jpg",
+          "currentGitBlobSha": "57e240f6c22a93caf838fd5127f8958707954c78"
+        }
+      ],
+      "targetRows": [
+        {
+          "brand": "Belarus",
+          "model": "651",
+          "tractorId": "1fe0c072-0c88-43f2-b8b1-7f43133317df",
+          "sourceFileIds": []
+        }
+      ]
+    }
+  ],
+  "sourceEvidence": {
+    "branson_25_catalogue": {
+      "url": "https://motoren-hartinger.de/files/cto_layout/img/prospekte/Branson-Gesamtkatalog.pdf",
+      "webRefs": [
+        "turn386810615view4",
+        "turn489432630view4",
+        "turn386810615view5"
+      ],
+      "type": "regional_manufacturer_importer_catalogue_on_dealer_mirror",
+      "pdfPageIndices": [
+        15,
+        16,
+        17,
+        20
+      ],
+      "printedPages": [
+        30,
+        32,
+        34,
+        40,
+        41
+      ],
+      "finding": "The catalogue groups 5025R/6225R and 5025C/6225C in the 25 Series. Both share 3421 mm length, 1806 mm wheelbase and 45 L fuel; cab models share 2030 kg mass. It distinguishes A2300N2 and A2300T3 engines. The imprint names Weber/Branson Germany and identifies its official importer/European representative role, while documenting the 2022 TYM rebranding. This is a paired regional platform source, not a generic dealer comparison."
+    },
+    "mtw_400_600_catalogue": {
+      "url": "https://netetrade.com/media/mtw-holding---minsk-tractor-works/files/cb7a65db-f4fd-4c05-a33f-d0a827bbc2ba.pdf",
+      "webRefs": [
+        "turn960592172view1",
+        "turn961750423view2"
+      ],
+      "type": "manufacturer_catalogue_on_distributor_mirror",
+      "pdfPageIndices": [
+        9,
+        10
+      ],
+      "printedPages": [
+        10,
+        11
+      ],
+      "provenance": "MTW catalogue with BELARUS-TRACTOR.COM imprint; same catalogue accepted in site/docs/publication-checkpoints/20261121-belarus-24-models.md.",
+      "finding": "The 400/600 section pairs 422.4/622 and 451/651. Its text expressly states that 422 is based on 622 and 451 is based on 651; headings and model labels resolve 422 to 422.4. The next table distinguishes naturally aspirated LDW2204 and turbocharged LDW2204T engine choices. Family illustration is supported; equal engine, power, cabin or equipment is not."
+    },
+    "tym_2500_2023": {
+      "url": "https://tym.world/en/about/latest-news/meet-the-series-1-tym-tractors",
+      "type": "original_OEM_article",
+      "date": "2023-04-14",
+      "finding": "TYM explicitly names 2400 in North America and 2500/2500L internationally in one model-family paragraph, contemporaneous with the 2023 donor. This is stronger than generic Series 1 membership."
+    },
+    "tym_2500_brochure": {
+      "url": "https://tym-infocaster.euwest01.umbraco.io/media/sz5dnufd/2500-product-brochure.pdf",
+      "type": "OEM_linked_brochure",
+      "pdfPageIndex": 3,
+      "finding": "Names constant-mesh 2500R and HST 2500H, their 6F/2R and 2-range transmissions, and 1502 mm target wheelbase."
+    },
+    "tym_2500_current": {
+      "url": "https://tym.world/en/products/tractors/series-2/2500",
+      "type": "original_OEM_product_table",
+      "finding": "T2024 (2500) and T2026 (2500L) share the T1100N2 engine and OEM family presentation. The table explicitly includes 2500R 6F/2R and 2500H 2-range HST. Wheelbase differs: 1502 versus 1672 mm; donor is not mechanically identical."
+    },
+    "tym_5025_current": {
+      "url": "https://tym.world/en/products/tractors/series-4/5025",
+      "type": "original_OEM_product_table",
+      "finding": "Explicit T4048 (5025/5025C) and T4058 (6225) table gives all four target suffixes: R 12F/12R, H 3-range, C 12F/12R, CH 3-range. Shared length 3421 mm, width 1814 mm, wheelbase 1806 mm and 45 L fuel establish platform continuity; engines and power differ."
+    },
+    "tym_5025c_current": {
+      "url": "https://tym.world/en/products/tractors/series-4/5025c",
+      "type": "original_OEM_product_page",
+      "finding": "Cab page names T4048 (5025C), expressly names 5025CH HST, and uses an OEM 5025C/6225C family composition."
+    },
+    "tym_6225_current": {
+      "url": "https://www.tym.world/en/products/tractors/series-4/6225",
+      "type": "original_OEM_product_page",
+      "finding": "Explicit T4058 (6225) alias connects the photographed 6225C donor to the current family naming. Generic Series 4 adjacency alone is not the approval basis."
+    },
+    "tym_t68_2024": {
+      "url": "https://tym.world/en/about/latest-news/tym-to-participate-in-the-eima-2024",
+      "type": "original_OEM_article",
+      "date": "2024-11-07",
+      "finding": "Directly pairs T68 and T78 as models launched in 2023. The old Series 4 label and current Series 5 label are naming changes, not evidence of a different photographed generation."
+    },
+    "tym_t68_brochure": {
+      "url": "https://tym-infocaster.euwest01.umbraco.io/media/du3cpwbl/t68-product-brochure.pdf",
+      "type": "OEM_linked_brochure",
+      "pdfPageIndex": 3,
+      "finding": "T68 specification names 67 hp, Deutz TCD2.9L4, 24F/24R, and cab; this matches the target variant without assigning T68 specifications to the photographed T78."
+    },
+    "tym_t68_current": {
+      "url": "https://tym.world/en/products/tractors/series-5/t68",
+      "type": "original_OEM_product_page",
+      "finding": "Explicit current T5068 (T68) alias and shared T68/T78 named body assets establish the current model relationship."
+    }
+  },
+  "excludedUUIDs": [
+    "948b5823-3e08-4328-b23a-6b5aa1dc1a76"
+  ]
+}

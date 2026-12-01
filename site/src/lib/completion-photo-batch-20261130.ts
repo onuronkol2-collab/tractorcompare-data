@@ -448,6 +448,72 @@ export const COMPLETION_FAMILY_PHOTO_SCOPES = [
         "model": "T3048"
       }
     ]
+  },
+  {
+    "fileId": "tym-t2026-2500l-marcelx42-2023",
+    "depictedModel": "2500L",
+    "targets": [
+      {
+        "tractorId": "71e2b971-0585-4b12-920a-993c31559c43",
+        "model": "T2024"
+      },
+      {
+        "tractorId": "2de80a0e-4aac-4bc8-ad69-397fbf2c44cb",
+        "model": "T2024"
+      }
+    ]
+  },
+  {
+    "fileId": "tym-t5075-t78-marcelx42-2023",
+    "depictedModel": "T78 cab (Agritechnica 2023)",
+    "targets": [
+      {
+        "tractorId": "3156002b-c2a4-428d-a63d-1853d4a89812",
+        "model": "T5068"
+      }
+    ]
+  },
+  {
+    "fileId": "tym-t4058-6225c-marcelx42-2023",
+    "depictedModel": "6225C",
+    "targets": [
+      {
+        "tractorId": "e92e0124-064f-49f3-a189-a4cfab682fb4",
+        "model": "T4048"
+      },
+      {
+        "tractorId": "cff4bd2c-cb82-43dc-aabe-dc4e4a5f910e",
+        "model": "T4048"
+      },
+      {
+        "tractorId": "02aa9c86-2df5-4b64-96e2-7f6a9b1df830",
+        "model": "T4048"
+      },
+      {
+        "tractorId": "efd5ab99-1bc3-4dde-b0e8-581d7559e490",
+        "model": "T4048"
+      }
+    ]
+  },
+  {
+    "fileId": "belarus-622-homoatrox-2021",
+    "depictedModel": "622 cab with front blade and rear municipal implement (2021)",
+    "targets": [
+      {
+        "tractorId": "17f5c6be-1920-4040-b7e2-fc6607171a10",
+        "model": "422.4"
+      }
+    ]
+  },
+  {
+    "fileId": "belarus-451-homoatrox-open-day-2017",
+    "depictedModel": "451 with canopy (factory open day 2017)",
+    "targets": [
+      {
+        "tractorId": "1fe0c072-0c88-43f2-b8b1-7f43133317df",
+        "model": "651"
+      }
+    ]
   }
 ] as const;
 
