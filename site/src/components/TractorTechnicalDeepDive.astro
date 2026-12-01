@@ -172,13 +172,21 @@ const structuredData={
            :"DEUTZ-FAHR Türkiye original specification table (PDF)"} ↗</a>
        </div>
      </section>}
-     {(hasPowerStandards || hasPtoSafety) && <section class="learn-chapter" id="pto-comparison-example">
+     {hasPowerStandards && <section class="learn-chapter" id="pto-comparison-example">
       <p class="learn-chapter-index">{tr?"UYGULAMALI KARŞILAŞTIRMA":"WORKED COMPARISON"}</p>
       <h2>{tr?"Motor gücüyle PTO gücü nasıl karşılaştırılır?":"How do you compare engine power and PTO power?"}</h2>
       <p>{tr?"Örnek olarak, bir katalogda 80 kW motor gücü ve kullanacağınız ekipmanın kılavuzunda 60 kW PTO gereksinimi yazdığını varsayalım. 80 − 60 = 20 kW işlemi, kullanılabilir PTO güç payını göstermez: iki sayı farklı ölçüm noktalarına aittir.":"Suppose a brochure lists 80 kW of engine power and an implement manual specifies 60 kW of PTO demand. Subtracting 60 from 80 gives 20 kW, but this is not usable PTO power reserve: the figures describe different measurement points."}</p>
       <p>{tr?"Aynı gerekli PTO devrinde ve geçerli çalışma koşullarında belgelenmiş 62 kW PTO çıkış gücü olsaydı, 62 − 60 = 2 kW nominal fark hesaplanabilirdi. Bu fark güvenli çalışma onayı değildir; yük değişimleri, ekipman özellikleri, traktör kılavuzu ve üreticinin uyum şartları ayrıca değerlendirilmelidir.":"If documented PTO output were 62 kW at the required PTO speed and applicable operating conditions, 62 − 60 = 2 kW would be the nominal difference. This is not safety approval or a compatibility certificate: changing loads, implement requirements, the tractor manual and manufacturer limits still matter."}</p>
       <p>{tr?"Bu sayılar yalnızca hesaplama örneğidir; hiçbir gerçek traktörün testi, performans iddiası veya uyumluluk garantisi değildir.":"These are illustrative numbers only, not test results for any real tractor, a performance claim, or a compatibility guarantee."}</p>
       <p><a href={localizedPath(lang,hasPowerStandards?"/guides/pto-and-power-take-off/":"/guides/tractor-engine-power-and-torque/")}>{tr?"İlgili ölçüm yöntemini inceleyin":"Explore the related measurement method"} ↗</a> · <a href={localizedPath(lang,"/farm-advisor/")}>{tr?"Belgelenmiş verilere göre traktör ön elemesi":"Screen tractors using documented information"} ↗</a></p>
+     </section>}
+     {hasPtoSafety && <section class="learn-chapter" id="pto-speed-example">
+      <p class="learn-chapter-index">{tr?"UYGULAMALI KARŞILAŞTIRMA":"WORKED COMPARISON"}</p>
+      <h2>{tr?"PTO gücü yeterli görünüyorsa devir neden önemlidir?":"Why does PTO speed matter even when power looks sufficient?"}</h2>
+      <p>{tr?"Bir ekipman kılavuzunun 540 rpm PTO devri istediğini, traktör için bulduğunuz güç belgesinin ise yalnızca 1.000 rpm PTO konumunu kapsadığını varsayalım. Belgedeki güç daha yüksek görünse bile bu, 540 rpm konumundaki çıkış gücünü kanıtlamaz.":"Suppose an implement manual requires a PTO speed of 540 rpm but the tractor power document you found covers only the 1,000 rpm PTO setting. Even a larger power figure does not establish output at the 540 rpm setting."}</p>
+      <p>{tr?"Ekipmanın tam modelini, şaft bağlantısını, üreticinin izin verdiği PTO devrini ve o devirde belgelenmiş gücü birlikte kontrol edin. 540, 540E ve 1.000 rpm etiketlerini yalnızca sayısal güç farkıyla birbirinin yerine kullanmayın. Ayar ve güvenlik işlemleri için her iki üreticinin kılavuzuna uyun.":"Check the exact implement, shaft connection, permitted PTO speed and documented output at that speed together. Do not substitute 540, 540E or 1,000 rpm settings on the basis of a numerical power comparison. Follow both manufacturers' manuals for settings and safety procedures."}</p>
+      <p>{tr?"Bu bir varsayımsal belge okuma örneğidir; bir makinenin denenmiş performansı veya çalışma izni değildir.":"This is a hypothetical example of reading documents, not measured machine performance or operating approval."}</p>
+      <p><a href={localizedPath(lang,"/guides/tractor-engine-power-and-torque/")+"#pto-comparison-example"}>{tr?"Motor ve PTO gücü arasındaki sayısal fark örneği":"Worked example of the difference between engine and PTO power"} ↗</a></p>
      </section>}
      <section class="learn-related-terms" aria-labelledby="learn-terms-heading">
       <p class="learn-eyebrow">{tr?"DERİNE İNİN":"GO DEEPER"}</p>
