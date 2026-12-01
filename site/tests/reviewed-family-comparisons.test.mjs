@@ -1,7 +1,7 @@
 // Authored during DEVAM. Run only in authorized TEST.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reviewedFamilies,reviewedFamilyFor,reviewedFamilySearchDescription,reviewedFamilySourceUrl,reviewedFamilyDecisionNote} from '../src/lib/reviewed-family-comparisons.ts';
+import {reviewedFamilies,reviewedFamilyFor,reviewedFamilySearchDescription,reviewedFamilySourceUrl,reviewedFamilyDecisionNote,reviewedFamilyCurrentPower} from '../src/lib/reviewed-family-comparisons.ts';
 import {LOCALES} from '../src/lib/locales.ts';
 const make=(family,m,index)=>({tractor_id:m.id,slug:`model-${index}`,brand_name:family.brand,model_name:m.name,variant:m.variant,market:family.market,model_year:null,specifications:[]});
 test('every reviewed family has distinct full model identities and complete ten-locale copy',()=>{
@@ -15,7 +15,7 @@ test('every reviewed family has distinct full model identities and complete ten-
  }
 });
 test('family panel refuses missing public evidence, changed market, and duplicate identity',()=>{
- const f=reviewedFamilies[0], models=f.models.map((m,i)=>make(f,m,i));
+ const f=reviewedFamilies.find(f=>f.slug==='ls-j27'), models=f.models.map((m,i)=>make(f,m,i));
  assert.equal(reviewedFamilyFor(models[0],models),null);
  assert.equal(reviewedFamilyFor(models[0],[models[0],{...models[1],market:'Other'}]),null);
  assert.equal(reviewedFamilyFor(models[0],[...models,models[1]]),null);
@@ -83,4 +83,30 @@ test("original family decision guidance has complete localized copy and does not
   }
   assert.equal(reviewedFamilyDecisionNote({family:{slug:"steyr-cervus"}},lang),null);
  }
+});
+
+test("IMPULS separates exact ECE R120 rated/max and CV units, source and transmission",()=>{
+ const f=reviewedFamilies.find(x=>x.slug==="steyr-impuls");
+ const context=key=>key.endsWith("_cv")?"ECE R120; CV metric horsepower, not mechanical hp":key==="engine_rated_power_ece_r120_kw"?"ECE R120, nominal power":key==="engine_max_power_ece_r120_kw"?"ECE R120, maximum power":key==="engine_max_torque"?"At 1300 engine rpm; manufacturer data":"manufacturer model-specific specification; international range";
+ const models=f.models.map((m,i)=>{
+  const spec=(key,value,unit,standard)=>({spec_id:m.id+key,canonical_key:key,spec_name:key,spec_value:value,unit,measurement_standard:standard,rated_rpm:null,verified_at:"2026-11-20T12:47:28Z",source_url:f.sources[0],source_type:"manufacturer_specification",evidence_text:"Synthetic fixture. Model: "+m.name+";"});
+  return {...make(f,m,i),specifications:[...f.fields.map(x=>spec(x.key,x.values[i],x.unit,context(x.key))),spec("transmission_type","S-Control CVT or S-Control 8 DCT",null,"Alternative transmission configurations; not fitted simultaneously")]};
+ });
+ const data=reviewedFamilyFor(models[2],models);
+ assert.ok(data);
+ assert.equal(data.rows.length,8);
+ for(const lang of LOCALES){
+  const power=reviewedFamilyCurrentPower(data,models[2].tractor_id,lang);
+  assert.ok(power.text.includes("147 kW")&&power.text.includes("166 kW"));
+  assert.equal(power.sourceUrl,f.sources[0]);
+  assert.ok(reviewedFamilyDecisionNote(data,lang)?.answer);
+  assert.ok(reviewedFamilySearchDescription("STEYR 6200.",data,lang,models[2].tractor_id).includes(power.text));
+ }
+ assert.equal(reviewedFamilyCurrentPower(data,"unknown","en"),null);
+ for(const patch of [{unit:"hp"},{spec_value:"999"},{source_url:"https://example.org/"},{verified_at:null},{evidence_text:"Model: 6170 IMPULS;"},{measurement_standard:"other"}]){
+  const changed={...models[2],specifications:models[2].specifications.map((s,i)=>i===0?{...s,...patch}:s)};
+  assert.equal(reviewedFamilyFor(changed,[...models.slice(0,2),changed]),null);
+ }
+ const wrongTransmission={...models[2],specifications:models[2].specifications.map(s=>s.canonical_key==="transmission_type"?{...s,spec_value:"CVT only"}:s)};
+ assert.equal(reviewedFamilyFor(wrongTransmission,[...models.slice(0,2),wrongTransmission]),null);
 });

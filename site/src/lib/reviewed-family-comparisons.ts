@@ -2,6 +2,7 @@ import type { TractorRecord } from './catalog.ts';
 import { passport } from './tractor-intelligence.ts';
 import { isUnresolvedComparisonSpec } from './manufacturer-conflicts.mjs';
 import type { Locale } from './locales.ts';
+import {STEYR_IMPULS_FAMILY,STEYR_IMPULS_DECISION,impulsPowerText} from './steyr-impuls-family.ts';
 
 type Identity={id:string;name:string;variant:string};
 type Field={key:string;unit:string;values:readonly string[];label:readonly string[]};
@@ -16,6 +17,7 @@ const width=['Overall width','Toplam genişlik','总宽度','कुल चौड
 const weight=['Weight without ballast','Balastsız ağırlık','无配重质量','बिना बैलास्ट का वजन','Peso sem lastro','Poids sans lest','Gewicht ohne Ballast','Масса без балласта','バラストなし重量','Peso sin lastre'];
 const wheelbase=['Wheelbase','Dingil mesafesi','轴距','व्हीलबेस','Distância entre eixos','Empattement','Radstand','Колёсная база','ホイールベース','Distancia entre ejes'];
 export const reviewedFamilies:readonly Family[]=[
+ STEYR_IMPULS_FAMILY,
  {slug:'ls-j27',brand:'LS Tractor',market:'global',models:[{id:'19685234-ed06-406f-9573-2ae4d41ec748',name:'J27',variant:'HST'},{id:'e424cd0c-31bc-43d0-b5cb-b771f820ea0e',name:'J27',variant:'GEAR'}],sources:['https://www.lstractor.com/en/product/tractor/tractor_J'],fields:[{key:'engine_power_kw',unit:'kW',values:['19.8','19.8'],label:engine},{key:'weight_kg',unit:'kg',values:['830','845'],label:weight},{key:'overall_width',unit:'mm',values:['1140','1140'],label:width},{key:'wheelbase',unit:'mm',values:['1500','1500'],label:wheelbase},{key:'fuel_tank_capacity',unit:'L',values:['25','25'],label:fuel}],copy:{
  en:['LS J27 HST and GEAR: what changes?','The two versions have the same stated engine power and dimensions. The HST uses hydrostatic drive; the GEAR version uses a mechanical transmission. Compare controls and equipment requirements, not just horsepower. The manufacturer gives inconsistent maximum speed figures; no settled top speed comparison is made here.'],
  tr:['LS J27 HST ve GEAR: farklar neler?','İki varyantın beyan edilen motor gücü ve boyutları aynıdır. HST hidrostatik, GEAR mekanik şanzıman kullanır. Yalnız motor gücünü değil, sürüş kumandalarını ve ekipman gereksinimlerini karşılaştırın. Üreticinin azami hız değerleri tutarsız olduğundan burada kesin hız karşılaştırması yapılmaz.'],
@@ -73,6 +75,13 @@ export function reviewedFamilySourceUrl(url:string):string{return Object.hasOwn(
 // Pin exact catalogue measurement contexts observed in the 29 Nov public-data review.
 // A new context/RPM requires a fresh source review, even if the number is unchanged.
 function expectedContext(family:string,key:string,model:TractorRecord):string|null|undefined{
+ if(family==='steyr-impuls'){
+  if(key==='engine_rated_power_ece_r120_kw')return 'ECE R120, nominal power';
+  if(key==='engine_max_power_ece_r120_kw')return 'ECE R120, maximum power';
+  if(key==='engine_rated_power_ece_r120_cv'||key==='engine_max_power_ece_r120_cv')return 'ECE R120; CV metric horsepower, not mechanical hp';
+  if(key==='engine_max_torque')return 'At 1300 engine rpm; manufacturer data';
+  if(['engine_max_power_rpm','engine_max_torque_rpm','fuel_tank_capacity'].includes(key))return 'manufacturer model-specific specification; international range';
+ }
  if(family==='ls-j27')return 'J27 '+model.variant+' factory specification';
  if(family==='tafe-compact')return null;
  if(family==='solis-s50'){
@@ -101,14 +110,16 @@ export function reviewedFamilyFor(tractor:TractorRecord,catalog:readonly Tractor
  const matched=models as TractorRecord[];
  if(!matched.some(t=>t.tractor_id===tractor.tractor_id&&t.slug===tractor.slug&&t.brand_name===tractor.brand_name&&t.model_name===tractor.model_name&&t.variant===tractor.variant&&t.market===tractor.market&&t.model_year===tractor.model_year))return null;
  const evidence=matched.map(passport);
+ const exactImpulsEvidence=(i:number,s:TractorRecord["specifications"][number])=>family.slug!=="steyr-impuls"||(s.source_type==="manufacturer_specification"&&s.evidence_text?.includes("Model: "+matched[i].model_name+";")===true);
  // Textual claims also depend on the exact public source, not only numeric rows.
  const additional=(i:number,key:string,value:string,unit:string|null)=>{
   const allowed=family.sources.length===family.models.length?[family.sources[i]]:family.sources;
   const raw=matched[i].specifications.filter(s=>s.canonical_key?.trim()===key);
   const norm=(v:string|null)=>v?.trim().toLowerCase()??null;
-  const context=family.slug==="ls-j27"?"J27 "+matched[i].variant+" factory specification":family.slug==="valtra-n"?"N175: 201 HP only Sigma Power PTO boost; 175 HP field traction":null;
-  return raw.length>0&&raw.every(s=>!isUnresolvedComparisonSpec(matched[i],s)&&norm(s.spec_value)===norm(value)&&norm(s.unit)===norm(unit)&&s.rated_rpm===null&&s.measurement_standard===context&&evidence[i].some(e=>e.id===s.spec_id&&e.provenance==="manufacturer"&&allowed.includes(reviewedFamilySourceUrl(e.url))))&&evidence[i].some(e=>e.key===key&&norm(e.value)===norm(value)&&norm(e.unit)===norm(unit)&&e.provenance==='manufacturer'&&allowed.includes(reviewedFamilySourceUrl(e.url)));
+  const context=family.slug==="ls-j27"?"J27 "+matched[i].variant+" factory specification":family.slug==="valtra-n"?"N175: 201 HP only Sigma Power PTO boost; 175 HP field traction":family.slug==="steyr-impuls"?"Alternative transmission configurations; not fitted simultaneously":null;
+  return raw.length>0&&raw.every(s=>exactImpulsEvidence(i,s)&&!isUnresolvedComparisonSpec(matched[i],s)&&norm(s.spec_value)===norm(value)&&norm(s.unit)===norm(unit)&&s.rated_rpm===null&&s.measurement_standard===context&&evidence[i].some(e=>e.id===s.spec_id&&e.provenance==="manufacturer"&&allowed.includes(reviewedFamilySourceUrl(e.url))))&&evidence[i].some(e=>e.key===key&&norm(e.value)===norm(value)&&norm(e.unit)===norm(unit)&&e.provenance==='manufacturer'&&allowed.includes(reviewedFamilySourceUrl(e.url)));
  };
+ if(family.slug==='steyr-impuls'&&!matched.every((_,i)=>additional(i,'transmission_type','S-Control CVT or S-Control 8 DCT',null)))return null;
  if(family.slug==='ls-j27'&&(!additional(0,'transmission_type','HST',null)||!additional(1,'transmission_type','Mechanical',null)))return null;
  if(family.slug==='tafe-compact'&&(!additional(0,'clutch_type','Dual',null)||!additional(1,'clutch_type','Single',null)||!matched.every((_,i)=>additional(i,'transmission_gear_configuration','9 F + 3 R',null))))return null;
  if(family.slug==='yanmar-yt3'&&!matched.every((_,i)=>additional(i,'transmission_type','I-HMT',null)))return null;
@@ -116,7 +127,7 @@ export function reviewedFamilyFor(tractor:TractorRecord,catalog:readonly Tractor
  const rows=family.fields.map(field=>{
   const cells=matched.map((t,i)=>{
    const all=t.specifications.filter(s=>s.canonical_key?.trim()===field.key);
-   if(!all.length||all.some(s=>isUnresolvedComparisonSpec(t,s)||s.unit?.trim().toLowerCase()!==field.unit.toLowerCase()||!numeric(s.spec_value.trim())||Number(s.spec_value)!==Number(field.values[i])))return null;
+   if(!all.length||all.some(s=>!exactImpulsEvidence(i,s)||isUnresolvedComparisonSpec(t,s)||s.unit?.trim().toLowerCase()!==field.unit.toLowerCase()||!numeric(s.spec_value.trim())||Number(s.spec_value)!==Number(field.values[i])))return null;
    const allowed=family.sources.length===family.models.length?[family.sources[i]]:family.sources;
    const context=expectedContext(family.slug,field.key,t);
    if(context===undefined||all.some(s=>s.measurement_standard!==context||s.rated_rpm!==null))return null;
@@ -134,7 +145,18 @@ export function reviewedFamilyFor(tractor:TractorRecord,catalog:readonly Tractor
 
 /** Metadata must describe the actual visible panel, not a held candidate. */
 const familyCue:Record<Locale,string>={en:'Compare documented model differences.',tr:'Belgelenmiş model farklarını karşılaştırın.',zh:'比较有资料依据的车型差异。',hi:'दर्ज मॉडल अंतरों की तुलना करें।','pt-br':'Compare diferenças documentadas entre modelos.',fr:'Comparez les différences documentées entre modèles.',de:'Dokumentierte Modellunterschiede vergleichen.',ru:'Сравните подтверждённые источниками различия моделей.',ja:'資料に基づく機種の違いを比較。',es:'Compara diferencias documentadas entre modelos.'};
-export function reviewedFamilySearchDescription(description:string, family:ReturnType<typeof reviewedFamilyFor>,lang:Locale):string {
+export function reviewedFamilyCurrentPower(family:ReturnType<typeof reviewedFamilyFor>,tractorId:string,lang:Locale){
+ if(!family||family.family.slug!=="steyr-impuls")return null;
+ const i=family.models.findIndex(m=>m.tractor_id===tractorId);
+ if(i<0)return null;
+ const rated=family.rows.find(r=>r.field.key==="engine_rated_power_ece_r120_kw")?.cells[i];
+ const maximum=family.rows.find(r=>r.field.key==="engine_max_power_ece_r120_kw")?.cells[i];
+ if(!rated||!maximum)return null;
+ return {text:impulsPowerText(lang,rated.value,maximum.value),sourceUrl:rated.url};
+}
+export function reviewedFamilySearchDescription(description:string, family:ReturnType<typeof reviewedFamilyFor>,lang:Locale,tractorId?:string):string {
+ const power=tractorId?reviewedFamilyCurrentPower(family,tractorId,lang):null;
+ if(power&&!description.includes(power.text)&&description.length+1+power.text.length<=160)description+=" "+power.text;
  const cue=familyCue[lang];
  const existingCompareCue:Partial<Record<Locale,string[]>>={en:['Compare models.'],tr:['Modelleri karşılaştırın.'],de:['Modelle vergleichen.','Varianten vergleichen.'],hi:['मॉडल की तुलना करें।'],'pt-br':['Compare modelos.'],es:['Compara modelos.'],fr:['Comparez les modèles.'],ru:['Сравните модели.']};
  if(!family||!description.trim()||!cue||description.includes(cue)||existingCompareCue[lang]?.some(text=>description.includes(text))||description.length+1+cue.length>160)return description;
@@ -237,6 +259,10 @@ const FAMILY_DECISION_COPY:Record<Locale,readonly [string,string,string,string,s
 };
 export function reviewedFamilyDecisionNote(data:ReturnType<typeof reviewedFamilyFor>,lang:Locale){
  if(!data)return null;
+ if(data.family.slug==="steyr-impuls"){
+  const [question,answer]=STEYR_IMPULS_DECISION[lang];
+  return {heading:question,question,answer};
+ }
  const slots:Readonly<Record<string,number>>={"ls-j27":1,"tafe-compact":3,"valtra-n":5};
  const i=slots[data.family.slug];
  if(!i)return null;

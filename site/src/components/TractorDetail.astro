@@ -61,7 +61,7 @@ const hasReviewedDeutzComparison=(lang==="tr"||lang==="en") &&
 const translatedSelection=editorialHubTranslation(lang)?.cards[0];
 const compareUrl = localizedPath(lang,"/compare/") + "?left=" + encodeURIComponent(tractor.tractor_id);
 const { title, description, searchDescription: existingSearchDescription } = modelSeoMetadata(tractor, lang);
-const searchDescription = reviewedFamilySearchDescription(existingSearchDescription, preparedFamily, lang);
+const searchDescription = reviewedFamilySearchDescription(existingSearchDescription, preparedFamily, lang,tractor.tractor_id);
 const originalNote = originalVariantNote(tractor);
 const answerItems=modelEvidenceAnswers(safeEvidenceTractor,lang);
 const answerCopy=MODEL_ANSWER_UI[lang];
