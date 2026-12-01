@@ -1,0 +1,62 @@
+{
+  "en": [
+    "Recorded efficiency by machine and operation",
+    "Compare only similar work and conditions. These are your recorded results, not rated model performance.",
+    "Season work and maintenance overview",
+    "All types"
+  ],
+  "tr": [
+    "Makine ve iş türüne göre kayıtlı verimlilik",
+    "Yalnız benzer işler ve koşulları karşılaştır. Bunlar kendi kayıtların, modelin resmî performans değerleri değil.",
+    "Sezon iş ve bakım özeti",
+    "Tüm türler"
+  ],
+  "zh": [
+    "按农机和作业分类的实测效率",
+    "只比较相似的作业和条件。这是你的记录结果，并非机型额定性能。",
+    "季节作业与维护概览",
+    "所有类型"
+  ],
+  "hi": [
+    "मशीन और काम के अनुसार दर्ज दक्षता",
+    "केवल समान काम और परिस्थितियों की तुलना करें। ये आपके दर्ज परिणाम हैं, मॉडल का निर्धारित प्रदर्शन नहीं।",
+    "मौसमी काम और रखरखाव का सारांश",
+    "सभी प्रकार"
+  ],
+  "pt-br": [
+    "Eficiência registrada por máquina e operação",
+    "Compare apenas trabalhos e condições semelhantes. São seus registros, não o desempenho nominal do modelo.",
+    "Resumo sazonal de trabalho e manutenção",
+    "Todos os tipos"
+  ],
+  "fr": [
+    "Efficacité enregistrée par machine et opération",
+    "Comparez uniquement des travaux et des conditions similaires. Ce sont vos relevés, pas les performances nominales du modèle.",
+    "Bilan saisonnier des travaux et de l’entretien",
+    "Tous les types"
+  ],
+  "de": [
+    "Erfasste Effizienz nach Maschine und Arbeitsgang",
+    "Vergleiche nur ähnliche Arbeiten und Bedingungen. Dies sind deine Aufzeichnungen, keine Nennleistung des Modells.",
+    "Saisonübersicht für Arbeiten und Wartung",
+    "Alle Arten"
+  ],
+  "ru": [
+    "Учтённая эффективность по машинам и операциям",
+    "Сравнивайте только сходные работы и условия. Это ваши записи, а не паспортные показатели модели.",
+    "Сезонный обзор работ и обслуживания",
+    "Все типы"
+  ],
+  "ja": [
+    "機械・作業別の記録効率",
+    "同様の作業と条件だけを比較してください。これは自分の記録値であり、機種の公称性能ではありません。",
+    "季節ごとの作業・整備概要",
+    "すべての種類"
+  ],
+  "es": [
+    "Eficiencia registrada por máquina y operación",
+    "Compara solo trabajos y condiciones similares. Son tus registros, no el rendimiento nominal del modelo.",
+    "Resumen estacional de trabajo y mantenimiento",
+    "Todos los tipos"
+  ]
+}

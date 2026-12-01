@@ -45,3 +45,10 @@ export function readJobsStrict(raw){
 }
 
 export function filterJobs(rows,year,machine=""){return seasonJobs(rows,year).filter(j=>!machine||(machine==="unassigned"?!j.machineId:/^id:[a-z0-9-]{1,80}$/i.test(machine)&&j.machineId===machine.slice(3)))}
+
+/** Actual recorded results per machine AND operation; no model-wide performance claim. */
+export function machineOperationTotals(rows){
+ const buckets=new Map();
+ for(const j of rows){if(!validJob(j))continue;const machineId=j.machineId??null,key=JSON.stringify([machineId,j.kind]);if(!buckets.has(key))buckets.set(key,{machineId,kind:j.kind,jobs:[]});buckets.get(key).jobs.push(j)}
+ return [...buckets.values()].map(({machineId,kind,jobs})=>({machineId,kind,count:jobs.length,...totals(jobs)})).sort((a,b)=>(a.machineId??"").localeCompare(b.machineId??"")||JOB_TYPES.indexOf(a.kind)-JOB_TYPES.indexOf(b.kind));
+}

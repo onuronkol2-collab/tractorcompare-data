@@ -1,19 +1,27 @@
-import {PLANNER_KEY,LIMIT,localDate,validEntry,readEntries,group,orderedEntries} from "./farm-planner.mjs";
+import {PLANNER_KEY,LIMIT,localDate,validEntry,readEntries,group,orderedEntries,plannerYears,seasonPlan,planCounts} from "./farm-planner.mjs";
 export function mountPlanner(root){
  if(root.dataset.mounted)return;
  root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),form=q("[data-planner-form]"),fields=form.elements,fieldset=q("fieldset"),list=q("[data-planner-list]"),status=q("[data-planner-status]");
  const labels={today:7,overdue:8,upcoming:9,completed:10};
+ const year=q("[data-planner-year]"),kind=q("[data-planner-kind]"),summary=q("[data-planner-summary]");
+ const allYears=year.options[0].text;
  let rows=[];
- const fail=()=>{status.textContent=c[17];fieldset.disabled=true;list.replaceChildren();};
- const load=()=>{try{rows=readEntries(localStorage.getItem(PLANNER_KEY));fieldset.disabled=false;return true}catch{fail();return false}};
+ const fail=()=>{status.textContent=c[17];fieldset.disabled=true;year.disabled=kind.disabled=true;list.replaceChildren();summary.replaceChildren();};
+ const load=()=>{try{rows=readEntries(localStorage.getItem(PLANNER_KEY));fieldset.disabled=false;year.disabled=kind.disabled=false;return true}catch{fail();return false}};
  const save=next=>{try{localStorage.setItem(PLANNER_KEY,JSON.stringify(next));rows=next;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}};
  fields.due.value=localDate();
  function render(){
   list.replaceChildren();
   const today=localDate();
-  if(!rows.length){const li=document.createElement("li");li.textContent=c[14];list.append(li);return}
-  for(const e of orderedEntries(rows,today)){
+  const selected=year.value,years=plannerYears(rows);
+  year.replaceChildren(new Option(allYears,""));for(const y of years)year.add(new Option(y,y));year.value=years.includes(selected)?selected:"";
+  const visible=seasonPlan(rows,year.value,kind.value),counts=planCounts(visible,today);
+  summary.replaceChildren();
+  const fmt=new Intl.NumberFormat(root.dataset.lang);
+  for(const key of ["overdue","today","upcoming","completed"]){const li=document.createElement("li");li.textContent=c[labels[key]]+": "+fmt.format(counts[key]);summary.append(li)}
+  if(!visible.length){const li=document.createElement("li");li.textContent=c[14];list.append(li);return}
+  for(const e of orderedEntries(visible,today)){
    const li=document.createElement("li"),label=document.createElement("span"),complete=document.createElement("button"),remove=document.createElement("button");
    label.textContent=[c[e.kind==="task"?2:3],e.title,e.due,c[labels[group(e,today)]]].join(" · ");
    complete.type=remove.type="button";complete.textContent=c[e.done?12:11];remove.textContent=c[13];
@@ -30,6 +38,7 @@ export function mountPlanner(root){
   if(!validEntry(e)){status.textContent=c[17];return}
   if(save([...rows,e])){fields.title.value="";fields.title.focus()}
  });
+ year.addEventListener("change",render);kind.addEventListener("change",render);
  window.addEventListener("storage",e=>{if(e.key===PLANNER_KEY||e.key===null){if(load()){status.textContent="";render()}}});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&load())render()});
  if(load())render();

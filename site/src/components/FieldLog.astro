@@ -1,5 +1,6 @@
 ---
 import labels from "../lib/field-log-copy.json";
+import improvements from "../lib/farm-season-copy.json";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
@@ -27,6 +28,7 @@ const c=labels[lang];
  <p>{c[31]}</p><label>{c[28]}<input data-log-price autocomplete="off" type="number" min="0" max="1000000000" step="any" inputmode="decimal" /></label>
  <dl aria-live="polite"><div><dt>{c[29]}</dt><dd><output data-log-cost-total>—</output></dd></div><div><dt>{c[30]}</dt><dd><output data-log-cost-area>—</output></dd></div></dl></fieldset>
  <h3>{c[26]}</h3><ul data-log-operations></ul>
+ <h3>{improvements[lang][0]}</h3><p>{improvements[lang][1]}</p><ul data-log-machine-breakdown></ul>
  <button type="button" data-log-export disabled>{c[14]}</button>
  <h3>{c[8]}</h3><ul data-log-list></ul>
 </section>

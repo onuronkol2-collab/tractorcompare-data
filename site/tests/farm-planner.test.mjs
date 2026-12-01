@@ -23,3 +23,10 @@ test("ten complete planner locales",()=>{
  assert.deepEqual(Object.keys(c).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());
  for(const values of Object.values(c)){assert.equal(values.length,21);assert.ok(values.every(x=>typeof x==="string"&&x.trim()))}
 });
+
+import {plannerYears,seasonPlan,planCounts} from "../src/lib/farm-planner.mjs";
+test("season planner filters year and type and separates completed and overdue",()=>{
+ const task={...e,id:"b",kind:"task",due:"2027-01-01"},done={...e,id:"c",done:true};const rows=[e,task,done];
+ assert.deepEqual(plannerYears(rows),["2027","2026"]);assert.deepEqual(seasonPlan(rows,"2027","task"),[task]);assert.deepEqual(seasonPlan(rows,"2026","task"),[]);assert.deepEqual(planCounts(seasonPlan(rows,"2026","maintenance"),"2026-12-02"),{today:0,overdue:1,upcoming:0,completed:1});assert.throws(()=>seasonPlan(rows,"202x"));assert.throws(()=>seasonPlan(rows,"","unknown"));
+});
+test("ten complete seasonal improvement locales",()=>{const copy=JSON.parse(readFileSync(new URL("../src/lib/farm-season-copy.json",import.meta.url)));assert.deepEqual(Object.keys(copy).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());for(const row of Object.values(copy)){assert.equal(row.length,4);assert.ok(row.every(x=>typeof x==="string"&&x.trim()))}});

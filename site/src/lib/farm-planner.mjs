@@ -25,3 +25,11 @@ export function orderedEntries(rows,today){
  const rank={overdue:0,today:1,upcoming:2,completed:3};
  return [...rows].sort((a,b)=>rank[group(a,today)]-rank[group(b,today)]||a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
 }
+
+/** Calendar-year plan from user-entered deadlines, never predicted work. */
+export function plannerYears(rows){return [...new Set(rows.filter(validEntry).map(e=>e.due.slice(0,4)))].sort().reverse()}
+export function seasonPlan(rows,year="",kind=""){
+ if(year!==""&&(!/^\\d{4}$/.test(year)||Number(year)<1900||Number(year)>2100)||!["","task","maintenance"].includes(kind))throw Error("invalid planner filter");
+ return rows.filter(e=>validEntry(e)&&(!year||e.due.slice(0,4)===year)&&(!kind||e.kind===kind));
+}
+export function planCounts(rows,today){const counts={today:0,overdue:0,upcoming:0,completed:0};for(const e of rows)counts[group(e,today)]++;return counts}
