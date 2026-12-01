@@ -30,5 +30,9 @@ export function verifyCrawlerGuide(sourcePath, builtPath) {
   ]) {
     assert.ok(guide.includes(required), `Missing from llms.txt: ${required}`);
   }
+  for (const locale of ["zh","hi","pt-br","fr","de","ru","ja","es"]) {
+    for (const path of ["guides/farm-cost-calculator/","farm-advisor/"])
+      assert.ok(guide.includes("https://tractorvs.com/"+locale+"/"+path), "Missing localized tool link: "+locale+"/"+path);
+  }
   assert.doesNotMatch(guide, /draft\/tractor|AggregateRating|Guaranteed AI ranking/i);
 }

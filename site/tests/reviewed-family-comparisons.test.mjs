@@ -1,7 +1,7 @@
 // Authored during DEVAM. Run only in authorized TEST.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reviewedFamilies,reviewedFamilyFor,reviewedFamilySearchDescription,reviewedFamilySourceUrl} from '../src/lib/reviewed-family-comparisons.ts';
+import {reviewedFamilies,reviewedFamilyFor,reviewedFamilySearchDescription,reviewedFamilySourceUrl,reviewedFamilyDecisionNote} from '../src/lib/reviewed-family-comparisons.ts';
 import {LOCALES} from '../src/lib/locales.ts';
 const make=(family,m,index)=>({tractor_id:m.id,slug:`model-${index}`,brand_name:family.brand,model_name:m.name,variant:m.variant,market:family.market,model_year:null,specifications:[]});
 test('every reviewed family has distinct full model identities and complete ten-locale copy',()=>{
@@ -71,5 +71,16 @@ test("French, Spanish and Russian existing comparison cues are never repeated",(
  for(const [lang,cue] of [["es","Compara modelos."],["fr","Comparez les modèles."],["ru","Сравните модели."]]){
   const description="Exact model. "+cue;
   assert.equal(reviewedFamilySearchDescription(description,{},lang),description);
+ }
+});
+
+test("original family decision guidance has complete localized copy and does not appear for unreviewed families",()=>{
+ for(const lang of LOCALES){
+  assert.equal(reviewedFamilyDecisionNote(null,lang),null);
+  for(const slug of ["ls-j27","tafe-compact","valtra-n"]){
+   const note=reviewedFamilyDecisionNote({family:{slug}},lang);
+   assert.ok(note.heading.length>5&&note.question.length>10&&note.answer.length>100);
+  }
+  assert.equal(reviewedFamilyDecisionNote({family:{slug:"steyr-cervus"}},lang),null);
  }
 });

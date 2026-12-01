@@ -140,3 +140,106 @@ export function reviewedFamilySearchDescription(description:string, family:Retur
  if(!family||!description.trim()||!cue||description.includes(cue)||existingCompareCue[lang]?.some(text=>description.includes(text))||description.length+1+cue.length>160)return description;
  return description+' '+cue;
 }
+
+/** Original editorial decision guidance is displayed only for a fully validated
+ * family panel. Advice is not an extra measured specification or dealer endorsement. */
+const FAMILY_DECISION_COPY:Record<Locale,readonly [string,string,string,string,string,string,string]>={
+  "en": [
+    "What should I check before choosing?",
+    "How to choose between HST and GEAR",
+    "Ask the dealer to demonstrate low-speed control and repeated direction changes for the exact transmission. Check the implement's required PTO speed and power in its manual. The same stated engine power does not establish equal PTO or drawbar performance; the table is not a fuel-use test.",
+    "How to choose between the two compact 4WD models",
+    "For an orchard or narrow plot, measure the actual passage width and turning space. Compare implement width, loaded mass and the tractor's lift rating at the same measurement point. The difference in stated engine power alone does not establish that the larger model will handle a particular implement.",
+    "Which N Series power figure applies to my job?",
+    "For sustained work, ask which power rating and engine mode apply. For a PTO-driven implement, check documented PTO output at the required speed, not maximum engine boost. For traction work, verify the traction-specific rating and conditions. Do not treat the N175's maximum boost figure as continuously available at the drawbar."
+  ],
+  "tr": [
+    "Model seçmeden önce neyi kontrol etmeliyim?",
+    "HST ile GEAR arasında nasıl seçim yapılır?",
+    "Bayiden tam şanzıman tipinde düşük hız kontrolünü ve tekrarlı yön değişimini göstermesini isteyin. Ekipman kılavuzundan gerekli PTO devrini ve gücü kontrol edin. Aynı beyan edilen motor gücü, aynı PTO veya çeki performansını kanıtlamaz; tablo yakıt tüketimi testi değildir.",
+    "İki kompakt 4WD model arasında nasıl seçim yapılır?",
+    "Bahçe veya dar parsel için gerçek geçiş genişliğini ve dönüş alanını ölçün. Ekipman genişliğini, yüklü ağırlığını ve traktörün aynı ölçüm noktasındaki kaldırma kapasitesini karşılaştırın. Beyan edilen motor gücü farkı, büyük modelin belirli bir ekipmanı kullanabileceğini tek başına kanıtlamaz.",
+    "İşim için hangi N Serisi güç değeri geçerli?",
+    "Sürekli çalışmada hangi güç beyanının ve motor modunun geçerli olduğunu sorun. PTO tahrikli ekipman için azami motor takviyesi yerine gerekli devirde belgelenmiş PTO çıkış gücünü kontrol edin. Çekiş işlerinde çekişe özel güç beyanını ve koşulları doğrulayın. N175'in azami takviyeli gücünü çeki demirinde sürekli kullanılabilir güç olarak kabul etmeyin."
+  ],
+  "zh": [
+    "选型前应核实什么？",
+    "如何在 HST 和 GEAR 之间选择？",
+    "请经销商展示对应传动配置的低速控制和频繁换向表现。按机具说明书核对所需 PTO 转速及功率。相同的标称发动机功率不能证明 PTO 或牵引性能相同；本表不是油耗试验。",
+    "如何在两款紧凑型四驱拖拉机之间选择？",
+    "对于果园或狭窄地块，实际测量通道宽度和转弯空间。比较机具宽度、负载质量及相同测量位置的提升能力。标称发动机功率差异不能单独证明较大型号适配某一机具。",
+    "作业时应采用 N 系列的哪个功率值？",
+    "持续作业时核实适用的功率等级与发动机模式。PTO 机具应核对所需转速下有资料依据的 PTO 输出功率，而非发动机最大增功。牵引作业应核实牵引专用功率及条件。不能把 N175 最大增功视为牵引杆持续可用功率。"
+  ],
+  "hi": [
+    "चुनने से पहले क्या जाँचें?",
+    "HST और GEAR में कैसे चुनें?",
+    "डीलर से उसी ट्रांसमिशन के कम गति नियंत्रण और बार-बार दिशा बदलने का प्रदर्शन माँगें। उपकरण की पुस्तिका में आवश्यक PTO गति और शक्ति देखें। समान घोषित इंजन शक्ति से समान PTO या खिंचाव प्रदर्शन सिद्ध नहीं होता; यह तालिका ईंधन खपत परीक्षण नहीं है।",
+    "दो कॉम्पैक्ट 4WD मॉडलों में कैसे चुनें?",
+    "बाग या संकरे खेत के लिए वास्तविक रास्ते की चौड़ाई और मोड़ की जगह मापें। उपकरण की चौड़ाई, भार सहित वजन और समान मापन बिंदु पर उठाने की क्षमता की तुलना करें। घोषित इंजन शक्ति का अंतर किसी खास उपकरण की अनुकूलता सिद्ध नहीं करता।",
+    "मेरे काम में N सीरीज़ की कौन सी शक्ति लागू है?",
+    "लगातार काम के लिए लागू शक्ति रेटिंग और इंजन मोड पूछें। PTO उपकरण के लिए अधिकतम इंजन बूस्ट की बजाय आवश्यक गति पर दस्तावेज़ित PTO आउटपुट देखें। खिंचाव के काम में खिंचाव-विशिष्ट रेटिंग और शर्तें जाँचें। N175 के अधिकतम बूस्ट को ड्रॉबार पर लगातार उपलब्ध शक्ति न मानें।"
+  ],
+  "pt-br": [
+    "O que conferir antes de escolher?",
+    "Como escolher entre HST e GEAR?",
+    "Peça uma demonstração do controle em baixa velocidade e das inversões repetidas com a transmissão exata. Confira a rotação e a potência exigidas na TDP no manual do implemento. A mesma potência declarada do motor não prova desempenho igual na TDP ou na barra de tração; a tabela não é um ensaio de consumo.",
+    "Como escolher entre os dois compactos 4WD?",
+    "Em pomares ou áreas estreitas, meça a largura real das passagens e o espaço para manobras. Compare a largura do implemento, sua massa carregada e a capacidade de levante no mesmo ponto de medição. A diferença de potência declarada não comprova, por si só, a compatibilidade com um implemento específico.",
+    "Qual potência da Série N se aplica ao meu trabalho?",
+    "Para serviço contínuo, confirme a potência aplicável e o modo do motor. Para implementos acionados pela TDP, confira a potência documentada na rotação exigida, não o boost máximo do motor. Em tração, verifique a potência específica e suas condições. Não trate o boost máximo do N175 como potência disponível continuamente na barra de tração."
+  ],
+  "fr": [
+    "Que vérifier avant de choisir ?",
+    "Comment choisir entre HST et GEAR ?",
+    "Demandez une démonstration à basse vitesse et lors d’inversions répétées avec la transmission exacte. Consultez le manuel de l’outil pour la vitesse et la puissance requises à la prise de force. Une puissance moteur déclarée identique ne prouve pas les mêmes performances à la prise de force ou à la barre de traction ; ce tableau n’est pas un essai de consommation.",
+    "Comment choisir entre les deux compacts 4RM ?",
+    "Dans un verger ou une parcelle étroite, mesurez la largeur réelle des passages et l’espace de manœuvre. Comparez la largeur et la masse en charge de l’outil ainsi que la capacité de relevage au même point de mesure. L’écart de puissance moteur déclarée ne suffit pas à prouver la compatibilité avec un outil précis.",
+    "Quelle puissance de la série N correspond à mon travail ?",
+    "Pour un travail continu, vérifiez la puissance applicable et le mode moteur. Pour un outil entraîné par la prise de force, consultez la puissance documentée au régime requis, pas le boost moteur maximal. En traction, vérifiez la puissance spécifique et ses conditions. Le boost maximal du N175 ne doit pas être assimilé à une puissance continue à la barre de traction."
+  ],
+  "de": [
+    "Was sollte ich vor der Auswahl prüfen?",
+    "Wie wähle ich zwischen HST und GEAR?",
+    "Lassen Sie sich die Langsamfahrt und häufige Richtungswechsel mit dem konkreten Getriebe vorführen. Prüfen Sie die erforderliche Zapfwellendrehzahl und -leistung im Gerätehandbuch. Gleiche angegebene Motorleistung belegt keine gleiche Zapfwellen- oder Zugleistung; diese Tabelle ist kein Verbrauchstest.",
+    "Wie wähle ich zwischen den beiden 4WD-Kompakttraktoren?",
+    "Messen Sie im Obstbau oder auf schmalen Flächen die tatsächliche Durchfahrtsbreite und den Wendebereich. Vergleichen Sie Gerätebreite, beladene Masse und Hubkraft am gleichen Messpunkt. Der Unterschied der angegebenen Motorleistung allein belegt keine Eignung für ein bestimmtes Gerät.",
+    "Welche Leistungsangabe der N-Serie gilt für meine Arbeit?",
+    "Klären Sie bei Dauerarbeit die zutreffende Leistungsangabe und den Motormodus. Bei Zapfwellengeräten zählt die dokumentierte Zapfwellenleistung bei erforderlicher Drehzahl, nicht der maximale Motorboost. Prüfen Sie bei Zugarbeiten die dafür geltende Leistung und Bedingungen. Der maximale Boost des N175 ist keine dauerhaft an der Zugvorrichtung verfügbare Leistung."
+  ],
+  "ru": [
+    "Что проверить перед выбором?",
+    "Как выбрать между HST и GEAR?",
+    "Попросите показать управление на малой скорости и частую смену направления с конкретной трансмиссией. Проверьте по руководству орудия требуемую частоту вращения и мощность ВОМ. Одинаковая заявленная мощность двигателя не доказывает равную мощность ВОМ или тяговые характеристики; таблица не является испытанием расхода топлива.",
+    "Как выбрать между двумя компактными моделями 4WD?",
+    "В саду или на узком участке измерьте фактическую ширину проходов и место для разворота. Сравните ширину орудия, массу с грузом и грузоподъёмность в одинаковой точке измерения. Разница заявленной мощности двигателя сама по себе не доказывает совместимость с конкретным орудием.",
+    "Какой показатель мощности серии N подходит для моей работы?",
+    "Для длительной работы уточните применимую мощность и режим двигателя. Для орудий с приводом от ВОМ проверьте документированную мощность ВОМ при требуемой частоте вращения, а не максимальную форсированную мощность двигателя. Для тяговых работ проверьте специальные показатели и условия. Максимальная форсированная мощность N175 не является постоянно доступной мощностью на тяговом устройстве."
+  ],
+  "ja": [
+    "選定前に何を確認すべきですか？",
+    "HSTとGEARはどう選ぶ？",
+    "該当する変速機で低速操作と頻繁な前後進切替の実演を依頼してください。作業機の取扱説明書で必要なPTO回転数と出力を確認します。公表エンジン出力が同じでもPTO出力やけん引性能が等しいとは限らず、この表は燃費試験ではありません。",
+    "2つの小型4WDモデルはどう選ぶ？",
+    "果樹園や狭い区画では通路の実幅と旋回スペースを測定します。作業機の幅、積載時の質量、同じ測定位置での揚力を比較してください。公表エンジン出力の差だけでは特定の作業機との適合性は確認できません。",
+    "Nシリーズのどの出力値が作業に適用される？",
+    "連続作業では適用される出力値とエンジンモードを確認します。PTO駆動の作業機では最大エンジンブーストではなく、必要回転数での資料に基づくPTO出力を確認してください。けん引作業では専用の出力値と条件を確認し、N175の最大ブーストをけん引部で連続利用できる出力とみなさないでください。"
+  ],
+  "es": [
+    "¿Qué comprobar antes de elegir?",
+    "¿Cómo elegir entre HST y GEAR?",
+    "Solicite una demostración de control a baja velocidad y cambios repetidos de sentido con la transmisión concreta. Compruebe las revoluciones y potencia de TDF requeridas en el manual del apero. La misma potencia declarada del motor no demuestra igualdad de rendimiento en la TDF o barra de tiro; esta tabla no es una prueba de consumo.",
+    "¿Cómo elegir entre los dos compactos 4WD?",
+    "En huertos o parcelas estrechas, mida la anchura real de los pasos y el espacio de giro. Compare la anchura del apero, su masa cargada y la capacidad de elevación en el mismo punto de medición. La diferencia de potencia declarada no demuestra por sí sola compatibilidad con un apero concreto.",
+    "¿Qué potencia de la serie N corresponde a mi trabajo?",
+    "Para trabajo sostenido, confirme la potencia aplicable y el modo del motor. Para aperos accionados por la TDF, compruebe la potencia documentada en la TDF al régimen requerido, no el refuerzo máximo del motor. En tracción, verifique la potencia específica y sus condiciones. No considere el refuerzo máximo del N175 potencia disponible continuamente en la barra de tiro."
+  ]
+};
+export function reviewedFamilyDecisionNote(data:ReturnType<typeof reviewedFamilyFor>,lang:Locale){
+ if(!data)return null;
+ const slots:Readonly<Record<string,number>>={"ls-j27":1,"tafe-compact":3,"valtra-n":5};
+ const i=slots[data.family.slug];
+ if(!i)return null;
+ const c=FAMILY_DECISION_COPY[lang];
+ return {heading:c[0],question:c[i],answer:c[i+1]};
+}

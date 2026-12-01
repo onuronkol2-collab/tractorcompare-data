@@ -48,7 +48,7 @@ const powerCaseRows=powerCase?[
 const hasHydraulicSafety = slug === "tractor-hydraulic-lift-explained";
 const hasPtoSafety = slug === "pto-and-power-take-off";
 const hasEditorialUpdate = hasPowerStandards || hasHydraulicSafety || hasPtoSafety;
-const editedOn = hasPtoSafety ? "2026-11-27" : (hasEditorialUpdate ? "2026-11-22" : "2026-11-20");
+const editedOn = (hasPowerStandards || hasPtoSafety) ? "2026-12-01" : (hasEditorialUpdate ? "2026-11-22" : "2026-11-20");
 // These citations are already displayed as clickable sources in the guide.
 // Keep JSON-LD evidence in exact sync with user-visible references.
 const citedDocuments=[
@@ -172,6 +172,14 @@ const structuredData={
            :"DEUTZ-FAHR Türkiye original specification table (PDF)"} ↗</a>
        </div>
      </section>}
+     {(hasPowerStandards || hasPtoSafety) && <section class="learn-chapter" id="pto-comparison-example">
+      <p class="learn-chapter-index">{tr?"UYGULAMALI KARŞILAŞTIRMA":"WORKED COMPARISON"}</p>
+      <h2>{tr?"Motor gücüyle PTO gücü nasıl karşılaştırılır?":"How do you compare engine power and PTO power?"}</h2>
+      <p>{tr?"Örnek olarak, bir katalogda 80 kW motor gücü ve kullanacağınız ekipmanın kılavuzunda 60 kW PTO gereksinimi yazdığını varsayalım. 80 − 60 = 20 kW işlemi, kullanılabilir PTO güç payını göstermez: iki sayı farklı ölçüm noktalarına aittir.":"Suppose a brochure lists 80 kW of engine power and an implement manual specifies 60 kW of PTO demand. Subtracting 60 from 80 gives 20 kW, but this is not usable PTO power reserve: the figures describe different measurement points."}</p>
+      <p>{tr?"Aynı gerekli PTO devrinde ve geçerli çalışma koşullarında belgelenmiş 62 kW PTO çıkış gücü olsaydı, 62 − 60 = 2 kW nominal fark hesaplanabilirdi. Bu fark güvenli çalışma onayı değildir; yük değişimleri, ekipman özellikleri, traktör kılavuzu ve üreticinin uyum şartları ayrıca değerlendirilmelidir.":"If documented PTO output were 62 kW at the required PTO speed and applicable operating conditions, 62 − 60 = 2 kW would be the nominal difference. This is not safety approval or a compatibility certificate: changing loads, implement requirements, the tractor manual and manufacturer limits still matter."}</p>
+      <p>{tr?"Bu sayılar yalnızca hesaplama örneğidir; hiçbir gerçek traktörün testi, performans iddiası veya uyumluluk garantisi değildir.":"These are illustrative numbers only, not test results for any real tractor, a performance claim, or a compatibility guarantee."}</p>
+      <p><a href={localizedPath(lang,hasPowerStandards?"/guides/pto-and-power-take-off/":"/guides/tractor-engine-power-and-torque/")}>{tr?"İlgili ölçüm yöntemini inceleyin":"Explore the related measurement method"} ↗</a> · <a href={localizedPath(lang,"/farm-advisor/")}>{tr?"Belgelenmiş verilere göre traktör ön elemesi":"Screen tractors using documented information"} ↗</a></p>
+     </section>}
      <section class="learn-related-terms" aria-labelledby="learn-terms-heading">
       <p class="learn-eyebrow">{tr?"DERİNE İNİN":"GO DEEPER"}</p>
       <h2 id="learn-terms-heading">{tr?"Bu yazıdaki terimlerin tek tek açıklamaları":"Individual definitions from this guide"}</h2>
@@ -193,7 +201,7 @@ const structuredData={
        {hasHydraulicSafety && <li><a href="https://www.hse.gov.uk/agriculture/topics/machinery/fluid.htm" target="_blank" rel="noopener noreferrer">{tr?"HSE — yüksek basınçlı hidrolik sıvı enjeksiyon tehlikeleri":"HSE — high-pressure hydraulic fluid injection hazards"} ↗</a></li>}
        {hasPtoSafety && <li><a href="https://www.hse.gov.uk/agriculture/topics/machinery/safe-use-1.htm" target="_blank" rel="noopener noreferrer">{tr?"HSE — tarım makinelerinde güvenli durdurma prosedürü":"HSE — safe stop procedure for agricultural machinery"} ↗</a></li>}
       </ul>
-      <small>{tr ? ("Editoryal kontrol: " + (hasPtoSafety ? "27 Kasım 2026" : (hasEditorialUpdate ? "22 Kasım 2026" : "20 Kasım 2026"))) : ("Editorial review: " + (hasPtoSafety ? "27 November 2026" : (hasEditorialUpdate ? "22 November 2026" : "20 November 2026")))}</small>
+      <small>{tr ? ("Editoryal kontrol: " + ((hasPowerStandards || hasPtoSafety) ? "1 Aralık 2026" : (hasEditorialUpdate ? "22 Kasım 2026" : "20 Kasım 2026"))) : ("Editorial review: " + ((hasPowerStandards || hasPtoSafety) ? "1 December 2026" : (hasEditorialUpdate ? "22 November 2026" : "20 November 2026")))}</small>
      </section>
     </div>
    </div>
