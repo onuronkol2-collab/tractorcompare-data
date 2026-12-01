@@ -10,8 +10,16 @@ export function analyticsEnvironment(href: string): AnalyticsEnvironment {
   // not tracking parameters. Keep the entire marked landing page unmeasured.
   if (/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?guides\/farm-cost-calculator\/$/.test(url.pathname) &&
       (url.searchParams.has("field-share") || url.hash.startsWith("#field-scenario-v1="))) return "off";
+  // The forum handles standalone OAuth errors and password-recovery markers
+  // even without a token. Never measure those authentication landings either.
+  // Keep ordinary non-forum query parameters and public reply anchors intact.
+  const forumRoute = /^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?forum(?:\/|$)/.test(url.pathname);
   for (const params of [url.searchParams, new URLSearchParams(url.hash.slice(1))]) {
-    for (const key of params.keys()) if (AUTH_KEYS.has(key.toLowerCase())) return "off";
+    for (const [rawKey, value] of params) {
+      const key = rawKey.toLowerCase();
+      if (AUTH_KEYS.has(key)) return "off";
+      if (forumRoute && (key === "error" || (key === "type" && value.toLowerCase() === "recovery"))) return "off";
+    }
   }
   if (url.origin === "https://tractorvs.com") return "production";
   if ((url.protocol === "http:" || url.protocol === "https:") &&
