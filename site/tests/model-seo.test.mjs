@@ -1027,3 +1027,28 @@ test("identical localized variant and market labels appear once in metadata with
     assert.equal(modelStructuredData(row,lang,"https://tractorvs.example")["@graph"][2].disambiguatingDescription,market+" · Europe · 2025",lang+" raw source identity must remain unchanged");
   }
 });
+
+
+test("744 XT manufacturer class can enrich metadata without a rated horsepower claim",()=>{
+ const row={...tractor.specifications[0],spec_id:"7fda0e60-e3bc-43e8-a2a1-3347361be258",canonical_key:null,spec_name:"Manufacturer power class (not exact rated HP)",spec_value:"46-50 HP",unit:null,measurement_standard:"India manufacturer 41-45/46-50 HP POWER CLASS: do not treat as exact model power.",rated_rpm:null,verified_at:"2026-11-13T17:02:58.519544+00:00",source_url:"https://www.swarajtractors.com/swaraj-744-xt",source_type:"manufacturer_specification",source_publisher:"Swaraj",evidence_text:"744 XT (2WD). Manufacturer CATEGORY, not precise rated/model horsepower."};
+ const model={...tractor,tractor_id:"c16bdd6d-be90-49d1-be80-43443be3743c",slug:"swaraj-744-xt-c16bdd6d",brand_name:"Swaraj",model_name:"744 XT",market:"India",variant:null,model_year:null,horsepower:null,specifications:[row]};
+ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){const meta=modelSeoMetadata(model,lang);assert.match(meta.description,/46–50 HP/,lang);assert.doesNotMatch(meta.title,/50 HP/,lang);}
+ assert.match(modelSeoMetadata(model,"en").searchDescription,/Manufacturer power class: 46–50 HP/);
+ assert.doesNotMatch(modelSeoMetadata({...model,market:"Europe"},"en").description,/46–50 HP/);
+});
+
+test("TAFE 6028 M exact reviewed engine-power title preserves the Türkiye market and 4WD identity",async()=>{
+ const {reviewedPowerSearchTitle}=await import("../src/lib/model-search-title-v147.mjs");
+ const source="https://tafetractors.com/en-tr/products/tafe-6028m-4wd";
+ const row={...tractor.specifications[0],spec_id:"04b240ad-9869-4d15-a35a-9444bd79b0b8",canonical_key:"engine_power",spec_name:"Motor gücü",spec_value:"24",unit:"hp",measurement_standard:null,rated_rpm:null,source_url:source,source_type:"manufacturer_specification",verified_at:"2026-11-21T03:26:06.234708+00:00",evidence_text:"TAFE 6028 M (4WD, Türkiye). Engine Power: 24 HP"};
+ const model={...tractor,tractor_id:"9686ae98-bf8d-4971-85b6-51b198b711d9",slug:"tafe-6028-m-9686ae98",brand_name:"TAFE",model_name:"6028 M",market:"Turkey",variant:"4WD",model_year:null,horsepower:24,specifications:[row]};
+ const approval=()=>source;
+ for(const [lang,title] of [["tr","TAFE 6028 M teknik özellikleri — 4WD · Türkiye | TractorVS"],["pt-br","TAFE 6028 M especificações — 4WD · Turquia | TractorVS"]]){
+  const result=reviewedPowerSearchTitle(title,model,lang,approval);assert.equal(result,title.replace("TAFE 6028 M ","TAFE 6028 M (24 HP) "));assert.equal(reviewedPowerSearchTitle(result,model,lang,approval),result);
+  for(const patch of [{market:"Brazil"},{variant:"2WD"},{model_year:2026},{tractor_id:"other"}])assert.equal(reviewedPowerSearchTitle(title,{...model,...patch},lang,approval),title);
+  for(const patch of [{spec_id:"other"},{spec_value:"28"},{unit:"PS"},{source_url:"https://unreviewed.example/"},{verified_at:"2099-01-01"},{evidence_text:"unknown variant"},{source_type:"unreviewed"}])assert.equal(reviewedPowerSearchTitle(title,{...model,specifications:[{...row,...patch}]},lang,approval),title);
+  assert.equal(reviewedPowerSearchTitle(title,{...model,specifications:[row,{...row,spec_id:"other"}]},lang,approval),title);
+  assert.equal(reviewedPowerSearchTitle(title,model,lang,()=>null),title);
+ }
+ assert.equal(reviewedPowerSearchTitle("TAFE 6028 M specifications — 4WD · Turkey",model,"en",approval),"TAFE 6028 M specifications — 4WD · Turkey");
+});

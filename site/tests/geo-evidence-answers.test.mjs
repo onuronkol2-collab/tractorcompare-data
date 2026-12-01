@@ -351,3 +351,13 @@ test("source-reviewed Swaraj 735 FE power category is distinct from rated or PTO
  for(const patch of [{market:"Europe"},{variant:"4WD"},{model_year:2026},{tractor_id:"other"}])assert.deepEqual(modelEvidenceAnswers({...model,...patch,specifications:[row]},"en"),[]);
  assert.deepEqual(modelEvidenceAnswers({...model,specifications:[row,{...row,spec_id:"other",spec_value:"41-45"}]},"en"),[]);
 });
+
+
+test("744 XT exact legacy source row yields a class rather than measured output in all locales",()=>{
+ const model={...base,tractor_id:"c16bdd6d-be90-49d1-be80-43443be3743c",brand_name:"Swaraj",model_name:"744 XT",market:"India",variant:null,model_year:null,horsepower:null};
+ const row={...spec("unused","46-50 HP",null),spec_id:"7fda0e60-e3bc-43e8-a2a1-3347361be258",canonical_key:null,spec_name:"Manufacturer power class (not exact rated HP)",measurement_standard:"India manufacturer 41-45/46-50 HP POWER CLASS: do not treat as exact model power.",rated_rpm:null,verified_at:"2026-11-13T17:02:58.519544+00:00",source_url:"https://www.swarajtractors.com/swaraj-744-xt",source_type:"manufacturer_specification",source_publisher:"Swaraj",evidence_text:"744 XT (2WD). Manufacturer CATEGORY, not precise rated/model horsepower."};
+ for(const lang of LOCALES){const answers=modelEvidenceAnswers({...model,specifications:[row]},lang);assert.equal(answers.length,1,lang);assert.equal(answers[0].id,"manufacturer-power-category");assert.match(answers[0].answer,/46–50 HP/);assert.equal(answers[0].sourceUrl,row.source_url);}
+ for(const patch of [{spec_id:"other"},{canonical_key:"engine_power"},{spec_value:"50"},{unit:"hp"},{measurement_standard:null},{rated_rpm:2000},{verified_at:"2099-01-01"},{source_type:"unreviewed"},{source_url:"https://unreviewed.example/"},{evidence_text:"744 XT"}])assert.equal(modelEvidenceAnswers({...model,specifications:[{...row,...patch}]},"en").some(a=>a.id==="manufacturer-power-category"),false);
+ for(const patch of [{market:"Europe"},{variant:"4WD"},{model_year:2026},{tractor_id:"other"}])assert.equal(modelEvidenceAnswers({...model,...patch,specifications:[row]},"en").some(a=>a.id==="manufacturer-power-category"),false);
+ assert.equal(modelEvidenceAnswers({...model,specifications:[row,{...row,spec_id:"duplicate"}]},"en").some(a=>a.id==="manufacturer-power-category"),false);
+});
