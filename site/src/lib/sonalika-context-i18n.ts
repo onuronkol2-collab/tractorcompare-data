@@ -26,10 +26,18 @@ export const SONALIKA_EXPORT_COPY: Record<Locale, {
 
 export function hasInternationalSonalikaContext(tractor: {
   brand_name: string;
-  specifications: Array<{ canonical_key?: string | null }>;
+  market?: string | null;
+  specifications: Array<{ canonical_key?: string | null; source_url?: string | null }>;
 }): boolean {
   return tractor.brand_name.toLocaleLowerCase("en-US") === "sonalika" &&
-    tractor.specifications.some(spec => spec.canonical_key === "engine_hp_category");
+    (tractor.market==="International"||tractor.market==="global") &&
+    tractor.specifications.some(spec => {
+      if(spec.canonical_key!=="engine_hp_category"||!spec.source_url)return false;
+      try {
+        const url=new URL(spec.source_url);
+        return url.origin==="https://international.sonalika.com"&&!url.username&&!url.password;
+      } catch {return false;}
+    });
 }
 
 export function isSonalikaExportSourceNote(value: string | null | undefined): boolean {

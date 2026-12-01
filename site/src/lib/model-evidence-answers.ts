@@ -7,6 +7,7 @@
  * variants/measurement conditions fail closed.
  */
 import type {PublicSpec,TractorRecord} from "./catalog.ts";
+import {reviewedSonalikaCategory} from "./sonalika-category-evidence.ts";
 import {officialManufacturerSourceUrl,reviewedIndependentSourceUrl} from "./catalog.ts";
 
 import {LOCALE_TAGS,type Locale} from "./locales.ts";
@@ -313,7 +314,7 @@ export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"mo
  const scope=[localizedMarket,year].filter(Boolean).join(" · ");
  const name=variantName+(scope?" — "+scope:"");
  const answers:EvidenceAnswer[]=[];
- const category=reviewedManufacturerPowerCategory(tractor,lang);
+ const category=reviewedManufacturerPowerCategory(tractor,lang)??reviewedSonalikaCategory(tractor,lang);
  if(category)answers.push({id:"manufacturer-power-category",question:category.question(name),answer:name+": "+category.answer,sourceUrl:category.sourceUrl,sourceType:"manufacturer",guidePath:hasModelAnswerTermGuides(lang)?"/guides/tractor-engine-power-and-torque/":null,measurementNote:null});
  for(const field of fields){
   if(field.id==="engine-displacement"&&hasUnresolvedTigreDisplacement(tractor))continue;

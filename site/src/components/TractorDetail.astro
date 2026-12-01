@@ -21,6 +21,7 @@ import { t } from "../lib/ui";
 import { compareText as cx } from "../lib/compare-ux";
 import { BRAND_COUNTRY_LABEL, brandCountryName, marketDisplayName } from "../lib/market-display";
 import {hasInternationalSonalikaContext,isSonalikaExportSourceNote,SONALIKA_EXPORT_COPY} from "../lib/sonalika-context-i18n.ts";
+import {reviewedSonalikaCategory} from "../lib/sonalika-category-evidence.ts";
 import { modelSeoMetadata, modelStructuredData, originalVariantNote } from "../lib/model-seo";
 import { getPublicCatalog } from "../lib/catalog";
 import { modelDiscoveryLinks } from "../lib/related-tractors";
@@ -71,10 +72,12 @@ const structuredData = import.meta.env.PUBLIC_INDEXING_ENABLED === "true" && Ast
   ? modelStructuredData(tractor, lang, Astro.site.toString()) : null;
 const isSonalikaExport = hasInternationalSonalikaContext(tractor);
 const sonalikaCopy = SONALIKA_EXPORT_COPY[lang];
+const sonalikaCategory=reviewedSonalikaCategory(safeEvidenceTractor,lang);
 const powerProvenance=matchedHeadlinePowerSource(tractor);
 const sourceCopy=HEADLINE_PROVENANCE_COPY[lang];
 const summaryItems = [
-  {key:"power",label:isSonalikaExport ? sonalikaCopy.hpLabel : t(lang,"power"),value:tractor.horsepower!=null?tractor.horsepower+" HP":null},
+  {key:"power",label:t(lang,"power"),value:tractor.horsepower!=null&&powerProvenance?tractor.horsepower+" HP":null},
+  {key:"power-category",label:sonalikaCopy.hpLabel,value:sonalikaCategory?sonalikaCategory.value+" HP":null},
   {key:"engine",label:t(lang,"engine"),value:tractor.engine},
   {key:"transmission",label:t(lang,"transmission"),value:tractor.transmission},
   {key:"weight",label:t(lang,"weight"),value:tractor.weight_kg!=null?tractor.weight_kg+" kg":null},
@@ -111,11 +114,15 @@ const summaryItems = [
     {summaryItems.length>0&&<>
       <div class="model-summary-grid">{summaryItems.map((item)=>
         <div data-claim={item.key}><small>{item.label}</small><strong>{item.value}</strong>
-          {item.key==="power"&&!isSonalikaExport && (
+          {item.key==="power" && (
             powerProvenance
               ? <a class="model-summary-power-source" href={powerProvenance.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceCopy.matched} <span aria-hidden="true">↗</span></a>
               : <span class="model-summary-power-review">{sourceCopy.unconfirmed}</span>
           )}
+          {item.key==="power-category"&&sonalikaCategory&&<>
+            <span class="model-summary-power-review">{sonalikaCategory.answer}</span>
+            <a class="model-summary-power-source" href={sonalikaCategory.sourceUrl} target="_blank" rel="noopener noreferrer">{answerCopy.manufacturer} <span aria-hidden="true">↗</span></a>
+          </>}
         </div>)}</div>
       <p class="model-summary-provenance-note">{sourceCopy.summaryCaveat}</p>
     </>}

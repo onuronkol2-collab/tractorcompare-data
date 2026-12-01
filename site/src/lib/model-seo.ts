@@ -1,4 +1,4 @@
-import {hasInternationalSonalikaContext,SONALIKA_EXPORT_COPY} from "./sonalika-context-i18n.ts";
+import {reviewedSonalikaCategory} from "./sonalika-category-evidence.ts";
 import type { TractorRecord } from "./catalog.ts";
 import { officialManufacturerSourceUrl,reviewedIndependentSourceUrl } from "./catalog.ts";
 import {INDEPENDENT_SOURCE_COPY} from "./independent-source-i18n.ts";
@@ -600,10 +600,8 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
   // retains its separate manufacturer-market wording.
   const headlinePower=matchedHeadlinePowerSource(tractor);
   const countSentence=tractor.specifications.length ? copy.specs(tractor.specifications.length) : copy.empty;
-  const powerSentence=tractor.horsepower == null ? null : (hasInternationalSonalikaContext(tractor)
-    ? SONALIKA_EXPORT_COPY[lang].hpDescription(tractor.horsepower)
-    : headlinePower ? copy.power(tractor.horsepower) : null);
-  const categorySentence=reviewedManufacturerPowerCategory(tractor,lang)?.snippet??null;
+  const powerSentence=tractor.horsepower!=null&&headlinePower ? copy.power(tractor.horsepower) : null;
+  const categorySentence=(reviewedManufacturerPowerCategory(tractor,lang)??reviewedSonalikaCategory(tractor,lang))?.snippet??null;
   const nominalSentence=nominalManufacturerSnippet(tractor,lang,COMPARE_SEARCH_PILOT[lang]?.includes(tractor.slug)===true);
   const manufacturerSentence=sourceCount ? copy.withSources : (independentCount ? null : copy.withoutSources);
   const independentSentence=independentCount ? INDEPENDENT_SOURCE_COPY[lang].seoOnlyIndependent : null;
@@ -634,7 +632,7 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
     if(fullWithCount>160&&addSentence(independentLabel))return true;
     return addSentence(independentSentence)||addSentence(independentLabel);
   };
-  const independentPower=headlinePower?.sourceType==="independent"&&!hasInternationalSonalikaContext(tractor);
+  const independentPower=headlinePower?.sourceType==="independent";
   // A standalone independent power figure must retain its provenance.
   if(independentPower){
     if(independentSentence&&powerSentence&&

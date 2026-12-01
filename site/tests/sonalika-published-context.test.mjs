@@ -4,6 +4,8 @@ import {readFileSync} from "node:fs";
 import {LOCALES} from "../src/lib/locales.ts";
 import {officialManufacturerSourceUrl} from "../src/lib/catalog.ts";
 import {modelSeoMetadata} from "../src/lib/model-seo.ts";
+import {modelEvidenceAnswers} from "../src/lib/model-evidence-answers.ts";
+import {REVIEWED_SONALIKA_CATEGORIES,reviewedSonalikaCategory} from "../src/lib/sonalika-category-evidence.ts";
 import {hasInternationalSonalikaContext,isSonalikaExportSourceNote,SONALIKA_EXPORT_COPY,EXPORT_PRODUCT_SOURCE_PREFIX} from "../src/lib/sonalika-context-i18n.ts";
 
 const official = {
@@ -12,11 +14,12 @@ const official = {
  evidence_text:"Sonalika International, 20: HP Category = 20 hp",
  verified_at:"2026-11-18T16:12:00Z",
 };
-const tractor={
- tractor_id:"sonalika-audit-fixture",brand_name:"Sonalika",model_name:"20",
- variant:null,market:"global",model_year:null,horsepower:20,
- specifications:[{...official,canonical_key:"engine_hp_category",spec_name:"HP Category",spec_value:"20",unit:"hp"}]
-};
+function fixture(entry){
+ const {evidence_marker,value,...fields}=entry;
+ return { ...fields,brand_name:"Sonalika",slug:"sonalika-fixture",horsepower:null,
+  specifications:[{...fields,canonical_key:"engine_hp_category",evidence_text:evidence_marker,verified_at:"2026-11-18T16:12:00Z"}]};
+}
+const tractor=fixture(REVIEWED_SONALIKA_CATEGORIES.find(e=>e.model_name==="20"&&e.market==="global"));
 
 test("exact manufacturer domain is accepted only with verified, model-specific evidence",()=>{
  assert.equal(officialManufacturerSourceUrl(official,"Sonalika"),official.source_url);
@@ -58,4 +61,31 @@ test("translated single source uncertainty notice preserves raw evidence only in
  assert.match(detail,/sonalikaCopy\.note/);
  assert.match(detail,/isSonalikaExportSourceNote\(spec\.measurement_standard\)/);
  assert.match(detail,/sonalikaCopy\.hpLabel/);
+});
+
+test("all 29 published identities use the exact source row across ten locales, without measured HP",()=>{
+ assert.equal(REVIEWED_SONALIKA_CATEGORIES.length,29);
+ assert.equal(REVIEWED_SONALIKA_CATEGORIES.filter(e=>e.market==="India").length,12);
+ for(const row of REVIEWED_SONALIKA_CATEGORIES){
+  const model=fixture(row);
+  assert.equal(hasInternationalSonalikaContext(model),row.market!=="India");
+  for(const lang of LOCALES){
+   const answer=reviewedSonalikaCategory(model,lang);
+   assert.equal(answer?.value,row.value);
+   assert.equal(answer?.sourceUrl,row.source_url);
+   assert.ok(modelSeoMetadata(model,lang).description.includes(answer.answer));
+   assert.ok(modelEvidenceAnswers(model,lang).some(x=>x.id==="manufacturer-power-category"&&x.sourceUrl===row.source_url));
+  }
+  assert.equal(reviewedSonalikaCategory({...model,market:"unknown"},"en"),null);
+  assert.equal(reviewedSonalikaCategory({...model,specifications:[]},"en"),null);
+  assert.equal(reviewedSonalikaCategory({...model,specifications:[...model.specifications,...model.specifications]},"en"),null);
+  for(const patch of [{spec_value:"999"},{source_url:"https://example.org/"},{verified_at:null},{evidence_text:"wrong"},{rated_rpm:2200}]){
+   assert.equal(reviewedSonalikaCategory({...model,specifications:[{...model.specifications[0],...patch}]},"en"),null);
+  }
+ }
+});
+test("legacy headline HP cannot override a documented manufacturer category",()=>{
+ const model={...tractor,horsepower:999};
+ assert.equal(reviewedSonalikaCategory(model,"en")?.value,20);
+ assert.ok(!modelSeoMetadata(model,"en").description.includes("999 HP"));
 });
