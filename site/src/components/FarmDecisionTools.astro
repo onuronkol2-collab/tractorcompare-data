@@ -1,4 +1,6 @@
 ---
+import EquipmentReference from "./EquipmentReference.astro";
+import equipmentReferenceLabels from "../lib/equipment-reference-copy.json";
 import {farmDecisionText} from "../lib/farm-decision-i18n";
 import FarmFieldObservationV157 from "./FarmFieldObservationV157.astro";
 import FarmModelContext from "./FarmModelContext.astro";
@@ -19,7 +21,7 @@ const checklist=["identity","history","safety","engine","drive","hydraulic","tyr
 <div data-farm-decisions data-locale={LOCALE_TAGS[lang]} data-invalid={common.invalid} data-no-break-even={c.noBreakEven} data-copied={c.copied} data-copy-failed={c.copyFailed} data-limit={c.recordLimit} data-confirm-import={c.confirmImport} data-confirm-delete={c.confirmDelete} data-invalid-file={c.invalidFile} data-imported={c.imported}>
  <noscript><p>{c.enableJs}</p></noscript>
  <nav aria-label={common.nav} class="decision-nav">
-  <a href="#farm-finance">{c.finance}</a><a href="#farm-units">{c.units}</a><a href="#farm-equipment">{c.equipment}</a><a href="#farm-used">{c.used}</a><a href="#farm-journal">{c.journal}</a>
+  <a href="#farm-finance">{c.finance}</a><a href="#farm-units">{c.units}</a><a href="#farm-equipment">{c.equipment}</a><a href="#equipment-reference">{equipmentReferenceLabels[lang][0]}</a><a href="#farm-used">{c.used}</a><a href="#farm-journal">{c.journal}</a>
  </nav>
  <section class="decision-card" id="farm-finance">
   <h2>{c.finance}</h2><p>{c.note}</p>
@@ -50,6 +52,7 @@ const checklist=["identity","history","safety","engine","drive","hydraulic","tyr
   </form>
   <p><a lang="en" href="https://extension.psu.edu/managing-machinery-and-equipment">Penn State Extension — Managing Machinery and Equipment</a></p>
  </section>
+ <EquipmentReference lang={lang} />
  <section class="decision-card" id="farm-used">
   <h2>{c.used}</h2><p>{c.usedNote}</p>
   <div data-inspection-progress hidden><label for="farm-inspection-progress">{extra.progress}</label><progress id="farm-inspection-progress" value="0" max={checklist.length}></progress><p data-inspection-count aria-live="polite">0 / {checklist.length}</p></div>

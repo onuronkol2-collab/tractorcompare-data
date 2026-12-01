@@ -2,6 +2,14 @@
 
 > Bu dosya, TractorVS / TractorCompare AI projesinde çalışan yapay zekâ asistanları ve geliştiriciler için proje düzeyinde başvuru kaynağıdır. Mevcut güvenlik, yayınlama, araştırma ve SEO kurallarını tamamlar; onlarla çatışıyorsa daha güvenli ve kanıta dayalı kuralı uygula.
 
+## GERÇEK İÇERİK VE ÇALIŞAN ÜRÜN KAPSAMI — 1 Aralık 2026
+
+Kullanıcının yeni açık talimatı: yalnız gerçekten kullanılabilir, mevcut içerik/veri veya işlevle desteklenen projeleri geliştir; içeriği olmayacak projeleri iptal et. Güncel tek yetkili kapsam `site/docs/tractorvs-2030/project-inventory.json` v3: 53 aktif, 85 iptal (14 oyun dahil). Eski 124 aktif proje hedefi geçersizdir. İptal edilmiş bağımsız fikirler tekrar açık kullanıcı talimatı olmadan geliştirilmez veya yayımlanmaz. Ortak çalışan araçlar korunur; örneğin talep taslağı pazar yeri, yerel kayıt dijital ikiz, belge araması AI, kaynak bağlantısı canlı embed olarak sunulmaz. Gerçek veri olmadan piyasa, hava, uydu, drone, telemetri, yapay zekâ, AR/VR veya güvenilirlik iddiası yok; boş SEO sayfaları, sahte ilan, sahte kullanıcı veya sonuç yok. Mevcut canlı site özelliklerini bu kapsam değişikliği nedeniyle kaldırma. Gerçek ilk sürüm kabulü, TEST/yayın ve güvenlik kuralları aynen korunur.
+
+## OYUN GELİŞTİRMELERİ İPTAL — 1 Aralık 2026
+
+Kullanıcının açık talimatı: TractorVS 2030 kapsamındaki 14 oyun projesi (76–89) iptal edilmiştir; o tarihteki 124 oyun dışı fikir kapsamı, yukarıdaki güncel içerik odaklı daraltma ile değiştirilmiştir. Oyun, arcade ve salt eğlence amaçlı oyunlaştırılmış özellikleri başka adlarla da geliştirme, test etme veya yayımlama; yeniden başlatmak için yeni açık kullanıcı talimatı gerekir. Gerçek tarımsal hesaplama, kaynaklı saha karşılaştırması ve diğer oyun dışı faydalı araçları koru. İptal edilmiş proje kimliklerini yalnız izlenebilirlik için sakla. Bu kapsam değişikliği diğer güvenlik, geliştirme ve TEST/yayın kurallarını değiştirmez.
+
 ## BAĞLAYICI GÜNCEL ÇEVİRİ KALİTE KURALI — 29 Kasım 2026
 
 **Kullanıcının açık ve güncel talimatı:** TractorVS'nin on dilde çeviri ve yerelleştirme çalışmalarında rutin bağımsız insan/editör onayı veya yeniden kullanıcı onayı isteme. DeepL, Gemini, M2M100, Argos Translate, ChatGPT ve erişilebilir, izinli, bütçeye uygun diğer araçları azami faydayla kullan. Ayrı bir motorun bulunmaması veya erişilememesi tek başına yayın engeli değildir; mevcut araçlarla kaynak-hedef karşılaştırması, gerektiğinde ters çeviri, teknik terminoloji, bağlam, sayı/birim, model/yıl/pazar, olumsuzluk, güvenlik uyarısı, URL ve yer tutucu bütünlüğünü incele, hataları düzelt. Gerçekten yapılan kalite kontrolünü ve kanıtı kaydet; otomatik araç kontrolünü insan onayı veya bağımsız inceleme gibi gösterme. Somut çözülmemiş anlam hatası veya yetersiz kaynak kanıtı olan içerik hazır sayılmaz; engellenmeyen kapsam ilerletilir.

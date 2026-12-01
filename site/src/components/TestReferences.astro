@@ -1,0 +1,42 @@
+---
+import labels from "../lib/test-reference-copy.json";
+import {testReferences,testReferenceCsv} from "../lib/test-reference.mjs";
+import {getPublicCatalog,reviewedIndependentSourceUrl} from "../lib/catalog.ts";
+import {isUnresolvedComparisonSpec} from "../lib/manufacturer-conflicts.mjs";
+import {localizedPath,LOCALE_TAGS,type Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang],catalog=await getPublicCatalog(),fmt=new Intl.NumberFormat(LOCALE_TAGS[lang]);
+const rows=testReferences([...catalog.tractors].sort((a,b)=>a.slug.localeCompare(b.slug)).map(t=>({
+ id:t.tractor_id,slug:t.slug,label:[t.brand_name,t.model_name,t.variant,t.market,t.model_year].filter(Boolean).join(" · "),
+ sources:t.specifications.flatMap(s=>{
+  if(s.source_type?.trim().toLowerCase()!=="independent_test"||isUnresolvedComparisonSpec(t,s)||!s.verified_at||!Number.isFinite(Date.parse(s.verified_at))||Date.parse(s.verified_at)>Date.now())return [];
+  const url=reviewedIndependentSourceUrl(s);return url?[{id:s.spec_id,url,kind:"independent_test"}]:[];
+ })
+})));
+---
+<section id="test-references" class="test-references" data-test-references data-csv={testReferenceCsv(rows)} aria-labelledby="test-references-heading">
+ <h2 id="test-references-heading">{c.title}</h2><p>{c.intro}</p>
+ {rows.length?<><div class="reference-scroll" role="region" tabindex="0" aria-label={c.title}>
+  <table><thead><tr><th scope="col">{c.document}</th><th scope="col">{c.models}</th><th scope="col">{c.entries}</th></tr></thead>
+  <tbody>{rows.map(row=><tr><th scope="row"><a href={row.url} rel="noopener noreferrer">{row.hostname} — {c.source} ↗</a></th><td>
+   <strong>{fmt.format(row.models.length)}</strong><details><summary>{c.more}</summary>{row.models.map(m=><a href={localizedPath(lang,"/tractors/"+m.slug+"/")+"#model-source-index-title"}>{m.label}</a>)}</details></td><td>{fmt.format(row.count)}</td></tr>)}</tbody></table>
+ </div><button type="button" data-test-reference-export disabled>{c.download}</button></>:<p>{c.empty}</p>}
+</section>
+<style>
+ .test-references{margin:2rem 0;padding:1rem;border:1px solid #708478;border-radius:.8rem;min-width:0}
+ .reference-scroll{max-width:100%;overflow:auto}.test-references table{width:100%;border-collapse:collapse}
+ .test-references th,.test-references td{padding:.5rem;text-align:start;border-bottom:1px solid #708478;overflow-wrap:anywhere}
+ .test-references td a{display:block;min-height:44px}.test-references summary,.test-references button{min-height:44px;cursor:pointer;font:inherit}
+ .test-references{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+ .test-references :is(button,summary,select,input,textarea){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .test-references details,.reference-scroll{min-width:0;max-width:100%;box-sizing:border-box}
+</style>
+<script>
+ for(const root of document.querySelectorAll<HTMLElement>("[data-test-references]")){
+  const button=root.querySelector<HTMLButtonElement>("[data-test-reference-export]");if(!button)continue;
+  button.disabled=false;button.onclick=()=>{
+   const href=URL.createObjectURL(new Blob([root.dataset.csv||""],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
+   a.href=href;a.download="tractorvs-test-document-references.csv";a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
+  };
+ }
+</script>

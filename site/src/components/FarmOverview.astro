@@ -1,0 +1,30 @@
+---
+import labels from "../lib/farm-overview-copy.json";
+import {LOCALE_TAGS,type Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+const links=["field-log","machinery","farm-planner","farm-accounts","farm-backup"];
+---
+<section id="farm-overview" data-farm-overview data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} class="farm-overview" data-clarity-mask="true" aria-labelledby="farm-overview-heading">
+ <h2 id="farm-overview-heading">{c[0]}</h2><p>{c[1]}</p>
+ <nav aria-label={c[0]}>{links.map((id,i)=><a href={"#"+id}>{c[15+i]}</a>)}</nav>
+ <dl>{c.slice(2,11).map((label,i)=><div><dt>{label}</dt><dd data-overview-metric={i}>—</dd></div>)}</dl>
+ <p data-overview-status role="status"></p>
+ <h3 id="farm-calendar">{c[11]}</h3>
+ <label>{c[12]}<input data-overview-month type="month" autocomplete="off" min="1900-01" max="2100-12" disabled/></label>
+ <ul data-overview-calendar></ul>
+</section>
+<style>
+ .farm-overview{max-width:72rem;margin:2rem auto;padding:clamp(1rem,3vw,1.5rem);border:1px solid #708478;border-radius:1rem;min-width:0}
+ .farm-overview nav{display:flex;gap:1rem;flex-wrap:wrap}
+ .farm-overview nav a{display:inline-flex;align-items:center;min-height:44px}
+ .farm-overview dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}
+ .farm-overview dd{margin:0;font-size:1.3rem;font-weight:700}
+ .farm-overview label{display:grid;gap:.5rem;max-width:20rem}
+ .farm-overview input{font:inherit;min-height:44px;min-width:0;max-width:100%}
+ .farm-overview li{overflow-wrap:anywhere;margin:.5rem 0}
+</style>
+<script>
+ import {mountFarmOverview} from "../lib/farm-overview-client.mjs";
+ for(const root of document.querySelectorAll("[data-farm-overview]"))mountFarmOverview(root);
+</script>

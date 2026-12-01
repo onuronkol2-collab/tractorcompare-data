@@ -1,0 +1,122 @@
+{
+  "en": {
+    "title": "Independent test document references",
+    "intro": "Published catalog records explicitly linked to an approved independent-test source. This is a document reference index, not a test conducted by TractorVS, a reliability ranking or a complete test archive.",
+    "document": "Document / source",
+    "models": "Model records",
+    "entries": "Linked entries",
+    "source": "Open source",
+    "model": "Open model",
+    "empty": "No qualifying test-linked records are published.",
+    "more": "Show more",
+    "download": "Download references (CSV)"
+  },
+  "tr": {
+    "title": "Bağımsız test belgesi kaynakları",
+    "intro": "Onaylı bağımsız test kaynağıyla açıkça bağlantılı yayımlanmış katalog kayıtları. Bu belge bağlantı dizinidir; TractorVS'nin yaptığı test, güvenilirlik sıralaması veya eksiksiz test arşivi değildir.",
+    "document": "Belge / kaynak",
+    "models": "Model kayıtları",
+    "entries": "Bağlantılı kayıtlar",
+    "source": "Kaynağı aç",
+    "model": "Modeli aç",
+    "empty": "Koşulları karşılayan yayımlanmış test bağlantısı bulunamadı.",
+    "more": "Daha fazla göster",
+    "download": "Kaynakları indir (CSV)"
+  },
+  "zh": {
+    "title": "独立试验文献索引",
+    "intro": "明确关联已审核独立试验来源的公开目录记录。这是文献链接索引，不是TractorVS实施的试验、可靠性排名或完整试验档案。",
+    "document": "文献 / 来源",
+    "models": "型号记录",
+    "entries": "关联记录",
+    "source": "打开来源",
+    "model": "打开型号",
+    "empty": "暂无符合条件的公开试验关联记录。",
+    "more": "显示更多",
+    "download": "下载索引（CSV）"
+  },
+  "hi": {
+    "title": "स्वतंत्र परीक्षण दस्तावेज़ संदर्भ",
+    "intro": "स्वीकृत स्वतंत्र परीक्षण स्रोत से जुड़े प्रकाशित कैटलॉग रिकॉर्ड। यह दस्तावेज़ लिंक सूचकांक है, TractorVS का अपना परीक्षण, विश्वसनीयता रैंकिंग या संपूर्ण संग्रह नहीं।",
+    "document": "दस्तावेज़ / स्रोत",
+    "models": "मॉडल रिकॉर्ड",
+    "entries": "संबद्ध रिकॉर्ड",
+    "source": "स्रोत खोलें",
+    "model": "मॉडल खोलें",
+    "empty": "योग्य प्रकाशित परीक्षण रिकॉर्ड नहीं।",
+    "more": "और दिखाएँ",
+    "download": "संदर्भ डाउनलोड करें (CSV)"
+  },
+  "pt-br": {
+    "title": "Referências de ensaios independentes",
+    "intro": "Registros publicados ligados explicitamente a uma fonte de ensaio independente revisada. É um índice de documentos, não ensaio da TractorVS, ranking de confiabilidade ou arquivo completo.",
+    "document": "Documento / fonte",
+    "models": "Registros de modelos",
+    "entries": "Registros vinculados",
+    "source": "Abrir fonte",
+    "model": "Abrir modelo",
+    "empty": "Não há registros de ensaio publicados que atendam aos critérios.",
+    "more": "Mostrar mais",
+    "download": "Baixar referências (CSV)"
+  },
+  "fr": {
+    "title": "Références d’essais indépendants",
+    "intro": "Fiches publiées explicitement liées à une source d’essai indépendant approuvée. Index documentaire, non un essai TractorVS, un classement de fiabilité ou une archive complète.",
+    "document": "Document / source",
+    "models": "Fiches modèles",
+    "entries": "Entrées liées",
+    "source": "Ouvrir la source",
+    "model": "Ouvrir le modèle",
+    "empty": "Aucun enregistrement d’essai publié admissible.",
+    "more": "Afficher plus",
+    "download": "Télécharger les références (CSV)"
+  },
+  "de": {
+    "title": "Unabhängige Testdokumente",
+    "intro": "Veröffentlichte Katalogdatensätze mit ausdrücklich geprüfter unabhängiger Testquelle. Dokumentenindex, kein TractorVS-Test, Zuverlässigkeitsranking oder vollständiges Testarchiv.",
+    "document": "Dokument / Quelle",
+    "models": "Modelldatensätze",
+    "entries": "Verknüpfte Einträge",
+    "source": "Quelle öffnen",
+    "model": "Modell öffnen",
+    "empty": "Keine geeigneten veröffentlichten Testdatensätze.",
+    "more": "Mehr anzeigen",
+    "download": "Referenzen herunterladen (CSV)"
+  },
+  "ru": {
+    "title": "Ссылки на независимые испытания",
+    "intro": "Опубликованные записи каталога с явной проверенной ссылкой на независимое испытание. Это указатель документов, не испытания TractorVS, рейтинг надёжности или полный архив.",
+    "document": "Документ / источник",
+    "models": "Записи моделей",
+    "entries": "Связанные записи",
+    "source": "Открыть источник",
+    "model": "Открыть модель",
+    "empty": "Нет подходящих опубликованных записей испытаний.",
+    "more": "Показать ещё",
+    "download": "Скачать ссылки (CSV)"
+  },
+  "ja": {
+    "title": "独立試験文献の参照",
+    "intro": "確認済みの独立試験資料に明示的に結び付く公開カタログ記録です。文献索引であり、TractorVSによる試験、信頼性順位、完全な試験アーカイブではありません。",
+    "document": "文献 / 出典",
+    "models": "モデル記録",
+    "entries": "関連記録",
+    "source": "出典を開く",
+    "model": "モデルを開く",
+    "empty": "該当する公開試験記録がありません。",
+    "more": "さらに表示",
+    "download": "参照一覧を保存（CSV）"
+  },
+  "es": {
+    "title": "Referencias de ensayos independientes",
+    "intro": "Registros publicados vinculados explícitamente a una fuente de ensayo independiente aprobada. Es un índice documental, no un ensayo de TractorVS, ranking de fiabilidad o archivo completo.",
+    "document": "Documento / fuente",
+    "models": "Registros de modelos",
+    "entries": "Entradas vinculadas",
+    "source": "Abrir fuente",
+    "model": "Abrir modelo",
+    "empty": "No hay registros publicados que cumplan los criterios.",
+    "more": "Mostrar más",
+    "download": "Descargar referencias (CSV)"
+  }
+}

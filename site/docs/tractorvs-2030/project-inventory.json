@@ -1,65 +1,166 @@
 {
-  "version": 1,
+  "version": 3,
+  "scopeUpdated": "2026-12-01",
   "projects": [
     {
       "id": 1,
-      "name": "TractorVS Earth",
+      "name": "Documented Tractor Atlas",
       "stream": "flagships",
       "foundation": [
         "verified-data",
         "identity",
         "modular-ui"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "catalog atlas grouping, locale, CSV and actual catalog verification",
+      "readiness": {
+        "acceptance": "Browse recorded markets, years and approved engine labels; unknowns remain visible.",
+        "remaining": "catalog atlas grouping, locale, CSV and actual catalog verification",
+        "relatedCode": [
+          "site/src/components/CatalogAtlas.astro",
+          "site/src/lib/catalog-atlas.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#catalog-atlas",
+          "testFiles": [
+            "site/tests/catalog-atlas.test.mjs",
+            "site/e2e/farm-request-and-atlas.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/CatalogAtlas.astro",
+        "site/src/lib/catalog-atlas.mjs",
+        "site/tests/catalog-atlas.test.mjs"
+      ],
+      "originalName": "TractorVS Earth",
+      "nameTr": "Katalog Atlası"
     },
     {
       "id": 2,
-      "name": "Dijital Çiftlik İkizi",
+      "name": "Private Farm Workspace",
       "stream": "flagships",
       "foundation": [
         "verified-data",
         "identity",
         "modular-ui"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "integration and storage acceptance; no digital twin or cloud",
+      "evidence": [
+        "site/src/components/Machinery.astro",
+        "site/src/lib/machinery.mjs",
+        "site/src/components/FarmBackup.astro",
+        "site/src/lib/farm-backup.mjs",
+        "site/src/lib/field-log.mjs",
+        "site/src/components/FarmOverview.astro",
+        "site/src/lib/farm-overview.mjs",
+        "site/tests/farm-overview.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Open daily overview, field diary, garage, planner, accounts and backup in one local workspace.",
+        "remaining": "integration and storage acceptance; no digital twin or cloud",
+        "relatedCode": [
+          "site/src/components/FarmBackup.astro",
+          "site/src/components/Machinery.astro",
+          "site/src/components/FieldLog.astro",
+          "site/src/components/FarmOverview.astro",
+          "site/src/lib/farm-overview.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#farm-overview",
+          "testFiles": [
+            "site/tests/farm-overview.test.mjs",
+            "site/tests/farm-backup-and-machine-link.test.mjs",
+            "site/e2e/farm-overview.spec.mjs",
+            "site/e2e/farm-planner-and-field-log.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Dijital Çiftlik İkizi",
+      "nameTr": "Özel Çiftlik Çalışma Alanı"
     },
     {
       "id": 3,
-      "name": "TractorVS Exchange",
+      "name": "Farm Request Builder",
       "stream": "flagships",
       "foundation": [
         "verified-data",
         "identity",
         "modular-ui"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "request and privacy acceptance; no transaction or provider finder",
+      "readiness": {
+        "acceptance": "Create and copy an actual user-written request; never display invented suppliers or listings.",
+        "remaining": "request and privacy acceptance; no transaction or provider finder",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#farm-request",
+          "testFiles": [
+            "site/tests/farm-request.test.mjs",
+            "site/e2e/farm-request-and-atlas.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "originalName": "TractorVS Exchange",
+      "nameTr": "Tarım Talep Hazırlayıcı"
     },
     {
       "id": 4,
-      "name": "TractorVS Anatomy",
+      "name": "Tractor Parts Guide",
       "stream": "flagships",
       "foundation": [
         "verified-data",
         "identity",
         "modular-ui"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 5,
-      "name": "TractorVS Copilot",
-      "stream": "flagships",
-      "foundation": [
-        "verified-data",
-        "identity",
-        "modular-ui"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "guide availability, language and source checks",
+      "readiness": {
+        "acceptance": "Read existing documented part explanations; no 3D or cross-section claim.",
+        "remaining": "guide availability, language and source checks",
+        "relatedCode": [
+          "site/src/components/TractorParts.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/tractor-technical-terms/#traktor-parcalari",
+          "testFiles": [
+            "site/tests/tractor-glossary.test.mjs",
+            "site/e2e/editorial-hub.spec.mjs"
+          ],
+          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "TractorVS Anatomy",
+      "nameTr": "Traktör Parçaları Rehberi"
     },
     {
       "id": 6,
@@ -70,44 +171,43 @@
         "verified-data",
         "preferences"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 7,
-      "name": "AgroWeather",
-      "stream": "daily",
-      "foundation": [
-        "local-workspace",
-        "verified-data",
-        "preferences"
+      "status": "partial_candidate_untested",
+      "next": "daily summary and refresh acceptance",
+      "evidence": [
+        "site/src/components/FarmPlanner.astro",
+        "site/src/lib/farm-planner.mjs",
+        "site/tests/farm-planner.test.mjs",
+        "site/src/components/FarmBackup.astro",
+        "site/src/lib/farm-backup.mjs",
+        "site/src/lib/field-log.mjs",
+        "site/src/components/FarmOverview.astro",
+        "site/src/lib/farm-overview.mjs",
+        "site/tests/farm-overview.test.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 8,
-      "name": "Fuel Radar",
-      "stream": "daily",
-      "foundation": [
-        "local-workspace",
-        "verified-data",
-        "preferences"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 9,
-      "name": "Crop Radar",
-      "stream": "daily",
-      "foundation": [
-        "local-workspace",
-        "verified-data",
-        "preferences"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "readiness": {
+        "acceptance": "View today’s recorded tasks, machines and field work.",
+        "remaining": "daily summary and refresh acceptance",
+        "relatedCode": [
+          "site/src/components/FarmPlanner.astro",
+          "site/src/components/FieldLog.astro",
+          "site/src/components/FarmOverview.astro",
+          "site/src/lib/farm-overview.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#farm-overview",
+          "testFiles": [
+            "site/tests/farm-overview.test.mjs",
+            "site/e2e/farm-overview.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farm Daily",
+      "nameTr": "Günlük Çiftlik"
     },
     {
       "id": 10,
@@ -118,20 +218,82 @@
         "verified-data",
         "preferences"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "calendar and local-date acceptance",
+      "readiness": {
+        "acceptance": "View saved tasks by month and date.",
+        "remaining": "calendar and local-date acceptance",
+        "relatedCode": [
+          "site/src/components/FarmPlanner.astro",
+          "site/src/components/FarmOverview.astro",
+          "site/src/lib/farm-overview.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#farm-calendar",
+          "testFiles": [
+            "site/tests/farm-overview.test.mjs",
+            "site/tests/farm-planner.test.mjs",
+            "site/e2e/farm-overview.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/FarmOverview.astro",
+        "site/src/lib/farm-overview.mjs",
+        "site/tests/farm-overview.test.mjs"
+      ],
+      "originalName": "Field Calendar",
+      "nameTr": "Tarla Takvimi"
     },
     {
       "id": 11,
-      "name": "Maintenance Radar",
+      "name": "Maintenance Planner",
       "stream": "daily",
       "foundation": [
         "local-workspace",
         "verified-data",
         "preferences"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "manual target and planner acceptance",
+      "evidence": [
+        "site/src/components/FarmPlanner.astro",
+        "site/src/lib/farm-planner.mjs",
+        "site/tests/farm-planner.test.mjs",
+        "site/src/components/FarmOverview.astro",
+        "site/src/lib/farm-overview.mjs",
+        "site/tests/farm-overview.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Record user-selected maintenance deadlines and see due status.",
+        "remaining": "manual target and planner acceptance",
+        "relatedCode": [
+          "site/src/components/FarmPlanner.astro",
+          "site/src/components/Machinery.astro",
+          "site/src/components/FarmOverview.astro",
+          "site/src/lib/farm-overview.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#farm-planner",
+          "testFiles": [
+            "site/tests/farm-planner.test.mjs",
+            "site/tests/machinery-and-fuel-cost.test.mjs",
+            "site/e2e/farm-planner-and-field-log.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Maintenance Radar",
+      "nameTr": "Bakım Planlayıcısı"
     },
     {
       "id": 12,
@@ -142,56 +304,79 @@
         "verified-data",
         "preferences"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 13,
-      "name": "Subsidy Radar",
-      "stream": "daily",
-      "foundation": [
-        "local-workspace",
-        "verified-data",
-        "preferences"
+      "status": "partial_candidate_untested",
+      "next": "task and corrupted storage acceptance",
+      "evidence": [
+        "site/src/components/FarmPlanner.astro",
+        "site/src/lib/farm-planner.mjs",
+        "site/tests/farm-planner.test.mjs",
+        "site/src/components/FarmOverview.astro",
+        "site/src/lib/farm-overview.mjs",
+        "site/tests/farm-overview.test.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 14,
-      "name": "Agriculture Live",
-      "stream": "daily",
-      "foundation": [
-        "local-workspace",
-        "verified-data",
-        "preferences"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 15,
-      "name": "Farm Alerts",
-      "stream": "daily",
-      "foundation": [
-        "local-workspace",
-        "verified-data",
-        "preferences"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "readiness": {
+        "acceptance": "Add, complete, reopen and delete tasks with persistence.",
+        "remaining": "task and corrupted storage acceptance",
+        "relatedCode": [
+          "site/src/components/FarmPlanner.astro",
+          "site/src/components/FarmOverview.astro",
+          "site/src/lib/farm-overview.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#farm-planner",
+          "testFiles": [
+            "site/tests/farm-planner.test.mjs",
+            "site/e2e/farm-planner-and-field-log.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farm Tasks",
+      "nameTr": "Çiftlik Görevleri"
     },
     {
       "id": 16,
-      "name": "Price Watch",
+      "name": "Manual Price Comparison",
       "stream": "daily",
       "foundation": [
         "local-workspace",
         "verified-data",
         "preferences"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "date, currency, unit and arithmetic acceptance",
+      "readiness": {
+        "acceptance": "Compare user-entered like-for-like price observations, not live prices.",
+        "remaining": "date, currency, unit and arithmetic acceptance",
+        "relatedCode": [
+          "site/src/components/TractorMarketPrice.astro",
+          "site/src/components/PriceObservations.astro",
+          "site/src/lib/price-observation.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#price-observations",
+          "testFiles": [
+            "site/tests/price-observation.test.mjs",
+            "site/e2e/farm-estimates.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/PriceObservations.astro",
+        "site/src/lib/price-observation.mjs",
+        "site/tests/price-observation.test.mjs"
+      ],
+      "originalName": "Price Watch",
+      "nameTr": "Fiyat Karşılaştırma"
     },
     {
       "id": 17,
@@ -202,8 +387,34 @@
         "verified-data",
         "preferences"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "harvest record and weighted yield acceptance",
+      "evidence": [
+        "site/src/components/FarmAccounts.astro",
+        "site/src/lib/farm-accounts.mjs",
+        "site/tests/farm-accounts.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Record actual crop weights and area and calculate yield.",
+        "remaining": "harvest record and weighted yield acceptance",
+        "relatedCode": [
+          "site/src/components/FarmAccounts.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#farm-accounts",
+          "testFiles": [
+            "site/tests/farm-accounts.test.mjs",
+            "site/e2e/farm-planner-and-field-log.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "My Harvest",
+      "nameTr": "Hasat Defteri"
     },
     {
       "id": 18,
@@ -214,20 +425,75 @@
         "verified-data",
         "preferences"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "currency and record acceptance; no accounting profit",
+      "evidence": [
+        "site/src/components/FieldLog.astro",
+        "site/src/lib/field-log.mjs",
+        "site/src/components/FarmAccounts.astro",
+        "site/src/lib/farm-accounts.mjs",
+        "site/tests/farm-accounts.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Record income and expenses per currency and export net cash flow.",
+        "remaining": "currency and record acceptance; no accounting profit",
+        "relatedCode": [
+          "site/src/components/FarmAccounts.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#farm-accounts",
+          "testFiles": [
+            "site/tests/farm-accounts.test.mjs",
+            "site/e2e/farm-planner-and-field-log.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farm Wallet",
+      "nameTr": "Çiftlik Gelir Gideri"
     },
     {
       "id": 19,
-      "name": "Irrigation Planner",
+      "name": "Irrigation Volume Calculator",
       "stream": "daily",
       "foundation": [
         "local-workspace",
         "verified-data",
         "preferences"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "bounded arithmetic and language acceptance",
+      "readiness": {
+        "acceptance": "Calculate water volume from entered depth and efficiency; no agronomic prescription.",
+        "remaining": "bounded arithmetic and language acceptance",
+        "relatedCode": [
+          "site/src/components/FarmEstimates.astro",
+          "site/src/lib/farm-estimates.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#estimate-irrigation",
+          "testFiles": [
+            "site/tests/farm-estimates.test.mjs",
+            "site/e2e/farm-estimates.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/FarmEstimates.astro",
+        "site/src/lib/farm-estimates.mjs",
+        "site/tests/farm-estimates.test.mjs"
+      ],
+      "originalName": "Irrigation Planner",
+      "nameTr": "Sulama Hacmi Hesaplayıcı"
     },
     {
       "id": 20,
@@ -238,104 +504,43 @@
         "verified-data",
         "preferences"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 21,
-      "name": "Tractor DNA",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
+      "status": "partial_candidate_untested",
+      "next": "garage and linked-record acceptance",
+      "evidence": [
+        "site/src/components/Machinery.astro",
+        "site/src/lib/machinery.mjs",
+        "site/src/components/FarmBackup.astro",
+        "site/src/lib/farm-backup.mjs",
+        "site/src/lib/field-log.mjs",
+        "site/src/components/FarmOverview.astro",
+        "site/src/lib/farm-overview.mjs",
+        "site/tests/farm-overview.test.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 22,
-      "name": "Tractor Timeline",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 23,
-      "name": "Tractor Fingerprint",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 24,
-      "name": "Machine Vision",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 25,
-      "name": "Sound Mechanic",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 26,
-      "name": "Tractor X-Ray",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 27,
-      "name": "Tractor Museum",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 28,
-      "name": "Engine Universe",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "readiness": {
+        "acceptance": "Maintain manual machine records and preserve linked field jobs.",
+        "remaining": "garage and linked-record acceptance",
+        "relatedCode": [
+          "site/src/components/Machinery.astro",
+          "site/src/components/FieldLog.astro",
+          "site/src/components/FarmOverview.astro",
+          "site/src/lib/farm-overview.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#machinery",
+          "testFiles": [
+            "site/tests/machinery-and-fuel-cost.test.mjs",
+            "site/tests/farm-backup-and-machine-link.test.mjs",
+            "site/e2e/farm-planner-and-field-log.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farm Inventory",
+      "nameTr": "Makine Garajı"
     },
     {
       "id": 29,
@@ -346,80 +551,66 @@
         "evidence",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 30,
-      "name": "Global Field Atlas",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "passport scope and locale acceptance",
+      "readiness": {
+        "acceptance": "Inspect existing evidence-backed exact-model records.",
+        "remaining": "passport scope and locale acceptance",
+        "relatedCode": [
+          "site/src/components/TractorIntelligencePanel.astro",
+          "site/src/lib/field-lab/evidence.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#passport",
+          "testFiles": [
+            "site/tests/field-lab.test.mjs",
+            "site/tests/tractor-intelligence-evidence.test.mjs",
+            "site/e2e/nonforum-research-ux.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Tractor Passport",
+      "nameTr": "Traktör Kanıt Pasaportu"
     },
     {
       "id": 31,
-      "name": "Tractor Evolution",
+      "name": "Reviewed Family Comparison",
       "stream": "discovery",
       "foundation": [
         "catalogue-identities",
         "evidence",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 32,
-      "name": "Extreme Tractor",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 33,
-      "name": "Future Farm",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 34,
-      "name": "Tractor Time Machine",
-      "stream": "discovery",
-      "foundation": [
-        "catalogue-identities",
-        "evidence",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 35,
-      "name": "Tractor Value",
-      "stream": "economics",
-      "foundation": [
-        "unit-normalization",
-        "evidence",
-        "local-workspace"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "existing reviewed family links and actual evidence; no inferred genealogy",
+      "readiness": {
+        "acceptance": "Compare only explicitly reviewed model families and equivalent facts.",
+        "remaining": "existing reviewed family links and actual evidence; no inferred genealogy",
+        "relatedCode": [
+          "site/src/components/ReviewedFamilyComparison.astro",
+          "site/src/components/TractorIntelligencePanel.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/compare/deutz-fahr-5090-d-gs-vs-5100-d-gs/",
+          "testFiles": [
+            "site/tests/reviewed-family-comparisons.test.mjs",
+            "site/e2e/editorial-hub.spec.mjs",
+            "site/e2e/model-comparison-clarity.spec.mjs"
+          ],
+          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Tractor Evolution",
+      "nameTr": "Kaynaklı Model Ailesi Karşılaştırma"
     },
     {
       "id": 36,
@@ -430,8 +621,30 @@
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "calculator and journey acceptance",
+      "readiness": {
+        "acceptance": "Compare ownership and rental using entered assumptions.",
+        "remaining": "calculator and journey acceptance",
+        "relatedCode": [
+          "site/src/components/FarmDecisionTools.astro",
+          "site/src/components/FarmOwnershipAlternatives.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#farm-ownership-alternatives",
+          "testFiles": [
+            "site/tests/ownership-alternatives.test.mjs",
+            "site/e2e/ownership-alternatives.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Buy or Rent",
+      "nameTr": "Satın Al veya Kirala"
     },
     {
       "id": 37,
@@ -442,44 +655,104 @@
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "calculator boundary acceptance",
+      "readiness": {
+        "acceptance": "Find break-even under stated cost assumptions, including no finite break-even.",
+        "remaining": "calculator boundary acceptance",
+        "relatedCode": [
+          "site/src/components/FarmDecisionTools.astro",
+          "site/src/lib/farm-decision.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#farm-finance",
+          "testFiles": [
+            "site/tests/farm-decision.test.mjs",
+            "site/e2e/farm-decision.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Break Even",
+      "nameTr": "Başabaş Hesabı"
     },
     {
       "id": 38,
-      "name": "Fuel Optimizer",
+      "name": "Recorded Fuel & Scenarios",
       "stream": "economics",
       "foundation": [
         "unit-normalization",
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 39,
-      "name": "Farm Profit",
-      "stream": "economics",
-      "foundation": [
-        "unit-normalization",
-        "evidence",
-        "local-workspace"
+      "status": "partial_candidate_untested",
+      "next": "field log and calculator acceptance",
+      "evidence": [
+        "site/src/components/FieldLog.astro",
+        "site/src/lib/field-log.mjs",
+        "site/src/components/FarmBackup.astro",
+        "site/src/lib/farm-backup.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "readiness": {
+        "acceptance": "Review recorded fuel per area and user-entered scenarios.",
+        "remaining": "field log and calculator acceptance",
+        "relatedCode": [
+          "site/src/components/FieldLog.astro",
+          "site/src/components/FarmCost.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#field-log",
+          "testFiles": [
+            "site/tests/field-log.test.mjs",
+            "site/tests/machinery-and-fuel-cost.test.mjs",
+            "site/e2e/farm-planner-and-field-log.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Fuel Optimizer",
+      "nameTr": "Yakıt Defteri ve Senaryoları"
     },
     {
       "id": 40,
-      "name": "Upgrade Advisor",
+      "name": "Upgrade Budget",
       "stream": "economics",
       "foundation": [
         "unit-normalization",
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "existing partial budget calculator acceptance",
+      "readiness": {
+        "acceptance": "Compare incremental user-entered costs and benefits.",
+        "remaining": "existing partial budget calculator acceptance",
+        "relatedCode": [
+          "site/src/components/FarmPartialBudgetV157.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#farm-partial-budget",
+          "testFiles": [
+            "site/tests/partial-budget-v157.test.mjs",
+            "site/e2e/partial-budget-v157.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Upgrade Advisor",
+      "nameTr": "Yükseltme Bütçesi"
     },
     {
       "id": 41,
@@ -490,56 +763,143 @@
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 42,
-      "name": "Parts Compare",
-      "stream": "economics",
-      "foundation": [
-        "unit-normalization",
-        "evidence",
-        "local-workspace"
+      "status": "partial_candidate_untested",
+      "next": "existing cost calculator and scope acceptance",
+      "evidence": [
+        "site/src/components/FieldLog.astro",
+        "site/src/lib/field-log.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "readiness": {
+        "acceptance": "Compare scenario ownership and operating costs with declared exclusions.",
+        "remaining": "existing cost calculator and scope acceptance",
+        "relatedCode": [
+          "site/src/components/FieldLog.astro",
+          "site/src/components/FarmInvestmentPlanning.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#farm-ownership-plan",
+          "testFiles": [
+            "site/tests/farm-cost.test.mjs",
+            "site/tests/farm-transformation-draft.test.mjs",
+            "site/e2e/farm-decision.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "True Cost",
+      "nameTr": "Gerçek Maliyet"
     },
     {
       "id": 43,
-      "name": "Equipment Match",
+      "name": "Equipment Requirements",
       "stream": "economics",
       "foundation": [
         "unit-normalization",
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "numeric screening and worked examples acceptance",
+      "evidence": [
+        "site/src/components/EquipmentReference.astro",
+        "site/src/lib/equipment-reference.mjs",
+        "site/tests/equipment-reference.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Screen PTO, flow and lift inputs and disclose unknowns; no fit certification.",
+        "remaining": "numeric screening and worked examples acceptance",
+        "relatedCode": [
+          "site/src/components/EquipmentReference.astro",
+          "site/src/components/FarmDecisionTools.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#farm-equipment",
+          "testFiles": [
+            "site/tests/farm-decision.test.mjs",
+            "site/tests/equipment-reference.test.mjs",
+            "site/e2e/equipment-reference.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Equipment Match",
+      "nameTr": "Ekipman Gereksinimleri"
     },
     {
       "id": 44,
-      "name": "Farm Credit",
+      "name": "Farm Loan Calculator",
       "stream": "economics",
       "foundation": [
         "unit-normalization",
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "finance calculator and rounding acceptance; no offers",
+      "readiness": {
+        "acceptance": "Calculate loan payment and interest from entered terms.",
+        "remaining": "finance calculator and rounding acceptance; no offers",
+        "relatedCode": [
+          "site/src/components/FarmDecisionTools.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#farm-finance",
+          "testFiles": [
+            "site/tests/farm-decision.test.mjs",
+            "site/e2e/farm-decision.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farm Credit",
+      "nameTr": "Kredi Hesaplayıcı"
     },
     {
       "id": 45,
-      "name": "Depreciation Lab",
+      "name": "Depreciation Calculator",
       "stream": "economics",
       "foundation": [
         "unit-normalization",
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "finance calculator acceptance; no appraisal",
+      "readiness": {
+        "acceptance": "Calculate depreciation from stated residual assumptions.",
+        "remaining": "finance calculator acceptance; no appraisal",
+        "relatedCode": [
+          "site/src/components/FarmDecisionTools.astro",
+          "site/src/components/FarmInvestmentPlanning.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#farm-finance",
+          "testFiles": [
+            "site/tests/farm-decision.test.mjs",
+            "site/tests/farm-transformation-draft.test.mjs",
+            "site/e2e/farm-decision.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Depreciation Lab",
+      "nameTr": "Değer Kaybı Hesaplayıcı"
     },
     {
       "id": 46,
@@ -550,8 +910,36 @@
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "arithmetic and locale acceptance",
+      "readiness": {
+        "acceptance": "Calculate cost, markup and quote from entered data.",
+        "remaining": "arithmetic and locale acceptance",
+        "relatedCode": [
+          "site/src/components/FarmCost.astro",
+          "site/src/components/FarmEstimates.astro",
+          "site/src/lib/farm-estimates.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#estimate-pricing",
+          "testFiles": [
+            "site/tests/farm-estimates.test.mjs",
+            "site/e2e/farm-estimates.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/FarmEstimates.astro",
+        "site/src/lib/farm-estimates.mjs",
+        "site/tests/farm-estimates.test.mjs"
+      ],
+      "originalName": "Work Pricing",
+      "nameTr": "İş Fiyatlandırma"
     },
     {
       "id": 47,
@@ -562,8 +950,37 @@
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "unit and arithmetic acceptance",
+      "readiness": {
+        "acceptance": "Estimate energy from entered power, duration and load.",
+        "remaining": "unit and arithmetic acceptance",
+        "relatedCode": [
+          "site/src/components/PowerUnitConverter.astro",
+          "site/src/components/FarmEstimates.astro",
+          "site/src/lib/farm-estimates.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#estimate-energy",
+          "testFiles": [
+            "site/tests/power-unit-converter.test.mjs",
+            "site/tests/farm-estimates.test.mjs",
+            "site/e2e/farm-estimates.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/FarmEstimates.astro",
+        "site/src/lib/farm-estimates.mjs",
+        "site/tests/farm-estimates.test.mjs"
+      ],
+      "originalName": "Energy Calculator",
+      "nameTr": "Enerji Hesaplayıcı"
     },
     {
       "id": 48,
@@ -574,68 +991,70 @@
         "evidence",
         "local-workspace"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 49,
-      "name": "VS Embed",
-      "stream": "distribution",
-      "foundation": [
-        "canonical-public-routes",
-        "rights",
-        "safe-sharing"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "investment calculator acceptance",
+      "readiness": {
+        "acceptance": "Compare investment scenarios from declared costs and benefits.",
+        "remaining": "investment calculator acceptance",
+        "relatedCode": [
+          "site/src/components/FarmInvestmentPlanning.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#farm-ownership-plan",
+          "testFiles": [
+            "site/tests/farm-transformation-draft.test.mjs",
+            "site/e2e/farm-decision.spec.mjs",
+            "site/e2e/intelligence-release.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farm Investment",
+      "nameTr": "Çiftlik Yatırımı"
     },
     {
       "id": 50,
-      "name": "VS Cards",
+      "name": "VS Source Cards",
       "stream": "distribution",
       "foundation": [
         "canonical-public-routes",
         "rights",
         "safe-sharing"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 51,
-      "name": "VS Stories",
-      "stream": "distribution",
-      "foundation": [
-        "canonical-public-routes",
-        "rights",
-        "safe-sharing"
+      "status": "partial_candidate_untested",
+      "next": "TEST source card and citation from real catalog selection on article hub; actual live model selection required.",
+      "evidence": [
+        "site/src/components/ModelCitation.astro",
+        "site/src/lib/model-citation.mjs",
+        "site/tests/model-citation.test.mjs",
+        "site/src/lib/model-citation-client.mjs",
+        "site/e2e/model-citation.spec.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 52,
-      "name": "VS Video Studio",
-      "stream": "distribution",
-      "foundation": [
-        "canonical-public-routes",
-        "rights",
-        "safe-sharing"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 53,
-      "name": "VS QR",
-      "stream": "distribution",
-      "foundation": [
-        "canonical-public-routes",
-        "rights",
-        "safe-sharing"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "readiness": {
+        "acceptance": "Download a public model name and source URL as PNG.",
+        "remaining": "browser PNG and canonical URL acceptance",
+        "relatedCode": [
+          "site/src/components/ModelCitation.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#model-citation-heading",
+          "testFiles": [
+            "site/tests/model-citation.test.mjs",
+            "site/e2e/model-citation.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Browser exercises actual export with explicit synthetic DOM option only when offline build has no catalog; live acceptance must use real published model. Sharing consolidated in article hub to preserve model-page content history."
+        }
+      },
+      "originalName": "VS Cards",
+      "nameTr": "Model Kaynak Kartları"
     },
     {
       "id": 54,
@@ -646,56 +1065,80 @@
         "rights",
         "safe-sharing"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 55,
-      "name": "VS Developer",
-      "stream": "distribution",
-      "foundation": [
-        "canonical-public-routes",
-        "rights",
-        "safe-sharing"
+      "status": "partial_candidate_untested",
+      "next": "CSV schema, source scope and download acceptance",
+      "evidence": [
+        "site/src/components/SourceNetwork.astro",
+        "site/src/lib/source-network.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "readiness": {
+        "acceptance": "Download the implemented public aggregate CSV datasets.",
+        "remaining": "CSV schema, source scope and download acceptance",
+        "relatedCode": [
+          "site/src/components/SourceNetwork.astro",
+          "site/src/components/EquipmentReference.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#technical-source-network",
+          "testFiles": [
+            "site/tests/source-network.test.mjs",
+            "site/tests/catalog-atlas.test.mjs",
+            "site/tests/test-reference.test.mjs",
+            "site/e2e/source-network.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "VS Open Data",
+      "nameTr": "Açık Katalog Verileri"
     },
     {
       "id": 56,
-      "name": "VS Creator",
+      "name": "VS Creator Links",
       "stream": "distribution",
       "foundation": [
         "canonical-public-routes",
         "rights",
         "safe-sharing"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 57,
-      "name": "VS Signature",
-      "stream": "distribution",
-      "foundation": [
-        "canonical-public-routes",
-        "rights",
-        "safe-sharing"
+      "status": "partial_candidate_untested",
+      "next": "TEST source card and citation from real catalog selection on article hub; actual live model selection required.",
+      "evidence": [
+        "site/src/components/EquipmentReference.astro",
+        "site/src/lib/equipment-reference.mjs",
+        "site/tests/equipment-reference.test.mjs",
+        "site/src/components/ModelCitation.astro",
+        "site/src/lib/model-citation.mjs",
+        "site/tests/model-citation.test.mjs",
+        "site/src/lib/model-citation-client.mjs",
+        "site/e2e/model-citation.spec.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 58,
-      "name": "VS Dealer Widget",
-      "stream": "distribution",
-      "foundation": [
-        "canonical-public-routes",
-        "rights",
-        "safe-sharing"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "readiness": {
+        "acceptance": "Copy canonical citations and script-free HTML links, not live embeds.",
+        "remaining": "clipboard, canonical URL and escaping acceptance",
+        "relatedCode": [
+          "site/src/components/EquipmentReference.astro",
+          "site/src/components/ModelCitation.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#model-citation-heading",
+          "testFiles": [
+            "site/tests/model-citation.test.mjs",
+            "site/e2e/model-citation.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Browser exercises actual export with explicit synthetic DOM option only when offline build has no catalog; live acceptance must use real published model. Sharing consolidated in article hub to preserve model-page content history."
+        }
+      },
+      "originalName": "VS Creator",
+      "nameTr": "Kaynak Paylaşımı"
     },
     {
       "id": 59,
@@ -706,8 +1149,36 @@
         "rights",
         "safe-sharing"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "report accuracy and privacy acceptance",
+      "evidence": [
+        "site/src/components/EquipmentReference.astro",
+        "site/src/lib/equipment-reference.mjs",
+        "site/tests/equipment-reference.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Copy a numerical report with inputs, assumptions and source links.",
+        "remaining": "report accuracy and privacy acceptance",
+        "relatedCode": [
+          "site/src/components/EquipmentReference.astro",
+          "site/src/lib/farm-planning-report.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#equipment-reference",
+          "testFiles": [
+            "site/tests/equipment-reference.test.mjs",
+            "site/tests/farm-planning-report.test.mjs",
+            "site/e2e/equipment-reference.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "VS Reports",
+      "nameTr": "Hesaplama Raporları"
     },
     {
       "id": 60,
@@ -718,80 +1189,140 @@
         "rights",
         "safe-sharing"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "mobile accessibility and performance acceptance",
+      "readiness": {
+        "acceptance": "Use existing catalog and tools on accessible mobile layouts.",
+        "remaining": "mobile accessibility and performance acceptance",
+        "relatedCode": [
+          "site/src/components/TractorCatalog.astro",
+          "site/src/components/TractorComparison.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/tractors/",
+          "testFiles": [
+            "site/tests/catalog-mobile-html-baseline.test.mjs",
+            "site/e2e/mobile-catalog-compare-ux.spec.mjs",
+            "site/e2e/sitewide-keyboard-motion.spec.mjs",
+            "site/e2e/lighthouse-a11y.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "VS Mobile",
+      "nameTr": "Mobil Kullanım"
     },
     {
       "id": 61,
-      "name": "VS Offline",
+      "name": "Farm Backup",
       "stream": "distribution",
       "foundation": [
         "canonical-public-routes",
         "rights",
         "safe-sharing"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "backup import/export and corrupt storage acceptance; not offline install",
+      "evidence": [
+        "site/src/components/FarmBackup.astro",
+        "site/src/lib/farm-backup.mjs",
+        "site/src/lib/field-log.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Export and merge validated local farm records without silent overwrites.",
+        "remaining": "backup import/export and corrupt storage acceptance; not offline install",
+        "relatedCode": [
+          "site/src/components/FarmBackup.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#farm-backup",
+          "testFiles": [
+            "site/tests/farm-backup-and-machine-link.test.mjs",
+            "site/e2e/farm-planner-and-field-log.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "VS Offline",
+      "nameTr": "Çiftlik Yedekleme"
     },
     {
       "id": 62,
-      "name": "Farmer Social",
+      "name": "Farmer Forum",
       "stream": "community",
       "foundation": [
         "identity",
         "moderation",
         "consent"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 63,
-      "name": "Tractor Clubs",
-      "stream": "community",
-      "foundation": [
-        "identity",
-        "moderation",
-        "consent"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "existing forum auth, RLS, moderation and user journey",
+      "readiness": {
+        "acceptance": "Use existing authenticated moderated forum and real topics.",
+        "remaining": "existing forum auth, RLS, moderation and user journey",
+        "relatedCode": [
+          "site/src/components/ForumHub.astro",
+          "site/src/components/ForumMemberPanel.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/forum/",
+          "testFiles": [
+            "site/tests/forum-anon-boundary-audit.test.mjs",
+            "site/tests/forum-auth-readiness-audit.test.mjs",
+            "site/e2e/forum-compose.spec.mjs",
+            "site/e2e/forum-reporting-moderation.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farmer Social",
+      "nameTr": "Çiftçi Forumu"
     },
     {
       "id": 64,
-      "name": "Owner Reviews",
+      "name": "Owner Discussions & Reviews",
       "stream": "community",
       "foundation": [
         "identity",
         "moderation",
         "consent"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 65,
-      "name": "Farmer Stories",
-      "stream": "community",
-      "foundation": [
-        "identity",
-        "moderation",
-        "consent"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 66,
-      "name": "Farm Battles",
-      "stream": "community",
-      "foundation": [
-        "identity",
-        "moderation",
-        "consent"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "existing forum review category and moderation acceptance",
+      "readiness": {
+        "acceptance": "Read or submit real review-category forum topics, never invented reviews.",
+        "remaining": "existing forum review category and moderation acceptance",
+        "relatedCode": [
+          "site/src/components/ForumTopic.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/forum/",
+          "testFiles": [
+            "site/tests/forum-browse.test.mjs",
+            "site/e2e/forum-compose.spec.mjs",
+            "site/e2e/forum-model-browse.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Owner Reviews",
+      "nameTr": "Kullanıcı İncelemeleri"
     },
     {
       "id": 67,
@@ -802,512 +1333,374 @@
         "moderation",
         "consent"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "forum question journey",
+      "readiness": {
+        "acceptance": "Ask genuine questions in the existing forum; no promised response.",
+        "remaining": "forum question journey",
+        "relatedCode": [
+          "site/src/components/ForumHub.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/forum/",
+          "testFiles": [
+            "site/tests/forum-writing-tools.test.mjs",
+            "site/e2e/forum-compose.spec.mjs",
+            "site/e2e/forum-empty-recovery.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Ask a Farmer",
+      "nameTr": "Çiftçiye Sor"
     },
     {
       "id": 68,
-      "name": "Ask a Mechanic",
+      "name": "Service Report Builder",
       "stream": "community",
       "foundation": [
         "identity",
         "moderation",
         "consent"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "report privacy and browser acceptance",
+      "evidence": [
+        "site/src/components/SourceNetwork.astro",
+        "site/src/lib/source-network.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Create a local observed-symptom report for service or forum; no diagnosis or qualified response promise.",
+        "remaining": "report privacy and browser acceptance",
+        "relatedCode": [
+          "site/src/components/SourceNetwork.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#service-notes",
+          "testFiles": [
+            "site/tests/source-network.test.mjs",
+            "site/e2e/source-network.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Ask a Mechanic",
+      "nameTr": "Servis Raporu"
     },
     {
       "id": 69,
-      "name": "Farm Gallery",
+      "name": "Forum Photo Gallery",
       "stream": "community",
       "foundation": [
         "identity",
         "moderation",
         "consent"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 70,
-      "name": "Tractor of the Month",
-      "stream": "community",
-      "foundation": [
-        "identity",
-        "moderation",
-        "consent"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 71,
-      "name": "Local Farmers",
-      "stream": "community",
-      "foundation": [
-        "identity",
-        "moderation",
-        "consent"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "existing photo gallery, permissions and honest empty state",
+      "readiness": {
+        "acceptance": "Show actual authorized moderated photo posts when available.",
+        "remaining": "existing photo gallery, permissions and honest empty state",
+        "relatedCode": [
+          "site/src/components/ForumMediaGallery.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/forum/",
+          "testFiles": [
+            "site/tests/forum-editor.test.mjs",
+            "site/e2e/forum-editor-media.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farm Gallery",
+      "nameTr": "Forum Fotoğraf Galerisi"
     },
     {
       "id": 72,
-      "name": "Farm Reputation",
+      "name": "Forum Contribution Points",
       "stream": "community",
       "foundation": [
         "identity",
         "moderation",
         "consent"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 73,
-      "name": "Farmer Challenges",
-      "stream": "community",
-      "foundation": [
-        "identity",
-        "moderation",
-        "consent"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 74,
-      "name": "Brand Fan Pages",
-      "stream": "community",
-      "foundation": [
-        "identity",
-        "moderation",
-        "consent"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 75,
-      "name": "Farm Projects",
-      "stream": "community",
-      "foundation": [
-        "identity",
-        "moderation",
-        "consent"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 76,
-      "name": "TractorVS World",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 77,
-      "name": "Tractor Racing",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 78,
-      "name": "Farm Tycoon",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 79,
-      "name": "Guess the Tractor",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 80,
-      "name": "Guess the Sound",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 81,
-      "name": "Tractor Collector",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 82,
-      "name": "Farm Rescue",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 83,
-      "name": "Tractor Builder",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 84,
-      "name": "Farm Multiplayer",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 85,
-      "name": "Tractor Championship",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 86,
-      "name": "Farm Quest",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 87,
-      "name": "Tractor Puzzle",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 88,
-      "name": "Farm Quiz",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 89,
-      "name": "Tractor Football",
-      "stream": "games",
-      "foundation": [
-        "licensed-assets",
-        "lazy-loading",
-        "accessibility"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 90,
-      "name": "Tractor Marketplace",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 91,
-      "name": "Equipment Marketplace",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 92,
-      "name": "Tractor Rental",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 93,
-      "name": "Farm Services",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 94,
-      "name": "Dealer Finder",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 95,
-      "name": "Mechanic Finder",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 96,
-      "name": "Parts Finder",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 97,
-      "name": "Farm Jobs",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 98,
-      "name": "Equipment Exchange",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 99,
-      "name": "Farm Cooperative",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 100,
-      "name": "Tractor Auction",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 101,
-      "name": "Farm Transport",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 102,
-      "name": "Wanted Tractor",
-      "stream": "trade",
-      "foundation": [
-        "identity",
-        "moderation",
-        "regional-legal-review"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "existing forum permissions, data and abuse acceptance",
+      "readiness": {
+        "acceptance": "Display existing real contribution metrics and rankings, not simulated activity.",
+        "remaining": "existing forum permissions, data and abuse acceptance",
+        "relatedCode": [
+          "site/src/components/ForumMemberPanel.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/forum/",
+          "testFiles": [
+            "site/tests/forum-members.test.mjs",
+            "site/e2e/forum-members.spec.mjs",
+            "site/e2e/forum-engagement-consistency.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farm Reputation",
+      "nameTr": "Forum Katkı Puanları"
     },
     {
       "id": 103,
-      "name": "Tractor University",
+      "name": "Tractor Learning Path",
       "stream": "learning",
       "foundation": [
         "verified-data",
         "educational-review",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 104,
-      "name": "Mechanic Academy",
-      "stream": "learning",
-      "foundation": [
-        "verified-data",
-        "educational-review",
-        "licensed-media"
+      "status": "partial_candidate_untested",
+      "next": "guide links and learning checklist acceptance",
+      "readiness": {
+        "acceptance": "Read existing guide sequence with explicit original-language disclosure.",
+        "remaining": "guide links and learning checklist acceptance",
+        "relatedCode": [
+          "site/src/components/TractorSelectionGuide.astro",
+          "site/src/components/TractorGlossary.astro",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#learning-path",
+          "testFiles": [
+            "site/tests/knowledge-path.test.mjs",
+            "site/e2e/knowledge-path.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "originalName": "Tractor University",
+      "nameTr": "Traktör Eğitim Yolu"
     },
     {
       "id": 105,
-      "name": "Hydraulic Lab",
+      "name": "Hydraulics Guide",
       "stream": "learning",
       "foundation": [
         "verified-data",
         "educational-review",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "source and actual guide locale acceptance",
+      "readiness": {
+        "acceptance": "Read existing hydraulic guide and use numerical requirement screen.",
+        "remaining": "source and actual guide locale acceptance",
+        "relatedCode": [
+          "site/src/components/TractorTechnicalDeepDive.astro",
+          "site/src/components/EquipmentReference.astro",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/tractor-hydraulic-lift-explained/",
+          "testFiles": [
+            "site/tests/tractor-technical-deep-dives.test.mjs",
+            "site/tests/equipment-reference.test.mjs",
+            "site/e2e/knowledge-path.spec.mjs"
+          ],
+          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "originalName": "Hydraulic Lab",
+      "nameTr": "Hidrolik Rehberi"
     },
     {
       "id": 106,
-      "name": "Engine Lab",
+      "name": "Engine & Power Guide",
       "stream": "learning",
       "foundation": [
         "verified-data",
         "educational-review",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "source and actual guide locale acceptance",
+      "readiness": {
+        "acceptance": "Read existing power/torque guide and use power tools.",
+        "remaining": "source and actual guide locale acceptance",
+        "relatedCode": [
+          "site/src/components/TractorTechnicalDeepDive.astro",
+          "site/src/components/PowerUnitConverter.astro",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/tractor-engine-power-and-torque/",
+          "testFiles": [
+            "site/tests/tractor-technical-deep-dives.test.mjs",
+            "site/tests/power-unit-converter.test.mjs",
+            "site/e2e/knowledge-path.spec.mjs"
+          ],
+          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "originalName": "Engine Lab",
+      "nameTr": "Motor ve Güç Rehberi"
     },
     {
       "id": 107,
-      "name": "Transmission Lab",
+      "name": "Transmission Guide",
       "stream": "learning",
       "foundation": [
         "verified-data",
         "educational-review",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "guide content and locale acceptance",
+      "readiness": {
+        "acceptance": "Read existing transmission explanations in parts and glossary.",
+        "remaining": "guide content and locale acceptance",
+        "relatedCode": [
+          "site/src/components/TractorParts.astro",
+          "site/src/components/TractorGlossary.astro",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/tractor-technical-terms/",
+          "testFiles": [
+            "site/tests/tractor-glossary.test.mjs",
+            "site/e2e/knowledge-path.spec.mjs"
+          ],
+          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "originalName": "Transmission Lab",
+      "nameTr": "Şanzıman Rehberi"
     },
     {
       "id": 108,
-      "name": "PTO Lab",
+      "name": "PTO Guide",
       "stream": "learning",
       "foundation": [
         "verified-data",
         "educational-review",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "source, locale and guide link acceptance",
+      "readiness": {
+        "acceptance": "Read existing PTO guide and numerical screening with safety boundaries.",
+        "remaining": "source, locale and guide link acceptance",
+        "relatedCode": [
+          "site/src/components/TractorTechnicalDeepDive.astro",
+          "site/src/components/EquipmentReference.astro",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/pto-and-power-take-off/",
+          "testFiles": [
+            "site/tests/tractor-technical-deep-dives.test.mjs",
+            "site/e2e/knowledge-path.spec.mjs"
+          ],
+          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "originalName": "PTO Lab",
+      "nameTr": "Kuyruk Mili Rehberi"
     },
     {
       "id": 109,
-      "name": "Farm Safety",
+      "name": "Farm Safety Guidance",
       "stream": "learning",
       "foundation": [
         "verified-data",
         "educational-review",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "existing safety source and guide acceptance",
+      "readiness": {
+        "acceptance": "Read existing source-linked safety notes and limitations.",
+        "remaining": "existing safety source and guide acceptance",
+        "relatedCode": [
+          "site/src/components/FarmDecisionTools.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/pto-and-power-take-off/",
+          "testFiles": [
+            "site/tests/tractor-technical-deep-dives.test.mjs",
+            "site/e2e/editorial-hub.spec.mjs"
+          ],
+          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Farm Safety",
+      "nameTr": "Tarım Güvenliği Rehberi"
     },
     {
       "id": 110,
@@ -1318,140 +1711,155 @@
         "educational-review",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "existing research workflow and actual source acceptance",
+      "readiness": {
+        "acceptance": "Use published evidence research tools and source network.",
+        "remaining": "existing research workflow and actual source acceptance",
+        "relatedCode": [
+          "site/src/components/TractorResearchTools.astro",
+          "site/src/components/SourceNetwork.astro",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#technical-source-network",
+          "testFiles": [
+            "site/tests/source-network.test.mjs",
+            "site/tests/tractor-intelligence-evidence.test.mjs",
+            "site/e2e/source-network.spec.mjs",
+            "site/e2e/nonforum-research-ux.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "originalName": "Tractor Research",
+      "nameTr": "Traktör Araştırma"
     },
     {
       "id": 111,
-      "name": "Agricultural Dictionary",
+      "name": "Technical Dictionary",
       "stream": "learning",
       "foundation": [
         "verified-data",
         "educational-review",
         "licensed-media"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 112,
-      "name": "Innovation Tracker",
-      "stream": "learning",
-      "foundation": [
-        "verified-data",
-        "educational-review",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 113,
-      "name": "Virtual Tractor School",
-      "stream": "learning",
-      "foundation": [
-        "verified-data",
-        "educational-review",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 114,
-      "name": "Farm Student",
-      "stream": "learning",
-      "foundation": [
-        "verified-data",
-        "educational-review",
-        "licensed-media"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 115,
-      "name": "Global Tractor Knowledge Graph",
-      "stream": "authority",
-      "foundation": [
-        "evidence",
-        "locale-qa",
-        "canonical-public-routes"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "related_code_identified_unverified",
+      "next": "published definition and locale acceptance",
+      "readiness": {
+        "acceptance": "Read actual available technical definitions with honest language labeling.",
+        "remaining": "published definition and locale acceptance",
+        "relatedCode": [
+          "site/src/components/TractorGlossary.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/tractor-technical-terms/",
+          "testFiles": [
+            "site/tests/tractor-glossary.test.mjs",
+            "site/tests/glossary-review-batch.test.mjs",
+            "site/e2e/knowledge-path.spec.mjs"
+          ],
+          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Agricultural Dictionary",
+      "nameTr": "Teknik Sözlük"
     },
     {
       "id": 116,
-      "name": "Tractor Answer Engine",
+      "name": "Documented Answer Finder",
       "stream": "authority",
       "foundation": [
         "evidence",
         "locale-qa",
         "canonical-public-routes"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "search, model links and evidence acceptance",
+      "readiness": {
+        "acceptance": "Search exact models with existing reviewed answers; no AI generation.",
+        "remaining": "search, model links and evidence acceptance",
+        "relatedCode": [
+          "site/src/lib/model-evidence-answers.ts",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#knowledge-path",
+          "testFiles": [
+            "site/tests/knowledge-path.test.mjs",
+            "site/e2e/knowledge-path.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "originalName": "Tractor Answer Engine",
+      "nameTr": "Kaynaklı Cevap Arama"
     },
     {
       "id": 117,
-      "name": "Global Tractor Index",
+      "name": "Global Tractor Catalog",
       "stream": "authority",
       "foundation": [
         "evidence",
         "locale-qa",
         "canonical-public-routes"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 118,
-      "name": "Country Intelligence",
-      "stream": "authority",
-      "foundation": [
-        "evidence",
-        "locale-qa",
-        "canonical-public-routes"
+      "status": "partial_candidate_untested",
+      "next": "catalog and locale acceptance",
+      "readiness": {
+        "acceptance": "Browse published model and brand records, without universal coverage claims.",
+        "remaining": "catalog and locale acceptance",
+        "relatedCode": [
+          "site/src/components/TractorCatalog.astro",
+          "site/src/components/BrandDirectory.astro",
+          "site/src/components/CatalogAtlas.astro",
+          "site/src/lib/catalog-atlas.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/tractors/",
+          "testFiles": [
+            "site/tests/catalog-atlas.test.mjs",
+            "site/e2e/tractorvs-smoke.spec.mjs",
+            "site/e2e/catalog-country-state.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/CatalogAtlas.astro",
+        "site/src/lib/catalog-atlas.mjs",
+        "site/tests/catalog-atlas.test.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 119,
-      "name": "Farm Problem Library",
-      "stream": "authority",
-      "foundation": [
-        "evidence",
-        "locale-qa",
-        "canonical-public-routes"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 120,
-      "name": "Tractor Reliability Observatory",
-      "stream": "authority",
-      "foundation": [
-        "evidence",
-        "locale-qa",
-        "canonical-public-routes"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 121,
-      "name": "Tractor Fact Check",
-      "stream": "authority",
-      "foundation": [
-        "evidence",
-        "locale-qa",
-        "canonical-public-routes"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "originalName": "Global Tractor Index",
+      "nameTr": "Küresel Traktör Kataloğu"
     },
     {
       "id": 122,
@@ -1462,20 +1870,1836 @@
         "locale-qa",
         "canonical-public-routes"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "source gate, model links and CSV acceptance",
+      "evidence": [
+        "site/src/components/EquipmentReference.astro",
+        "site/src/lib/equipment-reference.mjs",
+        "site/tests/equipment-reference.test.mjs",
+        "site/src/components/SourceNetwork.astro",
+        "site/src/lib/source-network.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Open model-specific sources and aggregated source network.",
+        "remaining": "source gate, model links and CSV acceptance",
+        "relatedCode": [
+          "site/src/components/SourceNetwork.astro",
+          "site/src/components/ModelSourceIndex.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#technical-source-network",
+          "testFiles": [
+            "site/tests/model-source-index.test.mjs",
+            "site/tests/source-network.test.mjs",
+            "site/e2e/source-network.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Technical Evidence Center",
+      "nameTr": "Teknik Kaynak Merkezi"
     },
     {
       "id": 123,
-      "name": "Tractor Test Archive",
+      "name": "Independent Test References",
       "stream": "authority",
       "foundation": [
         "evidence",
         "locale-qa",
         "canonical-public-routes"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "partial_candidate_untested",
+      "next": "actual source links and honest empty state",
+      "readiness": {
+        "acceptance": "Find existing approved independent-test references; no fake tests or full archive claim.",
+        "remaining": "actual source links and honest empty state",
+        "relatedCode": [
+          "site/src/components/TractorSelectionGuide.astro",
+          "site/src/components/TestReferences.astro",
+          "site/src/lib/test-reference.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/articles/#test-references",
+          "testFiles": [
+            "site/tests/test-reference.test.mjs",
+            "site/e2e/knowledge-path.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/TestReferences.astro",
+        "site/src/lib/test-reference.mjs",
+        "site/tests/test-reference.test.mjs"
+      ],
+      "originalName": "Tractor Test Archive",
+      "nameTr": "Bağımsız Test Kaynakları"
+    },
+    {
+      "id": 126,
+      "name": "Documented Alternatives",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "related_code_identified_unverified",
+      "next": "actual alternative/research journey acceptance",
+      "readiness": {
+        "acceptance": "Use existing evidence-based research and reviewed comparisons without inferring missing measurements.",
+        "remaining": "actual alternative/research journey acceptance",
+        "relatedCode": [
+          "site/src/components/TractorResearchTools.astro",
+          "site/src/components/ReviewedFamilyComparison.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/compare/deutz-fahr-5090-d-gs-vs-5100-d-gs/",
+          "testFiles": [
+            "site/tests/tractor-intelligence-core.test.mjs",
+            "site/tests/reviewed-family-comparisons.test.mjs",
+            "site/e2e/model-comparison-clarity.spec.mjs"
+          ],
+          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Tractor Alternatives",
+      "nameTr": "Kaynaklı Alternatifler"
+    },
+    {
+      "id": 135,
+      "name": "Workshop Records",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "partial_candidate_untested",
+      "next": "garage/planner/report integration acceptance",
+      "evidence": [
+        "site/src/components/FarmPlanner.astro",
+        "site/src/lib/farm-planner.mjs",
+        "site/tests/farm-planner.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Use machine service targets, planner and service report together.",
+        "remaining": "garage/planner/report integration acceptance",
+        "relatedCode": [
+          "site/src/components/Machinery.astro",
+          "site/src/components/FarmPlanner.astro",
+          "site/src/components/SourceNetwork.astro"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/field-lab/#machinery",
+          "testFiles": [
+            "site/tests/machinery-and-fuel-cost.test.mjs",
+            "site/tests/farm-planner.test.mjs",
+            "site/e2e/farm-planner-and-field-log.spec.mjs",
+            "site/e2e/source-network.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "originalName": "Smart Workshop",
+      "nameTr": "Atölye ve Bakım Kayıtları"
+    },
+    {
+      "id": 136,
+      "name": "Fuel Emissions Estimate",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "partial_candidate_untested",
+      "next": "arithmetic and scope acceptance; no certification",
+      "readiness": {
+        "acceptance": "Calculate entered fuel volume times a user-supplied documented factor.",
+        "remaining": "arithmetic and scope acceptance; no certification",
+        "relatedCode": [
+          "site/src/components/FarmEstimates.astro",
+          "site/src/lib/farm-estimates.mjs"
+        ],
+        "gate": "not_release_verified",
+        "releasePlan": {
+          "route": "/guides/farm-cost-calculator/#estimate-emissions",
+          "testFiles": [
+            "site/tests/farm-estimates.test.mjs",
+            "site/e2e/farm-estimates.spec.mjs"
+          ],
+          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "state": "prepared_not_run",
+          "production": "not_verified",
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+        }
+      },
+      "evidence": [
+        "site/src/components/FarmEstimates.astro",
+        "site/src/lib/farm-estimates.mjs",
+        "site/tests/farm-estimates.test.mjs"
+      ],
+      "originalName": "Carbon Farm",
+      "nameTr": "Yakıt Emisyonu Hesabı"
+    }
+  ],
+  "cancelledProjects": [
+    {
+      "id": 5,
+      "name": "TractorVS Copilot",
+      "stream": "flagships",
+      "foundation": [
+        "verified-data",
+        "identity",
+        "modular-ui"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Answer a farm question with a source and decline unsupported or unsafe claims.",
+        "remaining": "authorized AI provider, retrieval validation, safety evaluation",
+        "relatedCode": [
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 116,
+      "retainedUtilityName": "Documented Answer Finder"
+    },
+    {
+      "id": 7,
+      "name": "AgroWeather",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Select a location and see timestamped forecast, uncertainty and stale-data handling.",
+        "remaining": "authorized forecast feed and location consent",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 8,
+      "name": "Fuel Radar",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Compare dated fuel prices in comparable regions, currency and unit without inventing availability.",
+        "remaining": "licensed regional price feed",
+        "relatedCode": [
+          "site/src/components/FarmCost.astro",
+          "site/src/components/PriceObservations.astro",
+          "site/src/lib/price-observation.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/PriceObservations.astro",
+        "site/src/lib/price-observation.mjs",
+        "site/tests/price-observation.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 16,
+      "retainedUtilityName": "Manual Price Comparison"
+    },
+    {
+      "id": 9,
+      "name": "Crop Radar",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Compare dated crop prices with grade, market and unit.",
+        "remaining": "authorized crop price data",
+        "relatedCode": [
+          "site/src/components/FarmAccounts.astro",
+          "site/src/components/PriceObservations.astro",
+          "site/src/lib/price-observation.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/PriceObservations.astro",
+        "site/src/lib/price-observation.mjs",
+        "site/tests/price-observation.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 16,
+      "retainedUtilityName": "Manual Price Comparison"
+    },
+    {
+      "id": 13,
+      "name": "Subsidy Radar",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Find official dated regional eligibility and application deadlines without asserting approval.",
+        "remaining": "jurisdiction-specific official program sources",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 14,
+      "name": "Agriculture Live",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Read timestamped agriculture updates with attribution and editorial filtering.",
+        "remaining": "licensed feed and editorial freshness process",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 15,
+      "name": "Farm Alerts",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Opt in to scoped alerts, revoke them, and receive a real delivery only for a supported event.",
+        "remaining": "notification infrastructure, consent and delivery verification",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 21,
+      "name": "Tractor DNA",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Trace documented shared engines/components between exact variants; reject inferred part matches.",
+        "remaining": "verified component identity graph",
+        "relatedCode": [
+          "site/src/components/TractorIntelligencePanel.astro",
+          "site/src/components/CatalogAtlas.astro",
+          "site/src/lib/catalog-atlas.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/CatalogAtlas.astro",
+        "site/src/lib/catalog-atlas.mjs",
+        "site/tests/catalog-atlas.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 1,
+      "retainedUtilityName": "Documented Tractor Atlas"
+    },
+    {
+      "id": 22,
+      "name": "Tractor Timeline",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Display documented model chronology and distinguish unknown year from dated evidence.",
+        "remaining": "verified date and lineage coverage",
+        "relatedCode": [
+          "site/src/components/TractorIntelligencePanel.astro",
+          "site/src/components/CatalogAtlas.astro",
+          "site/src/lib/catalog-atlas.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/CatalogAtlas.astro",
+        "site/src/lib/catalog-atlas.mjs",
+        "site/tests/catalog-atlas.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 1,
+      "retainedUtilityName": "Documented Tractor Atlas"
+    },
+    {
+      "id": 23,
+      "name": "Tractor Fingerprint",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Identify a specific model/variant using observed attributes without claiming certainty from incomplete data.",
+        "remaining": "validated identity matching dataset",
+        "relatedCode": [
+          "site/src/components/TractorCatalog.astro",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 116,
+      "retainedUtilityName": "Documented Answer Finder"
+    },
+    {
+      "id": 24,
+      "name": "Machine Vision",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Accept an opt-in image and identify only supported tractor candidates with confidence and abstention.",
+        "remaining": "licensed training/evaluation images and inference service",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 25,
+      "name": "Sound Mechanic",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Accept an opt-in recording and report supported observations without unsafe diagnosis.",
+        "remaining": "licensed audio data, safe inference validation and provider",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 26,
+      "name": "Tractor X-Ray",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Explore a source-verified section view of a specific tractor.",
+        "remaining": "licensed cross-section assets and model identification",
+        "relatedCode": [
+          "site/src/components/TractorParts.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 27,
+      "name": "Tractor Museum",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Browse real documented historical tractors and provenance.",
+        "remaining": "historical catalog and licensed archival materials",
+        "relatedCode": [
+          "site/src/components/TractorCatalog.astro",
+          "site/src/components/CatalogAtlas.astro",
+          "site/src/lib/catalog-atlas.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/CatalogAtlas.astro",
+        "site/src/lib/catalog-atlas.mjs",
+        "site/tests/catalog-atlas.test.mjs"
+      ],
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 28,
+      "name": "Engine Universe",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Compare documented engine families without assuming identical configurations.",
+        "remaining": "engine family identity and source mapping",
+        "relatedCode": [
+          "site/src/components/TractorIntelligencePanel.astro",
+          "site/src/components/CatalogAtlas.astro",
+          "site/src/lib/catalog-atlas.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/CatalogAtlas.astro",
+        "site/src/lib/catalog-atlas.mjs",
+        "site/tests/catalog-atlas.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 1,
+      "retainedUtilityName": "Documented Tractor Atlas"
+    },
+    {
+      "id": 30,
+      "name": "Global Field Atlas",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Browse georeferenced, permissioned field observations with location privacy controls.",
+        "remaining": "consented observations and geodata",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 32,
+      "name": "Extreme Tractor",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Explore source-documented unusual tractor configurations without unsupported rankings.",
+        "remaining": "editorial selection and verifiable measurement sources",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 33,
+      "name": "Future Farm",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Explore dated agricultural technology developments with source and maturity distinctions.",
+        "remaining": "editorial research and ongoing freshness",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 34,
+      "name": "Tractor Time Machine",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Browse historical catalog snapshots and compare documented changes.",
+        "remaining": "versioned historical dataset and snapshot retention",
+        "relatedCode": [
+          "site/src/components/CatalogAtlas.astro",
+          "site/src/lib/catalog-atlas.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/CatalogAtlas.astro",
+        "site/src/lib/catalog-atlas.mjs",
+        "site/tests/catalog-atlas.test.mjs"
+      ],
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 35,
+      "name": "Tractor Value",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Estimate a tractor value from current comparable dated regional observations, with uncertainty.",
+        "remaining": "sufficient comparable price observations",
+        "relatedCode": [
+          "site/src/components/TractorMarketPrice.astro",
+          "site/src/components/PriceObservations.astro",
+          "site/src/lib/price-observation.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/PriceObservations.astro",
+        "site/src/lib/price-observation.mjs",
+        "site/tests/price-observation.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 16,
+      "retainedUtilityName": "Manual Price Comparison"
+    },
+    {
+      "id": 39,
+      "name": "Farm Profit",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "evidence": [
+        "site/src/components/FarmAccounts.astro",
+        "site/src/lib/farm-accounts.mjs",
+        "site/tests/farm-accounts.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Distinguish recorded net cash flow from profit; model all relevant costs before profit claims.",
+        "remaining": "accrual/cost scope and acceptance",
+        "relatedCode": [
+          "site/src/components/FarmAccounts.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 18,
+      "retainedUtilityName": "Farm Wallet"
+    },
+    {
+      "id": 42,
+      "name": "Parts Compare",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Compare exact compatible part numbers with source, variant and revision.",
+        "remaining": "manufacturer part references and compatibility verification",
+        "relatedCode": [
+          "site/src/components/TractorParts.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 49,
+      "name": "VS Embed",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "evidence": [
+        "site/src/components/ModelCitation.astro",
+        "site/src/lib/model-citation.mjs",
+        "site/tests/model-citation.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Copy and verify a public embeddable object on an independent site without private data.",
+        "remaining": "true embed design and security; current citation is link only",
+        "relatedCode": [
+          "site/src/components/ModelCitation.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 56,
+      "retainedUtilityName": "VS Creator Links"
+    },
+    {
+      "id": 51,
+      "name": "VS Stories",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Create a source-linked, user-authored story without automatic publication.",
+        "remaining": "story authoring and moderation/rights",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 52,
+      "name": "VS Video Studio",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Export a user-authored video with properly licensed assets and citations.",
+        "remaining": "video rendering and rights workflow",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 53,
+      "name": "VS QR",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Generate a scannable QR code for a canonical public route and verify decoding.",
+        "remaining": "QR encoder and offline decoding acceptance",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 55,
+      "name": "VS Developer",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Read a documented versioned public developer endpoint with limits and missing-data behavior.",
+        "remaining": "API contract and rate-limit policy",
+        "relatedCode": [
+          "site/src/lib/comparison-evidence-export.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 57,
+      "name": "VS Signature",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "evidence": [
+        "site/src/components/ModelCitation.astro",
+        "site/src/lib/model-citation.mjs",
+        "site/tests/model-citation.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Create a user-selected public signature/link without identity leakage or endorsement.",
+        "remaining": "signature format and explicit user choice",
+        "relatedCode": [
+          "site/src/components/ModelCitation.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 56,
+      "retainedUtilityName": "VS Creator Links"
+    },
+    {
+      "id": 58,
+      "name": "VS Dealer Widget",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "evidence": [
+        "site/src/components/ModelCitation.astro",
+        "site/src/lib/model-citation.mjs",
+        "site/tests/model-citation.test.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Provide an opt-in dealer widget with verified identity and non-misleading disclosure.",
+        "remaining": "dealer onboarding and widget contract",
+        "relatedCode": [
+          "site/src/components/ModelCitation.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 63,
+      "name": "Tractor Clubs",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Create and join moderated brand/model groups with membership controls.",
+        "remaining": "group model and moderation",
+        "relatedCode": [
+          "site/src/components/ForumHub.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 65,
+      "name": "Farmer Stories",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Publish a user-authored farm story with permission and reporting.",
+        "remaining": "story content type and moderation",
+        "relatedCode": [
+          "site/src/components/ForumComposer.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 62,
+      "retainedUtilityName": "Farmer Forum"
+    },
+    {
+      "id": 66,
+      "name": "Farm Battles",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Compare real user-submitted farm scenarios without competitive game mechanics or fabricated results.",
+        "remaining": "consent and non-game scope review",
+        "relatedCode": [
+          "site/src/lib/field-lab/farm.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 70,
+      "name": "Tractor of the Month",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Feature a real documented tractor with transparent selection criteria.",
+        "remaining": "editorial criteria and periodic workflow",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 71,
+      "name": "Local Farmers",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Opt in to a coarse regional community without exposing exact location.",
+        "remaining": "location privacy and moderation",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 73,
+      "name": "Farmer Challenges",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Share non-game practical farm improvement goals with consent and no fabricated outcomes.",
+        "remaining": "owner scope confirmation for non-game format and moderation",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 74,
+      "name": "Brand Fan Pages",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Browse brand-specific owner discussions with clear unofficial status.",
+        "remaining": "brand-group taxonomy and moderation",
+        "relatedCode": [
+          "site/src/components/BrandDirectory.astro",
+          "site/src/components/ForumHub.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 62,
+      "retainedUtilityName": "Farmer Forum"
+    },
+    {
+      "id": 75,
+      "name": "Farm Projects",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Share real user-authored farm project progress with permission and reporting.",
+        "remaining": "project posts and moderation",
+        "relatedCode": [
+          "site/src/components/ForumComposer.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 62,
+      "retainedUtilityName": "Farmer Forum"
+    },
+    {
+      "id": 76,
+      "name": "TractorVS World",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 77,
+      "name": "Tractor Racing",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 78,
+      "name": "Farm Tycoon",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 79,
+      "name": "Guess the Tractor",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 80,
+      "name": "Guess the Sound",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 81,
+      "name": "Tractor Collector",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 82,
+      "name": "Farm Rescue",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 83,
+      "name": "Tractor Builder",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 84,
+      "name": "Farm Multiplayer",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 85,
+      "name": "Tractor Championship",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 86,
+      "name": "Farm Quest",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 87,
+      "name": "Tractor Puzzle",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 88,
+      "name": "Farm Quiz",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 89,
+      "name": "Tractor Football",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop, test, publish or restart without a new explicit owner instruction."
+    },
+    {
+      "id": 90,
+      "name": "Tractor Marketplace",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Create a verified tractor listing, report it, and safely contact seller.",
+        "remaining": "marketplace legal terms, fraud prevention, real listings",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 91,
+      "name": "Equipment Marketplace",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Publish verified equipment listing with specs and seller consent.",
+        "remaining": "marketplace safety and real supply",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 92,
+      "name": "Tractor Rental",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Search dated rental availability from real providers without invented prices.",
+        "remaining": "authorized inventory and booking partner",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 93,
+      "name": "Farm Services",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Find verified farm service providers with clear service boundaries.",
+        "remaining": "provider consent, directory and regional terms",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 94,
+      "name": "Dealer Finder",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Find an authorized or clearly independent dealer with dated contact evidence.",
+        "remaining": "verified dealer directory and update process",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 95,
+      "name": "Mechanic Finder",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Find a real service provider with verified region and contact details.",
+        "remaining": "verified mechanic directory",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 96,
+      "name": "Parts Finder",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Find documented parts offers by exact part ID with availability caveats.",
+        "remaining": "authorized part catalog and merchant feeds",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 97,
+      "name": "Farm Jobs",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Browse genuine farm job openings with expiry, reporting and source.",
+        "remaining": "authorized job feed or verified employers",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 98,
+      "name": "Equipment Exchange",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Create a lawful equipment exchange offer and report abuse.",
+        "remaining": "exchange policy and moderated user listings",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 99,
+      "name": "Farm Cooperative",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Create a transparent cooperative request with consent and no implied financial commitment.",
+        "remaining": "cooperative legal model and governance",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 100,
+      "name": "Tractor Auction",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Show genuine auction listings and rules without fake bidding or transactions.",
+        "remaining": "auction partner, regional legal review and actual feed",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 101,
+      "name": "Farm Transport",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Request transport using accurate equipment dimensions and verified provider.",
+        "remaining": "provider data, logistics liability and consent",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 102,
+      "name": "Wanted Tractor",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Post a moderated wanted tractor request without disclosing private contact data by default.",
+        "remaining": "listing schema, moderation and privacy",
+        "relatedCode": [
+          "site/src/components/FarmRequest.astro",
+          "site/src/lib/farm-request.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/FarmRequest.astro",
+        "site/src/lib/farm-request.mjs",
+        "site/tests/farm-request.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 3,
+      "retainedUtilityName": "Farm Request Builder"
+    },
+    {
+      "id": 104,
+      "name": "Mechanic Academy",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Study source-backed maintenance principles with professional escalation and no unsafe repair claims.",
+        "remaining": "reviewed curriculum and qualified technical sources",
+        "relatedCode": [
+          "site/src/components/SourceNetwork.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 103,
+      "retainedUtilityName": "Tractor Learning Path"
+    },
+    {
+      "id": 112,
+      "name": "Innovation Tracker",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Track dated innovations with source and verified development status.",
+        "remaining": "ongoing editorial data and freshness",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 113,
+      "name": "Virtual Tractor School",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Complete structured lessons without game features; inspect actual educational outcomes.",
+        "remaining": "curriculum and accessibility acceptance",
+        "relatedCode": [
+          "site/src/components/TractorLearningCases.astro",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 103,
+      "retainedUtilityName": "Tractor Learning Path"
+    },
+    {
+      "id": 114,
+      "name": "Farm Student",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Access a student-friendly learning path and reference export without account requirement.",
+        "remaining": "learning path and localization",
+        "relatedCode": [
+          "site/src/components/TractorSelectionGuide.astro",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 103,
+      "retainedUtilityName": "Tractor Learning Path"
+    },
+    {
+      "id": 115,
+      "name": "Global Tractor Knowledge Graph",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "evidence": [
+        "site/src/components/SourceNetwork.astro",
+        "site/src/lib/source-network.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Trace published source-model edges with explicit identity and missing-data boundaries.",
+        "remaining": "broader typed relationship graph and acceptance",
+        "relatedCode": [
+          "site/src/components/SourceNetwork.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 122,
+      "retainedUtilityName": "Technical Evidence Center"
+    },
+    {
+      "id": 118,
+      "name": "Country Intelligence",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Compare documented markets by exact model and region, not inferred location.",
+        "remaining": "market data coverage and acceptance",
+        "relatedCode": [
+          "site/src/components/TractorMarketResearch.astro",
+          "site/src/components/CatalogAtlas.astro",
+          "site/src/lib/catalog-atlas.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/CatalogAtlas.astro",
+        "site/src/lib/catalog-atlas.mjs",
+        "site/tests/catalog-atlas.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 1,
+      "retainedUtilityName": "Documented Tractor Atlas"
+    },
+    {
+      "id": 119,
+      "name": "Farm Problem Library",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "evidence": [
+        "site/src/components/SourceNetwork.astro",
+        "site/src/lib/source-network.mjs"
+      ],
+      "readiness": {
+        "acceptance": "Prepare structured symptom reports and browse only source-supported issue material.",
+        "remaining": "qualifying 2026 fault evidence and moderation",
+        "relatedCode": [
+          "site/src/components/SourceNetwork.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 68,
+      "retainedUtilityName": "Service Report Builder"
+    },
+    {
+      "id": 120,
+      "name": "Tractor Reliability Observatory",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Report reliability only for comparable representative 2026 samples with methods.",
+        "remaining": "qualifying 2026 denominator, observation period and source evidence",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
+    },
+    {
+      "id": 121,
+      "name": "Tractor Fact Check",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Compare a specific published claim to its original evidence; leave contradictions unresolved.",
+        "remaining": "claim review workflow",
+        "relatedCode": [
+          "site/src/components/ModelSourceIndex.astro",
+          "site/src/components/DataMethodology.astro"
+        ],
+        "gate": "not_release_verified"
+      },
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 122,
+      "retainedUtilityName": "Technical Evidence Center"
     },
     {
       "id": 124,
@@ -1486,8 +3710,27 @@
         "locale-qa",
         "canonical-public-routes"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Browse real questions and source-linked answers, not fabricated forum activity.",
+        "remaining": "real question coverage and moderation",
+        "relatedCode": [
+          "site/src/components/ForumHub.astro",
+          "site/src/lib/model-evidence-answers.ts",
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
+      ],
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 116,
+      "retainedUtilityName": "Documented Answer Finder"
     },
     {
       "id": 125,
@@ -1498,20 +3741,23 @@
         "locale-qa",
         "canonical-public-routes"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 126,
-      "name": "Tractor Alternatives",
-      "stream": "authority",
-      "foundation": [
-        "evidence",
-        "locale-qa",
-        "canonical-public-routes"
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Download agricultural statistics with date, geography, unit and authoritative source.",
+        "remaining": "licensed official statistics and regional data",
+        "relatedCode": [
+          "site/src/components/CatalogAtlas.astro",
+          "site/src/lib/catalog-atlas.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/CatalogAtlas.astro",
+        "site/src/lib/catalog-atlas.mjs",
+        "site/tests/catalog-atlas.test.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     },
     {
       "id": 127,
@@ -1523,8 +3769,15 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Place a dimensionally verified model in AR with camera permission and no unsupported fit claim.",
+        "remaining": "licensed scaled 3D assets, AR device validation",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     },
     {
       "id": 128,
@@ -1536,8 +3789,15 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Explore a licensed accessible VR model without game content.",
+        "remaining": "licensed models and headset/device validation",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     },
     {
       "id": 129,
@@ -1549,8 +3809,15 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Connect a user-authorized farm device and revoke access; validate readings and units.",
+        "remaining": "actual device API, security and authorization",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     },
     {
       "id": 130,
@@ -1562,8 +3829,15 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Import an authorized drone observation with coordinate and measurement metadata.",
+        "remaining": "flight/legal boundaries, data rights and imagery processing",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     },
     {
       "id": 131,
@@ -1575,8 +3849,15 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Display licensed satellite observation with date, resolution and uncertainty.",
+        "remaining": "authorized imagery and agronomic validation",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     },
     {
       "id": 132,
@@ -1588,8 +3869,15 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Track dated documented autonomous machinery capabilities without unsupported operational advice.",
+        "remaining": "authoritative sources and freshness",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     },
     {
       "id": 133,
@@ -1601,8 +3889,15 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Use voice input with opt-in permission and transcription confirmation.",
+        "remaining": "speech capability, consent and locale evaluation",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     },
     {
       "id": 134,
@@ -1614,34 +3909,25 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 135,
-      "name": "Smart Workshop",
-      "stream": "future",
-      "foundation": [
-        "provider-rights",
-        "explicit-consent",
-        "evidence",
-        "optional-runtime"
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Answer from exact licensed manuals with page citation and abstain on missing information.",
+        "remaining": "manual rights, retrieval and safety evaluation",
+        "relatedCode": [
+          "site/src/components/KnowledgePath.astro",
+          "site/src/lib/knowledge-path.mjs"
+        ],
+        "gate": "not_release_verified"
+      },
+      "evidence": [
+        "site/src/components/KnowledgePath.astro",
+        "site/src/lib/knowledge-path.mjs",
+        "site/tests/knowledge-path.test.mjs"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
-    },
-    {
-      "id": 136,
-      "name": "Carbon Farm",
-      "stream": "future",
-      "foundation": [
-        "provider-rights",
-        "explicit-consent",
-        "evidence",
-        "optional-runtime"
-      ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "reason": "Standalone project cancelled; only the concrete shared utility remains under the retained project. The original full concept is not implemented.",
+      "retainedUtilityProjectId": 116,
+      "retainedUtilityName": "Documented Answer Finder"
     },
     {
       "id": 137,
@@ -1653,8 +3939,15 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Show forecast source time, location scope and uncertainty; handle stale data.",
+        "remaining": "licensed forecast source and consent",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     },
     {
       "id": 138,
@@ -1666,8 +3959,34 @@
         "evidence",
         "optional-runtime"
       ],
-      "status": "inventory_unverified",
-      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+      "status": "cancelled_by_owner",
+      "next": "Do not develop or publish this standalone concept unless the owner explicitly reinstates it.",
+      "readiness": {
+        "acceptance": "Import real authorized telemetry, show units/timestamps and reject stale or invalid records.",
+        "remaining": "device API and secure ingest",
+        "relatedCode": [],
+        "gate": "not_release_verified"
+      },
+      "reason": "No currently evidenced useful content or required working capability for a first release; do not create a placeholder or pretend integration."
     }
-  ]
+  ],
+  "readinessAudit": {
+    "date": "2026-12-01",
+    "candidateBase": "fed331aeea9ef4278c61663e8f583e1b41c8b582",
+    "scope": 53,
+    "cancelled": 85,
+    "method": "Owner narrowed scope to useful, content-backed features. Retained first-release names and acceptance match real code; standalone concepts without content or implementation, external-data dependencies and duplicates are cancelled. Shared utilities remain. No TEST/production verification.",
+    "statusCounts": {
+      "partial_candidate_untested": 35,
+      "related_code_identified_unverified": 18
+    },
+    "newlyCancelled": 71,
+    "retainedUtilityMappings": 36,
+    "releasePlan": {
+      "mapped": 53,
+      "unitAndBrowserFiles": 64,
+      "state": "prepared_not_run",
+      "main": "33eed055f3dd35f653590a5c031aea6fad17ec27"
+    }
+  }
 }

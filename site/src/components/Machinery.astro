@@ -1,0 +1,31 @@
+---
+import labels from "../lib/machinery-copy.json";
+import type {Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+---
+<section class="machinery" id="machinery" data-machinery data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="machinery-heading">
+ <h2 id="machinery-heading">{c[0]}</h2><p>{c[1]}</p><p>{c[12]}</p><p>{c[13]}</p>
+ <form><fieldset disabled>
+  <label>{c[2]}<input name="name" maxlength="120" required /></label>
+  <label>{c[3]}<input name="meter" type="number" min="0" max="1000000" step="any" inputmode="decimal" required /></label>
+  <label>{c[4]}<input name="target" type="number" min="0" max="1000000" step="any" inputmode="decimal" /></label>
+  <button type="submit">{c[5]}</button><button type="button" data-machinery-cancel hidden>{c[17]}</button>
+ </fieldset></form>
+ <p role="status" data-machinery-status></p><h3>{c[18]}</h3><ul data-machinery-list></ul>
+ <p><a href="#farm-planner">{c[19]} ↗</a></p>
+</section>
+<style>
+ .machinery{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}
+ .machinery fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;border:0;padding:0}
+ .machinery label{display:grid;gap:.4rem;min-width:0}
+ .machinery input,.machinery button{min-height:44px;max-width:100%;font:inherit;padding:.5rem}
+ .machinery button{align-self:end;cursor:pointer}
+ .machinery ul{list-style:none;padding:0}
+ .machinery li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;padding:.65rem 0;border-bottom:1px solid currentColor}
+ .machinery li span{flex:1 1 15rem;overflow-wrap:anywhere}
+</style>
+<script>
+ import {mountMachinery} from "../lib/machinery-client.mjs";
+ for(const root of document.querySelectorAll("[data-machinery]"))mountMachinery(root);
+</script>

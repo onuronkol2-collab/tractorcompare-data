@@ -1,0 +1,31 @@
+---
+import labels from "../lib/farm-estimates-copy.json";
+import {ESTIMATE_TOOLS} from "../lib/farm-estimates.mjs";
+import {LOCALE_TAGS,type Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+---
+<section id="farm-estimates" class="farm-estimates" data-farm-estimates data-locale={LOCALE_TAGS[lang]} data-invalid={c[3]} aria-labelledby="farm-estimates-heading">
+ <h2 id="farm-estimates-heading">{c[0]}</h2><p>{c[1]}</p>
+ <nav aria-label={c[0]}>{Object.entries(ESTIMATE_TOOLS).map(([kind,t])=><a href={"#estimate-"+kind}>{c[t.title]}</a>)}</nav>
+ {Object.entries(ESTIMATE_TOOLS).map(([kind,t])=><section id={"estimate-"+kind}>
+  <h3>{c[t.title]}</h3><p>{c[t.note]}</p>
+  <form data-estimate={kind} data-clarity-mask="true" autocomplete="off"><fieldset disabled>
+   {t.fields.map(([key,label,min,max])=><label>{c[Number(label)]}<input name={String(key)} type="number" inputmode="decimal" min={Number(min)} max={Number(max)} step="any" required /></label>)}
+   <button type="submit">{c[2]}</button>
+  </fieldset><dl aria-live="polite">{t.outputs.map((label,i)=><div><dt>{c[label]}</dt><dd><output data-estimate-result={i}>—</output></dd></div>)}</dl><p data-estimate-error role="status"></p></form>
+ </section>)}
+</section>
+<style>
+ .farm-estimates{margin-block:2rem;padding:clamp(.8rem,2.5vw,1.6rem);border:1px solid #708478;border-radius:.8rem;min-width:0}
+ .farm-estimates nav{display:flex;flex-wrap:wrap;gap:1rem}
+ .farm-estimates section{margin:1.5rem 0;scroll-margin-top:6rem}
+ .farm-estimates fieldset,.farm-estimates dl{border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}
+ .farm-estimates label{display:grid;gap:.4rem;min-width:0}
+ .farm-estimates input,.farm-estimates button{font:inherit;min-height:44px;padding:.5rem;max-width:100%}
+ .farm-estimates dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+</style>
+<script>
+ import {mountEstimates} from "../lib/farm-estimates-client.mjs";
+ for(const root of document.querySelectorAll("[data-farm-estimates]"))mountEstimates(root);
+</script>

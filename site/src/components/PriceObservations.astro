@@ -1,0 +1,43 @@
+---
+import labels from "../lib/price-observation-copy.json";
+import {LOCALE_TAGS,type Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+---
+<section id="price-observations" class="price-observations" data-price-observations data-locale={LOCALE_TAGS[lang]} data-invalid={c[13]} aria-labelledby="price-observations-title">
+ <h2 id="price-observations-title">{c[0]}</h2><p>{c[1]}</p><p>{c[14]}</p>
+ <form data-clarity-mask="true" autocomplete="off"><fieldset disabled>
+  {([["item",2],["market",3],["currency",4],["unit",5]] as const).map(([name,i])=><label>{c[i]}<input name={name} required maxlength="120"/></label>)}
+  {(["first","last"] as const).map((prefix,i)=><fieldset><legend>{c[6+i]}</legend>
+   <label>{c[8]}<input name={prefix+"Date"} type="date" min="1900-01-01" max="2100-12-31" required/></label>
+   <label>{c[9]}<input name={prefix+"Price"} type="number" min={i===0?.000001:0} max="1000000000000" step="any" inputmode="decimal" required/></label>
+   <label>{c[15]}<input name={prefix+"Reference"} maxlength="240"/></label>
+  </fieldset>)}
+  <button type="submit">{c[10]}</button>
+ </fieldset><dl aria-live="polite"><div><dt>{c[11]}</dt><dd><output data-price-difference>—</output></dd></div><div><dt>{c[12]}</dt><dd><output data-price-percent>—</output></dd></div></dl><p data-price-status role="status"></p></form>
+</section>
+<style>
+ .price-observations{margin:2rem 0;padding:1rem;border:1px solid #708478;border-radius:.8rem}
+ .price-observations fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;border:0;padding:0;min-width:0}
+ .price-observations fieldset fieldset{border:1px solid #708478;padding:.75rem;grid-column:1/-1}
+ .price-observations label{display:grid;gap:.4rem;min-width:0}
+ .price-observations input,.price-observations button{min-height:44px;max-width:100%;font:inherit;padding:.5rem}
+ .price-observations dl{display:flex;flex-wrap:wrap;gap:1.5rem}.price-observations dd{margin:0;font-weight:700}
+</style>
+<script>
+ import {comparePriceObservations} from "../lib/price-observation.mjs";
+ for(const root of document.querySelectorAll<HTMLElement>("[data-price-observations]")){
+  const form=root.querySelector<HTMLFormElement>("form")!,diff=root.querySelector("[data-price-difference]")!,pct=root.querySelector("[data-price-percent]")!,status=root.querySelector("[data-price-status]")!;
+  const fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:8});
+  const clear=()=>{diff.textContent=pct.textContent="—";status.textContent=""};
+  form.addEventListener("input",clear);
+  form.addEventListener("submit",e=>{
+   e.preventDefault();clear();if(!form.reportValidity())return;
+   try{
+    const data=new FormData(form),result=comparePriceObservations({...Object.fromEntries(data),firstPrice:(form.elements.namedItem("firstPrice") as HTMLInputElement).valueAsNumber,lastPrice:(form.elements.namedItem("lastPrice") as HTMLInputElement).valueAsNumber});
+    diff.textContent=fmt.format(result.difference);pct.textContent=fmt.format(result.percent)+"%";
+   }catch{status.textContent=root.dataset.invalid||""}
+  });
+  form.querySelector("fieldset")!.disabled=false;
+ }
+</script>

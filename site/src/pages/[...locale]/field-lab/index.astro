@@ -1,4 +1,9 @@
 ---
+import FarmOverview from "../../../components/FarmOverview.astro";
+import FarmBackup from "../../../components/FarmBackup.astro";
+import FarmAccounts from "../../../components/FarmAccounts.astro";
+import Machinery from "../../../components/Machinery.astro";
+import FarmPlanner from "../../../components/FarmPlanner.astro";
 import FieldLog from "../../../components/FieldLog.astro";
 import SiteLayout from "../../../layouts/SiteLayout.astro";
 import { LOCALES, localizedPath, type Locale } from "../../../lib/locales";
@@ -17,7 +22,12 @@ const c=labels[lang];
 <SiteLayout lang={lang} title={c.title} description={c.intro+" "+c.pIntro}>
   <noscript><p class="container">{farmDecisionText(lang).enableJs}</p></noscript>
   <div data-field-lab data-lang={lang} data-labels={JSON.stringify(c)} data-farm={JSON.stringify(farmLabels[lang])} data-cost={localizedPath(lang,"/fuel-decision/")} set:html={labView(c,farmLabels[lang],lang)} />
+  <FarmOverview lang={lang} />
   <FieldLog lang={lang} />
+  <Machinery lang={lang} />
+  <FarmPlanner lang={lang} />
+  <FarmAccounts lang={lang} />
+  <FarmBackup lang={lang} />
 </SiteLayout>
 <script>
   import {mountLab} from "../../../lib/field-lab/client.mjs";

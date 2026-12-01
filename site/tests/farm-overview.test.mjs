@@ -1,0 +1,19 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readOverview,dailyOverview,monthTasks} from "../src/lib/farm-overview.mjs";
+import {SECTIONS} from "../src/lib/farm-backup.mjs";
+const today="2026-12-01",job={id:"a",date:today,kind:"plough",area:2,fuel:10,hours:1};
+const task={id:"t",kind:"task",title:"Synthetic task",due:today,done:false};
+test("daily summary is independent and missing sections stay unknown",()=>{
+ const storage=new Map([[SECTIONS.field.key,JSON.stringify([job])],[SECTIONS.planner.key,JSON.stringify([task,{...task,id:"old",due:"2026-11-30"},{...task,id:"done",done:true}])],[SECTIONS.machines.key,"{"]]);
+ const rows=readOverview({getItem:k=>storage.get(k)??null});
+ assert.deepEqual(dailyOverview(rows,today),[1,1,null,null,1,2,10,1,0]);
+ assert.deepEqual(monthTasks(rows.planner,"2026-12").map(x=>x.id),["done","t"]);
+ assert.equal(storage.get(SECTIONS.machines.key),"{");
+});
+test("empty storage differs from corrupt storage and month validation is strict",()=>{
+ const rows=readOverview({getItem:()=>null});
+ assert.deepEqual(dailyOverview(rows,today),[0,0,0,0,0,0,0,0,0]);
+ assert.equal(monthTasks(null,"2026-12"),null);
+ assert.throws(()=>monthTasks([],"2026-13"));
+});

@@ -5,6 +5,12 @@ import {practicalGuideLinks} from "../lib/practical-guide-links.ts";
 import {catalogEditorialLinks} from "../lib/catalog-editorial-links.ts";
 import {editorialSearchTitle} from "../lib/editorial-seo-title.mjs";
 import fuelDecisionCopy from "../lib/fuel-decision/copy.json";
+import estimateLabels from "../lib/farm-estimates-copy.json";
+import priceLabels from "../lib/price-observation-copy.json";
+import budgetLabels from "../lib/partial-budget-copy-v157.json";
+import ownershipLabels from "../lib/ownership-alternatives-copy.json";
+import PriceObservations from "./PriceObservations.astro";
+import FarmEstimates from "./FarmEstimates.astro";
 import FarmDecisionTools from "./FarmDecisionTools.astro";
 import TractorResearchTools from "./TractorResearchTools.astro";
 import TractorMarketResearch from "./TractorMarketResearch.astro";
@@ -46,7 +52,7 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
   <p>{c.description}</p>
   <p><a href={localizedPath(lang,"/fuel-decision/")}>{fuelDecisionCopy[lang].title} · DLG PowerMix</a></p>
   <p class="cost-note">{c.note}</p>
-  <nav class="farm-tool-jump" aria-label={c.nav}><a href="#farm-cost-form">{c.title}</a><a href="#farm-scenarios">{x.scenario}</a><a href="#farm-service">{x.service}</a><a href="#farm-finance">{d.finance}</a><a href="#farm-ownership-plan">{investmentPlanningText(lang).ownership}</a><a href="#farm-field-plan">{investmentPlanningText(lang).fleet}</a><a href="#farm-units">{d.units}</a><a href="#farm-equipment">{d.equipment}</a><a href="#farm-used">{d.used}</a><a href="#farm-journal">{d.journal}</a></nav>
+  <nav class="farm-tool-jump" aria-label={c.nav}><a href="#farm-cost-form">{c.title}</a><a href="#farm-scenarios">{x.scenario}</a><a href="#farm-service">{x.service}</a><a href="#farm-finance">{d.finance}</a><a href="#farm-ownership-plan">{investmentPlanningText(lang).ownership}</a><a href="#farm-field-plan">{investmentPlanningText(lang).fleet}</a><a href="#farm-units">{d.units}</a><a href="#farm-equipment">{d.equipment}</a><a href="#farm-used">{d.used}</a><a href="#farm-journal">{d.journal}</a><a href="#farm-estimates">{estimateLabels[lang][0]}</a><a href="#price-observations">{priceLabels[lang][0]}</a><a href="#farm-partial-budget">{budgetLabels[lang][0]}</a><a href="#farm-ownership-alternatives">{ownershipLabels[lang][0]}</a></nav>
   <div class="cost-grid">
    <form id="farm-cost-form" data-clarity-mask="true"><fieldset data-cost-controls disabled>
     <noscript><p>{d.enableJs}</p></noscript>
@@ -72,6 +78,8 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
   </section>
   <FarmScenarioTools lang={lang} />
   <FarmDecisionTools lang={lang} />
+  <FarmEstimates lang={lang} />
+  <PriceObservations lang={lang} />
   <TractorResearchTools mode="investment" lang={lang} />
   <TractorMarketResearch lang={lang} tractors={marketResearchCatalog} market="Türkiye" />
   <FarmInvestmentPlanning lang={lang} />

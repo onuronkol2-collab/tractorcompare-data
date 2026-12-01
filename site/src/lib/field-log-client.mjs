@@ -1,21 +1,46 @@
-import {MAX_JOBS,JOB_TYPES,validJob,readJobs,totals,csv,seasonYears,seasonJobs,operationTotals} from "./field-log.mjs";
+import {MAX_JOBS,JOB_TYPES,validJob,readJobsStrict,totals,csv,seasonYears,filterJobs,operationTotals,estimatedFuelCost} from "./field-log.mjs";
+import {GARAGE_KEY,readMachines} from "./machinery.mjs";
+import {farmAreaInHectares,AREA_SQM} from "./farm-cost.mjs";
 export function mountFieldLog(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),lang=root.dataset.lang,key="tractorvs-field-log-v1";
  const q=s=>root.querySelector(s),form=q("[data-log-form]"),fields=form.elements,status=q("[data-log-status]"),list=q("[data-log-list]"),summary=q("[data-log-totals]"),download=q("[data-log-export]");
  let jobs=[];
- const year=q("[data-log-year]"),operations=q("[data-log-operations]");
- const load=()=>{try{jobs=readJobs(localStorage.getItem(key));return true}catch{status.textContent=c[13];return false}};
+ const year=q("[data-log-year]"),operations=q("[data-log-operations]"),price=q("[data-log-price]");
+ const controls=q("[data-log-ready]"),costControls=q("[data-log-cost-controls]"),machineFilter=q("[data-log-machine-filter]"),machineSelect=fields.namedItem("machine");
+ let machines=[];
+ const visibleJobs=()=>filterJobs(jobs,year.value,machineFilter.value);
+ function machineName(id){return machines.find(m=>m.id===id)?.name||c[37]+" ("+id+")"}
+ function refreshMachines(){
+  const previous=machineSelect.value,filter=machineFilter.value,notice=q("[data-log-machinery-status]");
+  try{machines=readMachines(localStorage.getItem(GARAGE_KEY));notice.textContent=""}catch{machines=[];notice.textContent=c[38]}
+  machineSelect.replaceChildren(new Option(c[34],""));
+  for(const m of machines)machineSelect.add(new Option(m.name,m.id));
+  if(previous&&!machines.some(m=>m.id===previous)){machineSelect.add(new Option(machineName(previous),previous));notice.textContent=c[38]}
+  machineSelect.value=previous;
+  const ids=[...new Set([...machines.map(m=>m.id),...jobs.map(j=>j.machineId).filter(Boolean)])];
+  machineFilter.replaceChildren(new Option(c[35],""),new Option(c[34],"unassigned"));
+  for(const id of ids)machineFilter.add(new Option(machineName(id),"id:"+id));
+  machineFilter.value=[...machineFilter.options].some(o=>o.value===filter)?filter:"";
+ }
+ const fail=()=>{jobs=[];status.textContent=c[13];controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=download.disabled=true;list.replaceChildren();summary.replaceChildren();operations.replaceChildren();renderCost()};
+ const load=()=>{try{jobs=readJobsStrict(localStorage.getItem(key));controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=false;return true}catch{fail();return false}};
  const format=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
  const fmt=(n,u)=>n===null?"—":format.format(n)+" "+u;
- const save=next=>{try{localStorage.setItem(key,JSON.stringify(next));jobs=next;status.textContent="";render();return true}catch{status.textContent=c[13];return false}};
+ const save=next=>{try{localStorage.setItem(key,JSON.stringify(next));jobs=next;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}};
  const today=new Date();fields.date.value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+ function renderCost(){
+  const result=price.validity.valid?estimatedFuelCost(visibleJobs(),price.valueAsNumber):null;
+  q("[data-log-cost-total]").textContent=result?format.format(result.total):"—";
+  q("[data-log-cost-area]").textContent=result?format.format(result.perHa):"—";
+ }
  function render(){
+  refreshMachines();
   const selected=year.value,years=seasonYears(jobs);
   year.replaceChildren(new Option(c[25],""));
   for(const y of years)year.add(new Option(y,y));
   year.value=years.includes(selected)?selected:"";
-  const visible=seasonJobs(jobs,year.value);
+  const visible=visibleJobs();
   const t=totals(visible);summary.replaceChildren();
   operations.replaceChildren();
   for(const op of operationTotals(visible)){
@@ -26,11 +51,12 @@ export function mountFieldLog(root){
   for(const [label,value] of [[c[20],fmt(t.area,"ha")],[c[21],fmt(t.fuel,"L")],[c[22],fmt(t.hours,"h")],[c[9],fmt(t.rate,"L/ha")],[c[10],fmt(t.capacity,"ha/h")]]){
    const box=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=value;box.append(dt,dd);summary.append(box);
   }
+  renderCost();
   list.replaceChildren();download.disabled=!visible.length;
   if(!visible.length){const li=document.createElement("li");li.textContent=c[12];list.append(li)}
   for(const j of [...visible].sort((a,b)=>b.date.localeCompare(a.date))){
    const li=document.createElement("li"),span=document.createElement("span"),btn=document.createElement("button");
-   span.textContent=[j.date,c[16+JOB_TYPES.indexOf(j.kind)],fmt(j.area,"ha"),fmt(j.fuel,"L"),fmt(j.hours,"h"),fmt(j.fuel/j.area,"L/ha")].join(" · ");
+   span.textContent=[j.date,...(j.machineId?[machineName(j.machineId)]:[]),c[16+JOB_TYPES.indexOf(j.kind)],fmt(j.area,"ha"),fmt(j.fuel,"L"),fmt(j.hours,"h"),fmt(j.fuel/j.area,"L/ha")].join(" · ");
    btn.type="button";btn.textContent=c[7];btn.setAttribute("aria-label",c[7]+" "+span.textContent);btn.onclick=()=>{if(load()&&save(jobs.filter(x=>x.id!==j.id)))fields.area.focus()};
    li.append(span,btn);list.append(li);
   }
@@ -38,12 +64,27 @@ export function mountFieldLog(root){
  form.addEventListener("submit",e=>{
   e.preventDefault();if(!form.reportValidity()||!load())return;
   if(jobs.length>=MAX_JOBS){status.textContent=c[23];return}
-  const j={id:crypto.randomUUID(),date:fields.date.value,kind:fields.kind.value,area:fields.area.valueAsNumber,fuel:fields.fuel.valueAsNumber,hours:fields.hours.valueAsNumber};
-  if(!validJob(j))return;
+  let area;try{area=farmAreaInHectares(fields.area.valueAsNumber,fields.unit.value)}catch{status.textContent=c[13];return}
+  const selectedMachine=machineSelect.value;refreshMachines();
+  if(selectedMachine&&!machines.some(m=>m.id===selectedMachine)){status.textContent=c[38];return}
+  const j={id:crypto.randomUUID(),date:fields.date.value,kind:fields.kind.value,area,fuel:fields.fuel.valueAsNumber,hours:fields.hours.valueAsNumber,...(selectedMachine?{machineId:selectedMachine}:{})};
+  if(!validJob(j)){status.textContent=c[13];return}
   if(save([...jobs,j])){fields.area.value="";fields.fuel.value="";fields.hours.value="";status.textContent=c[8]+": "+jobs.length;fields.area.focus()}
  });
+ function syncAreaBounds(){
+  const sqm=AREA_SQM[fields.unit.value];if(!sqm)return;
+  fields.area.min=String(0.001*10000/sqm);
+  fields.area.max=String(100000*10000/sqm);
+ }
+ fields.unit.addEventListener("change",syncAreaBounds);syncAreaBounds();
+ // Browser form restoration must not carry a one-session scenario price into a new document.
+ price.value="";
+ window.addEventListener("pageshow",e=>{if(!e.persisted){price.value="";renderCost()}});
+ price.addEventListener("input",renderCost);
  year.addEventListener("change",render);
- download.addEventListener("click",()=>{if(!load())return;const visible=seasonJobs(jobs,year.value);if(!visible.length)return;const url=URL.createObjectURL(new Blob([csv(visible)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="tractorvs-field-log.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
- window.addEventListener("storage",e=>{if(e.key===key||e.key===null){load();render()}});
- load();render();q("[data-log-ready]").disabled=false;
+ machineFilter.addEventListener("change",render);
+ window.addEventListener("tractorvs-machinery-changed",()=>{if(load())render()});
+ download.addEventListener("click",()=>{if(!load())return;const visible=visibleJobs();if(!visible.length)return;const url=URL.createObjectURL(new Blob([csv(visible)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="tractorvs-field-log.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ window.addEventListener("storage",e=>{if(e.key===key||e.key===GARAGE_KEY||e.key===null){if(load()){status.textContent="";render()}}});
+ if(load())render();
 }

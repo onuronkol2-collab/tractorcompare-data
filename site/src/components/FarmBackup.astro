@@ -1,0 +1,24 @@
+---
+import labels from "../lib/farm-backup-copy.json";
+import type {Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+---
+<section id="farm-backup" class="farm-backup" data-farm-backup data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-backup-heading">
+ <h2 id="farm-backup-heading">{c[0]}</h2><p>{c[1]}</p><p>{c[18]}</p>
+ <button data-backup-export type="button" disabled>{c[2]}</button>
+ <label>{c[3]}<input data-backup-file type="file" accept=".json,application/json" disabled /></label>
+ <label>{c[4]}<select data-backup-section disabled>{["field","machines","planner","accounts"].map((v,i)=><option value={v}>{c[5+i]}</option>)}</select></label>
+ <button data-backup-preview type="button" disabled>{c[9]}</button><button data-backup-apply type="button" disabled>{c[10]}</button>
+ <p role="status" data-backup-status></p>
+</section>
+<style>
+ .farm-backup{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}
+ .farm-backup label{display:grid;gap:.4rem;margin:1rem 0}
+ .farm-backup input,.farm-backup select,.farm-backup button{min-height:44px;max-width:100%;font:inherit;padding:.5rem}
+ .farm-backup button{margin:.25rem}
+</style>
+<script>
+ import {mountBackup} from "../lib/farm-backup-client.mjs";
+ for(const root of document.querySelectorAll("[data-farm-backup]"))mountBackup(root);
+</script>

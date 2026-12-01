@@ -1,0 +1,46 @@
+---
+import labels from "../lib/farm-accounts-copy.json";
+import {CURRENCIES} from "../lib/farm-accounts.mjs";
+import type {Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+const defaultCurrency=({tr:"TRY",zh:"CNY",hi:"INR","pt-br":"BRL",ru:"RUB",ja:"JPY",fr:"EUR",de:"EUR",es:"EUR",en:"USD"})[lang];
+---
+<section id="farm-accounts" class="farm-accounts" data-farm-accounts data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-accounts-heading">
+ <h2 id="farm-accounts-heading">{c[0]}</h2><p>{c[1]}</p><p>{c[25]}</p>
+ <h3>{c[2]}</h3><p>{c[28]}</p>
+ <form data-account-form="cash"><fieldset disabled>
+  <label>{c[3]} / {c[4]}<select name="kind"><option value="income">{c[3]}</option><option value="expense">{c[4]}</option></select></label>
+  <label>{c[5]}<input type="number" name="amount" min=".01" max="999999999.99" step=".01" inputmode="decimal" required /></label>
+  <label>{c[6]}<select name="currency">{CURRENCIES.map(v=><option value={v} selected={v===defaultCurrency}>{v}</option>)}</select></label>
+  <label>{c[7]}<input name="label" maxlength="120" required /></label><label>{c[8]}<input name="date" type="date" min="1900-01-01" max="2100-12-31" required /></label>
+  <button type="submit">{c[9]}</button>
+ </fieldset></form>
+ <h3>{c[10]}</h3><p>{c[29]}</p>
+ <form data-account-form="harvest"><fieldset disabled>
+  <label>{c[11]}<input name="label" maxlength="120" required /></label>
+  <label>{c[12]}<input name="area" type="number" step="any" min=".0001" inputmode="decimal" required /></label>
+  <label>{c[13]}<select name="unit">{[["ha","ha"],["decare","dekar / decare"],["acre","acre"],["m2","m²"],["mu","亩"],["tan","反"]].map(([v,label])=><option value={v} selected={v===(lang==="tr"?"decare":lang==="zh"?"mu":lang==="ja"?"tan":"ha")}>{label}</option>)}</select></label>
+  <label>{c[14]}<input name="kg" type="number" min="0" max="1000000000" step="any" inputmode="decimal" required /></label>
+  <label>{c[8]}<input name="date" type="date" min="1900-01-01" max="2100-12-31" required /></label><button type="submit">{c[9]}</button>
+ </fieldset></form>
+ <p role="status" data-account-status></p>
+ <label>{c[27]}<select data-account-year disabled><option value="">{c[26]}</option></select></label>
+ <div data-account-summary aria-live="polite"></div><ul data-account-list></ul>
+ <button type="button" data-account-export disabled>{c[30]}</button>
+</section>
+<style>
+ .farm-accounts{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}
+ .farm-accounts fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;border:0;padding:0;margin:1rem 0}
+ .farm-accounts label{display:grid;gap:.4rem;min-width:0}
+ .farm-accounts input,.farm-accounts select,.farm-accounts button{min-height:44px;max-width:100%;font:inherit;padding:.5rem}
+ .farm-accounts button{align-self:end;cursor:pointer}
+ .farm-accounts ul{list-style:none;padding:0}
+ .farm-accounts li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;padding:.65rem 0;border-bottom:1px solid currentColor}
+ .farm-accounts li span{flex:1 1 15rem;overflow-wrap:anywhere}
+ .farm-accounts [data-account-summary]{overflow-wrap:anywhere}
+</style>
+<script>
+ import {mountFarmAccounts} from "../lib/farm-accounts-client.mjs";
+ for(const root of document.querySelectorAll("[data-farm-accounts]"))mountFarmAccounts(root);
+</script>

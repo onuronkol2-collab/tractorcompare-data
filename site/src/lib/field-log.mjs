@@ -3,17 +3,18 @@ export const JOB_TYPES=["plough","harrow","seed","other"];
 export function validJob(j){
  if(!j||typeof j!=="object"||typeof j.id!=="string"||!/^[a-z0-9-]{1,80}$/i.test(j.id)||!JOB_TYPES.includes(j.kind)||typeof j.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(j.date))return false;
  const d=new Date(j.date+"T00:00:00Z");
- return Number.isFinite(+d)&&d.toISOString().slice(0,10)===j.date&&j.date>="1900-01-01"&&j.date<="2100-12-31"&&Number.isFinite(j.area)&&j.area>=0.001&&j.area<=100000&&Number.isFinite(j.fuel)&&j.fuel>=0&&j.fuel<=1000000&&Number.isFinite(j.hours)&&j.hours>=0.01&&j.hours<=10000;
+ return Number.isFinite(+d)&&d.toISOString().slice(0,10)===j.date&&j.date>="1900-01-01"&&j.date<="2100-12-31"&&(j.machineId===undefined||typeof j.machineId==="string"&&/^[a-z0-9-]{1,80}$/i.test(j.machineId))&&Number.isFinite(j.area)&&j.area>=0.001&&j.area<=100000&&Number.isFinite(j.fuel)&&j.fuel>=0&&j.fuel<=1000000&&Number.isFinite(j.hours)&&j.hours>=0.01&&j.hours<=10000;
 }
 export function readJobs(raw){
- try{const parsed=JSON.parse(raw);if(!Array.isArray(parsed))return [];const seen=new Set();return parsed.slice(0,MAX_JOBS).filter(j=>validJob(j)&&!seen.has(j.id)&&seen.add(j.id)).map(({id,date,kind,area,fuel,hours})=>({id,date,kind,area,fuel,hours}));}catch{return []}
+ try{const parsed=JSON.parse(raw);if(!Array.isArray(parsed))return [];const seen=new Set();return parsed.slice(0,MAX_JOBS).filter(j=>validJob(j)&&!seen.has(j.id)&&seen.add(j.id)).map(({id,date,kind,area,fuel,hours,machineId})=>({id,date,kind,area,fuel,hours,...(machineId?{machineId}:{})}));}catch{return []}
 }
 export function totals(rows){
  const sum=rows.reduce((a,j)=>({area:a.area+j.area,fuel:a.fuel+j.fuel,hours:a.hours+j.hours}),{area:0,fuel:0,hours:0});
  return {...sum,rate:sum.area?sum.fuel/sum.area:null,capacity:sum.hours?sum.area/sum.hours:null};
 }
 export function csv(rows){
- return ["date,operation,area_ha,diesel_l,hours",...rows.filter(validJob).map(j=>[j.date,j.kind,j.area,j.fuel,j.hours].join(","))].join("\r\n");
+ const valid=rows.filter(validJob),assigned=valid.some(j=>j.machineId);
+ return ["date,operation,area_ha,diesel_l,hours"+(assigned?",machine_id":""),...valid.map(j=>[j.date,j.kind,j.area,j.fuel,j.hours,...(assigned?[j.machineId?.startsWith("-")?"\'"+j.machineId:j.machineId||""]:[])].join(","))].join("\r\n");
 }
 
 /** Calendar-year grouping uses recorded dates, not current device time. */
@@ -26,3 +27,21 @@ export function seasonJobs(rows,year){
 export function operationTotals(rows){
  return JOB_TYPES.map(kind=>({kind,...totals(rows.filter(j=>validJob(j)&&j.kind===kind)),count:rows.filter(j=>validJob(j)&&j.kind===kind).length})).filter(x=>x.count>0);
 }
+
+/** Single-price scenario over recorded valid jobs, never a historical expense claim. */
+export function estimatedFuelCost(rows,price){
+ if(!Number.isFinite(price)||price<0||price>1e9)return null;
+ const valid=rows.filter(validJob);if(!valid.length)return null;
+ const t=totals(valid);return {total:t.fuel*price,perHa:t.fuel*price/t.area};
+}
+
+/** For interactive writes: reject damaged records instead of silently discarding them. */
+export function readJobsStrict(raw){
+ if(raw===null)return [];
+ if(typeof raw!=="string"||raw.length>1000000)throw Error("invalid field records");
+ const rows=JSON.parse(raw);
+ if(!Array.isArray(rows)||rows.length>MAX_JOBS||!rows.every(validJob)||new Set(rows.map(j=>j.id)).size!==rows.length)throw Error("invalid field records");
+ return rows.map(({id,date,kind,area,fuel,hours,machineId})=>({id,date,kind,area,fuel,hours,...(machineId?{machineId}:{})}));
+}
+
+export function filterJobs(rows,year,machine=""){return seasonJobs(rows,year).filter(j=>!machine||(machine==="unassigned"?!j.machineId:/^id:[a-z0-9-]{1,80}$/i.test(machine)&&j.machineId===machine.slice(3)))}
