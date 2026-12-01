@@ -11,6 +11,7 @@ import {readOpeningTagAttribute as attr} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations,PUBLIC_LOCALE_TAGS} from "./verify-published-site-inventory.mjs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
 import {inspectModelSearchGraph,modelIdentityRegistry} from "./model-search-graph.mjs";
+import {inspectEditorialSearchGraph} from "./editorial-search-graph.mjs";
 const ORIGIN="https://tractorvs.com";
 const fail=msg=>{throw Error("[TractorVS SITEMAP HTML BLOCKED] "+msg)};
 export function inspectSitemapHtml(html,url,pages){
@@ -127,6 +128,8 @@ export function verifyBuiltSitemapHtml(dist){
   catch{fail("sitemap destination has no generated HTML: "+url)}
   const errors=inspectSitemapHtml(html,url,inventory.pages);
   if(errors.length)fail(url+" "+errors.join(", "));
+  const editorialErrors=inspectEditorialSearchGraph(html,url,inventory.pages);
+  if(editorialErrors.length)fail(url+" "+editorialErrors.join(", "));
   const model=/^\/(?:(tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?tractors\/[a-z0-9-]+\/$/.exec(path);
   if(model){
    const graph=inspectModelSearchGraph(html,url,PUBLIC_LOCALE_TAGS[model[1]||"en"]);

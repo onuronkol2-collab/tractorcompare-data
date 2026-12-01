@@ -1,7 +1,12 @@
 import {test,expect} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-// The preview is a local static build. Never fire third-party analytics.
+// The preview is a local, deliberately nonindexable static build. Never fire third-party analytics.
+// Actual production graph checks are mandatory in verify-built-sitemap-html.mjs.
+async function expectInertSearchMetadata(page){
+ await expect(page.locator('head meta[name="robots"]')).toHaveAttribute("content","noindex,nofollow");
+ await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+}
 test.beforeEach(async ({page})=>{
  await page.route("**/*",route=>{
   const url=new URL(route.request().url());
@@ -27,21 +32,11 @@ test("ten authentic article hubs expose only real source-backed pages with corre
   const expectedCount=reviewedPilot?7:6;
   await expect(page.locator(".editorial-card")).toHaveCount(expectedCount);
   await expect(page.locator(".editorial-card h3 a")).toHaveCount(expectedCount);
-  // JSON-LD is a script: Playwright toContainText reads rendered innerText,
-  // which is empty for scripts even when the JSON is present in the HTML.
-  const jsonld=await page.locator('script[type="application/ld+json"]').textContent();
-  expect(jsonld).toContain("CollectionPage");
-  expect(jsonld).toContain("ItemList");
-  const schema=JSON.parse(jsonld||"{}");
-  const list=schema["@graph"]?.find(x=>x["@type"]==="ItemList");
-  expect(list?.numberOfItems,path+" structured article count").toBe(expectedCount);
-  expect(list?.itemListElement).toHaveLength(expectedCount);
+  await expectInertSearchMetadata(page);
   const links=await page.locator(".editorial-card h3 a").evaluateAll(els=>els.map(x=>x.getAttribute("href")));
   expect(links).toHaveLength(expectedCount);
   const pilotPath=(activeLocale==="tr"?"/tr":"")+"/compare/deutz-fahr-5090-d-gs-vs-5100-d-gs/";
   expect(links.includes(pilotPath),path+" reviewed pilot only in actual-language editions").toBe(reviewedPilot);
-  if(reviewedPilot)
-   expect(list.itemListElement.some(item=>item.url==="https://tractorvs.com"+pilotPath)).toBe(true);
   for(const href of links){
    expect(href).toMatch(/^\/(?:tr\/|zh\/|hi\/|pt-br\/|fr\/|de\/|ru\/|ja\/|es\/)?(?:guides|reviews|compare)\//);
    expect(href).not.toContain("2026-2027-traktor-guvenilirlik");
@@ -109,7 +104,7 @@ test("published full-text selection and Başak articles stay complete in all eig
 });
 
 
-test("the six published articles expose matching, clickable editorial breadcrumbs and accurate schema",async ({page,browserName,isMobile})=>{
+test("the six published articles expose clickable editorial breadcrumbs without preview schema",async ({page,browserName,isMobile})=>{
  test.skip(browserName!=="chromium"||isMobile,"all article-source breadcrumbs checked once in Chromium");
  const entries=[
   ["/guides/choosing-a-tractor/",".guide-crumb"],
@@ -128,13 +123,7 @@ test("the six published articles expose matching, clickable editorial breadcrumb
    const crumb=page.locator(crumbSelector);
    const link=crumb.locator('a[href="'+hub+'"]');
    await expect(link,target+" contextual editorial link").toHaveCount(1);
-   const raw=await page.locator('script[type="application/ld+json"]').first().textContent();
-   const schema=JSON.parse(raw||"{}");
-   const graph=schema["@graph"]??[schema];
-   const trail=graph.find(node=>node["@type"]==="BreadcrumbList");
-   expect(trail,target+" BreadcrumbList").toBeTruthy();
-   const nodes=trail.itemListElement||[];
-   expect(nodes.some(node=>node.item==="https://tractorvs.com"+hub),target+" structured trail").toBe(true);
+   await expectInertSearchMetadata(page);
    await link.click();
    await expect(page).toHaveURL(new RegExp(hub.replaceAll("/","\\/")+"$"));
    await expect(page.locator(".editorial-card")).toHaveCount(7);
@@ -258,8 +247,8 @@ test("wide guide and review tables remain keyboard-scrollable and labeled at 390
 
 test("official PTO and hydraulic safety sources are scoped to the right published bilingual guides",async({page})=>{
  const examples=[
-  {slug:"pto-and-power-take-off",source:"https://www.hse.gov.uk/agriculture/topics/machinery/safe-use-1.htm",other:"https://www.hse.gov.uk/agriculture/topics/machinery/fluid.htm",tr:"park frenini uygulayın, kumandaları boş konuma alın ve PTO tahrikini kapatın, motoru durdurun, anahtarı çıkarın ve tüm hareketin durmasını bekleyin",en:"secure the parking brake, place the controls in neutral and switch off the PTO drive, shut down the engine, take out the key and wait for all movement to cease",trEnergy:"Kalan enerji kaynaklarını güvenli biçimde ayırmak için kılavuzlara uyun",enEnergy:"Follow the manuals for isolating any remaining energy sources",modified:"2026-11-27"},
-  {slug:"tractor-hydraulic-lift-explained",source:"https://www.hse.gov.uk/agriculture/topics/machinery/fluid.htm",other:"https://www.hse.gov.uk/agriculture/topics/machinery/safe-use-1.htm",tr:"kaçakları elle aramayın",en:"Never feel for a pressurized hydraulic leak",modified:"2026-11-22"}
+  {slug:"pto-and-power-take-off",source:"https://www.hse.gov.uk/agriculture/topics/machinery/safe-use-1.htm",other:"https://www.hse.gov.uk/agriculture/topics/machinery/fluid.htm",tr:"park frenini uygulayın, kumandaları boş konuma alın ve PTO tahrikini kapatın, motoru durdurun, anahtarı çıkarın ve tüm hareketin durmasını bekleyin",en:"secure the parking brake, place the controls in neutral and switch off the PTO drive, shut down the engine, take out the key and wait for all movement to cease",trEnergy:"Kalan enerji kaynaklarını güvenli biçimde ayırmak için kılavuzlara uyun",enEnergy:"Follow the manuals for isolating any remaining energy sources",modified:"2026-12-01",reviewed:"2026-11-27",anchor:"satin-alma"},
+  {slug:"tractor-hydraulic-lift-explained",source:"https://www.hse.gov.uk/agriculture/topics/machinery/fluid.htm",other:"https://www.hse.gov.uk/agriculture/topics/machinery/safe-use-1.htm",tr:"kaçakları elle aramayın",en:"Never feel for a pressurized hydraulic leak",modified:"2026-11-22",reviewed:"2026-11-22",anchor:"guvenli-kontrol"}
  ];
  for(const locale of ["","tr/"]){
   for(const check of examples){
@@ -268,14 +257,12 @@ test("official PTO and hydraulic safety sources are scoped to the right publishe
    expect(response?.status(),route).toBe(200);
    await expect(page.locator('.learn-further a[href="'+check.source+'"]')).toHaveCount(1);
    await expect(page.locator('.learn-further a[href="'+check.other+'"]')).toHaveCount(0);
-   await expect(page.locator(".learn-chapter").last()).toContainText(locale==="tr/"?check.tr:check.en);
-   if(check.trEnergy) await expect(page.locator(".learn-chapter").last()).toContainText(locale==="tr/"?check.trEnergy:check.enEnergy);
-   const schema=JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())||"{}");
-   const article=schema["@graph"]?.find(node=>node["@type"]==="TechArticle");
-   expect(article,route+" TechArticle").toBeTruthy();
-   expect(article.citation,route+" TechArticle citation").toContain(check.source);
-   expect(article.dateModified,route+" article modified date").toBe(check.modified);
-   expect(article.citation,route+" wrong cross-article citation").not.toContain(check.other);
+   const safety=page.locator(".learn-chapter#"+check.anchor);
+   await expect(safety).toContainText(locale==="tr/"?check.tr:check.en);
+   if(check.trEnergy)await expect(safety).toContainText(locale==="tr/"?check.trEnergy:check.enEnergy);
+   await expect(page.locator('.learn-further time[datetime="'+check.reviewed+'"]')).toHaveCount(1);
+   if(check.modified!==check.reviewed)await expect(page.locator('.learn-further time[datetime="'+check.modified+'"]')).toHaveCount(1);
+   await expectInertSearchMetadata(page);
   }
   await page.goto("/"+locale+"guides/tractor-engine-power-and-torque/",{waitUntil:"domcontentloaded"});
   await expect(page.locator('.learn-further a[href*="hse.gov.uk"]')).toHaveCount(0);
