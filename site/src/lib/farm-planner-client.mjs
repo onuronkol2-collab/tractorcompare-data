@@ -1,4 +1,4 @@
-import {PLANNER_KEY,LIMIT,localDate,validEntry,readEntries,group,orderedEntries,plannerYears,seasonPlan,planCounts} from "./farm-planner.mjs";
+import {PLANNER_KEY,LIMIT,localDate,validEntry,readEntries,group,orderedEntries,plannerYears,seasonPlan,planCounts,plannerSnapshotMatches,updatePlannedEntry,filterPlanStatus} from "./farm-planner.mjs";
 import {GARAGE_KEY,readMachines} from "./machinery.mjs";
 export function mountPlanner(root){
  if(root.dataset.mounted)return;
@@ -20,9 +20,22 @@ export function mountPlanner(root){
   for(const id of new Set([...machines.map(m=>m.id),...rows.map(e=>e.machineId).filter(Boolean)]))machine.add(new Option(machineName(id),"id:"+id));
   machine.value=[...machine.options].some(o=>o.value===filter)?filter:"";
  }
- let rows=[];
- const fail=()=>{status.textContent=c[17];fieldset.disabled=true;year.disabled=kind.disabled=machine.disabled=true;list.replaceChildren();summary.replaceChildren();};
- const load=()=>{try{rows=readEntries(localStorage.getItem(PLANNER_KEY));fieldset.disabled=false;year.disabled=kind.disabled=machine.disabled=false;return true}catch{fail();return false}};
+ let rows=[],editing=null;
+ const stateFilter=q("[data-planner-state]"),cancel=q("[data-planner-cancel]"),submit=form.querySelector('button[type="submit"]'),editNotice=q("[data-planner-edit-notice]");
+ function updateEditor(){
+  submit.textContent=editing?c[22]:c[6];cancel.hidden=!editing;
+  editNotice.textContent=editing?c[24]+": "+editing.title:"";
+ }
+ function endEdit(){
+  editing=null;fields.title.value="";fields.due.value=localDate();fields.kind.value="task";machineSelect.value="";updateEditor();
+ }
+ cancel.onclick=()=>{endEdit();status.textContent="";if(load())render();fields.title.focus()};
+ function stale(snapshot){
+  if(plannerSnapshotMatches(rows,snapshot))return false;
+  render();status.textContent=c[25];return true;
+ }
+ const fail=()=>{status.textContent=c[17];fieldset.disabled=true;year.disabled=kind.disabled=machine.disabled=stateFilter.disabled=true;list.replaceChildren();summary.replaceChildren();};
+ const load=()=>{try{rows=readEntries(localStorage.getItem(PLANNER_KEY));fieldset.disabled=false;year.disabled=kind.disabled=machine.disabled=stateFilter.disabled=false;return true}catch{fail();return false}};
  const save=next=>{try{localStorage.setItem(PLANNER_KEY,JSON.stringify(next));rows=next;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}};
  fields.due.value=localDate();
  function render(){
@@ -35,28 +48,49 @@ export function mountPlanner(root){
   summary.replaceChildren();
   const fmt=new Intl.NumberFormat(root.dataset.lang);
   for(const key of ["overdue","today","upcoming","completed"]){const li=document.createElement("li");li.textContent=c[labels[key]]+": "+fmt.format(counts[key]);summary.append(li)}
-  if(!visible.length){const li=document.createElement("li");li.textContent=c[14];list.append(li);return}
-  for(const e of orderedEntries(visible,today)){
-   const li=document.createElement("li"),label=document.createElement("span"),complete=document.createElement("button"),remove=document.createElement("button");
+  const filtered=filterPlanStatus(visible,today,stateFilter.value);
+  if(!filtered.length){const li=document.createElement("li");li.textContent=c[14];list.append(li);return}
+  for(const e of orderedEntries(filtered,today)){
+   const li=document.createElement("li"),label=document.createElement("span"),complete=document.createElement("button"),remove=document.createElement("button"),edit=document.createElement("button");
    label.textContent=[c[e.kind==="task"?2:3],e.title,...(e.machineId?[machineName(e.machineId)]:[]),e.due,c[labels[group(e,today)]]].join(" · ");
-   complete.type=remove.type="button";complete.textContent=c[e.done?12:11];remove.textContent=c[13];
+   complete.type=remove.type=edit.type="button";complete.textContent=c[e.done?12:11];remove.textContent=c[13];edit.textContent=c[21];
+   edit.setAttribute("aria-label",c[21]+" "+e.title);edit.disabled=!!editing;
    complete.setAttribute("aria-label",complete.textContent+" "+e.title);remove.setAttribute("aria-label",remove.textContent+" "+e.title);
-   complete.onclick=()=>{if(load()&&save(rows.map(r=>r.id===e.id?{...r,done:!r.done}:r)))fields.title.focus()};
-   remove.onclick=()=>{if(window.confirm(c[19])&&load()&&save(rows.filter(r=>r.id!==e.id)))fields.title.focus()};
-   li.append(label,complete,remove);list.append(li);
+   edit.onclick=()=>{
+    if(!load()||stale(e))return;
+    editing={...rows.find(r=>r.id===e.id)};fields.kind.value=editing.kind;fields.title.value=editing.title;fields.due.value=editing.due;
+    refreshMachines();if(editing.machineId&&![...machineSelect.options].some(o=>o.value===editing.machineId))machineSelect.add(new Option(machineName(editing.machineId),editing.machineId));
+    machineSelect.value=editing.machineId||"";updateEditor();status.textContent="";render();fields.title.focus();
+   };
+   complete.onclick=()=>{
+    if(!load()||stale(e))return;
+    if(editing?.id===e.id){status.textContent=c[25];return}
+    if(save(rows.map(r=>r.id===e.id?{...r,done:!e.done}:r)))fields.title.focus();
+   };
+   remove.onclick=()=>{
+    if(editing?.id===e.id)return;
+    if(window.confirm(c[19])&&load()&&!stale(e)&&save(rows.filter(r=>r.id!==e.id)))fields.title.focus();
+   };
+   if(editing?.id===e.id)complete.disabled=remove.disabled=true;
+   li.append(label,complete,edit,remove);list.append(li);
   }
  }
  form.addEventListener("submit",ev=>{
   ev.preventDefault();if(!form.reportValidity()||!load())return;
-  if(rows.length>=LIMIT){status.textContent=c[18];return}
-  const selectedMachine=machineSelect.value;refreshMachines();if(selectedMachine&&!machines.some(m=>m.id===selectedMachine)){machineStatus.textContent=mc[5];return}
-  const e={id:crypto.randomUUID(),kind:fields.kind.value,title:fields.title.value.trim(),due:fields.due.value,done:false,...(selectedMachine?{machineId:selectedMachine}:{})};
+  if(editing&&stale(editing))return;
+  if(!editing&&rows.length>=LIMIT){status.textContent=c[18];return}
+  const selectedMachine=machineSelect.value;refreshMachines();
+  // An existing orphaned machine link can be kept, never assigned as new.
+  if(selectedMachine&&selectedMachine!==editing?.machineId&&!machines.some(m=>m.id===selectedMachine)){machineStatus.textContent=mc[5];return}
+  const e={id:editing?.id||crypto.randomUUID(),kind:fields.kind.value,title:fields.title.value.trim(),due:fields.due.value,done:editing?.done??false,...(selectedMachine?{machineId:selectedMachine}:{})};
   if(!validEntry(e)){status.textContent=c[17];return}
-  if(save([...rows,e])){fields.title.value="";fields.title.focus()}
+  let next;try{next=editing?updatePlannedEntry(rows,editing,e):[...rows,e]}catch{status.textContent=c[17];return}
+  const wasEditing=!!editing;
+  if(save(next)){if(wasEditing){endEdit();render()}else fields.title.value="";fields.title.focus()}
  });
- year.addEventListener("change",render);kind.addEventListener("change",render);machine.addEventListener("change",render);
+ year.addEventListener("change",render);kind.addEventListener("change",render);machine.addEventListener("change",render);stateFilter.addEventListener("change",render);
  window.addEventListener("tractorvs-machinery-changed",()=>{if(load())render()});
  window.addEventListener("storage",e=>{if(e.key===PLANNER_KEY||e.key===GARAGE_KEY||e.key===null){if(load()){status.textContent="";render()}}});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&load())render()});
- if(load())render();
+ updateEditor();if(load())render();
 }

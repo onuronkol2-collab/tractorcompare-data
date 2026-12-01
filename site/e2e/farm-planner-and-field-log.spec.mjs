@@ -235,3 +235,27 @@ test("season and machine filtering and anonymous work card sharing",async({page}
  await expect(card.locator("[data-card-comparison]")).toBeHidden();
  await expect(card.locator("[data-card-status]")).not.toBeEmpty();
 });
+
+test("planner reschedules an existing task and rejects a stale edit without losing typed input",async({page})=>{
+ await page.goto("/tr/field-lab/#farm-planner");
+ const entry={id:"edit-one",kind:"task",title:"Original task",due:"2026-12-01",done:false};
+ await page.evaluate(e=>localStorage.setItem("tractorvs-farm-planner-v1",JSON.stringify([e])),entry);
+ await page.reload();
+ const root=page.locator("#farm-planner"),form=root.locator("form"),list=root.locator("[data-planner-list]");
+ await list.getByRole("button",{name:"Düzenle Original task",exact:true}).click();
+ await form.locator("[name=title]").fill("Updated task");await form.locator("[name=due]").fill("2027-01-05");
+ await form.getByRole("button",{name:"Değişiklikleri kaydet",exact:true}).click();
+ await expect(list).toContainText("Updated task");
+ await root.locator("[data-planner-state]").selectOption("completed");await expect(list).not.toContainText("Updated task");
+ await root.locator("[data-planner-state]").selectOption("open");
+ await list.getByRole("button",{name:"Düzenle Updated task",exact:true}).click();
+ await form.locator("[name=title]").fill("Unsaved private draft");
+ await page.evaluate(()=>{const key="tractorvs-farm-planner-v1",rows=JSON.parse(localStorage.getItem(key));rows[0].title="Changed elsewhere";localStorage.setItem(key,JSON.stringify(rows))});
+ await form.getByRole("button",{name:"Değişiklikleri kaydet",exact:true}).click();
+ await expect(form.locator("[name=title]")).toHaveValue("Unsaved private draft");
+ await expect(root.locator("[data-planner-status]")).toContainText("değişmiş");
+ await form.getByRole("button",{name:"Düzenlemeyi iptal et",exact:true}).click();
+ await expect(list).toContainText("Changed elsewhere");
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-farm-planner-v1")));
+ expect(saved).toEqual([{...entry,title:"Changed elsewhere",due:"2027-01-05"}]);
+});

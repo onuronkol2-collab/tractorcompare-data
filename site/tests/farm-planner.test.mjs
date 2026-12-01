@@ -21,7 +21,7 @@ test("completion takes precedence and due dates use the supplied local date",()=
 test("ten complete planner locales",()=>{
  const c=JSON.parse(readFileSync(new URL("../src/lib/farm-planner-copy.json",import.meta.url)));
  assert.deepEqual(Object.keys(c).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());
- for(const values of Object.values(c)){assert.equal(values.length,21);assert.ok(values.every(x=>typeof x==="string"&&x.trim()))}
+ for(const values of Object.values(c)){assert.equal(values.length,29);assert.ok(values.every(x=>typeof x==="string"&&x.trim()))}
 });
 
 import {plannerYears,seasonPlan,planCounts} from "../src/lib/farm-planner.mjs";
@@ -33,4 +33,22 @@ test("ten complete seasonal improvement locales",()=>{const copy=JSON.parse(read
 
 test("linked maintenance records keep exact machine IDs through storage and filtering",()=>{
  const linked={...e,machineId:"tractor-a"},removed={...e,id:"b",machineId:"removed-a"},rows=[linked,removed,{...e,id:"c"}];assert.deepEqual(readEntries(JSON.stringify(rows)),rows);assert.deepEqual(seasonPlan(rows,"2026","maintenance","id:tractor-a"),[linked]);assert.deepEqual(seasonPlan(rows,"","","unassigned"),[rows[2]]);assert.equal(validEntry({...e,machineId:"<script>"}),false);assert.throws(()=>seasonPlan(rows,"","","bad"));
+});
+
+import {plannerSnapshotMatches,updatePlannedEntry,filterPlanStatus} from "../src/lib/farm-planner.mjs";
+test("edit retains id, completion and unrelated records; rejects stale or missing originals",()=>{
+ const linked={...e,done:true,machineId:"removed-machine"},other={...e,id:"other"};
+ const edited=updatePlannedEntry([linked,other],linked,{...linked,title:"New due date",due:"2027-01-01"});
+ assert.deepEqual(edited,[{...linked,title:"New due date",due:"2027-01-01"},other]);
+ assert.equal(plannerSnapshotMatches([linked,other],{...linked}),true);
+ assert.throws(()=>updatePlannedEntry([{...linked,done:false},other],linked,linked));
+ assert.throws(()=>updatePlannedEntry([other],linked,linked));
+ assert.throws(()=>updatePlannedEntry([linked],linked,{...linked,due:"2026-02-30"}));
+});
+test("status filter composes with year, machine and kind",()=>{
+ const rows=[e,{...e,id:"past",due:"2026-11-30"},{...e,id:"done",done:true},{...e,id:"later",due:"2027-01-01"}];
+ assert.deepEqual(filterPlanStatus(seasonPlan(rows,"2026"),e.due,"open").map(r=>r.id),["a","past"]);
+ assert.deepEqual(filterPlanStatus(rows,e.due,"overdue").map(r=>r.id),["past"]);
+ assert.deepEqual(filterPlanStatus(rows,e.due,"completed").map(r=>r.id),["done"]);
+ assert.throws(()=>filterPlanStatus(rows,e.due,"invalid"));
 });
