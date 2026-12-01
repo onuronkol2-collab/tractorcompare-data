@@ -1,0 +1,96 @@
+"""Verify GitHub provenance before bounded extraction; never deploy."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+REPO = "onuronkol2-collab/tractorcompare-data"
+WORKFLOW = REPO + "/.github/workflows/tractorvs-github-pilot-package.yml"
+FILES = {"wrangler.jsonc", "package-lock.json", "tractorvs-github-shadow.json"}
+LIMIT = 232 * 1024 * 1024
+
+def extract(archive, target):
+    seen = set()
+    total = 0
+    with tarfile.open(archive, "r|gz") as tar:
+        for item in tar:
+            name = item.name
+            parts = name.split("/")
+            if (not name or len(name) > 1024 or len(parts) > 40
+                or any(p in ("", ".", "..") for p in parts)
+                or re.search(r"[\\\\:\x00-\x1f\x7f]", name)
+                or name in seen or len(seen) >= 30000
+                or not (parts[0] in ("dist", "bundle") or name in FILES)
+                or not (item.isfile() or item.isdir()) or item.sparse):
+                raise ValueError("unsafe archive member")
+            if name in FILES and not item.isfile():
+                raise ValueError("expected regular file")
+            seen.add(name)
+            dest = target.joinpath(*parts)
+            if item.isdir():
+                dest.mkdir(parents=True, exist_ok=True)
+                continue
+            if item.size < 0 or item.size > 25 * 1024 * 1024:
+                raise ValueError("file exceeds budget")
+            total += item.size
+            if total > LIMIT:
+                raise ValueError("archive exceeds budget")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with tar.extractfile(item) as inp, dest.open("xb") as out:
+                shutil.copyfileobj(inp, out, length=65536)
+            if dest.stat().st_size != item.size:
+                raise ValueError("short archive member")
+    if not FILES.issubset(seen) or not all((target / p).is_dir() for p in ("dist", "bundle")):
+        raise ValueError("missing artifact components")
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("archive", type=Path)
+    p.add_argument("output", type=Path)
+    p.add_argument("--sha", required=True)
+    p.add_argument("--run", required=True)
+    p.add_argument("--attempt", required=True)
+    args = p.parse_args()
+    if not re.fullmatch("[a-f0-9]{40}", args.sha) or not all(
+        re.fullmatch("[1-9][0-9]*", x) for x in (args.run, args.attempt)):
+        raise ValueError("invalid independently expected build identity")
+    if args.archive.is_symlink() or not args.archive.is_file() or args.archive.stat().st_size > 100 * 1024 * 1024:
+        raise ValueError("invalid archive")
+    output = args.output.absolute()
+    if output.exists() or output.is_symlink():
+        raise ValueError("output must not exist")
+    # Copy the archive into a private directory so the verified bytes are
+    # the same bytes extracted, without following caller-supplied paths twice.
+    with tempfile.TemporaryDirectory(prefix="tractorvs-verified-pilot-") as scratch:
+        local = Path(scratch) / "pilot.tar.gz"
+        shutil.copyfile(args.archive, local)
+        if local.stat().st_size > 100 * 1024 * 1024:
+            raise ValueError("archive exceeds budget")
+        subprocess.run(["gh", "attestation", "verify", str(local), "--repo", REPO,
+            "--signer-workflow", WORKFLOW, "--source-ref", "refs/heads/main",
+            "--source-digest", args.sha, "--signer-digest", args.sha,
+            "--deny-self-hosted-runners", "--predicate-type", "https://slsa.dev/provenance/v1"],
+            check=True, stdout=subprocess.DEVNULL)
+        output.mkdir(mode=0o700)
+        try:
+            extract(local, output)
+            raw = (output / "tractorvs-github-shadow.json").read_bytes()
+            manifest = json.loads(raw)
+            if (manifest.get("commit"), manifest.get("runId"), manifest.get("attempt")) != (
+                args.sha, args.run, args.attempt):
+                raise ValueError("manifest identity mismatch")
+            # Independent identity and file-level checks must still be run.
+            print(json.dumps({"manifestSha256": hashlib.sha256(raw).hexdigest(),
+                              "productionEligible": False}))
+        except BaseException:
+            shutil.rmtree(output)
+            raise
+
+if __name__ == "__main__":
+    main()
