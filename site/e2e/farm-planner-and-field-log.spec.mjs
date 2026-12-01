@@ -207,3 +207,31 @@ test("backup preview, additive restore and duplicate rejection",async({page})=>{
  await expect(root.locator("[data-backup-status]")).toContainText("Çakışma");
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-field-log-v1"))[0].fuel)).toBe(15);
 });
+
+test("season and machine filtering and anonymous work card sharing",async({page})=>{
+ await page.goto("/tr/field-lab/");
+ await page.evaluate(()=>{
+ localStorage.setItem("tractorvs-machinery-v1",JSON.stringify([{id:"machine-a",name:"Private tractor",meter:100,target:150}]));
+ localStorage.setItem("tractorvs-farm-planner-v1",JSON.stringify([{id:"p1",kind:"maintenance",title:"Service A",due:"2026-12-02",done:false,machineId:"machine-a"},{id:"p2",kind:"task",title:"Task B",due:"2025-01-01",done:false}]));
+ localStorage.setItem("tractorvs-field-log-v1",JSON.stringify([{id:"private-id",machineId:"machine-a",date:"2026-11-01",kind:"seed",area:4,fuel:20,hours:2}]));
+ });
+ await page.reload();
+ const planner=page.locator("#farm-planner");
+ await planner.locator("[data-planner-year]").selectOption("2026");
+ await planner.locator("[data-planner-kind]").selectOption("maintenance");
+ await planner.locator("[data-planner-machine]").selectOption("id:machine-a");
+ await expect(planner.locator("[data-planner-list]")).toContainText("Service A");
+ await expect(planner.locator("[data-planner-list]")).not.toContainText("Task B");
+ const log=page.locator("#field-log");
+ await expect(log.locator("[data-log-machine-breakdown]")).toContainText("Private tractor");
+ const card=log.locator("[data-work-card]");
+ await card.locator("[data-card-kind]").selectOption("seed");
+ const pending=page.waitForEvent("download");await card.locator("[data-card-download]").click();const d=await pending;
+ const exported=JSON.parse(await readFile(await d.path(),"utf8"));
+ expect(exported).toEqual({format:"tractorvs-work-card",version:1,kind:"seed",count:1,area:4,fuel:20,hours:2});
+ await card.locator("[data-card-import]").setInputFiles({name:"other.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...exported,fuel:40}))});
+ await expect(card.locator("[data-card-comparison]")).toBeVisible();
+ await card.locator("[data-card-import]").setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...exported,id:"secret"}))});
+ await expect(card.locator("[data-card-comparison]")).toBeHidden();
+ await expect(card.locator("[data-card-status]")).not.toBeEmpty();
+});

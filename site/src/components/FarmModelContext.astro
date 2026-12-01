@@ -1,4 +1,5 @@
 ---
+import DecisionWorkbench from "./DecisionWorkbench.astro";
 import {getPublicCatalog} from "../lib/catalog";
 import {equipmentContext} from "../lib/farm-model-context";
 import {farmModelText} from "../lib/farm-model-context-i18n";
@@ -9,15 +10,16 @@ import type {Locale} from "../lib/locales";
 interface Props{lang:Locale}
 const {lang}=Astro.props;
 const c=farmModelText(lang), x=farmExtrasText(lang);
-const models=(await getPublicCatalog()).tractors.map(tractor=>equipmentContext(tractor,lang)).sort((a,b)=>a.name.localeCompare(b.name));
+const models=(await getPublicCatalog()).tractors.map(tractor=>equipmentContext(tractor,lang,true)).sort((a,b)=>a.name.localeCompare(b.name));
 ---
 <div class="model-context" data-model-context data-empty={c.empty} data-source={advisorText(lang,"factSource")} data-no-match={c.noMatch} data-matches={c.matches} data-empty-list={x.empty} data-remove={x.remove} data-full={x.full} data-storage-error={x.storageError} data-compare-path={localizedPath(lang,"/compare/")}>
  <label>{c.search}<input type="search" data-model-search maxlength="120" autocomplete="off" disabled /></label><p role="status" data-model-search-status></p>
- <label>{c.choose}<select data-equipment-model disabled><option value="">{c.select}</option>{models.map(model=><option value={model.slug} data-model-id={model.id} data-model-link={model.href} data-model-facts={JSON.stringify(model.facts)}>{model.name}</option>)}</select></label>
+ <label>{c.choose}<select data-equipment-model disabled><option value="">{c.select}</option>{models.map(model=><option value={model.slug} data-model-id={model.id} data-model-link={model.href} data-model-facts={JSON.stringify(model.facts)} data-review-facts={JSON.stringify(model.review)}>{model.name}</option>)}</select></label>
  <p>{c.caution}</p>
  <button type="button" data-shortlist-add disabled>{x.add}</button>
  <section data-shortlist data-clarity-mask="true"><h3>{x.shortlist}</h3><p>{x.local}</p><p data-shortlist-status role="status">{x.empty}</p><ul data-shortlist-rows></ul><p>{x.selectTwo}</p><button data-shortlist-compare type="button" disabled>{x.compare}</button></section>
  <div data-model-details hidden aria-live="polite"><h3>{c.facts}</h3><p data-model-empty hidden>{c.empty}</p><ul data-model-facts-list></ul><a data-model-page hidden>{c.open}</a></div>
+ <DecisionWorkbench lang={lang} />
 </div>
 <script>
  import {equipmentModelSlug} from "../lib/farm-model-fragment.mjs";

@@ -1,0 +1,38 @@
+---
+import labels from "../lib/decision-workbench-copy.json";
+import {farmDecisionText} from "../lib/farm-decision-i18n";
+import {INSPECTION_KEYS} from "../lib/decision-workbench.mjs";
+import type {Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang],d=farmDecisionText(lang);
+---
+<section data-decision-workbench data-copy={JSON.stringify(c)} data-lang={lang} data-measure-labels={JSON.stringify([d.pto.replace(/\s*\([^)]*\)\s*$/,""),d.flow,d.lift])} data-clarity-mask="true" id="purchase-review" aria-labelledby="purchase-review-title">
+ <h3 id="purchase-review-title">{c[0]}</h3><p>{c[1]}</p><p data-review-model>—</p>
+ <ul data-review-facts></ul>
+ <fieldset data-review-controls disabled><legend>{d.used}</legend>
+  {INSPECTION_KEYS.map(key=><label class="review-check"><input type="checkbox" value={key} data-review-check />{d[key as "identity"|"history"|"safety"|"engine"|"drive"|"hydraulic"|"tyres"|"mechanic"]}</label>)}
+  <button type="button" data-review-save>{c[2]}</button>
+ </fieldset>
+ <h4>{c[3]}</h4><p>{c[4]}</p>
+ <fieldset data-screen-controls disabled><legend>{c[5]}</legend>
+  <label>{c[6]}<select data-screen-fact></select></label>
+  <label>{c[7]}<input data-screen-min type="number" min="0" max="1000000000" step="any" inputmode="decimal" /></label>
+  <button type="button" data-screen-run>{c[8]}</button>
+ </fieldset>
+ <p role="status" data-screen-status></p><ul data-screen-results></ul>
+ <h4>{c[9]}</h4><p>{c[10]}</p>
+ <button type="button" data-review-export disabled>{c[11]}</button>
+ <label>{c[12]}<input type="file" data-review-import accept=".json,application/json" disabled /></label>
+ <ul data-review-history></ul><p role="status" data-review-status></p>
+</section>
+<style>
+ [data-decision-workbench]{padding:1rem;margin-block:1rem;border:1px solid currentColor;border-radius:.75rem;min-width:0;overflow-wrap:anywhere}
+ [data-decision-workbench] fieldset{min-inline-size:0;border:0;padding:0;margin-block:1rem}
+ [data-decision-workbench] :is(select,input,button){font:inherit;min-height:44px;max-width:100%;box-sizing:border-box}
+ [data-decision-workbench] .review-check{display:flex;align-items:center;gap:.5rem;min-height:44px}
+ [data-decision-workbench] input[type=checkbox]{width:1.1rem;min-height:1.1rem}
+</style>
+<script>
+ import {mountDecisionWorkbench} from "../lib/decision-workbench-client.mjs";
+ for(const root of document.querySelectorAll("[data-decision-workbench]"))mountDecisionWorkbench(root);
+</script>

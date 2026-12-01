@@ -25,3 +25,11 @@ test("interactive writes preserve damaged field records rather than replacing th
  assert.deepEqual(readJobsStrict(JSON.stringify([job])),[job]);
  for(const raw of ["{",JSON.stringify([job,job]),JSON.stringify([{...job,fuel:-1}]),JSON.stringify(Array.from({length:MAX_JOBS+1},(_,i)=>({...job,id:String(i)})))])assert.throws(()=>readJobsStrict(raw));
 });
+
+import {machineOperationTotals} from "../src/lib/field-log.mjs";
+test("machine and operation breakdown uses weighted totals and retains unassigned and removed-machine records",()=>{
+ const rows=[{...job,machineId:"m1"},{...job,id:"b",machineId:"m1",area:8,fuel:80,hours:3},{...job,id:"c",machineId:"m1",kind:"seed"},{...job,id:"d"},{...job,id:"e",machineId:"m2"},{...job,id:"f",area:0}];
+ const result=machineOperationTotals(rows);
+ assert.equal(result.length,4);assert.deepEqual(result.find(x=>x.machineId==="m1"&&x.kind==="plough"),{machineId:"m1",kind:"plough",count:2,area:10,fuel:90,hours:4,rate:9,capacity:2.5});
+ assert.equal(result.find(x=>x.machineId===null).count,1);assert.deepEqual(machineOperationTotals([]),[]);
+});
