@@ -21,3 +21,10 @@ Sources:
 - https://pypi.org/project/Pillow/13.0.0/
 - https://pypi.org/project/PyYAML/6.0.4/
 - https://github.com/onuronkol2-collab/tractorcompare-data/pull/873
+
+## Follow-up preparation (same batch)
+- Resolved earlier registry metadata transcription error by mapping the structured npm registry response directly to both lockfiles. Nine coordinated packages updated: Wrangler 4.170.0, workers-utils 0.60.0, Miniflare 5.20261129.0-beta, workerd 1.20261129.1 and five platform binaries. Metadata graph keys, dependency edges, registry tarball URLs, canonical SHA-512 syntax, install-script and platform metadata were compared before writing. Actual tarball verification/npm ci is still pending TEST.
+- Supabase JS 2.120.0 (2026-11-30) pinned in both actual repository Edge Function imports; remote deployments unchanged. Deno typecheck and safe deployment parity still pending.
+- Cloudflare Dec 1 flags (Temporal and WebAssembly stack trace naming) reviewed: existing Worker entrypoint does not reference those features. Retain 2026-11-29 until bundled runtime supports Dec 1 and preview verifies it; do not advance a date blindly.
+- Latest ws 8.23.1 observed, but current Miniflare explicitly requires 8.21.0; do not override exact upstream dependency. Other verified latest packages remain unchanged. Full transitive registry comparison and vulnerability audit still require actual npm resolution, not claims based on version strings.
+- Added registry integrity and Wrangler platform-chain structural guards and negative regression coverage; not executed.

@@ -2,7 +2,7 @@
 import {readFileSync,existsSync} from "node:fs";
 import {resolve} from "node:path";
 import {execFileSync} from "node:child_process";
-import {verifyDependencyContract,verifyWorkerRouteContract} from "./ci-lockfile-contract.mjs";
+import {verifyDependencyContract,verifyWorkerRouteContract,verifyRegistryIntegrity,verifyWranglerChain} from "./ci-lockfile-contract.mjs";
 const root=resolve(import.meta.dirname,"../../");
 const load=(p)=>JSON.parse(readFileSync(resolve(root,p),"utf8"));
 const fail=(msg)=>{throw new Error("[TractorVS BUILD CONTRACT] "+msg);};
@@ -44,9 +44,11 @@ verifyDependencyContract({sitePkg,repoLock,siteLock});
 for(const [label,lock,name] of [
  ["root",repoLock,"tractorvs-repository"],["site",siteLock,"tractorvs-site"]
 ]){
+ verifyRegistryIntegrity(lock,label);
+ verifyWranglerChain(lock,label);
  if(lock.name!==name||lock.lockfileVersion!==3||!lock.packages)
   fail(label+" npm lockfile missing, invalid or created with wrong npm version");
- for(const [pkg,version] of [["astro","7.4.13"],["wrangler","4.169.1"],["vite","8.4.0"],["@astrojs/sitemap","3.7.6"]]){
+ for(const [pkg,version] of [["astro","7.4.13"],["wrangler","4.170.0"],["vite","8.4.0"],["@astrojs/sitemap","3.7.6"]]){
   const resolved=lock.packages["node_modules/"+pkg]?.version;
   if(resolved!==version)fail(label+" resolved "+pkg+" version drift: "+resolved);
  }

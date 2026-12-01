@@ -1,5 +1,5 @@
 // TractorCompare AI Edge Function — v22.1 candidate (v22.0 hardening + verified Fendt technical-data fallback)
-import { createClient } from "npm:@supabase/supabase-js@2.119.2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

@@ -22,7 +22,7 @@
     "astro": "7.4.13"
   },
   "devDependencies": {
-    "wrangler": "4.169.1"
+    "wrangler": "4.170.0"
   },
   "packageManager": "npm@12.2.3"
 }
