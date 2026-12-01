@@ -1,23 +1,42 @@
-import {readOverview,dailyOverview,monthTasks} from "./farm-overview.mjs";
-import {localDate} from "./farm-planner.mjs";
+import {SECTIONS} from "./farm-backup.mjs";
+import {readOverview,dailyOverview,monthTasks,calendarCSV} from "./farm-overview.mjs";
+import {localDate,validDate} from "./farm-planner.mjs";
 export function mountFarmOverview(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
- const c=JSON.parse(root.dataset.copy),month=root.querySelector("[data-overview-month]"),list=root.querySelector("[data-overview-calendar]"),status=root.querySelector("[data-overview-status]"),metrics=[...root.querySelectorAll("[data-overview-metric]")],fmt=new Intl.NumberFormat(root.dataset.locale,{maximumFractionDigits:2});
- month.value=localDate().slice(0,7);month.disabled=false;
+ const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),month=q("[data-overview-month]"),kind=q("[data-overview-kind]"),state=q("[data-overview-state]"),current=q("[data-overview-current]"),download=q("[data-overview-csv]"),date=q("[data-overview-date]"),count=q("[data-overview-count]"),list=q("[data-overview-calendar]"),status=q("[data-overview-status]"),metrics=[...root.querySelectorAll("[data-overview-metric]")],fmt=new Intl.NumberFormat(root.dataset.locale,{maximumFractionDigits:2});
+ const dateFmt=new Intl.DateTimeFormat(root.dataset.locale,{year:"numeric",month:"short",day:"numeric",timeZone:"UTC",calendar:"gregory"});
+ const displayDate=s=>dateFmt.format(new Date(s+"T00:00:00Z"));
+ let lastToday="";
+ month.value=localDate().slice(0,7);
+ for(const el of [month,kind,state,current])el.disabled=false;
+ function read(){try{return readOverview(localStorage)}catch{return {field:null,machines:null,planner:null,accounts:null}}}
  function render(){
-  let rows;try{rows=readOverview(localStorage)}catch{rows={field:null,machines:null,planner:null,accounts:null}}
-  const today=localDate();
-  const values=dailyOverview(rows,today);metrics.forEach((el,i)=>el.textContent=values[i]===null?"—":fmt.format(values[i]));
-  status.textContent=Object.values(rows).some(x=>x===null)?c[14]:"";
-  list.replaceChildren();let entries;
-  try{entries=monthTasks(rows.planner,month.value)}catch{return}
+  const rows=read(),today=localDate();lastToday=today;
+  date.textContent=validDate(today)?displayDate(today):"—";
+  const values=validDate(today)?dailyOverview(rows,today):metrics.map(()=>null);
+  metrics.forEach((el,i)=>el.textContent=values[i]===null?"—":fmt.format(values[i]));
+  status.textContent=Object.values(rows).some(x=>x===null)||!validDate(today)?c[14]:"";
+  list.replaceChildren();count.textContent="";download.disabled=true;
+  let entries;try{entries=monthTasks(rows.planner,month.value,kind.value,state.value)}catch{return}
   if(entries===null)return;
-  if(!entries.length){const li=document.createElement("li");li.textContent=c[13];list.append(li);return}
-  for(const entry of entries){const li=document.createElement("li");li.textContent=entry.due+" · "+entry.title+(entry.done?" · "+c[20]:"");list.append(li)}
+  count.textContent=c[28]+": "+fmt.format(entries.length);download.disabled=!entries.length;
+  if(!entries.length){const li=document.createElement("li");li.textContent=kind.value||state.value?c[29]:c[13];list.append(li);return}
+  for(const entry of entries){const li=document.createElement("li");li.textContent=[displayDate(entry.due),c[entry.kind==="task"?22:23],entry.title,c[entry.done?20:25]].join(" · ");list.append(li)}
  }
- month.addEventListener("change",render);
- window.addEventListener("storage",render);
+ for(const el of [month,kind,state])el.addEventListener("change",render);
+ current.onclick=()=>{month.value=localDate().slice(0,7);render();month.focus()};
+ download.onclick=()=>{
+  const selected={month:month.value,kind:kind.value,state:state.value};
+  let entries;try{entries=monthTasks(read().planner,selected.month,selected.kind,selected.state)}catch{render();return}
+  if(!entries?.length){render();return}
+  const href=URL.createObjectURL(new Blob(["\uFEFF"+calendarCSV(entries)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=href;a.download="tractorvs-farm-calendar-"+selected.month+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
+ };
+ const keys=new Set(Object.values(SECTIONS).map(s=>s.key));
+ window.addEventListener("storage",e=>{if(e.key===null||keys.has(e.key))render()});
  window.addEventListener("tractorvs-farm-records-changed",render);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+ // Local midnight and clock/time-zone changes must not leave today's totals stale.
+ // The selected calendar month is never silently changed.
+ window.setInterval(()=>{if(!document.hidden&&localDate()!==lastToday)render()},30000);
  render();
 }

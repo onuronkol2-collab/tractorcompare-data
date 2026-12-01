@@ -20,7 +20,18 @@
     "Open planner",
     "Open accounts",
     "Open backup",
-    "Completed"
+    "Completed",
+    "All task types",
+    "Task",
+    "Maintenance",
+    "All statuses",
+    "Open",
+    "Download selected calendar records (CSV)",
+    "Current month",
+    "Matching records",
+    "No records match the filters.",
+    "Task type",
+    "Status"
   ],
   "tr": [
     "Bugün çiftliğim",
@@ -43,7 +54,18 @@
     "Planlayıcıyı aç",
     "Hesapları aç",
     "Yedeklemeyi aç",
-    "Tamamlandı"
+    "Tamamlandı",
+    "Tüm görev türleri",
+    "Görev",
+    "Bakım",
+    "Tüm durumlar",
+    "Açık",
+    "Seçili takvim kayıtlarını indir (CSV)",
+    "Bu ay",
+    "Eşleşen kayıtlar",
+    "Filtrelere uygun kayıt yok.",
+    "Görev türü",
+    "Durum"
   ],
   "zh": [
     "今日农场",
@@ -66,7 +88,18 @@
     "打开计划",
     "打开账目",
     "打开备份",
-    "已完成"
+    "已完成",
+    "所有任务类型",
+    "任务",
+    "维护",
+    "所有状态",
+    "未完成",
+    "下载所选日历记录（CSV）",
+    "本月",
+    "匹配记录",
+    "没有符合筛选条件的记录。",
+    "任务类型",
+    "状态"
   ],
   "hi": [
     "आज मेरा खेत",
@@ -89,7 +122,18 @@
     "योजनाकार खोलें",
     "खाते खोलें",
     "बैकअप खोलें",
-    "पूर्ण"
+    "पूर्ण",
+    "सभी कार्य प्रकार",
+    "कार्य",
+    "रखरखाव",
+    "सभी स्थितियाँ",
+    "अपूर्ण",
+    "चुने गए कैलेंडर रिकॉर्ड डाउनलोड करें (CSV)",
+    "इस महीने",
+    "मिलते हुए रिकॉर्ड",
+    "फ़िल्टर से कोई रिकॉर्ड नहीं मिला।",
+    "कार्य प्रकार",
+    "स्थिति"
   ],
   "pt-br": [
     "Minha fazenda hoje",
@@ -112,7 +156,18 @@
     "Abrir planejamento",
     "Abrir contas",
     "Abrir backup",
-    "Concluído"
+    "Concluído",
+    "Todos os tipos de tarefa",
+    "Tarefa",
+    "Manutenção",
+    "Todos os status",
+    "Em aberto",
+    "Baixar registros selecionados do calendário (CSV)",
+    "Mês atual",
+    "Registros correspondentes",
+    "Nenhum registro corresponde aos filtros.",
+    "Tipo de tarefa",
+    "Status"
   ],
   "fr": [
     "Ma ferme aujourd’hui",
@@ -135,7 +190,18 @@
     "Ouvrir le planning",
     "Ouvrir les comptes",
     "Ouvrir la sauvegarde",
-    "Terminé"
+    "Terminé",
+    "Tous les types de tâche",
+    "Tâche",
+    "Entretien",
+    "Tous les états",
+    "En cours",
+    "Télécharger les entrées sélectionnées du calendrier (CSV)",
+    "Mois en cours",
+    "Entrées correspondantes",
+    "Aucune entrée ne correspond aux filtres.",
+    "Type de tâche",
+    "État"
   ],
   "de": [
     "Mein Hof heute",
@@ -158,7 +224,18 @@
     "Planer öffnen",
     "Konten öffnen",
     "Sicherung öffnen",
-    "Erledigt"
+    "Erledigt",
+    "Alle Aufgabentypen",
+    "Aufgabe",
+    "Wartung",
+    "Alle Status",
+    "Offen",
+    "Ausgewählte Kalendereinträge herunterladen (CSV)",
+    "Aktueller Monat",
+    "Passende Einträge",
+    "Keine Einträge entsprechen den Filtern.",
+    "Aufgabentyp",
+    "Status"
   ],
   "ru": [
     "Моё хозяйство сегодня",
@@ -181,7 +258,18 @@
     "Открыть планировщик",
     "Открыть финансы",
     "Открыть резервные копии",
-    "Выполнено"
+    "Выполнено",
+    "Все типы задач",
+    "Задача",
+    "Обслуживание",
+    "Все статусы",
+    "Открыто",
+    "Скачать выбранные записи календаря (CSV)",
+    "Текущий месяц",
+    "Подходящие записи",
+    "Нет записей, соответствующих фильтрам.",
+    "Тип задачи",
+    "Статус"
   ],
   "ja": [
     "今日の農場",
@@ -204,7 +292,18 @@
     "プランナーを開く",
     "収支を開く",
     "バックアップを開く",
-    "完了"
+    "完了",
+    "すべての作業種別",
+    "作業",
+    "整備",
+    "すべての状態",
+    "未完了",
+    "選択したカレンダー記録をダウンロード（CSV）",
+    "今月",
+    "該当する記録",
+    "条件に一致する記録がありません。",
+    "作業種別",
+    "状態"
   ],
   "es": [
     "Mi finca hoy",
@@ -227,6 +326,17 @@
     "Abrir planificador",
     "Abrir cuentas",
     "Abrir copia de seguridad",
-    "Completado"
+    "Completado",
+    "Todos los tipos de tarea",
+    "Tarea",
+    "Mantenimiento",
+    "Todos los estados",
+    "Pendiente",
+    "Descargar registros seleccionados del calendario (CSV)",
+    "Mes actual",
+    "Registros coincidentes",
+    "Ningún registro coincide con los filtros.",
+    "Tipo de tarea",
+    "Estado"
   ]
 }

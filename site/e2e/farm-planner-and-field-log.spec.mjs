@@ -318,6 +318,7 @@ test("farm accounts edit, filter CSV and preserve input against external changes
  await cash.locator("button[type=submit]").click();
  let rows=await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-farm-accounts-v1")));
  expect(rows).toEqual([{...initial[0],amount:2000},initial[1]]);
+ await expect(root.locator("[data-account-status]")).toHaveText("");
  await root.locator("[data-account-month]").selectOption("12");
  await root.locator("[data-account-type]").selectOption("cash");
  await expect(root.locator("[data-account-list]")).not.toContainText("Synthetic wheat");
@@ -333,4 +334,16 @@ test("farm accounts edit, filter CSV and preserve input against external changes
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-farm-accounts-v1"))[0].amount)).toBe(2400);
  await cash.locator("[data-account-cancel]").click();
  await expect(cash.locator("[name=amount]")).toHaveValue("");
+});
+
+test("account export never widens a selected year after the last matching record disappears",async({page})=>{
+ await page.goto("/tr/field-lab/#farm-accounts");
+ await page.evaluate(()=>localStorage.setItem("tractorvs-farm-accounts-v1",JSON.stringify([
+ {id:"old",type:"cash",date:"2025-01-01",label:"Old",kind:"income",currency:"TRY",amount:100},
+ {id:"new",type:"cash",date:"2026-01-01",label:"New",kind:"income",currency:"TRY",amount:200}
+ ])));await page.reload();
+ const root=page.locator("#farm-accounts");
+ await root.locator("[data-account-year]").selectOption("2025");
+ await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem("tractorvs-farm-accounts-v1")).filter(r=>r.id!=="old");localStorage.setItem("tractorvs-farm-accounts-v1",JSON.stringify(rows));window.dispatchEvent(new Event("tractorvs-farm-records-changed"))});
+ await expect(root.locator("[data-account-year]")).toHaveValue("2025");await expect(root.locator("[data-account-csv]")).toBeDisabled();await expect(root.locator("[data-account-list]")).not.toContainText("New");
 });
