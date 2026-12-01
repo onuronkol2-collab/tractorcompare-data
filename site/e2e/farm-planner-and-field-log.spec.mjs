@@ -231,6 +231,12 @@ test("season and machine filtering and anonymous work card sharing",async({page}
  expect(exported).toEqual({format:"tractorvs-work-card",version:1,kind:"seed",count:1,area:4,fuel:20,hours:2});
  await card.locator("[data-card-import]").setInputFiles({name:"other.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...exported,fuel:40}))});
  await expect(card.locator("[data-card-comparison]")).toBeVisible();
+ await expect(card.locator("[data-card-metrics] tr")).toHaveCount(3);
+ await expect(card.locator("[data-card-metrics] tr").first()).toContainText("%50");
+ await log.locator("[data-log-operation-filter]").selectOption("seed");
+ await expect(card.locator("[data-card-kind]")).toBeDisabled();
+ await log.locator("[data-log-operation-filter]").selectOption("");
+ await expect(card.locator("[data-card-kind]")).toBeEnabled();
  await card.locator("[data-card-import]").setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...exported,id:"secret"}))});
  await expect(card.locator("[data-card-comparison]")).toBeHidden();
  await expect(card.locator("[data-card-status]")).not.toBeEmpty();
@@ -280,4 +286,22 @@ test("field job editing preserves identity and operation-filtered totals and exp
  await form.locator("button[type=submit]").click();await expect(form.locator("[name=fuel]")).toHaveValue("30");await expect(root.locator("[data-log-status]")).toContainText("değişmiş");
  await form.locator("[data-log-cancel]").click();
  await expect(root.locator("[data-log-cost-total]")).toHaveText("50");
+});
+
+test("oversized work card can be cleared and a zero-baseline card compares without infinite percentages",async({page})=>{
+ await page.goto("/tr/field-lab/#field-log");
+ await page.evaluate(()=>localStorage.setItem("tractorvs-field-log-v1",JSON.stringify([{id:"one",date:"2026-12-01",kind:"seed",area:2,fuel:10,hours:1}])));
+ await page.reload();
+ const root=page.locator("#field-log"),card=root.locator("[data-work-card]");
+ await root.locator("[data-log-operation-filter]").selectOption("seed");
+ await expect(card.locator("[data-card-kind]")).toHaveValue("seed");
+ await card.locator("[data-card-import]").setInputFiles({name:"large.json",mimeType:"application/json",buffer:Buffer.alloc(4097,65)});
+ await expect(card.locator("[data-card-status]")).not.toBeEmpty();
+ await expect(card.locator("[data-card-import]")).toHaveValue("");
+ await card.locator("[data-card-clear]").click();
+ await expect(card.locator("[data-card-status]")).toHaveText("");
+ await card.locator("[data-card-import]").setInputFiles({name:"zero.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({format:"tractorvs-work-card",version:1,kind:"seed",count:1,area:2,fuel:0,hours:1}))});
+ await expect(card.locator("[data-card-comparison]")).toBeVisible();
+ await expect(card.locator("[data-card-metrics] tr").first().locator("td").last()).toHaveText("—");
+ await expect(card.locator("[data-card-metrics]")).not.toContainText("Infinity");
 });
