@@ -71,3 +71,14 @@ test("topic reply search follows forum hub accent folding and preserves native s
  assert.equal(replyMatches("pompa basıncı","lastik pompa","tr"),false);
  assert.ok(replyMatches("Any reply","   ","en"));
 });
+
+test("reply search uses committed IME input and keeps deep-link reset behavior",()=>{
+ const client=readFileSync(new URL("../src/lib/forum-thread-tools-client.ts",import.meta.url),"utf8");
+ assert.match(client,/bindCommittedSearch\(filter,filterReplies\)/);
+ assert.match(client,/const term=searchBinding\?\.value\(\)\|\|""/);
+ assert.doesNotMatch(client,/filter\?\.addEventListener\("input",filterReplies\)/);
+ assert.match(client,/if\(reply.hidden&&filter\)\{filter.value="";searchBinding\?\.reset\(\);filterReplies\(\)\}/);
+ assert.match(client,/else if\(action==="clear"&&filter\)\{filter.value="";searchBinding\?\.reset\(\);filterReplies\(\);filter.focus\(\)\}/);
+ assert.match(client,/if\(reply.hidden!==!matches\)reply.hidden=!matches/);
+ assert.match(client,/new MutationObserver\(\(\)=>\{decorateLive\(\);filterReplies\(\);revealAnchor\(\)\}/);
+});
