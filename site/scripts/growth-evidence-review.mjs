@@ -49,7 +49,7 @@ export function searchEvidenceReview(snapshot,{minImpressions=10,lowCtr=0.02,inv
  if(!snapshot||snapshot.property!=="sc-domain:tractorvs.com"||snapshot.searchType!=="web"||snapshot.dimension!=="page-query"||snapshot.finalized!==true||!Array.isArray(snapshot.rows)||!Array.isArray(snapshot.dailyRows))throw Error("Expected a finalized Search Console web page-query snapshot and separate daily property rows");
  const days=datesBetween(snapshot.startDate,snapshot.endDate);
  const daily=dailyCoverage(snapshot.dailyRows,days,searchMetrics);
- if(inventory!==null&&(!Array.isArray(inventory)||inventory.some(u=>canonicalSyntax(u)!==u)||new Set(inventory).size!==inventory.length))throw Error("Invalid supplied canonical inventory");
+ if(inventory!==null&&(!Array.isArray(inventory)||inventory.some(u=>typeof u!=="string"||canonicalSyntax(u)!==u)||new Set(inventory).size!==inventory.length))throw Error("Invalid supplied canonical inventory");
  const approved=inventory===null?null:new Set(inventory);
  const pairs=new Map(),skipped={noncanonical:0,notInInventory:0,blankQuery:0};
  for(const row of snapshot.rows){
@@ -68,12 +68,14 @@ export function searchEvidenceReview(snapshot,{minImpressions=10,lowCtr=0.02,inv
  const review=records.filter(r=>r.impressions>=minImpressions&&r.clicks/r.impressions<=lowCtr).map(r=>({...r,ctr:r.clicks/r.impressions,
   action:r.position<=15?"snippet-intent-and-visible-evidence":r.position<=30?"content-and-contextual-discovery":"intent-research"}));
  review.sort((a,b)=>Number(a.position>15)-Number(b.position>15)||b.impressions-a.impressions||a.position-b.position||a.url.localeCompare(b.url)||a.query.localeCompare(b.query));
+ const reviewCounts=new Map();
+ for(const row of review)reviewCounts.set(row.url,(reviewCounts.get(row.url)??0)+1);
  const byPage=new Map(),byLocaleQuery=new Map();
  for(const r of records){
   const page=byPage.get(r.url)??[];page.push(r);byPage.set(r.url,page);
   if(r.impressions>0){const key=JSON.stringify([r.locale,r.query]),entries=byLocaleQuery.get(key)??[];entries.push(r);byLocaleQuery.set(key,entries);}
  }
- const pages=[...byPage.entries()].map(([url,rows])=>({url,locale:localeFor(url),observedQueryRows:rows.length,observedQueryMetrics:totals(rows),reviewQueryRows:review.filter(r=>r.url===url).length})).sort((a,b)=>b.reviewQueryRows-a.reviewQueryRows||b.observedQueryMetrics.impressions-a.observedQueryMetrics.impressions||a.url.localeCompare(b.url));
+ const pages=[...byPage.entries()].map(([url,rows])=>({url,locale:localeFor(url),observedQueryRows:rows.length,observedQueryMetrics:totals(rows),reviewQueryRows:reviewCounts.get(url)??0})).sort((a,b)=>b.reviewQueryRows-a.reviewQueryRows||b.observedQueryMetrics.impressions-a.observedQueryMetrics.impressions||a.url.localeCompare(b.url));
  const sameLocaleQueryOverlap=[...byLocaleQuery.values()].filter(rows=>rows.length>1&&rows.reduce((a,b)=>a+b.impressions,0)>=minImpressions).map(rows=>({locale:rows[0].locale,query:rows[0].query,pages:rows.map(({url,impressions,clicks,position})=>({url,impressions,clicks,position})).sort((a,b)=>b.impressions-a.impressions||a.url.localeCompare(b.url))}));
  return {property:snapshot.property,startDate:snapshot.startDate,endDate:snapshot.endDate,finalized:true,inventoryChecked:approved!==null,
   daily:{...daily,observedPropertyMetrics:totals(daily.rows)},observedQueryRows:records.length,skipped,records,pages,review,sameLocaleQueryOverlap,

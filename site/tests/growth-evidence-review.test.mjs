@@ -38,6 +38,8 @@ test("reject bad scope, duplicate observations, invalid dates and metrics",()=>{
  for(const patch of [{finalized:false},{searchType:"image"},{property:"sc-domain:other.example"},{startDate:"2026-02-31"},{rows:[row(a),row(a)]},{rows:[row(a,"test",1,2)]},{dailyRows:[day("2026-11-19"),day("2026-11-19")]},{dailyRows:[day("2026-11-18")]}])
   assert.throws(()=>searchEvidenceReview({...snap(),...patch}));
  assert.throws(()=>searchEvidenceReview(snap(),{inventory:[a,a]}));
+ assert.throws(()=>searchEvidenceReview(snap(),{inventory:[a,null]}));
+ assert.throws(()=>searchEvidenceReview(snap(),{inventory:[a,0]}));
  assert.throws(()=>searchEvidenceReview(snap(),{lowCtr:1.1}));
 });
 test("GA4 counts only returned sessions; does not add daily active users",()=>{
