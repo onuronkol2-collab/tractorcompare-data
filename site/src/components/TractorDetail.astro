@@ -73,10 +73,11 @@ const structuredData = import.meta.env.PUBLIC_INDEXING_ENABLED === "true" && Ast
 const isSonalikaExport = hasInternationalSonalikaContext(tractor);
 const sonalikaCopy = SONALIKA_EXPORT_COPY[lang];
 const sonalikaCategory=reviewedSonalikaCategory(safeEvidenceTractor,lang);
+const hasSonalikaPowerCategory=tractor.brand_name==="Sonalika"&&tractor.specifications.some(row=>row.canonical_key==="engine_hp_category");
 const powerProvenance=matchedHeadlinePowerSource(tractor);
 const sourceCopy=HEADLINE_PROVENANCE_COPY[lang];
 const summaryItems = [
-  {key:"power",label:t(lang,"power"),value:tractor.horsepower!=null&&powerProvenance?tractor.horsepower+" HP":null},
+  {key:"power",label:t(lang,"power"),value:tractor.horsepower!=null&&(!hasSonalikaPowerCategory||powerProvenance)?tractor.horsepower+" HP":null},
   {key:"power-category",label:sonalikaCopy.hpLabel,value:sonalikaCategory?sonalikaCategory.value+" HP":null},
   {key:"engine",label:t(lang,"engine"),value:tractor.engine},
   {key:"transmission",label:t(lang,"transmission"),value:tractor.transmission},

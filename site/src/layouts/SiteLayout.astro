@@ -134,7 +134,7 @@ const openGraphLocale: Record<Locale, string> = {
     <meta name="description" content={description} />
     <meta name="robots" content={indexingEnabled ? "index,follow,max-image-preview:large" : "noindex,nofollow"} />
     <title>{title}</title>
-    {structuredJson && <script type="application/ld+json" set:html={structuredJson} />}
+    {indexingEnabled && structuredJson && <script type="application/ld+json" set:html={structuredJson} />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {alternatives.map((alternate) =>
       <link rel="alternate" hreflang={alternate.locale} href={alternate.href} />

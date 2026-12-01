@@ -18,3 +18,8 @@ test("HTML and all sitemap/robots generators share the production policy",()=>{
   assert.match(source,/productionIndexingEnabled\((?:process|import\.meta)\.env\.PUBLIC_INDEXING_ENABLED,/);
  }
 });
+
+test("preview and noindex pages do not emit search graph claims",()=>{
+ const layout=readFileSync(new URL("../src/layouts/SiteLayout.astro",import.meta.url),"utf8");
+ assert.ok(layout.includes('{indexingEnabled && structuredJson && <script type="application/ld+json"'));
+});
