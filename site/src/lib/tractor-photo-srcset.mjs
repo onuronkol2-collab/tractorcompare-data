@@ -1,4 +1,4 @@
-// These first-party -480.jpg routes retain 500px originals from the licensed source.
+// These first-party -480.jpg routes retain 500px thumbnail derivatives.
 const thumbsAt500 = new Set([
   "belarus-112n-01-homoatrox-belagro-2021",
   "belarus-1220-4-dgolnik-2013",

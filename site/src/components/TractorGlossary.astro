@@ -1,5 +1,4 @@
 ---
-import {tractorPhotoSrcset} from "../lib/tractor-photo-srcset.mjs";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {localizedPath} from "../lib/locales.ts";
 import {glossaryHero as hero,glossaryShowcase as showcase} from "../lib/editorial-photos.ts";
@@ -116,7 +115,7 @@ const queryTerms=(term:(typeof GLOSSARY_TERMS)[number])=>
           media="(max-width:760px) and (max-resolution:2dppx)"
           srcset={heroMobile.webpUrl+" 720w"} sizes="(max-width: 720px) min(calc(100vw - 58px), 538px), (max-width: 900px) min(calc(100vw - 70px), 608px), min(calc(44.64vw - 44.32px), 495px)"/>}
         <img src={hero.displayUrl}
-          srcset={tractorPhotoSrcset(hero,heroMobile)}
+          srcset={hero.thumbUrl+" 480w, "+(heroMobile?heroMobile.jpegUrl+" 720w, ":"")+hero.displayUrl+" 960w"}
           sizes="(max-width: 720px) min(calc(100vw - 58px), 538px), (max-width: 900px) min(calc(100vw - 70px), 608px), min(calc(44.64vw - 44.32px), 495px)" width={hero.width} height={hero.height}
           alt={tr?"New Holland T5.110 traktörün dış görünümü; teknik terimler için genel örnek":
             "New Holland T5.110 tractor exterior, general example for understanding technical terms"}
@@ -253,7 +252,7 @@ const queryTerms=(term:(typeof GLOSSARY_TERMS)[number])=>
             media="(max-width:760px) and (max-resolution:2dppx)"
             srcset={mobile.webpUrl+" 720w"} sizes="auto, (max-width: 680px) min(calc(100vw - 88px), 508px), (max-width: 720px) 223px, min(calc(50vw - 81px), 523px)"/>}
           <img src={photo.thumbUrl}
-            srcset={tractorPhotoSrcset(photo,mobile)}
+            srcset={photo.thumbUrl+" 480w, "+(mobile?mobile.jpegUrl+" 720w, ":"")+photo.displayUrl+" 960w"}
             sizes="auto, (max-width: 680px) min(calc(100vw - 88px), 508px), (max-width: 720px) 223px, min(calc(50vw - 81px), 523px)" width={photo.width} height={photo.height}
             loading="lazy" decoding="async" alt={(tr?"Traktör genel görünümü: ":"Tractor exterior: ")+photo.brand+" "+photo.model}/>
          </picture>

@@ -451,7 +451,7 @@ export const COMPLETION_FAMILY_PHOTO_SCOPES = [
   },
   {
     "fileId": "tym-t2026-2500l-marcelx42-2023",
-    "depictedModel": "2500L with ROPS (Agritechnica 2023)",
+    "depictedModel": "2500L",
     "targets": [
       {
         "tractorId": "71e2b971-0585-4b12-920a-993c31559c43",
@@ -475,7 +475,7 @@ export const COMPLETION_FAMILY_PHOTO_SCOPES = [
   },
   {
     "fileId": "tym-t4058-6225c-marcelx42-2023",
-    "depictedModel": "6225C cab (Agritechnica 2023)",
+    "depictedModel": "6225C",
     "targets": [
       {
         "tractorId": "e92e0124-064f-49f3-a189-a4cfab682fb4",
