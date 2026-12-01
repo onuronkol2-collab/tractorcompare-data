@@ -152,6 +152,25 @@ export function significantContentDigest(html,url,{legacy=false}={}){
     });
   return createHash("sha256").update([normalize(title),normalize(desc),stableMain].join("\n")).digest("hex");
 }
+/** Bounded public-path evidence for the existing fail-closed bulk review.
+ * This is diagnostic only: unchanged digest algorithm, threshold and approvals. */
+export function summarizeBlockedSitemapRoutes(pages,previous){
+ const kinds=new Set(["tractors","brands","compare","guides","articles","reviews","farm-advisor","forum"]);
+ const groups=new Map();
+ for(const [url,digest] of pages){
+  const old=previous.pages[url];if(old?.digest===digest)continue;
+  const u=new URL(url);
+  if(u.origin!==ORIGIN||u.username||u.password||u.search||u.hash||
+     !/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(u.pathname))continue;
+  const parts=u.pathname.split("/").filter(Boolean),locale=PR467_LOCALES.includes(parts[0])&&parts[0]!=="en"?parts.shift():"en";
+  const kind=!parts.length?"home":parts[0]==="tractors"&&parts.length===2?"model":kinds.has(parts[0])?parts[0]:"other";
+  const key=locale+"/"+kind;
+  if(!groups.has(key))groups.set(key,{locale,kind,changed:0,added:0,samplePath:null});
+  const g=groups.get(key);g[old?"changed":"added"]++;
+  if(g.samplePath===null||u.pathname<g.samplePath)g.samplePath=u.pathname;
+ }
+ return [...groups.values()].sort((a,b)=>(a.locale+"/"+a.kind).localeCompare(b.locale+"/"+b.kind));
+}
 export function deriveHistory({pages,previous,now=new Date(),minPages=100,reviewedPr497Copy=false,reviewedPr467Copy=false}){
   if(!previous||previous.version!==1||!previous.pages||typeof previous.pages!=="object")
     reject("Invalid previous history checkpoint");
@@ -218,7 +237,7 @@ export function deriveHistory({pages,previous,now=new Date(),minPages=100,review
       }
       reject("Unusually broad rendered content changes, manual SEO review required: "+
         JSON.stringify({changed,pages:pages.length,changedOldModels:changedOldModels.size,
-          changedOldOther,added,localeCounts}));
+          changedOldOther,added,localeCounts,routeGroups:summarizeBlockedSitemapRoutes(pages,previous),publicationApproved:false}));
     }
     if(reviewed)updated.reviewedBulkCopyPr497=true;
     if(reviewed467)updated.reviewedBulkCopyPr467=true;

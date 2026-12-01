@@ -128,7 +128,15 @@ test("mass visible technical content changes still stop sitemap lastmod reconcil
     previous.pages[url]={digest:hash("original "+n),modified:null};
     pages.push([url,hash("different visible technical content "+n)]);
   }
-  assert.throws(()=>deriveHistory({pages,previous,now:date2,minPages:100}),/Unusually broad rendered content changes/);
+  const prior=JSON.stringify(previous);
+  assert.throws(()=>deriveHistory({pages,previous,now:date2,minPages:100}),error=>{
+   assert.match(error.message,/Unusually broad rendered content changes/);
+   const evidence=JSON.parse(error.message.slice(error.message.indexOf("{")));
+   assert.equal(evidence.publicationApproved,false);
+   assert.deepEqual(evidence.routeGroups,[{locale:"tr",kind:"model",changed:120,added:0,samplePath:"/tr/tractors/audited-model-0/"}]);
+   return true;
+  });
+  assert.equal(JSON.stringify(previous),prior,"failed review must not mutate source ledger");
 });
 
 test("exact PR497 review allows only one tracked mass model-copy reconciliation",()=>{
