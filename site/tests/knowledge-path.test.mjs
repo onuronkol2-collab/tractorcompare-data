@@ -9,3 +9,24 @@ test("non-Latin search and bounded result count",()=>{
  const rows=knowledgeIndex(Array.from({length:25},(_,i)=>({slug:"a-"+i,label:"拖拉机 "+i,count:1})));
  const result=findKnowledge(rows,"拖拉机");assert.equal(result.count,25);assert.equal(result.rows.length,20);
 });
+
+test("exact model/slug first; compact model codes and reviewed native/market aliases are search only",()=>{
+ const rows=knowledgeIndex([
+ {slug:"landini-long",label:"A Landini 5 085 attachment",count:1},
+ {slug:"landini-5085",label:"Landini 5-085 · Italy",brand:"Landini",model:"5-085",marketSearch:"Italy Italia İtalya",count:2},
+ {slug:"mahindra-275",label:"Mahindra 275 DI",brand:"Mahindra",model:"275 DI",count:3}
+ ]);
+ assert.equal(findKnowledge(rows,"landini-5085").rows[0].slug,"landini-5085");
+ assert.equal(findKnowledge(rows,"5085").rows[0].slug,"landini-5085");
+ assert.equal(findKnowledge(rows,"İtalya").rows[0].slug,"landini-5085");
+ assert.equal(findKnowledge(rows,"महिंद्रा 275 DI").rows[0].slug,"mahindra-275");
+ assert.equal(findKnowledge(rows,"महिंद्रा 275 DI unknown").count,0);
+ assert.equal(rows.find(r=>r.slug==="landini-5085").label,"Landini 5-085 · Italy");
+});
+test("pagination exposes every matching identity without duplicates",()=>{
+ const rows=knowledgeIndex(Array.from({length:45},(_,i)=>({slug:"tractor-"+i,label:"Model "+String(i).padStart(2,"0"),count:1})));
+ const pages=[1,2,3].map(p=>findKnowledge(rows,"model",p));
+ assert.deepEqual(pages.map(p=>p.rows.length),[20,20,5]);assert.equal(pages[0].pages,3);
+ assert.equal(new Set(pages.flatMap(p=>p.rows.map(r=>r.slug))).size,45);
+ assert.equal(findKnowledge(rows,"model",99).page,3);assert.equal(findKnowledge(rows,"model",-1).page,1);
+});
