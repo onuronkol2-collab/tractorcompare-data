@@ -347,3 +347,40 @@ test("account export never widens a selected year after the last matching record
  await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem("tractorvs-farm-accounts-v1")).filter(r=>r.id!=="old");localStorage.setItem("tractorvs-farm-accounts-v1",JSON.stringify(rows));window.dispatchEvent(new Event("tractorvs-farm-records-changed"))});
  await expect(root.locator("[data-account-year]")).toHaveValue("2025");await expect(root.locator("[data-account-csv]")).toBeDisabled();await expect(root.locator("[data-account-list]")).not.toContainText("New");
 });
+
+test("field and planner filters never widen when the final matching record or machine disappears",async({page})=>{
+ await page.goto("/tr/field-lab/");
+ await page.evaluate(()=>{
+  localStorage.setItem("tractorvs-machinery-v1",JSON.stringify([{id:"old-machine",name:"Old machine",meter:1,target:null}]));
+  localStorage.setItem("tractorvs-field-log-v1",JSON.stringify([{id:"old",machineId:"old-machine",date:"2025-01-01",kind:"seed",area:2,fuel:10,hours:1},{id:"new",date:"2026-01-01",kind:"seed",area:4,fuel:40,hours:2}]));
+  localStorage.setItem("tractorvs-farm-planner-v1",JSON.stringify([{id:"old",machineId:"old-machine",due:"2025-01-01",kind:"maintenance",title:"Old task",done:false},{id:"new",due:"2026-01-01",kind:"task",title:"New task",done:false}]));
+ });await page.reload();
+ const log=page.locator("#field-log"),planner=page.locator("#farm-planner");
+ await log.locator("[data-log-year]").selectOption("2025");await log.locator("[data-log-machine-filter]").selectOption("id:old-machine");
+ await log.locator("[data-card-kind]").selectOption("seed");await expect(log.locator("[data-card-download]")).toBeEnabled();
+ await planner.locator("[data-planner-year]").selectOption("2025");await planner.locator("[data-planner-machine]").selectOption("id:old-machine");
+ await page.evaluate(()=>{
+  for(const key of ["tractorvs-machinery-v1","tractorvs-field-log-v1","tractorvs-farm-planner-v1"]){const rows=JSON.parse(localStorage.getItem(key));localStorage.setItem(key,JSON.stringify(rows.filter(r=>r.id==="new")));window.dispatchEvent(new StorageEvent("storage",{key}))}
+ });
+ await expect(log.locator("[data-log-year]")).toHaveValue("2025");
+ await expect(log.locator("[data-log-machine-filter]")).toHaveValue("id:old-machine");
+ await expect(log.locator("[data-log-export]")).toBeDisabled();await expect(log.locator("[data-card-download]")).toBeDisabled();
+ await expect(planner.locator("[data-planner-year]")).toHaveValue("2025");
+ await expect(planner.locator("[data-planner-machine]")).toHaveValue("id:old-machine");
+ await expect(planner.locator("[data-planner-list]")).not.toContainText("New task");
+ await log.locator("[data-log-year]").selectOption("");await log.locator("[data-log-machine-filter]").selectOption("");await expect(log.locator("[data-log-export]")).toBeEnabled();
+});
+test("machine editing cannot silently replace an unsaved edit",async({page})=>{
+ await page.goto("/tr/field-lab/#machinery");
+ await page.evaluate(()=>localStorage.setItem("tractorvs-machinery-v1",JSON.stringify([{id:"a",name:"Machine A",meter:100,target:null},{id:"b",name:"Machine B",meter:200,target:null}])));
+ await page.reload();
+ const root=page.locator("#machinery"),form=root.locator("form"),list=root.locator("[data-machinery-list]");
+ await list.getByRole("button",{name:"Sayaçları güncelle Machine A",exact:true}).click();
+ await form.locator("[name=meter]").fill("123");
+ await expect(list.getByRole("button",{name:"Sayaçları güncelle Machine B",exact:true})).toBeDisabled();
+ await expect(list.getByRole("button",{name:"Sil Machine A",exact:true})).toBeDisabled();
+ await form.locator("button[type=submit]").click();
+ await expect(list.getByRole("button",{name:"Sayaçları güncelle Machine B",exact:true})).toBeEnabled();
+ const rows=await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-machinery-v1")));
+ expect(rows.map(r=>r.meter)).toEqual([123,200]);
+});

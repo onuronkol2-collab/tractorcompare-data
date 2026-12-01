@@ -1,3 +1,4 @@
+import {commitLocalRows,retainFilterValues} from "./local-record-write.mjs";
 import {MAX_JOBS,JOB_TYPES,validJob,readJobsStrict,totals,csv,seasonYears,filterJobs,operationTotals,estimatedFuelCost,machineOperationTotals,filterOperation,jobSnapshotMatches,updateFieldJob} from "./field-log.mjs";
 import {GARAGE_KEY,readMachines} from "./machinery.mjs";
 import {farmAreaInHectares,AREA_SQM} from "./farm-cost.mjs";
@@ -5,7 +6,7 @@ export function mountFieldLog(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),lang=root.dataset.lang,key="tractorvs-field-log-v1";
  const q=s=>root.querySelector(s),form=q("[data-log-form]"),fields=form.elements,status=q("[data-log-status]"),list=q("[data-log-list]"),summary=q("[data-log-totals]"),download=q("[data-log-export]");
- let jobs=[],editing=null;
+ let jobs=[],editing=null,raw=null;
  const year=q("[data-log-year]"),operations=q("[data-log-operations]"),price=q("[data-log-price]");
  const breakdown=q("[data-log-machine-breakdown]");
  const controls=q("[data-log-ready]"),costControls=q("[data-log-cost-controls]"),machineFilter=q("[data-log-machine-filter]"),machineSelect=fields.namedItem("machine");
@@ -32,16 +33,16 @@ export function mountFieldLog(root){
   for(const m of machines)machineSelect.add(new Option(m.name,m.id));
   if(previous&&!machines.some(m=>m.id===previous)){machineSelect.add(new Option(machineName(previous),previous));notice.textContent=c[38]}
   machineSelect.value=previous;
-  const ids=[...new Set([...machines.map(m=>m.id),...jobs.map(j=>j.machineId).filter(Boolean)])];
+  const ids=retainFilterValues([...machines.map(m=>m.id),...jobs.map(j=>j.machineId).filter(Boolean)],/^id:[a-z0-9-]{1,80}$/i.test(filter)?filter.slice(3):"");
   machineFilter.replaceChildren(new Option(c[35],""),new Option(c[34],"unassigned"));
   for(const id of ids)machineFilter.add(new Option(machineName(id),"id:"+id));
   machineFilter.value=[...machineFilter.options].some(o=>o.value===filter)?filter:"";
  }
  const fail=()=>{jobs=[];status.textContent=c[13];controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=operation.disabled=download.disabled=true;list.replaceChildren();summary.replaceChildren();operations.replaceChildren();breakdown.replaceChildren();renderCost()};
- const load=()=>{try{jobs=readJobsStrict(localStorage.getItem(key));controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=operation.disabled=false;return true}catch{fail();return false}};
+ const load=()=>{try{raw=localStorage.getItem(key);jobs=readJobsStrict(raw);controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=operation.disabled=false;return true}catch{fail();return false}};
  const format=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
  const fmt=(n,u)=>n===null?"—":format.format(n)+" "+u;
- const save=next=>{try{localStorage.setItem(key,JSON.stringify(next));jobs=next;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}};
+ const save=next=>{try{const saved=commitLocalRows(localStorage,key,raw,next,readJobsStrict);if(!saved){if(load()){render();status.textContent=editCopy[4]}return false}jobs=saved.rows;raw=saved.raw;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}};
  const today=new Date();fields.date.value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
  function renderCost(){
   const result=price.validity.valid?estimatedFuelCost(visibleJobs(),price.valueAsNumber):null;
@@ -50,7 +51,7 @@ export function mountFieldLog(root){
  }
  function render(){
   refreshMachines();
-  const selected=year.value,years=seasonYears(jobs);
+  const selected=year.value,years=retainFilterValues(seasonYears(jobs),/^\d{4}$/.test(selected)&&Number(selected)>=1900&&Number(selected)<=2100?selected:"").sort().reverse();
   year.replaceChildren(new Option(c[25],""));
   for(const y of years)year.add(new Option(y,y));
   year.value=years.includes(selected)?selected:"";
@@ -82,7 +83,7 @@ export function mountFieldLog(root){
    btn.setAttribute("aria-label",c[7]+" "+span.textContent);edit.setAttribute("aria-label",editCopy[0]+" "+span.textContent);
    edit.disabled=!!editing;btn.disabled=editing?.id===j.id;
    edit.onclick=()=>{
-    if(!load()||stale(j))return;
+    if(editing||!load()||stale(j))return;
     editing={...jobs.find(x=>x.id===j.id)};
     fields.date.value=editing.date;fields.kind.value=editing.kind;
     // Stored area is always hectares. Re-open it in the same base unit.
@@ -121,8 +122,9 @@ export function mountFieldLog(root){
  machineFilter.addEventListener("change",render);
  operation.addEventListener("change",render);
  window.addEventListener("tractorvs-machinery-changed",()=>{if(load())render()});
- download.addEventListener("click",()=>{if(!load())return;const visible=visibleJobs();if(!visible.length)return;const url=URL.createObjectURL(new Blob([csv(visible)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="tractorvs-field-log.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
- window.addEventListener("storage",e=>{if(e.key===key||e.key===GARAGE_KEY||e.key===null){if(load()){status.textContent="";render()}}});
- document.addEventListener("visibilitychange",()=>{if(!document.hidden&&load())render()});
+ download.addEventListener("click",()=>{if(!load())return;render();const visible=visibleJobs();if(!visible.length)return;const url=URL.createObjectURL(new Blob([csv(visible)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="tractorvs-field-log.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ function refresh(){if(load()){render();status.textContent=editing&&!jobSnapshotMatches(jobs,editing)?editCopy[4]:""}}
+ window.addEventListener("storage",e=>{if(e.key===key||e.key===GARAGE_KEY||e.key===null)refresh()});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
  updateEditor();if(load())render();
 }
