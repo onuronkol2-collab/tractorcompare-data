@@ -11,6 +11,7 @@ test("product-action events use only non-identifying names",()=>{
   compareLaunch:"tractor_compare_launch",
   advisorCalculated:"tractor_advisor_calculated",
   fuelComplete:"tractor_fuel_decision_complete",
+  sharedStart:"tractor_shared_start",
   fuelRemix:"tractor_fuel_shared_remix",
   fuelReturn:"tractor_fuel_saved_return",
   blindPrediction:"tractor_blind_prediction",
@@ -35,6 +36,10 @@ test("product actions are sent only after stored consent and GA4 tag initializat
  assert.match(actions,/storedChoice\(\) !== "accepted"/);
  assert.match(actions,/document\.querySelector\("script\[data-tractorvs-ga4\]"\)/);
  assert.match(actions,/analyticsWindow\.gtag\?\.\("event", name\)/);
+ assert.match(actions,/document\.addEventListener\("input", event =>/);
+ assert.match(actions,/!event\.isTrusted/);
+ assert.match(actions,/closest\("form\[data-shared-start\]"\)/);
+ assert.match(actions,/form && trackAnonymousAction\(PRODUCT_ACTION_EVENTS\.sharedStart\)\)\s*\{\s*form\.removeAttribute\("data-shared-start"\)/);
  assert.match(actions,/target\.id === "catalog-compare"/);
  assert.match(actions,/trackAnonymousAction\(PRODUCT_ACTION_EVENTS\.compareLaunch\)/);
  assert.match(actions,/window\.addEventListener\(ADVISOR_CALCULATION_DONE_EVENT/);

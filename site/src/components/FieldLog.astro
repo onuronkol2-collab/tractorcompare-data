@@ -25,9 +25,10 @@ const c=labels[lang];
 </section>
 <style>
  .field-log{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}
- .field-log fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem;border:0;padding:0;margin:1rem 0}
- .field-log label{display:grid;gap:.3rem;min-width:0}
+ .field-log fieldset{display:grid;min-inline-size:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem;border:0;padding:0;margin:1rem 0}
+ .field-log label{display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;min-width:0}
  .field-log input,.field-log select,.field-log button{min-height:44px;padding:.5rem;font:inherit;max-width:100%}
+ .field-log input,.field-log select{min-width:0;width:100%;box-sizing:border-box}
  .field-log button{align-self:end;cursor:pointer}
  .field-log dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem}
  .field-log dd{margin:0;font-size:1.25rem;font-weight:700}

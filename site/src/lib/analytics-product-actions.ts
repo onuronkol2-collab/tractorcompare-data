@@ -4,6 +4,7 @@ export const PRODUCT_ACTION_EVENTS = Object.freeze({
   compareLaunch: "tractor_compare_launch",
   advisorCalculated: "tractor_advisor_calculated",
   fuelComplete: "tractor_fuel_decision_complete",
+  sharedStart: "tractor_shared_start",
   fuelRemix: "tractor_fuel_shared_remix",
   fuelReturn: "tractor_fuel_saved_return",
   blindPrediction: "tractor_blind_prediction",

@@ -73,3 +73,71 @@ test("rejected consent never queues advisor conversion even when calculations su
   expect(await events(page)).toEqual([]);
   await expect(page.locator("script[data-tractorvs-ga4]")).toHaveCount(0);
 });
+
+const sharedStarts = async page => (await events(page)).filter(args => args[1] === "tractor_shared_start");
+
+test("a shared blind guess counts its first real edit after consent, once", async ({page}) => {
+  await page.goto("/tr/field-lab/#round=7565-field&guess=0");
+  // An overflowing field-log input expands the mobile layout viewport and misaligns taps on the fixed consent card.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width + 1);
+  const guess = page.locator("[data-guess] input[name=guess]");
+  await expect(guess).toBeEnabled();
+  await guess.fill("100");
+  expect(await sharedStarts(page)).toEqual([]);
+  await page.locator("#tractorvs-analytics-accept").click();
+  await guess.dispatchEvent("input");
+  expect(await sharedStarts(page)).toEqual([]);
+  await guess.fill("101");
+  await guess.fill("102");
+  expect(await sharedStarts(page)).toEqual([["event", "tractor_shared_start"]]);
+});
+
+test("a seed card and a blank sender guess are ordinary visits", async ({page}) => {
+  await page.goto("/tr/field-lab/#round=7565-field");
+  await page.locator("#tractorvs-analytics-accept").click();
+  const guess = page.locator("[data-guess] input[name=guess]");
+  await guess.fill("90");
+  await page.goto("/tr/field-lab/#round=7565-field&guess=%20");
+  await expect(guess).toHaveValue("");
+  await guess.fill("95");
+  expect(await sharedStarts(page)).toEqual([]);
+});
+
+const farmChallenge = {v:1,job:"plough",soil:"dry",unit:"da",depth:20,area:30,litres:42};
+const fuelScenario = {v:1,unit:"da",currency:"TRY",area:2000,years:5,premium:30000,diesel:50,a:5.7,b:5.4,custom:false};
+for (const [path, key, payload, selector] of [
+  ["field-lab", "farm", farmChallenge, "[data-predict] input"],
+  ["fuel-decision", "scenario", fuelScenario, "#fuel-lab form input[name=area]"],
+]) {
+  test(path + " counts a shared edit once and disarms a replaced invalid link", async ({page}) => {
+    const route = "/tr/" + path + "/#";
+    await page.goto(route + new URLSearchParams({[key]:JSON.stringify(payload)}));
+    await page.locator("#tractorvs-analytics-accept").click();
+    const input = page.locator(selector);
+    const form = input.locator("xpath=ancestor::form");
+    await expect(form).toHaveAttribute("data-shared-start", "");
+    await page.goto(route + key + "=invalid");
+    await expect(form).not.toHaveAttribute("data-shared-start", "");
+    await input.fill("17");
+    expect(await sharedStarts(page)).toEqual([]);
+    await page.goto(route + new URLSearchParams({[key]:JSON.stringify(payload)}));
+    await expect(form).toHaveAttribute("data-shared-start", "");
+    await input.fill("18");
+    await input.fill("19");
+    expect(await sharedStarts(page)).toEqual([["event", "tractor_shared_start"]]);
+  });
+}
+
+test("pilot cards attribute only known channels and omit the private URL", async ({page}) => {
+  const base = "/tr/field-lab/";
+  await page.goto(base + "?utm_campaign=ilk100&utm_source=gonen_oda&utm_medium=qr&extra=private#round=7565-field");
+  await page.locator("#tractorvs-analytics-accept").click();
+  const config = () => page.evaluate(() => (window.dataLayer || []).map(x => Array.from(x)).find(x => x[0] === "config")?.[2]);
+  const clean = new URL(base, page.url()).href;
+  expect(await config()).toMatchObject({page_location: clean, campaign_name:"ilk100", campaign_source:"gonen_oda", campaign_medium:"qr"});
+  await page.goto(base + "?utm_campaign=ilk100&utm_source=unexpected&utm_medium=qr#farm=invalid");
+  const unknown = await config();
+  expect(unknown.page_location).toBe(clean);
+  expect(unknown).not.toHaveProperty("campaign_source");
+  expect(unknown).not.toHaveProperty("campaign_name");
+});
