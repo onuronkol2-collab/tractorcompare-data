@@ -42,3 +42,10 @@ test("conditional Valtra boost is not promoted to continuous or PTO power",()=>{
  assert.match(answer.answer,/not a continuous or PTO power guarantee/);
  assert.deepEqual(documentedPowerAnswers({...valtra,specifications:[{...row,measurement_standard:"Unknown"}]},"N175","en"),[]);
 });
+
+test("maximum without boost retains its qualifier; mixed conditions cannot become one answer",()=>{
+ const row=spec({spec_name:"Maximum engine power without boost"});
+ assert.match(documentedPowerAnswers(model([row]),"Example","en")[0].answer,/without boost/);
+ assert.match(documentedPowerAnswers(model([row]),"Example","tr")[0].answer,/takviye olmadan/);
+ assert.deepEqual(documentedPowerAnswers(model([row,spec({spec_id:"other"})]),"Example","en"),[]);
+});

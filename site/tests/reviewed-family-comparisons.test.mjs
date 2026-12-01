@@ -1,7 +1,7 @@
 // Authored during DEVAM. Run only in authorized TEST.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reviewedFamilies,reviewedFamilyFor,reviewedFamilySearchDescription,reviewedFamilySourceUrl,reviewedFamilyDecisionNote,reviewedFamilyCurrentPower} from '../src/lib/reviewed-family-comparisons.ts';
+import {reviewedFamilies,reviewedFamilyFor,reviewedFamilySearchDescription,reviewedFamilySourceUrl,reviewedFamilyDecisionNote,reviewedFamilyCurrentPower,reviewedFamilyPairLinks} from '../src/lib/reviewed-family-comparisons.ts';
 import {LOCALES} from '../src/lib/locales.ts';
 const make=(family,m,index)=>({tractor_id:m.id,slug:`model-${index}`,brand_name:family.brand,model_name:m.name,variant:m.variant,market:family.market,model_year:null,specifications:[]});
 test('every reviewed family has distinct full model identities and complete ten-locale copy',()=>{
@@ -109,4 +109,24 @@ test("IMPULS separates exact ECE R120 rated/max and CV units, source and transmi
  }
  const wrongTransmission={...models[2],specifications:models[2].specifications.map(s=>s.canonical_key==="transmission_type"?{...s,spec_value:"CVT only"}:s)};
  assert.equal(reviewedFamilyFor(wrongTransmission,[...models.slice(0,2),wrongTransmission]),null);
+});
+
+test("full comparison actions preserve locale and select only reviewed family models",()=>{
+ const family=reviewedFamilies.find(f=>f.slug==="ls-j27");
+ const models=family.models.map((m,i)=>make(family,m,i));
+ const data={family,models,rows:[]};
+ for(const lang of LOCALES){
+  const result=reviewedFamilyPairLinks(data,models[0].tractor_id,lang);
+  assert.equal(result.links.length,1);
+  const url=new URL(result.links[0].href,"https://tractorvs.com");
+  assert.equal(url.pathname,(lang==="en"?"":"/"+lang)+"/compare/");
+  assert.equal(url.searchParams.get("left"),models[0].tractor_id);
+  assert.equal(url.searchParams.get("right"),models[1].tractor_id);
+  assert.ok(result.links[0].label.includes("HST")&&result.links[0].label.includes("GEAR"));
+  assert.equal([...url.searchParams].length,2);
+ }
+ assert.equal(reviewedFamilyPairLinks(data,"unknown","en"),null);
+ assert.equal(reviewedFamilyPairLinks({...data,models:[models[0],models[0]]},models[0].tractor_id,"en"),null);
+ assert.equal(reviewedFamilyPairLinks({...data,models:[models[0],{...models[1],tractor_id:"bad?id=other"}]},models[0].tractor_id,"en"),null);
+ assert.equal(reviewedFamilyPairLinks(null,models[0].tractor_id,"en"),null);
 });

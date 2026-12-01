@@ -1,7 +1,7 @@
 import type { TractorRecord } from './catalog.ts';
 import { passport } from './tractor-intelligence.ts';
 import { isUnresolvedComparisonSpec } from './manufacturer-conflicts.mjs';
-import type { Locale } from './locales.ts';
+import { localizedPath, type Locale } from './locales.ts';
 import {STEYR_IMPULS_FAMILY,STEYR_IMPULS_DECISION,impulsPowerText} from './steyr-impuls-family.ts';
 
 type Identity={id:string;name:string;variant:string};
@@ -17,7 +17,6 @@ const width=['Overall width','Toplam genişlik','总宽度','कुल चौड
 const weight=['Weight without ballast','Balastsız ağırlık','无配重质量','बिना बैलास्ट का वजन','Peso sem lastro','Poids sans lest','Gewicht ohne Ballast','Масса без балласта','バラストなし重量','Peso sin lastre'];
 const wheelbase=['Wheelbase','Dingil mesafesi','轴距','व्हीलबेस','Distância entre eixos','Empattement','Radstand','Колёсная база','ホイールベース','Distancia entre ejes'];
 export const reviewedFamilies:readonly Family[]=[
- STEYR_IMPULS_FAMILY,
  {slug:'ls-j27',brand:'LS Tractor',market:'global',models:[{id:'19685234-ed06-406f-9573-2ae4d41ec748',name:'J27',variant:'HST'},{id:'e424cd0c-31bc-43d0-b5cb-b771f820ea0e',name:'J27',variant:'GEAR'}],sources:['https://www.lstractor.com/en/product/tractor/tractor_J'],fields:[{key:'engine_power_kw',unit:'kW',values:['19.8','19.8'],label:engine},{key:'weight_kg',unit:'kg',values:['830','845'],label:weight},{key:'overall_width',unit:'mm',values:['1140','1140'],label:width},{key:'wheelbase',unit:'mm',values:['1500','1500'],label:wheelbase},{key:'fuel_tank_capacity',unit:'L',values:['25','25'],label:fuel}],copy:{
  en:['LS J27 HST and GEAR: what changes?','The two versions have the same stated engine power and dimensions. The HST uses hydrostatic drive; the GEAR version uses a mechanical transmission. Compare controls and equipment requirements, not just horsepower. The manufacturer gives inconsistent maximum speed figures; no settled top speed comparison is made here.'],
  tr:['LS J27 HST ve GEAR: farklar neler?','İki varyantın beyan edilen motor gücü ve boyutları aynıdır. HST hidrostatik, GEAR mekanik şanzıman kullanır. Yalnız motor gücünü değil, sürüş kumandalarını ve ekipman gereksinimlerini karşılaştırın. Üreticinin azami hız değerleri tutarsız olduğundan burada kesin hız karşılaştırması yapılmaz.'],
@@ -64,6 +63,7 @@ export const reviewedFamilies:readonly Family[]=[
  es:['Valtra N135, N155e y N175: diferencias de potencia','La potencia máxima y la máxima con refuerzo según ISO 14396 son mediciones distintas. Los 148 kW de refuerzo máximo del N175 no equivalen al refuerzo para tracción en campo, que el fabricante indica por separado como 175 hp. Compruebe la transmisión y las condiciones de refuerzo antes de elegir.'] }}
  ,{slug:"solis-s50",brand:"Solis",market:"Türkiye",models:[{"id": "6ecbbd12-b0fd-40e6-a9bf-1c8ea7fa3a8d", "name": "S 50 ST", "variant": "2WD"}, {"id": "c7ce4206-cf30-405e-9de1-ec6491dda11f", "name": "S 50 DT", "variant": "4WD"}],sources:["https://www.yanmar.com/tr/agri/products/solis_tractor/s50/"],fields:[{key:"engine_displacement",unit:"cc",values:["2893","2893"],label:displacement},{key:"fuel_tank_capacity",unit:"L",values:["55","55"],label:fuel},{key:"wheelbase",unit:"mm",values:["1980","2175"],label:wheelbase}],copy:{"en": ["Solis S50 ST and DT: documented differences", "The Türkiye table gives the same displacement and tank capacity, but different wheelbases for 2WD and 4WD. These are not the Stage V version. Confirm actual tyres, equipment and clearance before choosing."], "tr": ["Solis S50 ST ve DT: belgelenmiş farklar", "Türkiye tablosunda motor hacmi ve depo kapasitesi aynı, 2WD ve 4WD dingil mesafeleri farklıdır. Bunlar Stage V modeli değildir. Seçmeden önce gerçek lastik, donanım ve geçiş açıklığını kontrol edin."], "zh": ["Solis S50 ST 与 DT：资料记载的差异", "土耳其技术表中的排量和油箱容量相同，但两驱与四驱轴距不同。这并非 Stage V 版本。选型前请核实实际轮胎、配置及通行净空。"], "hi": ["Solis S50 ST और DT: दर्ज अंतर", "तुर्किये की तालिका में इंजन क्षमता और टैंक समान हैं, लेकिन 2WD और 4WD का व्हीलबेस अलग है। ये Stage V संस्करण नहीं हैं। चयन से पहले वास्तविक टायर, उपकरण और निकासी की जगह जाँचें।"], "pt-br": ["Solis S50 ST e DT: diferenças documentadas", "A tabela da Turquia indica a mesma cilindrada e capacidade do tanque, mas distâncias entre eixos diferentes para 2WD e 4WD. Não são as versões Stage V. Confira pneus, equipamentos e espaço de passagem antes de escolher."], "fr": ["Solis S50 ST et DT : différences documentées", "Le tableau turc indique la même cylindrée et la même capacité de réservoir, mais des empattements différents en 2WD et 4WD. Il ne s’agit pas des versions Stage V. Vérifiez les pneus, les équipements et le dégagement réel avant de choisir."], "de": ["Solis S50 ST und DT: dokumentierte Unterschiede", "Die türkische Tabelle nennt gleichen Hubraum und Tankinhalt, aber unterschiedliche Radstände für 2WD und 4WD. Dies sind nicht die Stage-V-Versionen. Prüfen Sie vor der Auswahl Reifen, Ausstattung und tatsächliche Durchfahrtsmaße."], "ru": ["Solis S50 ST и DT: документированные различия", "В турецкой таблице указаны одинаковый объём двигателя и бака, но разная колёсная база для 2WD и 4WD. Это не версии Stage V. Перед выбором проверьте шины, комплектацию и фактические габариты проезда."], "ja": ["Solis S50 STとDT：資料に基づく違い", "トルコ向け仕様表では排気量と燃料タンク容量は同じですが、2WDと4WDのホイールベースは異なります。Stage V仕様ではありません。選定前に実際のタイヤ、装備、通過寸法を確認してください。"], "es": ["Solis S50 ST y DT: diferencias documentadas", "La tabla turca indica igual cilindrada y capacidad del depósito, pero distintas distancias entre ejes para 2WD y 4WD. No son versiones Stage V. Compruebe los neumáticos, el equipamiento y el espacio real de paso antes de elegir."]}}
  ,{enabled:false,slug:"steyr-cervus",brand:"Steyr",market:"International (STEYR 2025 brochure)",models:[{"id": "7aa14e10-4b60-428a-bb00-2abc7ee66b6d", "name": "6360 CERVUS CVT", "variant": "CERVUS CVT"}, {"id": "cd6e4a74-d72b-47c4-8881-3de834f235f3", "name": "6390 CERVUS CVT", "variant": "CERVUS CVT"}, {"id": "d9af6dd9-6768-4d0b-8484-0b537250874b", "name": "6440 CERVUS CVT", "variant": "CERVUS CVT"}],sources:["https://cnhi-p-001-delivery.sitecorecontenthub.cloud/api/public/content/5f70203baa834372905d759fe9fd706f?v=fc8d3927"],fields:[{key:"engine_max_power_at_1800_hp",unit:"hp",values:["360","390","435"],label:["Maximum engine power at 1,800 rpm", "1.800 dev/dak azami motor gücü", "1,800 rpm 时的最大功率", "1,800 rpm पर अधिकतम इंजन शक्ति", "Potência máxima a 1.800 rpm", "Puissance maximale à 1 800 tr/min", "Maximalleistung bei 1.800 U/min", "Максимальная мощность при 1 800 об/мин", "1,800 rpm時の最大出力", "Potencia máxima a 1.800 rpm"]},{key:"engine_max_torque",unit:"Nm",values:["1616","1750","1851"],label:["Maximum torque at 1,400 rpm", "1.400 dev/dak azami tork", "1,400 rpm 时的最大扭矩", "1,400 rpm पर अधिकतम टॉर्क", "Torque máximo a 1.400 rpm", "Couple maximal à 1 400 tr/min", "Maximales Drehmoment bei 1.400 U/min", "Максимальный крутящий момент при 1 400 об/мин", "1,400 rpm時の最大トルク", "Par máximo a 1.400 rpm"]}],copy:{"en": ["STEYR CERVUS CVT: documented power differences", "The international brochure lists maximum power at 1,800 rpm and maximum torque at 1,400 rpm. Rated power at 2,000 rpm is a separate measurement. Confirm the actual configuration and local availability."], "tr": ["STEYR CERVUS CVT: belgelenmiş güç farkları", "Uluslararası broşürde azami güç 1.800 dev/dak, azami tork 1.400 dev/dak için verilir. 2.000 dev/dak anma gücü ayrı ölçümdür. Gerçek donanımı ve yerel bulunabilirliği doğrulayın."], "zh": ["STEYR CERVUS CVT：资料记载的功率差异", "国际版手册标注 1,800 rpm 时的最大功率与 1,400 rpm 时的最大扭矩。2,000 rpm 时的额定功率是另一项测量。请核实实际配置及当地供应情况。"], "hi": ["STEYR CERVUS CVT: दर्ज शक्ति अंतर", "अंतरराष्ट्रीय ब्रोशर में अधिकतम शक्ति 1,800 rpm और अधिकतम टॉर्क 1,400 rpm पर दिया गया है। 2,000 rpm पर रेटेड शक्ति अलग मापन है। वास्तविक विन्यास और स्थानीय उपलब्धता की पुष्टि करें।"], "pt-br": ["STEYR CERVUS CVT: diferenças de potência documentadas", "O catálogo internacional informa potência máxima a 1.800 rpm e torque máximo a 1.400 rpm. A potência nominal a 2.000 rpm é outra medição. Confirme a configuração real e a disponibilidade local."], "fr": ["STEYR CERVUS CVT : différences de puissance documentées", "La brochure internationale indique la puissance maximale à 1 800 tr/min et le couple maximal à 1 400 tr/min. La puissance nominale à 2 000 tr/min est une autre mesure. Vérifiez la configuration réelle et la disponibilité locale."], "de": ["STEYR CERVUS CVT: dokumentierte Leistungsunterschiede", "Der internationale Prospekt nennt die Maximalleistung bei 1.800 U/min und das maximale Drehmoment bei 1.400 U/min. Die Nennleistung bei 2.000 U/min ist eine separate Messgröße. Prüfen Sie Ausstattung und lokale Verfügbarkeit."], "ru": ["STEYR CERVUS CVT: документированные различия мощности", "В международном каталоге максимальная мощность указана при 1 800 об/мин, максимальный крутящий момент — при 1 400 об/мин. Номинальная мощность при 2 000 об/мин является отдельным показателем. Уточните комплектацию и местную доступность."], "ja": ["STEYR CERVUS CVT：資料に基づく出力の違い", "国際向けカタログには1,800 rpm時の最大出力と1,400 rpm時の最大トルクが記載されています。2,000 rpm時の定格出力は別の測定値です。実際の仕様と地域での入手可否を確認してください。"], "es": ["STEYR CERVUS CVT: diferencias de potencia documentadas", "El folleto internacional indica potencia máxima a 1.800 rpm y par máximo a 1.400 rpm. La potencia nominal a 2.000 rpm es otra medición. Confirme la configuración real y la disponibilidad local."]}}
+ ,STEYR_IMPULS_FAMILY
 ];
 const numeric=(s:string)=>/^\d+(?:\.\d+)?$/.test(s)&&Number.isFinite(Number(s));
 // Explicit same-domain aliases, reviewed for these two Türkiye product pages only.
@@ -268,4 +268,63 @@ export function reviewedFamilyDecisionNote(data:ReturnType<typeof reviewedFamily
  if(!i)return null;
  const c=FAMILY_DECISION_COPY[lang];
  return {heading:c[0],question:c[i],answer:c[i+1]};
+}
+
+// User actions on the existing comparison route, not additional indexed pages.
+const FAMILY_COMPARE_COPY:Record<Locale,readonly [string,string]>={
+  "en": [
+    "Open full side-by-side comparison",
+    "Compare {a} with {b}"
+  ],
+  "tr": [
+    "Ayrıntılı yan yana karşılaştırma",
+    "{a} ile {b} karşılaştır"
+  ],
+  "zh": [
+    "打开完整并排对比",
+    "对比 {a} 与 {b}"
+  ],
+  "hi": [
+    "पूरी साथ-साथ तुलना खोलें",
+    "{a} और {b} की तुलना करें"
+  ],
+  "pt-br": [
+    "Abrir comparação completa lado a lado",
+    "Comparar {a} com {b}"
+  ],
+  "fr": [
+    "Ouvrir le comparatif détaillé côte à côte",
+    "Comparer {a} avec {b}"
+  ],
+  "de": [
+    "Vollständigen Direktvergleich öffnen",
+    "{a} mit {b} vergleichen"
+  ],
+  "ru": [
+    "Открыть полное сравнение",
+    "Сравнить {a} и {b}"
+  ],
+  "ja": [
+    "詳細な横並び比較を開く",
+    "{a} と {b} を比較"
+  ],
+  "es": [
+    "Abrir comparación completa lado a lado",
+    "Comparar {a} con {b}"
+  ]
+};
+export function reviewedFamilyPairLinks(data:ReturnType<typeof reviewedFamilyFor>,tractorId:string,lang:Locale){
+ if(!data)return null;
+ const models=data.models;
+ const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+ if(models.length<2||new Set(models.map(m=>m.tractor_id)).size!==models.length||models.some(m=>!uuid.test(m.tractor_id)))return null;
+ const current=models.find(m=>m.tractor_id===tractorId);
+ if(!current)return null;
+ const identity=(m:TractorRecord)=>[m.brand_name+" "+m.model_name,m.variant].filter(Boolean).join(" · ");
+ const [heading,label]=FAMILY_COMPARE_COPY[lang];
+ const links=models.filter(m=>m.tractor_id!==tractorId).map(m=>{
+  const params=new URLSearchParams({left:current.tractor_id,right:m.tractor_id});
+  return {id:m.tractor_id,href:localizedPath(lang,"/compare/")+"?"+params.toString(),label:label.replace(/\{([ab])\}/g,(_,key)=>identity(key==="a"?current:m))};
+ });
+ return {heading,links};
 }

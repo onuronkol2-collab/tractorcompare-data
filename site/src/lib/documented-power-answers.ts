@@ -104,6 +104,58 @@ const copy:Record<Locale,readonly [string,string,string,string,string,string,str
     "El refuerzo depende de las condiciones de funcionamiento; no garantiza potencia continua ni potencia en la TDF."
   ]
 };
+const conditions:Record<Locale,readonly [string,string,string]>={
+  "en": [
+    "without boost",
+    "Boost operating conditions apply",
+    "Boost may depend on PTO, road speed or traction"
+  ],
+  "tr": [
+    "takviye olmadan",
+    "Takviyeli güç çalışma koşullarına bağlıdır",
+    "Takviye PTO'ya, yol hızına veya çeki koşullarına bağlı olabilir"
+  ],
+  "zh": [
+    "不含增功",
+    "增功有工况限制",
+    "增功可能取决于PTO、行驶速度或牵引条件"
+  ],
+  "hi": [
+    "बूस्ट के बिना",
+    "बूस्ट की संचालन शर्तें लागू हैं",
+    "बूस्ट PTO, सड़क गति या खिंचाव पर निर्भर हो सकता है"
+  ],
+  "pt-br": [
+    "sem boost",
+    "Aplicam-se condições de operação do boost",
+    "O boost pode depender da TDP, velocidade em estrada ou tração"
+  ],
+  "fr": [
+    "sans boost",
+    "Conditions de fonctionnement du boost applicables",
+    "Le boost peut dépendre de la PDF, de la vitesse routière ou de la traction"
+  ],
+  "de": [
+    "ohne Boost",
+    "Boost-Betriebsbedingungen gelten",
+    "Boost kann von Zapfwelle, Fahrgeschwindigkeit oder Zugbetrieb abhängen"
+  ],
+  "ru": [
+    "без форсирования",
+    "Применяются условия работы форсирования",
+    "Форсирование может зависеть от ВОМ, скорости движения или тяги"
+  ],
+  "ja": [
+    "ブーストなし",
+    "ブーストの作動条件が適用されます",
+    "ブーストはPTO、走行速度またはけん引条件に依存する場合があります"
+  ],
+  "es": [
+    "sin refuerzo",
+    "Se aplican las condiciones de funcionamiento del refuerzo",
+    "El refuerzo puede depender de la TDF, velocidad de circulación o tracción"
+  ]
+};
 const valtraBrochure="https://www.valtra.com/content/dam/Brands/Valtra/en/Products/Brochures/2025/Valtra_Modelrange_brochure_2025_UK_screen-0201.pdf";
 function approvedContext(spec:PublicSpec,brand:string):string|null{
  const k=spec.canonical_key,s=spec.measurement_standard,n=spec.spec_name;
@@ -128,16 +180,16 @@ export function documentedPowerAnswers(tractor:Model,name:string,lang:Locale):Ev
    const context=approvedContext(s,tractor.brand_name),source=officialManufacturerSourceUrl(s,tractor.brand_name);
    if(isUnresolvedComparisonSpec(tractor,s)||!context||!source||s.unit?.trim().toLowerCase()!=="kw"||s.rated_rpm!==null||!/^\d{1,4}(?:\.\d{1,2})?$/.test(s.spec_value.trim()))return null;
    const value=Number(s.spec_value);
-   return value>0&&value<=1000?{value,context,source,rawContext:s.measurement_standard}:null;
+   return value>0&&value<=1000?{value,context,source,rawContext:s.measurement_standard,withoutBoost:s.spec_name==="Maximum engine power without boost"}:null;
   });
   if(found.some(x=>x===null))continue;
   const entries=found.filter((x):x is NonNullable<typeof x>=>x!==null);
   const first=entries[0];
-  if(!first||entries.some(x=>x.value!==first.value||x.context!==first.context||x.rawContext!==first.rawContext))continue;
+  if(!first||entries.some(x=>x.value!==first.value||x.context!==first.context||x.rawContext!==first.rawContext||x.withoutBoost!==first.withoutBoost))continue;
   const source=[...new Set(entries.map(x=>x.source))].sort()[0];
-  const label=c[rule.kind],value=fmt.format(first.value);
+  const label=c[rule.kind]+(first.withoutBoost?" ("+conditions[lang][0]+")":""),value=fmt.format(first.value);
   // Keep raw operating conditions for boost; do not invent a numbered ISO standard.
-  const context=first.context==="ISO (number unspecified in brochure)"?c[4]:rule.kind===2?first.rawContext:first.context;
+  const context=first.context==="ISO (number unspecified in brochure)"?c[4]:rule.kind===2?conditions[lang][first.rawContext==="Boost may depend on PTO, road speed or traction"?2:1]:first.context;
   result.push({id:rule.id,question:name+" — "+label+"?",answer:name+": "+label+" — "+value+" kW. "+c[3]+". "+c[rule.kind===2?6:5],sourceUrl:source,sourceType:"manufacturer",guidePath:hasModelAnswerTermGuides(lang)?"/guides/tractor-engine-power-and-torque/":null,measurementNote:context});
  }
  return result;
