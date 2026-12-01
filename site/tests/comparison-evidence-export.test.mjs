@@ -18,3 +18,12 @@ test("comparison CSV still handles invisible and full-width formula prefixes",()
   assert.ok(comparisonEvidenceCsv(x).includes('"'+ "'"+value+'"'),JSON.stringify(value));
  }
 });
+
+test("missing or malformed attribution cannot turn a source URL into a manufacturer claim",()=>{
+ for(const patch of [{independent:undefined},{independent:null},{independent:"false"},{source:"http://example.org/manual"},{source:"https://name:secret@example.org/manual"}]){
+  const x=input();x.rows[0].left=[{...spec,...patch}];
+  const csv=comparisonEvidenceCsv(x);
+  assert.match(csv,/"unconfirmed"/);
+  assert.doesNotMatch(csv,/"manufacturer"|name:secret@|http:\/\/example.org/);
+ }
+});

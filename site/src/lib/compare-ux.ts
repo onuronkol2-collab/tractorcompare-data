@@ -30,6 +30,7 @@ export const COMPARE_UX = {
   ctaHint: ["Choose another published model to compare technical details.","Teknik özellikleri karşılaştırmak için ikinci bir yayımlanmış model seç.","选择第二款已发布型号来比较技术参数。","तकनीकी तुलना के लिए दूसरा प्रकाशित मॉडल चुनें।","Selecione outro modelo publicado para comparar.","Sélectionnez un autre modèle publié pour comparer.","Wählen Sie ein zweites veröffentlichtes Modell zum Vergleich.","Выберите вторую опубликованную модель для сравнения.","公開済みの別のモデルを選んで仕様を比較できます。","Elige otro modelo publicado para comparar."],
   selected: ["Selected model","Seçilen model","已选择的型号","चुना गया मॉडल","Modelo selecionado","Modèle choisi","Ausgewähltes Modell","Выбранная модель","選択中のモデル","Modelo seleccionado"],
   exploreModel: ["Open model details","Model ayrıntılarını aç","查看型号详情","मॉडल विवरण खोलें","Abrir detalhes do modelo","Voir la fiche du modèle","Modelldetails öffnen","Открыть характеристики","モデル詳細を見る","Abrir detalles del modelo"],
+  suggestionsShown: ["{count} suggestions shown","{count} öneri gösteriliyor","已显示 {count} 个候选型号","{count} सुझाव दिखाए गए","{count} sugestões exibidas","{count} suggestions affichées","{count} Vorschläge angezeigt","Показано вариантов: {count}","候補 {count} 件を表示","{count} sugerencias mostradas"],
   results: ["matching models","eşleşen model","个匹配型号","मिलते मॉडल","modelos encontrados","modèles correspondants","passende Modelle","подходящих моделей","件の候補","modelos coincidentes"],
 } as const;
 

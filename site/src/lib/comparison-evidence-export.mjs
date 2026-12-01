@@ -1,9 +1,9 @@
 import {spreadsheetSafeCell as cell} from './spreadsheet-safe-cell.mjs';
+import {comparisonSourceEvidence} from './compare-display.mjs';
 /** Spreadsheet-safe export of the CURRENT published comparison, without inferred values. */
 const ORIGIN='https://tractorvs.com';
 const HEADERS=['locale','view','side','model_id','model_identity','model_url','spec_key','spec_label','status','value','unit','measurement_context','rated_rpm','source_url','source_type','source_notice','comparison_caution','model_brand','model_name','model_variant_full','recorded_market','model_year'];
 
-function sourceUrl(raw){if(typeof raw!=='string'||!raw.trim()||/[\p{Cc}]/u.test(raw))return '';try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}}
 function modelContext(m){
  if(typeof m.brand!=='string'||!m.brand.trim()||typeof m.modelName!=='string'||!m.modelName.trim()||
   ![m.variantFull,m.rawMarket].every(v=>v===null||typeof v==='string')||
@@ -25,8 +25,8 @@ export function comparisonEvidenceCsv({locale,view,models,rows}){
    if(!specs.length){lines.push([...common,'not_published','','','','','','','',row.caution??'',...contexts[index]]);continue;}
    for(const spec of specs){
     if(!spec||spec.key!==row.key||typeof spec.value!=='string'||!spec.value.trim())throw Error('Invalid source row');
-    const source=sourceUrl(spec.source);
-    lines.push([...common,'published',spec.value,spec.unit,spec.context,spec.rpm,source,source?(spec.independent===true?'independent':'manufacturer'):'unconfirmed',spec.notice,row.caution??'',...contexts[index]]);
+    const evidence=comparisonSourceEvidence(spec.source,spec.independent);
+    lines.push([...common,'published',spec.value,spec.unit,spec.context,spec.rpm,evidence?.url??'',evidence?.kind??'unconfirmed',spec.notice,row.caution??'',...contexts[index]]);
    }
   }
  }
