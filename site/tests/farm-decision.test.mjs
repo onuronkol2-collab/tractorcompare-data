@@ -60,3 +60,11 @@ test("maintenance file limits count UTF-8 bytes as well as string length",()=>{
  assert.ok(new TextEncoder().encode(raw).byteLength>MAX_MAINTENANCE_EXPORT_BYTES);
  assert.throws(()=>parseMaintenanceExport(raw),/Invalid history file/);
 });
+
+test("incomplete equipment pairs and sparse maintenance histories fail closed",()=>{
+ const incomplete=Array(2);incomplete[0]=30;
+ for(const pairs of [Array(3),[[35,30],incomplete,[1200,1000]]])assert.deepEqual(implementScreenDetails(pairs),{state:"unknown",rows:Array.from({length:3},()=>({state:"unknown",margin:null}))});
+ const note={model:"A",meter:1,fuel:2,cost:3};
+ assert.throws(()=>readMaintenanceHistory({version:2,records:Array(1)}));
+ assert.throws(()=>appendMaintenanceRecord(Array(1),note));
+});

@@ -1,4 +1,5 @@
 import {catalogModelSlug} from "./catalog-route-slug.mjs";
+import {verifiedTimestamp} from "./source-verification-time.mjs";
 import {reviewedIdentityFallback} from "./reviewed-identity-heading-fallback.ts";
 import { REVIEWED_TURKISH_SOURCE_LABELS_EN } from "./reviewed-turkish-source-labels-en.ts";
 import type { Locale } from "./locales.ts";
@@ -77,6 +78,14 @@ function safeHttpUrl(value: unknown): string | null {
   } catch {
     return null;
   }
+}
+
+// Do not change generic website links when qualifying technical evidence.
+function technicalEvidenceUrl(value: unknown): string | null {
+  const raw = safeHttpUrl(value);
+  if (!raw) return null;
+  const url = new URL(raw);
+  return url.protocol === "https:" && !url.username && !url.password && !url.port ? raw : null;
 }
 
 function normalise(value: unknown): string {
@@ -220,7 +229,7 @@ export function sourceBackedHorsepower(
       ["engine power","rated engine power","nominal engine power"].includes(genericName))) continue;
     if (categoryOrRange.test((spec.spec_name || "") + " " + (spec.evidence_text || ""))) continue;
     if (!/^(hp|bhp)$/i.test((spec.unit || "").trim())) continue;
-    if (!spec.evidence_text?.trim() || !spec.verified_at || !safeHttpUrl(spec.source_url)) continue;
+    if (!spec.evidence_text?.trim() || verifiedTimestamp(spec.verified_at) === null || !technicalEvidenceUrl(spec.source_url)) continue;
     const raw = (spec.spec_value || "").trim();
     if (!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(raw)) continue;
     const value = Number(raw.replace(",","."));
@@ -2525,10 +2534,9 @@ const kompaktArchive = "https://agroguia.online/wp-content/uploads/2019/10/FOLLE
 export function specificationEvidenceLevel(
   spec: Pick<PublicSpec, "source_url" | "source_type" | "evidence_text" | "verified_at">,
 ): SpecificationEvidenceLevel {
-  const sourcePresent = Boolean(safeHttpUrl(spec.source_url));
+  const sourcePresent = Boolean(technicalEvidenceUrl(spec.source_url));
   const supportingExcerpt = Boolean(spec.evidence_text?.trim());
-  const checkedAt = typeof spec.verified_at === "string"
-    && Number.isFinite(Date.parse(spec.verified_at));
+  const checkedAt = verifiedTimestamp(spec.verified_at) !== null;
 
   if (!sourcePresent || !supportingExcerpt || !checkedAt) return "not_verified";
   if (spec.source_url === kompaktOriginal && spec.source_type === "manufacturer_specification") return "third_party_reported";

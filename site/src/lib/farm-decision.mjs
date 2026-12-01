@@ -29,7 +29,7 @@ export function implementScreenDetails(pairs){
  const invalid=()=>({state:"unknown",rows:Array.from({length:3},unknown)});
  if(!Array.isArray(pairs)||pairs.length!==3)return invalid();
  // Validate non-missing values even when their counterpart is missing.
- if(pairs.some(pair=>!Array.isArray(pair)||pair.length!==2||pair.some(v=>v!==null&&(typeof v!=="number"||!Number.isFinite(v)||v<0||v>1e9))))return invalid();
+ if(Array.from(pairs).some(pair=>!Array.isArray(pair)||pair.length!==2||Array.from(pair).some(v=>v!==null&&(typeof v!=="number"||!Number.isFinite(v)||v<0||v>1e9))))return invalid();
  const rows=pairs.map(([available,required])=>available===null||required===null?unknown():({state:available<required?"insufficient":"matched",margin:available-required}));
  const state=rows.some(row=>row.state==="insufficient")?"insufficient":rows.some(row=>row.state==="unknown")?"unknown":"matched";
  return {state,rows};
@@ -46,13 +46,13 @@ export function readMaintenanceHistory(value){
  if(value===null)return [];
  if(value&&value.version===2){
   if(!Array.isArray(value.records)||value.records.length>MAX_MAINTENANCE_RECORDS)throw new RangeError("Invalid history");
-  return value.records.map(validateMaintenanceNote);
+  return Array.from(value.records,validateMaintenanceNote);
  }
  return [validateMaintenanceNote(value)];
 }
 export function appendMaintenanceRecord(records,note){
  if(!Array.isArray(records)||records.length>=MAX_MAINTENANCE_RECORDS)throw new RangeError("History full");
- return {version:2,records:[...records.map(validateMaintenanceNote),validateMaintenanceNote(note)]};
+ return {version:2,records:[...Array.from(records,validateMaintenanceNote),validateMaintenanceNote(note)]};
 }
 export function maintenanceTotals(records){
  if(!Array.isArray(records)||records.length>MAX_MAINTENANCE_RECORDS)throw new RangeError("Invalid history");
