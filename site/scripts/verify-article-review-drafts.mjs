@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {readWorkedExampleDrafts} from "./verify-worked-example-drafts.mjs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const blobSha=s=>createHash("sha1").update("blob "+Buffer.byteLength(s)+"\0").update(s).digest("hex");
 const source=read("src/lib/tractor-technical-deep-dives.ts");
@@ -218,4 +219,5 @@ for(const locale of completeGlossaryDraftLocales){
  }
 }
 assert.equal(additionalProseFields,remaining.rows.length*completeGlossaryDraftLocales.length*3);
-console.log(JSON.stringify({draftTranslations:count,bodyParagraphs:paragraphs,uiLabels,glossaryEntries,glossaryFields,remainingNames,totalGlossaryNames:glossaryEntries+remainingNames,completeGlossaryDraftEntries:glossaryEntries+additionalEntries,additionalProseFields,missingGlossaryProseFields:remainingNames*3-additionalProseFields,completeGlossaryDraftLocales,structuralChecks:"passed",renderingCoverage:"original-source-draft-only",pendingRenderedExamples:2,pendingNewUiLabels:true,independentReview:"pending",publicationApproved:false}));
+const workedExampleDrafts=readWorkedExampleDrafts();
+console.log(JSON.stringify({workedExampleDrafts,draftTranslations:count,bodyParagraphs:paragraphs,uiLabels,glossaryEntries,glossaryFields,remainingNames,totalGlossaryNames:glossaryEntries+remainingNames,completeGlossaryDraftEntries:glossaryEntries+additionalEntries,additionalProseFields,missingGlossaryProseFields:remainingNames*3-additionalProseFields,completeGlossaryDraftLocales,structuralChecks:"passed",renderingCoverage:"original-source-draft-only",pendingRenderedExamples:2,pendingNewUiLabels:true,independentReview:"pending",publicationApproved:false}));

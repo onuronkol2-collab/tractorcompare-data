@@ -24,15 +24,22 @@ export function extractExampleSource(component){
 }
 // Compare occurrences, not sets. A duplicate, substituted unit or invented
 // numeric result cannot be disguised by retaining one instance of each number.
-const numbers=s=>[...s.matchAll(/(?<![0-9])(?:[0-9]{1,3}(?:[,. \u00a0\u202f][0-9]{3})+|[0-9]+)(?:E)?(?![0-9])/g)].map(m=>m[0].replace(/[,. \u00a0\u202f]/g,"")).sort();
+function numbers(s,locale){
+ const grouping=["de","es","pt-br"].includes(locale)?/[. \u00a0\u202f]/:["fr","ru"].includes(locale)?/[ \u00a0\u202f]/:/[, \u00a0\u202f]/;
+ return [...s.matchAll(/(?<![0-9])(?:[0-9]{1,3}(?:[,. \u00a0\u202f][0-9]{3})+|[0-9]+)(?:E)?(?![0-9])/g)].map(m=>{
+  const value=m[0],separators=[...value.matchAll(/[,. \u00a0\u202f]/g)].map(x=>x[0]);
+  assert.ok(separators.every(c=>grouping.test(c)),locale+" ambiguous numeric separator");
+  return value.replace(/[,. \u00a0\u202f]/g,"");
+ }).sort();
+}
 function validateText(source,value,locale,label){
  assert.ok(typeof value==="string"&&value.trim()&&value!==source,locale+" "+label);
  assert.ok(value.length<=Math.max(180,source.length*5),locale+" length "+label);
  if(scripts[locale])assert.ok(scripts[locale].test(value),locale+" script "+label);
- assert.deepEqual(numbers(value),numbers(source),locale+" numeric occurrences "+label);
- const kw=locale==="ru"?/\bкВт(?=\s|[.,;:]|$)/gu:/kW\b/g;
+ assert.deepEqual(numbers(value,locale),numbers(source,"en"),locale+" numeric occurrences "+label);
  // Cyrillic does not participate in JS ASCII word boundaries.
- const targetKw=locale==="ru"?[...value.matchAll(/кВт/gu)].length:[...value.matchAll(kw)].length;
+ const kw=locale==="ru"?/кВт/gu:/kW\b/g;
+ const targetKw=[...value.matchAll(kw)].length;
  assert.equal(targetKw,[...source.matchAll(/kW\b/g)].length,locale+" kW unit "+label);
  const rpm={de:/U\/min/g,fr:/tr\/min/g,ru:/об\/мин/g}[locale]??/rpm\b/g;
  assert.equal([...value.matchAll(rpm)].length,[...source.matchAll(/rpm\b/g)].length,locale+" rpm unit "+label);
