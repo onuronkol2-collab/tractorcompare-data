@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {browserRequiredNames,LEGACY_BROWSER_NAMES,SHARDED_BROWSER_NAMES} from "../../scripts/tractorvs-browser-checks.mjs";
-import {authorization,assessOwnerEvidence,allowedSkip,conditionalSkipEvidence,pendingOwnerChecks,waitForOwnerEvidence,matchesAuthorizedPR,ownerPRReadiness,OWNER,OWNER_ID,WORKFLOW} from "../../scripts/tractorvs-owner-test-release-policy.mjs";
+import {authorization,assessOwnerEvidence,allowedSkip,conditionalSkipEvidence,pendingOwnerChecks,waitForOwnerEvidence,matchesAuthorizedPR,ownerPRReadiness,ownerPRReadinessDiagnostic,OWNER,OWNER_ID,WORKFLOW} from "../../scripts/tractorvs-owner-test-release-policy.mjs";
 import {REPO,requiredCandidateChecks} from "../../scripts/tractorvs-protected-candidate-policy.mjs";
 const head="a".repeat(40),base="b".repeat(40),now=Date.parse("2026-11-27T17:00:00Z");
 const env={GITHUB_REPOSITORY:REPO,GITHUB_REF:"refs/heads/main",GITHUB_WORKFLOW_REF:REPO+"/"+WORKFLOW+"@refs/heads/main",GITHUB_ACTOR:OWNER,GITHUB_TRIGGERING_ACTOR:OWNER,GITHUB_ACTOR_ID:String(OWNER_ID),GITHUB_EVENT_NAME:"issue_comment",GITHUB_SHA:base};
@@ -170,4 +170,18 @@ test("dependency-upgrade conditional skips need exact same-run successful prereq
    assert.equal(allowedSkip({...skip,name:"unknown"},[run],head,checks),false);
   }
  }
+});
+
+test("914 scan diagnostics distinguish exact identity failures without relaxing gate",()=>{
+ const pr={number:42,state:"open",draft:false,user,head:{sha:head,ref:"ci/reviewed",repo:{full_name:REPO}},base:{sha:base,ref:"main",repo:{full_name:REPO}},mergeable:true,mergeable_state:"unstable",changed_files:1,title:"Reviewed improvement"};
+ const files=[{filename:"site/tests/x.mjs"}];
+ assert.deepEqual(ownerPRReadinessDiagnostic(pr,selection,files),{identity:[],mergeable:true,mergeableState:"unstable",reportedFiles:1,observedFiles:1});
+ const blocked={...pr,mergeable_state:"blocked"};
+ assert.equal(matchesAuthorizedPR(blocked,selection,files),false);
+ assert.equal(ownerPRReadiness(blocked,selection,files,[]),"pending");
+ assert.equal(ownerPRReadiness(blocked,selection,files,[{status:"completed",conclusion:"success"}]),"invalid");
+ const bad={...pr,head:{...pr.head,sha:base},changed_files:2};
+ assert.deepEqual(ownerPRReadinessDiagnostic(bad,selection,files).identity,["exact-sha","file-inventory"]);
+ assert.equal(matchesAuthorizedPR(bad,selection,files),false);
+ assert.equal(ownerPRReadinessDiagnostic({...pr,mergeable_state:"untrusted text"},selection,files).mergeableState,"other");
 });

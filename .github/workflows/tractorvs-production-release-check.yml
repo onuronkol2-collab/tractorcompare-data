@@ -44,6 +44,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         id: node_setup
         with:
@@ -71,6 +73,8 @@ jobs:
           SUPABASE_URL: https://aaufxtcvnzgavtlintiv.supabase.co
           SUPABASE_ANON_KEY: ${{ secrets.TRACTORVS_SUPABASE_ANON_JWT }}
           WORKERS_CI_BRANCH: main
+          # Existing HTML provenance input; not a Cloudflare provider receipt.
+          WORKERS_CI_COMMIT_SHA: ${{ github.sha }}
           TRACTORVS_BUILD_PROFILE: "true"
         run: |
           if [ -z "$SUPABASE_ANON_KEY" ]; then
@@ -104,3 +108,15 @@ jobs:
       - name: Test Worker bundling without deploying
         working-directory: site
         run: npx wrangler deploy --dry-run --outdir ../.wrangler-production-audit
+
+      - name: Seal GitHub shadow build evidence (never deploy)
+        run: node site/scripts/github-build-evidence.mjs
+      - name: Retain SHA-bound shadow manifest only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tractorvs-github-shadow-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/tractorvs-github-shadow.json
+            ${{ runner.temp }}/tractorvs-github-shadow.sha256
+          retention-days: 3
+          if-no-files-found: error
