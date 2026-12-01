@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -60,6 +59,16 @@ def main():
     if not re.fullmatch("[a-f0-9]{40}", args.sha) or not all(
         re.fullmatch("[1-9][0-9]*", x) for x in (args.run, args.attempt)):
         raise ValueError("invalid independently expected build identity")
+    run = json.loads(subprocess.check_output(["gh", "api",
+        f"repos/{REPO}/actions/runs/{args.run}/attempts/{args.attempt}"]))
+    if (str(run.get("id")) != args.run or str(run.get("run_attempt")) != args.attempt
+        or run.get("head_sha") != args.sha or run.get("head_branch") != "main"
+        or run.get("event") != "workflow_dispatch"
+        or run.get("path") != ".github/workflows/tractorvs-github-pilot-package.yml"
+        or run.get("status") != "completed" or run.get("conclusion") != "success"
+        or (run.get("head_repository") or {}).get("full_name") != REPO
+        or (run.get("repository") or {}).get("full_name") != REPO):
+        raise ValueError("not an independently verified successful pilot packaging attempt")
     if args.archive.is_symlink() or not args.archive.is_file() or args.archive.stat().st_size > 100 * 1024 * 1024:
         raise ValueError("invalid archive")
     output = args.output.absolute()
