@@ -13,7 +13,7 @@ test("private farm tasks can be added, completed, reopened and deleted after rel
  await form.locator("[name=kind]").selectOption("maintenance");
  await form.locator("[name=title]").fill("Synthetic service A");
  await form.locator("[name=due]").fill("2000-01-01");
- await form.locator("button").click();
+ await form.locator("button[type=submit]").click();
  await expect(list).toContainText("Gecikmiş");
  await expect(list).toContainText("Synthetic service A");
  await page.reload();
@@ -61,7 +61,7 @@ test("field records persist and year-filtered CSV contains only selected jobs",a
   await form.locator("[name=area]").fill(area);
   await form.locator("[name=fuel]").fill(fuel);
   await form.locator("[name=hours]").fill(hours);
-  await form.locator("button").click();
+  await form.locator("button[type=submit]").click();
  }
  await page.reload();
  const list=root.locator("[data-log-list]");
@@ -258,4 +258,26 @@ test("planner reschedules an existing task and rejects a stale edit without losi
  await expect(list).toContainText("Changed elsewhere");
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-farm-planner-v1")));
  expect(saved).toEqual([{...entry,title:"Changed elsewhere",due:"2027-01-05"}]);
+});
+
+test("field job editing preserves identity and operation-filtered totals and export",async({page})=>{
+ await page.goto("/tr/field-lab/#field-log");
+ const a={id:"one",date:"2026-12-01",kind:"plough",area:2,fuel:10,hours:1},b={...a,id:"two",kind:"seed",area:8,fuel:80};
+ await page.evaluate(rows=>localStorage.setItem("tractorvs-field-log-v1",JSON.stringify(rows)),[a,b]);await page.reload();
+ const root=page.locator("#field-log"),form=root.locator("form"),list=root.locator("[data-log-list]");
+ await root.locator("[data-log-operation-filter]").selectOption("plough");await expect(list.locator("li")).toHaveCount(1);
+ await list.getByRole("button",{name:/^Düzenle /}).click();
+ await expect(form.locator("[name=unit]")).toHaveValue("ha");await form.locator("[name=area]").fill("4");await form.locator("[name=fuel]").fill("20");
+ await form.locator("button[type=submit]").click();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-field-log-v1")));
+ expect(saved).toEqual([{...a,area:4,fuel:20},b]);
+ await root.locator("[data-log-price]").fill("2");
+ await expect(root.locator("[data-log-cost-total]")).toHaveText("40");
+ const pending=page.waitForEvent("download");await root.locator("[data-log-export]").click();
+ const d=await pending;expect(await readFile(await d.path(),"utf8")).toBe("date,operation,area_ha,diesel_l,hours\r\n2026-12-01,plough,4,20,1");
+ await list.getByRole("button",{name:/^Düzenle /}).click();await form.locator("[name=fuel]").fill("30");
+ await page.evaluate(()=>{const key="tractorvs-field-log-v1",rows=JSON.parse(localStorage.getItem(key));rows[0].fuel=25;localStorage.setItem(key,JSON.stringify(rows))});
+ await form.locator("button[type=submit]").click();await expect(form.locator("[name=fuel]")).toHaveValue("30");await expect(root.locator("[data-log-status]")).toContainText("değişmiş");
+ await form.locator("[data-log-cancel]").click();
+ await expect(root.locator("[data-log-cost-total]")).toHaveText("50");
 });
