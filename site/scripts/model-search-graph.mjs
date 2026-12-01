@@ -19,11 +19,11 @@ const decode=v=>v.replace(/&(?:amp|quot|apos|lt|gt|#(?:x[0-9a-f]+|[0-9]+));/gi,t
  if(Object.hasOwn(named,key))return named[key];
  try{return String.fromCodePoint(key.startsWith("#x")?parseInt(key.slice(2),16):parseInt(key.slice(1),10));}catch{return token;}
 });
-export function inspectModelSearchGraph(html,url,language){
+export function inspectModelSearchGraph(html,url,language,parsed){
  const errors=new Set(),add=e=>errors.add(e);
  const u=new URL(url),route=/^(\/(?:tr|zh|hi|pt-br|fr|de|ru|ja|es))?\/tractors\/([a-z0-9-]+)\/$/.exec(u.pathname);
  if(!route||u.search||u.hash||u.href!==url)throw Error("Expected canonical model URL");
- const scan=scanHeadTags(html,{document:true}),nodes=[];
+ const scan=parsed??scanHeadTags(html,{document:true}),nodes=[];
  if(scan.headCount!==1)add("model-head-count");
  if(scan.mainCount!==1)add("model-main-count");
  for(const raw of scan.headJsonLd){

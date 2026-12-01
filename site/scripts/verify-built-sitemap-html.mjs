@@ -3,35 +3,33 @@
  * Shares the live sitemap inventory and discovery graph implementations. */
 import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {join} from "node:path";
-import {readIndexingHead,googleIndexingBlockedInHtml,publicSearchRestrictionsInHtml} from "./indexing-head.mjs";
+import {readIndexingHead} from "./indexing-head.mjs";
 import {inspectPublicRobotsCoverage} from "./canonical-robots-coverage.mjs";
 import {parseProductionSitemapInventory} from "./production-sitemap-inventory.mjs";
 import {scanHeadTags} from "./verify-sitewide-meta-descriptions.mjs";
-import {readOpeningTagAttribute as attr} from "./seo-html-attributes.mjs";
+import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta,publicSearchMetaRestrictions} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations,PUBLIC_LOCALE_TAGS} from "./verify-published-site-inventory.mjs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
 import {inspectModelSearchGraph,modelIdentityRegistry} from "./model-search-graph.mjs";
 import {inspectEditorialSearchGraph} from "./editorial-search-graph.mjs";
 const ORIGIN="https://tractorvs.com";
 const fail=msg=>{throw Error("[TractorVS SITEMAP HTML BLOCKED] "+msg)};
-export function inspectSitemapHtml(html,url,pages){
- const errors=[];
- const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
- if(!head)return ["missing-head"];
- const {links,metas}=scanHeadTags(head);
- const a=inspectLocaleAnnotations(links);
+export function inspectSitemapHtml(html,url,pages,parsed){
+ const errors=[],scan=parsed??scanHeadTags(html,{document:true});
+ if(scan.headCount===0)return ["missing-head"];
+ if(scan.headCount!==1)errors.push("duplicate-head");
+ const a=inspectLocaleAnnotations(scan.headLinks);
  if(a.errors.length)errors.push(...a.errors);
  if(a.canonical.length!==1||a.canonical[0]!==url)errors.push("wrong-or-duplicate-canonical");
- if(googleIndexingBlockedInHtml(html,metas))errors.push("index-blocked");
- for(const issue of publicSearchRestrictionsInHtml(html,metas))errors.push("public-search-"+issue);
- if(metas.some(tag=>(attr(tag,"http-equiv")||"").trim().toLowerCase()==="refresh"))
+ if(googleIndexingBlockedByMeta(scan.metas))errors.push("index-blocked");
+ for(const issue of publicSearchMetaRestrictions(scan.metas))errors.push("public-search-"+issue);
+ if(scan.metas.some(tag=>(attr(tag,"http-equiv")||"").trim().toLowerCase()==="refresh"))
   errors.push("meta-refresh");
  const pathname=new URL(url).pathname;
  const match=pathname.match(/^\/(tr|zh|hi|pt-br|fr|de|ru|ja|es)(?=\/)/);
  const lang=match?.[1]||"en";
  const base=match?pathname.slice(match[0].length):pathname;
- const htmlTag=html.match(/<html\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/i)?.[0]||"";
- if(attr(htmlTag,"lang")!==PUBLIC_LOCALE_TAGS[lang])errors.push("wrong-html-language");
+ if(scan.htmlTags.length!==1||attr(scan.htmlTags[0],"lang")!==PUBLIC_LOCALE_TAGS[lang])errors.push("wrong-html-language");
  for(const [locale,code] of Object.entries(PUBLIC_LOCALE_TAGS)){
   const expected=ORIGIN+(locale==="en"?"":"/"+locale)+base;
   const actual=a.alternates.get(code.toLowerCase());
@@ -126,13 +124,15 @@ export function verifyBuiltSitemapHtml(dist){
   let html;
   try{html=readFileSync(join(dist,path.slice(1),"index.html"),"utf8")}
   catch{fail("sitemap destination has no generated HTML: "+url)}
-  const errors=inspectSitemapHtml(html,url,inventory.pages);
+  // Reuse one structural scan for canonical, robots and graph checks.
+  const parsed=scanHeadTags(html,{document:true});
+  const errors=inspectSitemapHtml(html,url,inventory.pages,parsed);
   if(errors.length)fail(url+" "+errors.join(", "));
-  const editorialErrors=inspectEditorialSearchGraph(html,url,inventory.pages);
+  const editorialErrors=inspectEditorialSearchGraph(html,url,inventory.pages,parsed);
   if(editorialErrors.length)fail(url+" "+editorialErrors.join(", "));
   const model=/^\/(?:(tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?tractors\/[a-z0-9-]+\/$/.exec(path);
   if(model){
-   const graph=inspectModelSearchGraph(html,url,PUBLIC_LOCALE_TAGS[model[1]||"en"]);
+   const graph=inspectModelSearchGraph(html,url,PUBLIC_LOCALE_TAGS[model[1]||"en"],parsed);
    const issues=[...graph.errors,...identities.observe(graph)];
    if(issues.length)fail(url+" "+issues.join(", "));
   }

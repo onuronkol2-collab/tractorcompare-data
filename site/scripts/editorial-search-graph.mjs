@@ -8,7 +8,7 @@ const guides=["guides/choosing-a-tractor/","guides/tractor-technical-terms/","gu
 const pilot="compare/deutz-fahr-5090-d-gs-vs-5100-d-gs/";
 const safeStop="https://www.hse.gov.uk/agriculture/topics/machinery/safe-use-1.htm";
 const fluid="https://www.hse.gov.uk/agriculture/topics/machinery/fluid.htm";
-export function inspectEditorialSearchGraph(html,url,pages){
+export function inspectEditorialSearchGraph(html,url,pages,parsed){
  const u=new URL(url),m=localeRoute.exec(u.pathname);
  if(u.origin!==ORIGIN||!m||u.search||u.hash)return ["editorial-route"];
  const locale=m[1]||"en",path=m[2],root=ORIGIN+(locale==="en"?"/":"/"+locale+"/"),hub=root+"articles/";
@@ -16,7 +16,7 @@ export function inspectEditorialSearchGraph(html,url,pages){
  const nativeGuide=path===guides[0]||path===guides[5]||(bilingual&&guides.includes(path));
  if(path!==""&&path!=="articles/"&&!nativeGuide)return [];
  const errors=[],nodes=[];
- const scan=scanHeadTags(html,{document:true});
+ const scan=parsed??scanHeadTags(html,{document:true});
  // Restrict editorial evidence to actual main-element anchor tags, excluding
  // comments, raw text and templates through the existing structural scanner.
  const mainTargets=new Set();

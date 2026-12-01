@@ -11,13 +11,12 @@ export function googleIndexingBlockedInHtml(html,headMetas){
  return /(?:robots|googlebot)/i.test(remainder)&&googleIndexingBlockedByMeta(scanHeadTags(html).metas);
 }
 export function readIndexingHead(html){
- const head=/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(html)?.[1];
- const {links,metas}=scanHeadTags(head??"");
+ const scan=scanHeadTags(html,{document:true});
  return {
-  hasHead:head!==undefined,
-  canonical:links.filter(tag=>(attr(tag,"rel")||"").trim().toLowerCase().split(/\s+/).includes("canonical")).map(tag=>attr(tag,"href")),
-  noindex:googleIndexingBlockedInHtml(html,metas),
-  refresh:metas.some(tag=>(attr(tag,"http-equiv")||"").trim().toLowerCase()==="refresh")
+  hasHead:scan.headCount===1,
+  canonical:scan.headLinks.filter(tag=>(attr(tag,"rel")||"").trim().toLowerCase().split(/\s+/).includes("canonical")).map(tag=>attr(tag,"href")),
+  noindex:googleIndexingBlockedByMeta(scan.metas),
+  refresh:scan.metas.some(tag=>(attr(tag,"http-equiv")||"").trim().toLowerCase()==="refresh")
  };
 }
 
