@@ -1,10 +1,10 @@
-import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {reviewFacts,sameMeasure,screenModels,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges} from "../src/lib/decision-workbench.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {reviewFacts,sameMeasure,screenModels,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges} from "../src/lib/decision-workbench.mjs";
 const f={key:"rear_lift_capacity",unit:"kg",context:"Measured at link ends",rpm:null,value:1000,url:"https://example.com/spec"};
 const row={id:"a",slug:"model-a",recordedAt:"2026-12-01T12:00:00.000Z",checked:["identity"],facts:[f]};
 test("only exact documented measures and sources qualify; conflicts fail closed",()=>{assert.equal(sameMeasure(f,{...f,context:"Different point"}),false);assert.deepEqual(reviewFacts([{...f,url:"javascript:alert(1)"}]),[]);assert.deepEqual(reviewFacts([f,{...f,value:1100}]),[]);const models=[{slug:"model-a",name:"A",facts:[f]},{slug:"model-b",name:"B",facts:[{...f,value:1250}]},{slug:"model-c",name:"C",facts:[{...f,context:"Different point",value:2000}]},{slug:"model-d",name:"D",facts:[]}];assert.deepEqual(screenModels(models,f,1000,"model-a").map(x=>x.slug),["model-b"]);assert.throws(()=>screenModels(models,f,-1));});
 test("decision files merge without overwriting conflicts or leaking arbitrary fields",()=>{assert.deepEqual(readDecisions(JSON.stringify([{...row,private:"secret"}])),[row]);const raw=decisionExport([row]);assert.deepEqual(mergeDecisionFile(raw,[row]),[row]);assert.throws(()=>mergeDecisionFile(raw,[{...row,checked:[]} ]));assert.throws(()=>readDecisions(JSON.stringify([row,row])));assert.throws(()=>readDecisions(JSON.stringify(Array.from({length:51},(_,i)=>({...row,id:String(i)})))));assert.throws(()=>mergeDecisionFile('{"format":"other","version":1,"records":[]}',[]))});
 test("recorded snapshots distinguish new, missing and changed values",()=>{assert.equal(evidenceChanges([f],[{...f,value:2000}])[0].kind,"changed");assert.equal(evidenceChanges([f],[])[0].kind,"removed");assert.equal(evidenceChanges([],[f])[0].kind,"added");assert.deepEqual(evidenceChanges([f],[f]),[])});
-test("ten locales have complete workbench and anonymous card text",()=>{for(const [name,length] of [["decision-workbench-copy",27],["work-card-copy",11]]){const copy=JSON.parse(readFileSync(new URL("../src/lib/"+name+".json",import.meta.url)));assert.deepEqual(Object.keys(copy).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());for(const row of Object.values(copy)){assert.equal(row.length,length);assert.ok(row.every(v=>typeof v==="string"&&v.trim()))}}});
+test("ten locales have complete workbench and anonymous card text",()=>{for(const [name,length] of [["decision-workbench-copy",33],["work-card-copy",11]]){const copy=JSON.parse(readFileSync(new URL("../src/lib/"+name+".json",import.meta.url)));assert.deepEqual(Object.keys(copy).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());for(const row of Object.values(copy)){assert.equal(row.length,length);assert.ok(row.every(v=>typeof v==="string"&&v.trim()))}}});
 
 test("portable decision envelope preserves the existing bounded UTF-8 record array",async()=>{
  const {MAX_FILE,MAX_DECISION_ROWS_BYTES,validDecision}=await import("../src/lib/decision-workbench.mjs");
@@ -31,4 +31,26 @@ test("obsolete file errors cannot replace newer import status",()=>{
  assert.match(source,/catch\{if\(ticket===revision\)status.textContent=c\[14\]\}/);
  assert.match(source,/finally\{if\(ticket===revision\)file.value=""\}/);
  assert.match(source,/ticket!==revision\|\|!load\(\)\|\|JSON.stringify\(rows\)!==original/);
+});
+
+test("multiple documented requirements intersect exact conditions and separate missing from insufficient",()=>{
+ const pto={...f,key:"pto_power_hp",unit:"hp",context:"Rated PTO measurement",rpm:540,value:40};
+ const models=[
+  {slug:"a",name:"Reference",facts:[f,pto]},
+  {slug:"b",name:"Both",facts:[{...f,value:1300},{...pto,value:55}]},
+  {slug:"c",name:"Missing",facts:[{...f,value:1900}]},
+  {slug:"d",name:"Below",facts:[{...f,value:2000},{...pto,value:44}]},
+  {slug:"e",name:"Different",facts:[{...f,value:1500},{...pto,rpm:1000,value:100}]},
+  {slug:"g",name:"Conflict",facts:[{...f,value:1300},{...f,value:1400},pto]},
+  {slug:"h",name:"First margin",facts:[{...f,value:1250},{...pto,value:60}]}
+ ];
+ const req=[{reference:f,minimum:1200},{reference:pto,minimum:50}];
+ const result=screenModelRequirements(models,req,"a");
+ assert.deepEqual(result.matches.map(m=>[m.slug,m.margins]),[["h",[50,10]],["b",[100,5]]]);
+ assert.equal(result.missing,3);assert.equal(result.insufficient,1);
+ assert.deepEqual(result.matches[0].facts,[models[6].facts[0],models[6].facts[1]]);
+ assert.throws(()=>screenModelRequirements(models,[req[0],req[0]]));
+ assert.throws(()=>screenModelRequirements(models,Array(1)));
+ assert.throws(()=>screenModelRequirements(models,[{reference:f,minimum:NaN}]));
+ assert.equal(screenModelRequirements([...models,models[1]],req,"a").matches.some(m=>m.slug==="b"),false);
 });

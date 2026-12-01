@@ -22,6 +22,31 @@ export function screenModels(models,reference,minimum,excluded=""){
   const f=reviewFacts(m.facts).find(x=>sameMeasure(x,reference));if(f&&f.value>=minimum)out.push({slug:m.slug,name:m.name,fact:f,margin:f.value-minimum})}
  return out.sort((a,b)=>a.margin-b.margin||a.slug.localeCompare(b.slug));
 }
+/** Intersect up to three independently documented requirements. Never sum
+ * margins measured in different units. Order by the first requirement's
+ * excess above the user-entered minimum, then stable model identity. */
+export function screenModelRequirements(models,requirements,excluded=""){
+ if(!Array.isArray(models)||!Array.isArray(requirements)||requirements.length<1||requirements.length>3)throw Error("invalid requirements");
+ const req=Array.from(requirements);
+ if(req.some(r=>!r||!validFact(r.reference)||!num(r.minimum,0,1e9))||
+    req.some((r,i)=>req.slice(0,i).some(s=>sameMeasure(r.reference,s.reference))))throw Error("invalid requirements");
+ const counts=new Map();
+ for(const m of models)if(slug(m?.slug))counts.set(m.slug,(counts.get(m.slug)||0)+1);
+ const matches=[];let missing=0,insufficient=0;
+ for(const m of models){
+  if(!slug(m?.slug)||!str(m.name,400)||m.slug===excluded)continue;
+  // Ambiguous catalogue identities are never alternatives.
+  if(counts.get(m.slug)!==1)continue;
+  const available=reviewFacts(m.facts);
+  const facts=req.map(r=>available.find(f=>sameMeasure(f,r.reference)));
+  if(facts.some(f=>!f)){missing++;continue}
+  const margins=facts.map((f,i)=>f.value-req[i].minimum);
+  if(margins.some(n=>n<0)){insufficient++;continue}
+  matches.push({slug:m.slug,name:m.name,facts,margins});
+ }
+ matches.sort((a,b)=>a.margins[0]-b.margins[0]||a.slug.localeCompare(b.slug));
+ return {matches,missing,insufficient};
+}
 const checkKeys=["identity","history","safety","engine","drive","hydraulic","tyres","mechanic"];
 export const INSPECTION_KEYS=Object.freeze(checkKeys);
 const validTime=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
