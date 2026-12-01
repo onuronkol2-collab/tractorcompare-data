@@ -23,7 +23,10 @@
     "Total area",
     "Total fuel",
     "Total time",
-    "Storage is full (500 jobs). Export and delete older records."
+    "Storage is full (500 jobs). Export and delete older records.",
+    "Season (year)",
+    "All years",
+    "By operation"
   ],
   "tr": [
     "Tarla defterim",
@@ -49,7 +52,10 @@
     "Toplam alan",
     "Toplam mazot",
     "Toplam süre",
-    "Depolama dolu (500 iş). Dışa aktar ve eski kayıtları sil."
+    "Depolama dolu (500 iş). Dışa aktar ve eski kayıtları sil.",
+    "Sezon (yıl)",
+    "Tüm yıllar",
+    "İş türüne göre"
   ],
   "de": [
     "Mein Feldtagebuch",
@@ -75,7 +81,10 @@
     "Gesamtfläche",
     "Diesel gesamt",
     "Gesamtzeit",
-    "Speicher voll (500 Einsätze). Exportiere und lösche alte Einträge."
+    "Speicher voll (500 Einsätze). Exportiere und lösche alte Einträge.",
+    "Saison (Jahr)",
+    "Alle Jahre",
+    "Nach Arbeitsgang"
   ],
   "fr": [
     "Mon carnet de champ",
@@ -101,7 +110,10 @@
     "Surface totale",
     "Gazole total",
     "Temps total",
-    "Stockage plein (500 travaux). Exportez et supprimez les anciennes entrées."
+    "Stockage plein (500 travaux). Exportez et supprimez les anciennes entrées.",
+    "Saison (année)",
+    "Toutes les années",
+    "Par travail"
   ],
   "es": [
     "Mi cuaderno de campo",
@@ -127,7 +139,10 @@
     "Superficie total",
     "Diésel total",
     "Tiempo total",
-    "Almacenamiento lleno (500 labores). Exporta y elimina registros antiguos."
+    "Almacenamiento lleno (500 labores). Exporta y elimina registros antiguos.",
+    "Temporada (año)",
+    "Todos los años",
+    "Por labor"
   ],
   "pt-br": [
     "Meu diário de campo",
@@ -153,7 +168,10 @@
     "Área total",
     "Diesel total",
     "Tempo total",
-    "Armazenamento cheio (500 operações). Exporte e exclua registros antigos."
+    "Armazenamento cheio (500 operações). Exporte e exclua registros antigos.",
+    "Safra (ano)",
+    "Todos os anos",
+    "Por operação"
   ],
   "ru": [
     "Мой полевой журнал",
@@ -179,7 +197,10 @@
     "Общая площадь",
     "Всего топлива",
     "Общее время",
-    "Хранилище заполнено (500 работ). Экспортируйте и удалите старые записи."
+    "Хранилище заполнено (500 работ). Экспортируйте и удалите старые записи.",
+    "Сезон (год)",
+    "Все годы",
+    "По видам работ"
   ],
   "zh": [
     "我的田间日志",
@@ -205,7 +226,10 @@
     "总面积",
     "总耗油量",
     "总用时",
-    "存储已满（500 条作业）。请导出并删除旧记录。"
+    "存储已满（500 条作业）。请导出并删除旧记录。",
+    "农季（年份）",
+    "所有年份",
+    "按作业类型"
   ],
   "ja": [
     "作業日誌",
@@ -231,7 +255,10 @@
     "合計面積",
     "合計燃料",
     "合計時間",
-    "保存領域が満杯です（500 件）。エクスポートして古い記録を削除してください。"
+    "保存領域が満杯です（500 件）。エクスポートして古い記録を削除してください。",
+    "シーズン（年）",
+    "すべての年",
+    "作業別"
   ],
   "hi": [
     "मेरी खेत डायरी",
@@ -257,6 +284,9 @@
     "कुल क्षेत्रफल",
     "कुल डीज़ल",
     "कुल समय",
-    "संग्रहण भर गया है (500 काम)। पुराने रिकॉर्ड निर्यात करके हटाएँ।"
+    "संग्रहण भर गया है (500 काम)। पुराने रिकॉर्ड निर्यात करके हटाएँ।",
+    "सीज़न (वर्ष)",
+    "सभी वर्ष",
+    "काम के अनुसार"
   ]
 }

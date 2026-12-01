@@ -15,3 +15,14 @@ export function totals(rows){
 export function csv(rows){
  return ["date,operation,area_ha,diesel_l,hours",...rows.filter(validJob).map(j=>[j.date,j.kind,j.area,j.fuel,j.hours].join(","))].join("\r\n");
 }
+
+/** Calendar-year grouping uses recorded dates, not current device time. */
+export function seasonYears(rows){
+ return [...new Set(rows.filter(validJob).map(j=>j.date.slice(0,4)))].sort().reverse();
+}
+export function seasonJobs(rows,year){
+ return rows.filter(j=>validJob(j)&&(!year||j.date.slice(0,4)===year));
+}
+export function operationTotals(rows){
+ return JOB_TYPES.map(kind=>({kind,...totals(rows.filter(j=>validJob(j)&&j.kind===kind)),count:rows.filter(j=>validJob(j)&&j.kind===kind).length})).filter(x=>x.count>0);
+}

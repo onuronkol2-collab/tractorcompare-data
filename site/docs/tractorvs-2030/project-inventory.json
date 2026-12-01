@@ -1,0 +1,1673 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": 1,
+      "name": "TractorVS Earth",
+      "stream": "flagships",
+      "foundation": [
+        "verified-data",
+        "identity",
+        "modular-ui"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 2,
+      "name": "Dijital Çiftlik İkizi",
+      "stream": "flagships",
+      "foundation": [
+        "verified-data",
+        "identity",
+        "modular-ui"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 3,
+      "name": "TractorVS Exchange",
+      "stream": "flagships",
+      "foundation": [
+        "verified-data",
+        "identity",
+        "modular-ui"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 4,
+      "name": "TractorVS Anatomy",
+      "stream": "flagships",
+      "foundation": [
+        "verified-data",
+        "identity",
+        "modular-ui"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 5,
+      "name": "TractorVS Copilot",
+      "stream": "flagships",
+      "foundation": [
+        "verified-data",
+        "identity",
+        "modular-ui"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 6,
+      "name": "Farm Daily",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 7,
+      "name": "AgroWeather",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 8,
+      "name": "Fuel Radar",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 9,
+      "name": "Crop Radar",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 10,
+      "name": "Field Calendar",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 11,
+      "name": "Maintenance Radar",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 12,
+      "name": "Farm Tasks",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 13,
+      "name": "Subsidy Radar",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 14,
+      "name": "Agriculture Live",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 15,
+      "name": "Farm Alerts",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 16,
+      "name": "Price Watch",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 17,
+      "name": "My Harvest",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 18,
+      "name": "Farm Wallet",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 19,
+      "name": "Irrigation Planner",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 20,
+      "name": "Farm Inventory",
+      "stream": "daily",
+      "foundation": [
+        "local-workspace",
+        "verified-data",
+        "preferences"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 21,
+      "name": "Tractor DNA",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 22,
+      "name": "Tractor Timeline",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 23,
+      "name": "Tractor Fingerprint",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 24,
+      "name": "Machine Vision",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 25,
+      "name": "Sound Mechanic",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 26,
+      "name": "Tractor X-Ray",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 27,
+      "name": "Tractor Museum",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 28,
+      "name": "Engine Universe",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 29,
+      "name": "Tractor Passport",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 30,
+      "name": "Global Field Atlas",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 31,
+      "name": "Tractor Evolution",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 32,
+      "name": "Extreme Tractor",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 33,
+      "name": "Future Farm",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 34,
+      "name": "Tractor Time Machine",
+      "stream": "discovery",
+      "foundation": [
+        "catalogue-identities",
+        "evidence",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 35,
+      "name": "Tractor Value",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 36,
+      "name": "Buy or Rent",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 37,
+      "name": "Break Even",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 38,
+      "name": "Fuel Optimizer",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 39,
+      "name": "Farm Profit",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 40,
+      "name": "Upgrade Advisor",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 41,
+      "name": "True Cost",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 42,
+      "name": "Parts Compare",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 43,
+      "name": "Equipment Match",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 44,
+      "name": "Farm Credit",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 45,
+      "name": "Depreciation Lab",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 46,
+      "name": "Work Pricing",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 47,
+      "name": "Energy Calculator",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 48,
+      "name": "Farm Investment",
+      "stream": "economics",
+      "foundation": [
+        "unit-normalization",
+        "evidence",
+        "local-workspace"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 49,
+      "name": "VS Embed",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 50,
+      "name": "VS Cards",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 51,
+      "name": "VS Stories",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 52,
+      "name": "VS Video Studio",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 53,
+      "name": "VS QR",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 54,
+      "name": "VS Open Data",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 55,
+      "name": "VS Developer",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 56,
+      "name": "VS Creator",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 57,
+      "name": "VS Signature",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 58,
+      "name": "VS Dealer Widget",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 59,
+      "name": "VS Reports",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 60,
+      "name": "VS Mobile",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 61,
+      "name": "VS Offline",
+      "stream": "distribution",
+      "foundation": [
+        "canonical-public-routes",
+        "rights",
+        "safe-sharing"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 62,
+      "name": "Farmer Social",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 63,
+      "name": "Tractor Clubs",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 64,
+      "name": "Owner Reviews",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 65,
+      "name": "Farmer Stories",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 66,
+      "name": "Farm Battles",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 67,
+      "name": "Ask a Farmer",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 68,
+      "name": "Ask a Mechanic",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 69,
+      "name": "Farm Gallery",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 70,
+      "name": "Tractor of the Month",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 71,
+      "name": "Local Farmers",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 72,
+      "name": "Farm Reputation",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 73,
+      "name": "Farmer Challenges",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 74,
+      "name": "Brand Fan Pages",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 75,
+      "name": "Farm Projects",
+      "stream": "community",
+      "foundation": [
+        "identity",
+        "moderation",
+        "consent"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 76,
+      "name": "TractorVS World",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 77,
+      "name": "Tractor Racing",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 78,
+      "name": "Farm Tycoon",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 79,
+      "name": "Guess the Tractor",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 80,
+      "name": "Guess the Sound",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 81,
+      "name": "Tractor Collector",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 82,
+      "name": "Farm Rescue",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 83,
+      "name": "Tractor Builder",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 84,
+      "name": "Farm Multiplayer",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 85,
+      "name": "Tractor Championship",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 86,
+      "name": "Farm Quest",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 87,
+      "name": "Tractor Puzzle",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 88,
+      "name": "Farm Quiz",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 89,
+      "name": "Tractor Football",
+      "stream": "games",
+      "foundation": [
+        "licensed-assets",
+        "lazy-loading",
+        "accessibility"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 90,
+      "name": "Tractor Marketplace",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 91,
+      "name": "Equipment Marketplace",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 92,
+      "name": "Tractor Rental",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 93,
+      "name": "Farm Services",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 94,
+      "name": "Dealer Finder",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 95,
+      "name": "Mechanic Finder",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 96,
+      "name": "Parts Finder",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 97,
+      "name": "Farm Jobs",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 98,
+      "name": "Equipment Exchange",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 99,
+      "name": "Farm Cooperative",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 100,
+      "name": "Tractor Auction",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 101,
+      "name": "Farm Transport",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 102,
+      "name": "Wanted Tractor",
+      "stream": "trade",
+      "foundation": [
+        "identity",
+        "moderation",
+        "regional-legal-review"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 103,
+      "name": "Tractor University",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 104,
+      "name": "Mechanic Academy",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 105,
+      "name": "Hydraulic Lab",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 106,
+      "name": "Engine Lab",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 107,
+      "name": "Transmission Lab",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 108,
+      "name": "PTO Lab",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 109,
+      "name": "Farm Safety",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 110,
+      "name": "Tractor Research",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 111,
+      "name": "Agricultural Dictionary",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 112,
+      "name": "Innovation Tracker",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 113,
+      "name": "Virtual Tractor School",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 114,
+      "name": "Farm Student",
+      "stream": "learning",
+      "foundation": [
+        "verified-data",
+        "educational-review",
+        "licensed-media"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 115,
+      "name": "Global Tractor Knowledge Graph",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 116,
+      "name": "Tractor Answer Engine",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 117,
+      "name": "Global Tractor Index",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 118,
+      "name": "Country Intelligence",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 119,
+      "name": "Farm Problem Library",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 120,
+      "name": "Tractor Reliability Observatory",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 121,
+      "name": "Tractor Fact Check",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 122,
+      "name": "Technical Evidence Center",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 123,
+      "name": "Tractor Test Archive",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 124,
+      "name": "Farm Question Atlas",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 125,
+      "name": "Agricultural Statistics",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 126,
+      "name": "Tractor Alternatives",
+      "stream": "authority",
+      "foundation": [
+        "evidence",
+        "locale-qa",
+        "canonical-public-routes"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 127,
+      "name": "TractorVS AR",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 128,
+      "name": "TractorVS VR",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 129,
+      "name": "Smart Farm Connect",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 130,
+      "name": "Drone Farm",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 131,
+      "name": "Satellite Farm",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 132,
+      "name": "Autonomous Tracker",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 133,
+      "name": "Voice Farmer",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 134,
+      "name": "AI Manual",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 135,
+      "name": "Smart Workshop",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 136,
+      "name": "Carbon Farm",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 137,
+      "name": "Farm Forecast",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    },
+    {
+      "id": 138,
+      "name": "Tractor Telemetry",
+      "stream": "future",
+      "foundation": [
+        "provider-rights",
+        "explicit-consent",
+        "evidence",
+        "optional-runtime"
+      ],
+      "status": "inventory_unverified",
+      "next": "Audit existing implementation and evidence; define smallest real user journey and measurable acceptance."
+    }
+  ]
+}
