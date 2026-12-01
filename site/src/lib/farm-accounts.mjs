@@ -1,4 +1,5 @@
 import {validDate} from "./farm-planner.mjs";
+import {spreadsheetSafeCell} from "./spreadsheet-safe-cell.mjs";
 export const ACCOUNTS_KEY="tractorvs-farm-accounts-v1";
 export const MAX_RECORDS=500;
 export const CURRENCIES=["TRY","USD","EUR","GBP","CNY","INR","BRL","RUB","JPY","CAD","AUD","MXN","ARS","ZAR","PLN","UAH","NZD","CHF"];
@@ -29,4 +30,27 @@ export function accountSummary(rows,year=""){
   else{const v=harvest.get(r.label)||{crop:r.label,area:0,kg:0};v.area+=r.area;v.kg+=r.kg;harvest.set(r.label,v)}
  }
  return {cash:[...cash.values()].map(v=>({...v,net:v.income-v.expense})),harvest:[...harvest.values()].map(v=>({...v,yield:v.kg/v.area}))};
+}
+
+/** Filters apply to the same normalized rows used by the summary and CSV. */
+export function selectAccountRows(rows,year="",month="",type=""){
+ if(typeof year!=="string"||year!==""&&(!/^\d{4}$/.test(year)||Number(year)<1900||Number(year)>2100)||typeof month!=="string"||month!==""&&!/^(0[1-9]|1[0-2])$/.test(month)||!["","cash","harvest"].includes(type))throw Error("invalid account filter");
+ return rows.filter(r=>validRecord(r)&&(!year||r.date.slice(0,4)===year)&&(!month||r.date.slice(5,7)===month)&&(!type||r.type===type));
+}
+export function accountSnapshotMatches(rows,snapshot){
+ if(!Array.isArray(rows)||!validRecord(snapshot))return false;
+ const found=rows.find(r=>r.id===snapshot.id);
+ if(!validRecord(found)||found.type!==snapshot.type||found.date!==snapshot.date||found.label!==snapshot.label)return false;
+ return found.type==="cash"?found.kind===snapshot.kind&&found.currency===snapshot.currency&&found.amount===snapshot.amount:found.area===snapshot.area&&found.kg===snapshot.kg;
+}
+export function updateAccountRecord(rows,snapshot,record){
+ if(!accountSnapshotMatches(rows,snapshot))throw Error("record changed");
+ if(!validRecord(record)||record.id!==snapshot.id||record.type!==snapshot.type)throw Error("invalid update");
+ return readRecords(JSON.stringify(rows.map(r=>r.id===snapshot.id?record:r)));
+}
+export function accountsCSV(rows){
+ const normalized=readRecords(JSON.stringify(rows));
+ const header=["date","type","description_or_crop","cash_kind","currency","cash_amount_hundredths","harvest_area_ha","harvest_weight_kg"];
+ const lines=normalized.map(r=>[r.date,r.type,r.label,r.type==="cash"?r.kind:"",r.type==="cash"?r.currency:"",r.type==="cash"?r.amount:"",r.type==="harvest"?r.area:"",r.type==="harvest"?r.kg:""].map(spreadsheetSafeCell).join(","));
+ return [header.map(spreadsheetSafeCell).join(","),...lines].join("\r\n");
 }

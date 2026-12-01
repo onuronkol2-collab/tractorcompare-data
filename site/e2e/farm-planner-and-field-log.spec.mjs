@@ -305,3 +305,32 @@ test("oversized work card can be cleared and a zero-baseline card compares witho
  await expect(card.locator("[data-card-metrics] tr").first().locator("td").last()).toHaveText("—");
  await expect(card.locator("[data-card-metrics]")).not.toContainText("Infinity");
 });
+
+test("farm accounts edit, filter CSV and preserve input against external changes",async({page})=>{
+ await page.goto("/tr/field-lab/#farm-accounts");
+ const initial=[{id:"a",type:"cash",date:"2026-12-01",label:"Synthetic sale",kind:"income",currency:"TRY",amount:1200},{id:"h",type:"harvest",date:"2026-01-01",label:"Synthetic wheat",area:2,kg:1000}];
+ await page.evaluate(rows=>localStorage.setItem("tractorvs-farm-accounts-v1",JSON.stringify(rows)),initial);
+ await page.reload();
+ const root=page.locator("#farm-accounts"),cash=root.locator('[data-account-form="cash"]');
+ await root.locator('[data-account-edit="a"]').click();
+ await expect(cash.locator("[name=amount]")).toHaveValue("12.00");
+ await cash.locator("[name=amount]").fill("20");
+ await cash.locator("button[type=submit]").click();
+ let rows=await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-farm-accounts-v1")));
+ expect(rows).toEqual([{...initial[0],amount:2000},initial[1]]);
+ await root.locator("[data-account-month]").selectOption("12");
+ await root.locator("[data-account-type]").selectOption("cash");
+ await expect(root.locator("[data-account-list]")).not.toContainText("Synthetic wheat");
+ const pending=page.waitForEvent("download");await root.locator("[data-account-csv]").click();
+ const contents=await readFile(await (await pending).path(),"utf8");
+ expect(contents).toContain('"2000"');expect(contents).not.toContain("Synthetic wheat");
+ await root.locator('[data-account-edit="a"]').click();
+ await cash.locator("[name=amount]").fill("30");
+ await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem("tractorvs-farm-accounts-v1"));rows[0].amount=2400;localStorage.setItem("tractorvs-farm-accounts-v1",JSON.stringify(rows));window.dispatchEvent(new Event("tractorvs-farm-records-changed"))});
+ await cash.locator("button[type=submit]").click();
+ await expect(cash.locator("[name=amount]")).toHaveValue("30");
+ await expect(root.locator("[data-account-status]")).not.toBeEmpty();
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-farm-accounts-v1"))[0].amount)).toBe(2400);
+ await cash.locator("[data-account-cancel]").click();
+ await expect(cash.locator("[name=amount]")).toHaveValue("");
+});
