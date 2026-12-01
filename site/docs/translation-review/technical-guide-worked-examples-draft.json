@@ -97,7 +97,7 @@
           "heading": "Warum ist die Zapfwellendrehzahl auch bei scheinbar ausreichender Leistung wichtig?",
           "paragraphs": [
             "Angenommen, die Geräteanleitung verlangt 540 U/min an der Zapfwelle (PTO), die gefundene Leistungsdokumentation des Traktors gilt aber nur für die Einstellung mit 1.000 U/min. Auch ein höherer Leistungswert belegt nicht die Ausgangsleistung bei 540 U/min.",
-            "Prüfen Sie gemeinsam das genaue Anbaugerät, den Wellenanschluss, die zulässige Zapfwellendrehzahl und die für diese Drehzahl dokumentierte Leistung. Ersetzen Sie die Einstellungen 540, 540E und 1.000 U/min nicht aufgrund eines reinen Zahlenvergleichs der Leistung. Beachten Sie für Einstellungen und Sicherheitsmaßnahmen die Anleitungen beider Hersteller.",
+            "Prüfen Sie das genaue Anbaugerätemodell, den Wellenanschluss, die zulässige Zapfwellendrehzahl und die für diese Drehzahl dokumentierte Leistung im Zusammenhang. Ersetzen Sie die Einstellungen 540, 540E und 1.000 U/min nicht aufgrund eines reinen Zahlenvergleichs der Leistung. Beachten Sie für Einstellungen und Sicherheitsmaßnahmen die Anleitungen beider Hersteller.",
             "Dies ist ein hypothetisches Beispiel für die Auswertung von Unterlagen, keine gemessene Maschinenleistung und keine Betriebsfreigabe."
           ],
           "links": [
@@ -115,7 +115,7 @@
         "pto-comparison-example": {
           "heading": "Comment comparer la puissance du moteur et celle de la prise de force ?",
           "paragraphs": [
-            "Supposons qu’une brochure indique une puissance moteur de 80 kW et que le manuel d’un outil exige 60 kW à la prise de force (PTO). La soustraction de 60 à 80 donne 20 kW, mais ce résultat ne représente pas une réserve de puissance utilisable à la prise de force : les valeurs correspondent à des points de mesure différents.",
+            "Supposons qu’une brochure indique une puissance moteur de 80 kW et que le manuel d’un outil exige 60 kW à la prise de force (PTO). 80 moins 60 donne 20 kW, mais ce résultat ne représente pas une réserve de puissance utilisable à la prise de force : les valeurs correspondent à des points de mesure différents.",
             "Si une puissance de sortie de 62 kW à la prise de force était documentée au régime requis et dans les conditions de fonctionnement applicables, 62 − 60 = 2 kW serait l’écart nominal. Cela ne constitue ni une autorisation de fonctionnement en sécurité ni un certificat de compatibilité. Les variations de charge, les exigences de l’outil, le manuel du tracteur et les limites des fabricants restent déterminants.",
             "Ces chiffres ne servent qu’à illustrer le calcul. Ils ne constituent ni les résultats d’un essai de tracteur réel, ni une affirmation de performance, ni une garantie de compatibilité."
           ],
@@ -128,7 +128,7 @@
           "heading": "Pourquoi le régime de la prise de force compte-t-il même si la puissance semble suffisante ?",
           "paragraphs": [
             "Supposons que le manuel de l’outil exige un régime de prise de force (PTO) de 540 tr/min, alors que le document de puissance du tracteur ne concerne que le réglage à 1 000 tr/min. Même une puissance supérieure ne démontre pas la puissance de sortie au réglage de 540 tr/min.",
-            "Vérifiez ensemble le modèle exact de l’outil, le raccordement de l’arbre, le régime de prise de force autorisé et la puissance documentée à ce régime. Ne substituez pas les réglages 540, 540E ou 1 000 tr/min sur la seule base d’une comparaison chiffrée de puissance. Suivez les manuels des deux fabricants pour les réglages et les procédures de sécurité.",
+            "Vérifiez conjointement le modèle exact de l’outil, le raccordement de l’arbre, le régime de prise de force autorisé et la puissance documentée à ce régime. Ne substituez pas les réglages 540, 540E ou 1 000 tr/min sur la seule base d’une comparaison chiffrée de puissance. Suivez les manuels des deux fabricants pour les réglages et les procédures de sécurité.",
             "Il s’agit d’un exemple hypothétique de lecture de documents, et non d’une mesure des performances d’une machine ou d’une autorisation d’utilisation."
           ],
           "links": [
@@ -240,7 +240,7 @@
           "heading": "इंजन की शक्ति और पावर टेक-ऑफ की शक्ति की तुलना कैसे करें?",
           "paragraphs": [
             "मान लें कि किसी ब्रोशर में इंजन की शक्ति 80 kW लिखी है और कृषि उपकरण की पुस्तिका में पावर टेक-ऑफ (PTO) पर 60 kW की आवश्यकता बताई गई है। 80 में से 60 घटाने पर 20 kW मिलता है, लेकिन यह PTO पर उपलब्ध अतिरिक्त शक्ति नहीं है: दोनों आंकड़े अलग-अलग मापन बिंदुओं के हैं।",
-            "यदि आवश्यक PTO गति और लागू परिचालन परिस्थितियों में 62 kW की आउटपुट शक्ति दस्तावेज़ में दर्ज होती, तो 62 − 60 = 2 kW नाममात्र का अंतर होता। यह सुरक्षित संचालन की मंजूरी या अनुकूलता का प्रमाणपत्र नहीं है। भार में बदलाव, उपकरण की आवश्यकताएं, ट्रैक्टर की पुस्तिका और निर्माता की सीमाएं अब भी महत्वपूर्ण हैं।",
+            "यदि आवश्यक PTO की घूर्णन गति और लागू परिचालन परिस्थितियों में 62 kW की आउटपुट शक्ति दस्तावेज़ में दर्ज होती, तो 62 − 60 = 2 kW नाममात्र का अंतर होता। यह सुरक्षित संचालन की मंजूरी या अनुकूलता का प्रमाणपत्र नहीं है। भार में बदलाव, उपकरण की आवश्यकताएं, ट्रैक्टर की पुस्तिका और निर्माता की सीमाएं अब भी महत्वपूर्ण हैं।",
             "ये आंकड़े केवल गणना समझाने के लिए हैं। ये किसी वास्तविक ट्रैक्टर के परीक्षण के परिणाम, प्रदर्शन का दावा या अनुकूलता की गारंटी नहीं हैं।"
           ],
           "links": [
@@ -249,10 +249,10 @@
           ]
         },
         "pto-speed-example": {
-          "heading": "शक्ति पर्याप्त लगने पर भी PTO की गति क्यों महत्वपूर्ण है?",
+          "heading": "शक्ति पर्याप्त लगने पर भी PTO की घूर्णन गति क्यों महत्वपूर्ण है?",
           "paragraphs": [
-            "मान लें कि कृषि उपकरण की पुस्तिका में PTO की गति 540 rpm आवश्यक बताई गई है, लेकिन ट्रैक्टर की शक्ति संबंधी उपलब्ध दस्तावेज़ में केवल 1,000 rpm वाली PTO सेटिंग शामिल है। अधिक शक्ति का आंकड़ा भी 540 rpm की सेटिंग पर उपलब्ध आउटपुट शक्ति प्रमाणित नहीं करता।",
-            "उपकरण का सटीक मॉडल, शाफ्ट का कनेक्शन, अनुमत PTO गति और उस गति पर दस्तावेज़ में दर्ज शक्ति, इन सभी की एक साथ जांच करें। केवल शक्ति के आंकड़ों की तुलना के आधार पर 540, 540E या 1,000 rpm की सेटिंग को एक-दूसरे की जगह इस्तेमाल न करें। सेटिंग और सुरक्षा प्रक्रियाओं के लिए दोनों निर्माताओं की पुस्तिकाओं का पालन करें।",
+            "मान लें कि कृषि उपकरण की पुस्तिका में PTO की घूर्णन गति 540 rpm आवश्यक बताई गई है, लेकिन ट्रैक्टर की शक्ति संबंधी उपलब्ध दस्तावेज़ में केवल 1,000 rpm वाली PTO सेटिंग शामिल है। अधिक शक्ति का आंकड़ा भी 540 rpm की सेटिंग पर उपलब्ध आउटपुट शक्ति प्रमाणित नहीं करता।",
+            "उपकरण का सटीक मॉडल, शाफ्ट का कनेक्शन, अनुमत PTO की घूर्णन गति और उस घूर्णन गति पर दस्तावेज़ में दर्ज शक्ति, इन सभी की एक साथ जांच करें। केवल शक्ति के आंकड़ों की तुलना के आधार पर 540, 540E या 1,000 rpm की सेटिंग को एक-दूसरे की जगह इस्तेमाल न करें। सेटिंग और सुरक्षा प्रक्रियाओं के लिए दोनों निर्माताओं की पुस्तिकाओं का पालन करें।",
             "यह दस्तावेज़ पढ़ने का एक काल्पनिक उदाहरण है, मशीन के मापे गए प्रदर्शन का परिणाम या संचालन की अनुमति नहीं।"
           ],
           "links": [
@@ -299,7 +299,7 @@
       },
       "examples": {
         "pto-comparison-example": {
-          "heading": "エンジン出力とPTO出力はどのように比較するのか？",
+          "heading": "エンジン出力とPTO出力はどう比較すればよいですか？",
           "paragraphs": [
             "カタログにエンジン出力80 kW、作業機の取扱説明書に必要な動力取出軸（PTO）出力60 kWと記載されていると仮定します。80から60を引くと20 kWになりますが、これはPTOで利用できる出力の余裕ではありません。数値は異なる測定位置のものだからです。",
             "必要なPTO回転速度と適用される運転条件で62 kWのPTO出力が文書で確認できるなら、62 − 60 = 2 kWが公称上の差となります。ただし、安全な運転の承認や適合証明ではありません。負荷の変動、作業機の要件、トラクターの取扱説明書、メーカーの制限も考慮する必要があります。",
@@ -311,7 +311,7 @@
           ]
         },
         "pto-speed-example": {
-          "heading": "出力が十分に見えても、なぜPTO回転速度が重要なのか？",
+          "heading": "出力が十分に見えても、なぜPTO回転速度が重要なのでしょうか？",
           "paragraphs": [
             "作業機の取扱説明書で必要なPTO回転速度が540 rpmとされている一方、見つかったトラクターの出力資料は1,000 rpmのPTO設定だけを対象としていると仮定します。出力値が高くても、540 rpm設定での出力が確認できたことにはなりません。",
             "作業機の正確な型式、軸の接続、許容されるPTO回転速度、その速度で文書に記載された出力を合わせて確認してください。数値上の出力比較だけを根拠に、540、540E、1,000 rpmの設定を相互に置き換えないでください。設定や安全手順については双方のメーカーの取扱説明書に従ってください。",
