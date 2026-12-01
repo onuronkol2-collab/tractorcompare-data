@@ -10,15 +10,22 @@ const c=labels[lang];
   <fieldset disabled data-log-ready>
    <label>{c[2]}<input name="date" type="date" min="1900-01-01" max="2100-12-31" required /></label>
    <label>{c[15]}<select name="kind">{["plough","harrow","seed","other"].map((k,i)=><option value={k}>{c[16+i]}</option>)}</select></label>
-   <label>{c[3]}<input name="area" type="number" inputmode="decimal" min=".001" max="100000" step="any" required /></label>
+   <label>{c[3]}<input name="area" type="number" inputmode="decimal" min=".0001" step="any" required /></label>
+   <label>{c[32]}<select name="unit">{[["ha","ha"],["decare","dekar / decare"],["acre","acre"],["m2","m²"],["mu","亩"],["tan","反"]].map(([v,label])=><option value={v}>{label}</option>)}</select></label>
+   <label>{c[33]}<select name="machine"><option value="">{c[34]}</option></select></label>
+   <p data-log-machinery-status role="status"></p>
    <label>{c[4]}<input name="fuel" type="number" inputmode="decimal" min="0" max="1000000" step="any" required /></label>
    <label>{c[5]}<input name="hours" type="number" inputmode="decimal" min=".01" max="10000" step="any" required /></label>
    <button type="submit">{c[6]}</button>
   </fieldset>
  </form>
  <p role="status" data-log-status></p>
- <label>{c[24]}<select data-log-year><option value="">{c[25]}</option></select></label>
+ <label>{c[24]}<select data-log-year disabled><option value="">{c[25]}</option></select></label>
+ <label>{c[36]}<select data-log-machine-filter disabled><option value="">{c[35]}</option></select></label>
  <dl data-log-totals></dl>
+ <fieldset data-log-cost-controls disabled><legend>{c[27]}</legend>
+ <p>{c[31]}</p><label>{c[28]}<input data-log-price autocomplete="off" type="number" min="0" max="1000000000" step="any" inputmode="decimal" /></label>
+ <dl aria-live="polite"><div><dt>{c[29]}</dt><dd><output data-log-cost-total>—</output></dd></div><div><dt>{c[30]}</dt><dd><output data-log-cost-area>—</output></dd></div></dl></fieldset>
  <h3>{c[26]}</h3><ul data-log-operations></ul>
  <button type="button" data-log-export disabled>{c[14]}</button>
  <h3>{c[8]}</h3><ul data-log-list></ul>

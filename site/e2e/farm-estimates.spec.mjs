@@ -1,0 +1,39 @@
+import {test,expect} from "@playwright/test";
+test.beforeEach(async({page})=>{
+ await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+});
+test("four farm estimates render correct values and clear stale results",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#farm-estimates");
+ const cases=[["irrigation",{area:2,depth:10,efficiency:80},["250","200"]],["pricing",{hours:5,hourly:100,other:100,markup:20},["600","720","144"]],["energy",{power:50,hours:4,load:50},["100","25"]],["emissions",{litres:100,factor:2},["200","0,2"]]];
+ for(const [kind,values,expected] of cases){
+  const form=page.locator('form[data-estimate="'+kind+'"]');
+  await expect(form.locator("fieldset")).toBeEnabled();
+  for(const [name,v] of Object.entries(values))await form.locator('[name="'+name+'"]').fill(String(v));
+  await form.locator("button[type=submit]").click();
+  await expect(form.locator("[data-estimate-result]")).toHaveText(expected);
+  await form.locator("input").first().fill("");
+  await expect(form.locator("[data-estimate-result]").first()).toHaveText("—");
+ }
+});
+test("manual price comparison validates dates and does not persist",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#price-observations");
+ const root=page.locator("#price-observations"),form=root.locator("form");
+ for(const [name,value] of Object.entries({item:"Synthetic wheat",market:"Synthetic market",currency:"TRY",unit:"kg",firstDate:"2026-01-01",lastDate:"2026-12-01",firstPrice:"10",lastPrice:"12"}))await form.locator('[name="'+name+'"]').fill(value);
+ await form.locator("button[type=submit]").click();
+ await expect(root.locator("[data-price-difference]")).toHaveText("2");
+ await expect(root.locator("[data-price-percent]")).toHaveText("20%");
+ expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain("Synthetic wheat");
+ await form.locator("[name=lastDate]").fill("2025-01-01");
+ await form.locator("button[type=submit]").click();
+ await expect(root.locator("[data-price-status]")).not.toBeEmpty();
+ await expect(root.locator("[data-price-percent]")).toHaveText("—");
+});
+test("ten locales render all estimate forms and price comparison",async({page})=>{
+ test.setTimeout(120000);
+ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+  const prefix=lang==="en"?"":"/"+lang;
+  await page.goto(prefix+"/guides/farm-cost-calculator/");
+  await expect(page.locator("#farm-estimates form")).toHaveCount(4);
+  await expect(page.locator("#price-observations form fieldset").first()).toBeEnabled();
+ }
+});

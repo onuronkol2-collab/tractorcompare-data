@@ -1,0 +1,35 @@
+---
+import labels from "../lib/farm-request-copy.json";
+import {REQUEST_TYPES} from "../lib/farm-request.mjs";
+import type {Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+---
+<section id="farm-request" class="farm-request" data-farm-request data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-request-heading">
+ <h2 id="farm-request-heading">{c.title}</h2><p>{c.intro}</p><p>{c.caution}</p><p>{c.privacy}</p>
+ <form autocomplete="off"><fieldset disabled>
+  <label>{c.kind}<select name="kind">{REQUEST_TYPES.map(v=><option value={v}>{c.types[v as keyof typeof c.types]}</option>)}</select></label>
+  <label>{c.item}<input name="item" maxlength="160" required/></label>
+  <label>{c.region}<input name="region" maxlength="120"/></label>
+  <label>{c.requirements}<textarea name="requirements" maxlength="1600" rows="5" required></textarea></label>
+  <label>{c.budget}<input name="budget" maxlength="160"/></label>
+  <button type="submit">{c.generate}</button>
+ </fieldset></form>
+ <label data-request-wrap hidden>{c.draft}<textarea data-request-output rows="9" readonly></textarea></label>
+ <button type="button" data-request-copy disabled>{c.copyButton}</button><p data-request-status role="status"></p>
+</section>
+<style>
+ .farm-request{margin:2rem auto;max-width:72rem;padding:1rem;border:1px solid #708478;border-radius:1rem;min-width:0}
+ .farm-request fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem;min-inline-size:0;border:0;padding:0}
+ .farm-request label{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;min-width:0}
+ .farm-request input,.farm-request select,.farm-request textarea,.farm-request button{font:inherit;min-height:44px;max-width:100%;padding:.5rem;box-sizing:border-box}
+ .farm-request textarea{width:100%}.farm-request [hidden]{display:none!important}
+ /* Constrain intrinsic form widths at narrow mobile viewports. */
+ .farm-request :is(input,select,textarea,button){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .farm-request fieldset{min-inline-size:0;max-width:100%;box-sizing:border-box}
+ .farm-request{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+</style>
+<script>
+ import {mountFarmRequest} from "../lib/farm-request-client.mjs";
+ for(const root of document.querySelectorAll("[data-farm-request]"))mountFarmRequest(root);
+</script>

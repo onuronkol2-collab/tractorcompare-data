@@ -325,10 +325,12 @@ for(const locales of [["en","tr","zh","hi","pt-br"],["fr","de","ru","ja","es"]])
   }else{
    const local=page.locator('input[name="editorial-reading-language"][value="local"]');
    const other=page.locator('input[name="editorial-reading-language"][value="other"]');
-   await local.check();
+   await local.locator("xpath=..").click();
+   await expect(local).toBeChecked();
    await expect(afterSearch).toHaveCount(2);
    await expect(foreignCards.first()).toBeHidden();
-   await other.check();
+   await other.locator("xpath=..").click();
+   await expect(other).toBeChecked();
    await expect(afterSearch).toHaveCount(4);
    await expect(nativeCards.first()).toBeHidden();
    await expect(page.locator("#editorial-results-count")).toContainText("4");
@@ -342,7 +344,17 @@ for(const locales of [["en","tr","zh","hi","pt-br"],["fr","de","ru","ja","es"]])
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("");
   expect(await cards.locator("h3 a").evaluateAll(links=>links.map(a=>a.getAttribute("href")))).toEqual(before);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth),path).toBeLessThanOrEqual(322);
+  const layout=await page.evaluate(()=>{
+   const width=document.documentElement.clientWidth;
+   const overflow=[...document.querySelectorAll("main *")].filter(el=>{
+    const rect=el.getBoundingClientRect();
+    if(rect.width===0||rect.right<=width+2)return false;
+    for(let p=el.parentElement;p&&p!==document.documentElement;p=p.parentElement){if(["auto","scroll","hidden","clip"].includes(getComputedStyle(p).overflowX)&&p.getBoundingClientRect().right<=width+2)return false}
+    return true;
+   }).slice(0,12).map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==="string"?el.className:"",right:Math.round(el.getBoundingClientRect().right)}));
+   return {width:document.documentElement.scrollWidth,overflow};
+  });
+  expect(layout.width,path+" overflowing elements: "+JSON.stringify(layout.overflow)).toBeLessThanOrEqual(322);
  }
 });
 

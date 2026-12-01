@@ -1,0 +1,30 @@
+---
+import labels from "../lib/model-citation-copy.json";
+import {modelCitation} from "../lib/model-citation.mjs";
+import {localizedPath,type Locale} from "../lib/locales";
+import {getPublicCatalog} from "../lib/catalog.ts";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang],catalog=await getPublicCatalog();
+const options=catalog.tractors.flatMap(t=>{try{const label=[t.brand_name,t.model_name,t.variant,t.market,t.model_year].filter(Boolean).join(" · ");const citation=modelCitation(localizedPath(lang,"/tractors/"+t.slug+"/"),label);return [{path:localizedPath(lang,"/tractors/"+t.slug+"/"),label}]}catch{return []}}).sort((a,b)=>a.label.localeCompare(b.label));
+---
+<section class="model-citation" data-model-citation data-copy={JSON.stringify(c)} aria-labelledby="model-citation-heading">
+ <h2 id="model-citation-heading">{c[0]}</h2><p>{c[5]}</p>
+ <label>{c[10]}<select data-citation-select disabled><option value="">{c[10]}</option>{options.map(o=><option value={o.path}>{o.label}</option>)}</select></label>
+ {!options.length&&<p data-citation-empty>{c[11]}</p>}
+ <button type="button" data-citation-kind="text" disabled>{c[1]}</button>
+ <button type="button" data-citation-kind="html" disabled>{c[2]}</button>
+ <button type="button" data-citation-card disabled>{c[7]}</button><p>{c[8]}</p>
+ <label data-citation-wrap hidden>{c[6]}<textarea data-citation-value readonly rows="4"></textarea></label>
+ <p data-citation-status role="status"></p>
+</section>
+<style>
+ .model-citation{margin:1.5rem 0;padding:1rem;border:1px solid #708478;border-radius:.8rem;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+ .model-citation label{display:grid;gap:.4rem;min-width:0;max-width:100%}
+ .model-citation button,.model-citation textarea,.model-citation select{font:inherit;min-height:44px;max-width:100%;min-width:0;box-sizing:border-box;padding:.5rem;white-space:normal}
+ .model-citation textarea,.model-citation select{display:block;width:100%}
+ .model-citation [hidden]{display:none!important}
+</style>
+<script>
+ import {mountCitation} from "../lib/model-citation-client.mjs";
+ for(const root of document.querySelectorAll("[data-model-citation]"))mountCitation(root);
+</script>

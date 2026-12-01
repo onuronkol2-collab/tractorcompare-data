@@ -1,0 +1,209 @@
+import {test,expect} from "@playwright/test";
+import {readFile} from "node:fs/promises";
+const plannerKey="tractorvs-farm-planner-v1";
+const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
+test.beforeEach(async({page})=>{
+ await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ await page.addInitScript(()=>{try{localStorage.setItem("tractorvs_analytics_choice_v3","rejected")}catch{}});
+});
+test("private farm tasks can be added, completed, reopened and deleted after reload",async({page})=>{
+ await page.goto("/tr/field-lab/#farm-planner");
+ const root=page.locator("#farm-planner"),form=root.locator("form"),list=root.locator("[data-planner-list]");
+ await expect(form.locator("fieldset")).toBeEnabled();
+ await form.locator("[name=kind]").selectOption("maintenance");
+ await form.locator("[name=title]").fill("Synthetic service A");
+ await form.locator("[name=due]").fill("2000-01-01");
+ await form.locator("button").click();
+ await expect(list).toContainText("Gecikmiş");
+ await expect(list).toContainText("Synthetic service A");
+ await page.reload();
+ await expect(list).toContainText("Synthetic service A");
+ await list.getByRole("button",{name:"Tamamla Synthetic service A",exact:true}).click();
+ await expect(list).toContainText("Tamamlandı");
+ await list.getByRole("button",{name:"Yeniden aç Synthetic service A",exact:true}).click();
+ await expect(list).toContainText("Gecikmiş");
+ page.once("dialog",d=>d.dismiss());
+ await list.getByRole("button",{name:"Sil Synthetic service A",exact:true}).click();
+ await expect(list).toContainText("Synthetic service A");
+ page.once("dialog",d=>d.accept());
+ await list.getByRole("button",{name:"Sil Synthetic service A",exact:true}).click();
+ await expect(list).not.toContainText("Synthetic service A");
+ expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),plannerKey)).toEqual([]);
+ expect(page.url()).not.toContain("Synthetic");
+});
+test("invalid planner storage fails closed without overwriting",async({page})=>{
+ await page.goto("/tr/field-lab/");
+ await page.evaluate(key=>localStorage.setItem(key,"{"),plannerKey);
+ await page.reload();
+ const root=page.locator("#farm-planner");
+ await expect(root.locator("fieldset")).toHaveAttribute("disabled","");await expect(root.locator("fieldset input").first()).toBeDisabled();
+ await expect(root.locator("[data-planner-status]")).not.toBeEmpty();
+ expect(await page.evaluate(key=>localStorage.getItem(key),plannerKey)).toBe("{");
+});
+test("all ten locale home links lead to an enabled same-language planner",async({page})=>{
+ test.setTimeout(120000);
+ for(const lang of locales){
+  const prefix=lang==="en"?"":"/"+lang;
+  await page.goto(prefix+"/");
+  const link=page.locator('a[href="'+prefix+'/field-lab/#farm-planner"]');
+  await expect(link).toHaveCount(1);
+  const heading=await link.locator("h3").innerText();
+  await page.goto(prefix+"/field-lab/#farm-planner");
+  await expect(page.locator("#farm-planner h2")).toHaveText(heading);
+  await expect(page.locator("#farm-planner fieldset")).toBeEnabled();
+ }
+});
+test("field records persist and year-filtered CSV contains only selected jobs",async({page})=>{
+ await page.goto("/tr/field-lab/#field-log");
+ const root=page.locator("#field-log"),form=root.locator("form");
+ for(const [date,area,fuel,hours] of [["2025-01-01","2","10","1"],["2026-01-01","4","40","2"]]){
+  await form.locator("[name=date]").fill(date);
+  await form.locator("[name=area]").fill(area);
+  await form.locator("[name=fuel]").fill(fuel);
+  await form.locator("[name=hours]").fill(hours);
+  await form.locator("button").click();
+ }
+ await page.reload();
+ const list=root.locator("[data-log-list]");
+ await expect(list.locator("li")).toHaveCount(2);
+ await root.locator("[data-log-year]").selectOption("2026");
+ await expect(list.locator("li")).toHaveCount(1);
+ await expect(list).toContainText("2026-01-01");
+ const pending=page.waitForEvent("download");
+ await root.locator("[data-log-export]").click();
+ const download=await pending;
+ expect(await readFile(await download.path(),"utf8")).toBe("date,operation,area_ha,diesel_l,hours\r\n2026-01-01,plough,4,40,2");
+});
+
+test("private machine register and service target survive reload and editing",async({page})=>{
+ await page.goto("/tr/field-lab/#machinery");
+ const root=page.locator("#machinery"),form=root.locator("form"),list=root.locator("[data-machinery-list]");
+ await expect(form.locator("fieldset")).toBeEnabled();
+ await form.locator("[name=name]").fill("Synthetic tractor");
+ await form.locator("[name=meter]").fill("100");
+ await form.locator("[name=target]").fill("150");
+ await form.locator("button[type=submit]").click();
+ await expect(list).toContainText("Bakıma kalan saat: 50");
+ await page.reload();
+ await list.getByRole("button",{name:"Sayaçları güncelle Synthetic tractor",exact:true}).click();
+ await form.locator("[name=meter]").fill("151");
+ await form.locator("button[type=submit]").click();
+ await expect(list).toContainText("Bakım zamanı geldi");
+ await page.reload();
+ await expect(list).toContainText("Bakım zamanı geldi");
+ page.once("dialog",d=>d.accept());
+ await list.getByRole("button",{name:"Sil Synthetic tractor",exact:true}).click();
+ await expect(list).not.toContainText("Synthetic tractor");
+});
+test("fuel estimate uses only selected records, clears on invalid price and is not persisted",async({page})=>{
+ await page.goto("/tr/field-lab/#field-log");
+ await page.evaluate(()=>localStorage.setItem("tractorvs-field-log-v1",JSON.stringify([{id:"a",date:"2025-01-01",kind:"seed",area:2,fuel:10,hours:1},{id:"b",date:"2026-01-01",kind:"seed",area:4,fuel:40,hours:2}])));
+ await page.reload();
+ const root=page.locator("#field-log"),price=root.locator("[data-log-price]");
+ await root.locator("[data-log-year]").selectOption("2026");
+ await price.fill("2");
+ await expect(root.locator("[data-log-cost-total]")).toHaveText("80");
+ await expect(root.locator("[data-log-cost-area]")).toHaveText("20");
+ await price.fill("-1");
+ await expect(root.locator("[data-log-cost-total]")).toHaveText("—");
+ await price.fill("2");
+ await page.reload();
+ await expect(price).toHaveValue("");
+ await expect(root.locator("[data-log-cost-total]")).toHaveText("—");
+});
+test("damaged field records are preserved and writing is disabled",async({page})=>{
+ await page.goto("/tr/field-lab/");
+ await page.evaluate(()=>localStorage.setItem("tractorvs-field-log-v1","{"));
+ await page.reload();
+ const root=page.locator("#field-log");
+ await expect(root.locator("[data-log-ready]")).toHaveAttribute("disabled","");await expect(root.locator("[data-log-ready] input").first()).toBeDisabled();
+ await expect(root.locator("[data-log-cost-controls]")).toHaveAttribute("disabled","");await expect(root.locator("[data-log-cost-controls] input").first()).toBeDisabled();
+ await expect(root.locator("[data-log-status]")).not.toBeEmpty();
+ expect(await page.evaluate(()=>localStorage.getItem("tractorvs-field-log-v1"))).toBe("{");
+});
+
+test("cash records remain separate by currency and harvest uses converted area",async({page})=>{
+ await page.goto("/tr/field-lab/#farm-accounts");
+ const root=page.locator("#farm-accounts"),cash=root.locator('[data-account-form="cash"]'),harvest=root.locator('[data-account-form="harvest"]'),summary=root.locator("[data-account-summary]");
+ await expect(cash.locator("fieldset")).toBeEnabled();
+ for(const [kind,currency,amount,label] of [["income","TRY","1200","Synthetic sale"],["expense","TRY","200","Synthetic fuel"],["income","USD","50","Synthetic USD"]]){
+  await cash.locator("[name=kind]").selectOption(kind);
+  await cash.locator("[name=currency]").selectOption(currency);
+  await cash.locator("[name=amount]").fill(amount);
+  await cash.locator("[name=label]").fill(label);
+  await cash.locator("[name=date]").fill("2026-12-01");
+  await cash.locator("button[type=submit]").click();
+ }
+ await harvest.locator("[name=label]").fill("Synthetic wheat");
+ await harvest.locator("[name=unit]").selectOption("decare");
+ await harvest.locator("[name=area]").fill("20");
+ await harvest.locator("[name=kg]").fill("1000");
+ await harvest.locator("[name=date]").fill("2025-12-01");
+ await harvest.locator("button[type=submit]").click();
+ await page.reload();
+ await expect(summary).toContainText("TRY");
+ await expect(summary).toContainText("USD");
+ await expect(summary).toContainText("Synthetic wheat");
+ const data=await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-farm-accounts-v1")));
+ expect(data).toHaveLength(4);
+ expect(data.find(x=>x.type==="harvest").area).toBe(2);
+ await root.locator("[data-account-year]").selectOption("2026");
+ await expect(summary).not.toContainText("Synthetic wheat");
+ await expect(summary).toContainText("Net kayıtlı nakit akışı: 1.000");
+ await root.locator("[data-account-year]").selectOption("2025");
+ await expect(summary).not.toContainText("TRY");
+ await expect(summary).toContainText("Verim (kg/ha): 500");
+ const pending=page.waitForEvent("download");
+ await root.locator("[data-account-export]").click();
+ const download=await pending;
+ const exported=JSON.parse(await readFile(await download.path(),"utf8"));
+ expect(exported.records).toEqual(data);
+});
+test("malformed farm accounts are never overwritten",async({page})=>{
+ await page.goto("/tr/field-lab/");
+ await page.evaluate(()=>localStorage.setItem("tractorvs-farm-accounts-v1","{"));
+ await page.reload();
+ const root=page.locator("#farm-accounts");
+ await expect(root.locator("fieldset").first()).toHaveAttribute("disabled","");await expect(root.locator("fieldset").first().locator("input").first()).toBeDisabled();
+ await expect(root.locator("fieldset").last()).toHaveAttribute("disabled","");await expect(root.locator("fieldset").last().locator("input").first()).toBeDisabled();
+ await expect(root.locator("[data-account-status]")).not.toBeEmpty();
+ expect(await page.evaluate(()=>localStorage.getItem("tractorvs-farm-accounts-v1"))).toBe("{");
+});
+
+test("machine-linked field records accept decares and filter recorded fuel",async({page})=>{
+ await page.goto("/tr/field-lab/");
+ await page.evaluate(()=>localStorage.setItem("tractorvs-machinery-v1",JSON.stringify([{id:"m1",name:"Synthetic tractor",meter:100,target:null}])));
+ await page.reload();
+ const root=page.locator("#field-log"),form=root.locator("form");
+ await form.locator("[name=unit]").selectOption("decare");
+ await form.locator("[name=machine]").selectOption("m1");
+ await form.locator("[name=area]").fill("20");
+ await form.locator("[name=fuel]").fill("15");
+ await form.locator("[name=hours]").fill("1");
+ await form.locator("button[type=submit]").click();
+ await root.locator("[data-log-machine-filter]").selectOption("id:m1");
+ await expect(root.locator("[data-log-list]")).toContainText("Synthetic tractor");
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-field-log-v1"))[0].area)).toBe(2);
+ await root.locator("[data-log-price]").fill("2");
+ await expect(root.locator("[data-log-cost-total]")).toHaveText("30");
+ await root.locator("[data-log-machine-filter]").selectOption("unassigned");
+ await expect(root.locator("[data-log-cost-total]")).toHaveText("—");
+});
+test("backup preview, additive restore and duplicate rejection",async({page})=>{
+ await page.goto("/tr/field-lab/#farm-backup");
+ const root=page.locator("#farm-backup");
+ const backup={format:"tractorvs-farm-backup",version:1,sections:{field:[{id:"a",date:"2026-01-01",kind:"seed",area:2,fuel:15,hours:1}],machines:[],planner:[],accounts:[]}};
+ const file=root.locator("[data-backup-file]");
+ const choose=async b=>file.setInputFiles({name:"test.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(b))});
+ await choose(backup);await root.locator("[data-backup-preview]").click();
+ await expect(root.locator("[data-backup-apply]")).toBeEnabled();
+ page.once("dialog",d=>d.accept());
+ await root.locator("[data-backup-apply]").click();
+ await expect(root.locator("[data-backup-status]")).toHaveText("Bölüm geri yüklendi.");
+ await root.locator("[data-backup-preview]").click();
+ await expect(root.locator("[data-backup-apply]")).toBeDisabled();
+ backup.sections.field[0].fuel=99;
+ await choose(backup);await root.locator("[data-backup-preview]").click();
+ await expect(root.locator("[data-backup-status]")).toContainText("Çakışma");
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-field-log-v1"))[0].fuel)).toBe(15);
+});

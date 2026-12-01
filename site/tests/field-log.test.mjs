@@ -18,3 +18,10 @@ test("calendar-year filters and operation-specific weighted totals",()=>{
  assert.equal(seasonJobs(rows,"").length,3);
  assert.deepEqual(operationTotals(rows).map(x=>[x.kind,x.count,x.rate]),[["plough",2,9],["seed",1,4]]);
 });
+
+import {readJobsStrict} from "../src/lib/field-log.mjs";
+test("interactive writes preserve damaged field records rather than replacing them",()=>{
+ assert.deepEqual(readJobsStrict(null),[]);
+ assert.deepEqual(readJobsStrict(JSON.stringify([job])),[job]);
+ for(const raw of ["{",JSON.stringify([job,job]),JSON.stringify([{...job,fuel:-1}]),JSON.stringify(Array.from({length:MAX_JOBS+1},(_,i)=>({...job,id:String(i)})))])assert.throws(()=>readJobsStrict(raw));
+});

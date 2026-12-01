@@ -1,0 +1,34 @@
+---
+import labels from "../lib/farm-planner-copy.json";
+import type {Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang];
+---
+<section id="farm-planner" class="farm-planner" data-farm-planner data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-planner-heading">
+ <h2 id="farm-planner-heading">{c[0]}</h2>
+ <p>{c[1]}</p><p>{c[15]}</p><p>{c[16]}</p>
+ <form data-planner-form>
+  <fieldset disabled>
+   <label>{c[2]} / {c[3]}<select name="kind"><option value="task">{c[2]}</option><option value="maintenance">{c[3]}</option></select></label>
+   <label>{c[4]}<input name="title" maxlength="120" required /></label>
+   <label>{c[5]}<input name="due" type="date" min="1900-01-01" max="2100-12-31" required /></label>
+   <button type="submit">{c[6]}</button>
+  </fieldset>
+ </form>
+ <p role="status" data-planner-status></p>
+ <h3>{c[20]}</h3><ul data-planner-list></ul>
+</section>
+<style>
+ .farm-planner{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}
+ .farm-planner fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;border:0;padding:0}
+ .farm-planner label{display:grid;gap:.4rem;min-width:0}
+ .farm-planner input,.farm-planner select,.farm-planner button{min-height:44px;max-width:100%;font:inherit;padding:.5rem}
+ .farm-planner button{align-self:end;cursor:pointer}
+ .farm-planner ul{list-style:none;padding:0}
+ .farm-planner li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;padding:.65rem 0;border-bottom:1px solid currentColor}
+ .farm-planner li span{flex:1 1 15rem;overflow-wrap:anywhere}
+</style>
+<script>
+ import {mountPlanner} from "../lib/farm-planner-client.mjs";
+ for(const root of document.querySelectorAll("[data-farm-planner]"))mountPlanner(root);
+</script>

@@ -1,0 +1,53 @@
+---
+import labels from "../lib/equipment-reference-copy.json";
+import {coverageRows,coverageCsv,exampleRows,EQUIPMENT_UNITS} from "../lib/equipment-reference.mjs";
+import {equipmentContext} from "../lib/farm-model-context";
+import {farmDecisionText} from "../lib/farm-decision-i18n";
+import {farmDecisionEnhancementText} from "../lib/farm-decision-enhancement-i18n";
+import {getPublicCatalog} from "../lib/catalog";
+import {LOCALE_TAGS,localizedPath,type Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang],d=farmDecisionText(lang),x=farmDecisionEnhancementText(lang),fmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumFractionDigits:2});
+const examples=exampleRows(),catalog=await getPublicCatalog();
+const coverage=coverageRows(catalog.tractors.map(t=>({id:t.tractor_id,brand:t.brand_name,facts:equipmentContext(t,lang).facts})));
+const total=coverage.reduce((a,r)=>({total:a.total+r.total,covered:a.covered+r.covered}),{total:0,covered:0});
+const pct=(n:number,t:number)=>fmt.format(n/t*100)+"%";
+const names=[d.pto,d.flow,d.lift],state={matched:d.matched,insufficient:d.insufficient,unknown:d.unknown};
+const clientCopy={labels:c,names,states:state,manual:d.manual,margin:x.marginNote};
+---
+<section id="equipment-reference" class="equipment-reference" data-equipment-reference data-copy={JSON.stringify(clientCopy)} data-path={localizedPath(lang,"/guides/farm-cost-calculator/")} data-coverage-csv={coverageCsv(coverage)} aria-labelledby="equipment-reference-heading">
+ <h2 id="equipment-reference-heading">{c[0]}</h2><p>{c[1]}</p><p>{x.marginNote} {d.manual}</p>
+ {examples.map((example,i)=><article id={example.id} class="equipment-example">
+  <h3>{c[i+2]}</h3>
+  <table><thead><tr><th scope="col">{d.equipment}</th><th scope="col">{c[22]}</th><th scope="col">{x.breakdown}</th></tr></thead><tbody>{example.pairs.map((pair,j)=><tr><th scope="row">{names[j]}</th><td>{pair.map(v=>v===null?"—":fmt.format(v)).join(" / ")} {EQUIPMENT_UNITS[j]}</td><td>{example.result.rows[j].margin===null?"—":fmt.format(example.result.rows[j].margin)} {example.result.rows[j].margin===null?"":EQUIPMENT_UNITS[j]}</td></tr>)}</tbody></table>
+  <p>{state[example.result.state as keyof typeof state]}</p>
+  <button type="button" data-equipment-example={example.id} disabled>{c[5]}</button>
+  <button type="button" data-equipment-link={example.id} disabled>{c[6]}</button>
+ </article>)}
+ <label data-equipment-link-wrap hidden>{c[20]}<input data-equipment-link-value readonly /></label>
+ <p role="status" data-equipment-link-status></p>
+ <div data-clarity-mask="true">
+  <h3>{c[16]}</h3><p>{c[17]}</p>
+  <button type="button" data-equipment-report disabled>{c[16]}</button>
+  <label data-equipment-report-wrap hidden>{c[21]}<textarea data-equipment-report-value readonly rows="7"></textarea></label>
+  <p role="status" data-equipment-report-status></p>
+ </div>
+ <h3>{c[9]}</h3><p>{c[10]}</p>
+ {total.total>0?<div class="coverage-table" tabindex="0" role="region" aria-label={c[9]}><table><thead><tr><th scope="col">{c[11]}</th><th scope="col">{c[12]}</th><th scope="col">{c[13]}</th><th scope="col">{c[14]}</th></tr></thead><tbody>{coverage.map(r=><tr><th scope="row">{r.brand}</th><td>{fmt.format(r.total)}</td><td>{fmt.format(r.covered)}</td><td>{pct(r.covered,r.total)}</td></tr>)}</tbody><tfoot><tr><th scope="row">{c[23]}</th><td>{fmt.format(total.total)}</td><td>{fmt.format(total.covered)}</td><td>{pct(total.covered,total.total)}</td></tr></tfoot></table></div>:<p>{c[15]}</p>}
+ {total.total>0&&<button type="button" data-coverage-export disabled>{c[24]}</button>}
+ <p><a href={localizedPath(lang,"/tractors/")}>{d.model}</a> · <a lang="en" href="https://extension.psu.edu/managing-machinery-and-equipment">Penn State Extension — Managing Machinery and Equipment</a></p>
+</section>
+<style>
+ .equipment-reference{margin-block:2rem;padding:clamp(.8rem,2.5vw,1.6rem);border:1px solid #708478;border-radius:.8rem;min-width:0}
+ .equipment-example{margin-block:1rem;padding-block:1rem;border-bottom:1px solid #708478;scroll-margin-top:6rem}
+ .equipment-reference table{border-collapse:collapse;width:100%;font-size:.9rem}
+ .equipment-reference th,.equipment-reference td{padding:.55rem;text-align:start;border-bottom:1px solid #708478;overflow-wrap:anywhere}
+ .coverage-table{max-width:100%;overflow:auto}
+ .equipment-reference button,.equipment-reference input,.equipment-reference textarea{font:inherit;min-height:44px;max-width:100%;margin:.3rem 0;padding:.5rem}
+ .equipment-reference input,.equipment-reference textarea{display:block;width:100%;box-sizing:border-box}
+ .equipment-reference [hidden]{display:none!important}
+</style>
+<script>
+ import {mountEquipmentReference} from "../lib/equipment-reference-client.mjs";
+ for(const root of document.querySelectorAll("[data-equipment-reference]"))mountEquipmentReference(root);
+</script>

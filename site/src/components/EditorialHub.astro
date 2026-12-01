@@ -1,4 +1,16 @@
 ---
+import knowledgeLabels from "../lib/knowledge-path-copy.json";
+import atlasLabels from "../lib/catalog-atlas-copy.json";
+import networkLabels from "../lib/source-network-copy.json";
+import testReferenceLabels from "../lib/test-reference-copy.json";
+import requestLabels from "../lib/farm-request-copy.json";
+import ModelCitation from "./ModelCitation.astro";
+import citationLabels from "../lib/model-citation-copy.json";
+import TestReferences from "./TestReferences.astro";
+import KnowledgePath from "./KnowledgePath.astro";
+import FarmRequest from "./FarmRequest.astro";
+import CatalogAtlas from "./CatalogAtlas.astro";
+import SourceNetwork from "./SourceNetwork.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {editorialPracticalTools,ADVISOR_DISCOVERY_NOTE} from "../lib/practical-guide-links.ts";
 import {localizedPath,LOCALES,LOCALE_TAGS,type Locale} from "../lib/locales.ts";
@@ -223,6 +235,13 @@ const schema={
     <p>{ADVISOR_DISCOVERY_NOTE[lang]}</p>
     <a href={practical.advisor.href}>{practical.advisor.label}</a>
    </section>
+   <nav aria-label={copy.guides} class="content-tool-jump" style="display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1.5rem">{[{id:"knowledge-path",label:knowledgeLabels[lang].title},{id:"learning-path",label:knowledgeLabels[lang].learn},{id:"catalog-atlas",label:atlasLabels[lang][0]},{id:"model-citation-heading",label:citationLabels[lang][0]},{id:"technical-source-network",label:networkLabels[lang][0]},{id:"test-references",label:testReferenceLabels[lang].title},{id:"service-notes",label:networkLabels[lang][10]},{id:"farm-request",label:requestLabels[lang].title}].map(item=><a style="display:inline-flex;align-items:center;min-height:44px" href={"#"+item.id}>{item.label}</a>)}</nav>
+   <KnowledgePath lang={lang} lessons={articles.map(entry=>({title:titleFor(entry),summary:summaryFor(entry),href:entryHref(entry),language:destinationLanguage(entry)}))} />
+   <CatalogAtlas lang={lang} />
+   <ModelCitation lang={lang} />
+   <SourceNetwork lang={lang} />
+   <TestReferences lang={lang} />
+   <FarmRequest lang={lang} />
    <section class="editorial-trust" aria-labelledby="editorial-trust-heading">
     <h2 id="editorial-trust-heading">{copy.trust}</h2>
     <div class="editorial-rules">
@@ -390,4 +409,15 @@ const schema={
  .editorial-intent a:focus-visible{outline:3px solid #175c37;outline-offset:3px}
  @media(max-width:620px){.editorial-intent>div{grid-template-columns:minmax(0,1fr)}}
  @media(forced-colors:active){.editorial-intent a:focus-visible{outline-color:Highlight}}
+ /* Long localized tool links and radio labels must fit the 320px layout. */
+ .content-tool-jump{min-width:0;max-width:100%;box-sizing:border-box}
+ .content-tool-jump a{min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+ .editorial-body{min-width:0;overflow-wrap:anywhere}
+ .editorial-discovery .editorial-language-filter label{position:relative;min-width:0;max-width:100%;box-sizing:border-box}
+ .editorial-language-filter input{position:relative;z-index:1;margin:0;flex:0 0 18px}
+ @media(max-width:480px){
+  .content-tool-jump a{display:block!important;width:100%;min-height:44px;padding-block:.5rem}
+  .editorial-search-row input,.editorial-search-row button{min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+  .editorial-language-filter legend{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ }
 </style>
