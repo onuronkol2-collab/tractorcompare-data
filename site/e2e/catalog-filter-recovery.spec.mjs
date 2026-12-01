@@ -29,4 +29,18 @@ test("catalogue rejects stale facets, recovers from no results and keeps publish
   await expect.poll(()=>new URL(page.url()).searchParams.has("q")).toBe(false);
   await expect(page.locator(".tractor-card:visible")).toHaveCount(await cards.count());
   await expect(page.locator(".tractor-card-main[href]").first()).toBeVisible();
+  // Same-document history entries simulate a shared URL followed by another
+  // filter state; restoring one must actually repaint cards and controls.
+  await page.evaluate(()=>{
+    history.pushState({qa:true},"","?q=zzzz-qa-no-model-zzz");
+    history.pushState({qa:true},"","?q=another");
+  });
+  await page.goBack();
+  await expect(page.locator("#tractor-search")).toHaveValue("zzzz-qa-no-model-zzz");
+  await expect(page.locator(".tractor-card:visible")).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator("#tractor-search")).toHaveValue("");
+  await expect(page.locator(".tractor-card:visible")).toHaveCount(await cards.count());
+  await page.goForward();
+  await expect(page.locator("#catalog-no-results")).toBeVisible();
 });

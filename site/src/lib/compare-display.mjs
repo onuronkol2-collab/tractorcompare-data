@@ -1,3 +1,4 @@
+import {singleQueryValue} from "./public-query-state.mjs";
 // Presentation only: compare the displayed value, unit, condition and RPM.
 // This is NOT a normalized measurement, equivalence or performance judgment.
 export function differentPublishedEntries(left, right) {
@@ -47,4 +48,21 @@ export function comparisonShareUrl(href, left, right, view = "all") {
     if (view !== "all") url.searchParams.set("view", view);
     return url.href;
   } catch { return null; }
+}
+
+/** Resolve only real, distinct published IDs. An explicit right-only link
+ * must not be overwritten merely because the default left happens to match. */
+export function readComparisonRoute(params,modelIds){
+ const ids=[...new Set(modelIds)];
+ if(ids.length<2)throw Error("Two published models required");
+ const allowed=new Set(ids);
+ const requestedLeft=singleQueryValue(params,"left",id=>allowed.has(id));
+ const requestedRight=singleQueryValue(params,"right",id=>allowed.has(id));
+ let left=requestedLeft||ids[0],right=requestedRight||ids[1];
+ if(left===right){
+  if(requestedRight&&!requestedLeft)left=ids.find(id=>id!==right);
+  else right=ids.find(id=>id!==left);
+ }
+ const view=singleQueryValue(params,"view",v=>["shared","different"].includes(v))||"all";
+ return {left,right,view,explicit:["left","right","view"].some(key=>params.has(key))};
 }

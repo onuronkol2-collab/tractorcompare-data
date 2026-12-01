@@ -275,11 +275,10 @@ const labelsPayload = JSON.stringify({
 
 <script>
   import {prepareComparisonSearch,selectComparisonMatches} from "../lib/comparison-selector-search.mjs";
-  import { differentPublishedEntries, isPublishedSpecList, comparisonShareUrl, comparisonSourceEvidence } from "../lib/compare-display.mjs";
+  import { differentPublishedEntries, isPublishedSpecList, comparisonShareUrl, comparisonSourceEvidence, readComparisonRoute } from "../lib/compare-display.mjs";
   import { nextComboboxOption } from "../lib/combobox-navigation.mjs";
   import {comparisonEvidenceCsv} from "../lib/comparison-evidence-export.mjs";
   import {bindCommittedSearch} from "../lib/committed-search.mjs";
-  import {singleQueryValue} from "../lib/public-query-state.mjs";
   import { requiresConditionCaution, requiresTransmissionCaution } from "../lib/compare-conditions";
   type Spec = { key:string; label:string; value:string; unit:string|null; context:string|null; rpm:number|null; source:string|null; independent:boolean; notice:string|null };
   type Model = { id:string; title:string; brand:string; modelName:string;
@@ -318,13 +317,12 @@ const labelsPayload = JSON.stringify({
     };
     const searchIndex=prepareComparisonSearch(models);
     const dataDirectory = picker.dataset.directory!;
-    const params=new URLSearchParams(window.location.search);
-    const requestedLeft=singleQueryValue(params,"left"),requestedRight=singleQueryValue(params,"right");
-    if(requestedLeft&&byId(requestedLeft))leftSelect.value=requestedLeft;
-    if(requestedRight&&byId(requestedRight))rightSelect.value=requestedRight;
-    const requestedView=singleQueryValue(params,"view");
-    let commonOnly=requestedView==="shared";
-    let differentOnly=requestedView==="different";
+    const modelIds=models.map(model=>model.id);
+    const readRoute=()=>readComparisonRoute(new URLSearchParams(window.location.search),modelIds);
+    const initialRoute=readRoute();
+    leftSelect.value=initialRoute.left;rightSelect.value=initialRoute.right;
+    let commonOnly=initialRoute.view==="shared";
+    let differentOnly=initialRoute.view==="different";
     let changedSide:"left"|"right"="left";
 
     function addText(parent:Element,tag:string,text:string,css?:string){
@@ -426,7 +424,6 @@ const labelsPayload = JSON.stringify({
       window.dispatchEvent(new Event("tractorvs:route-state-changed"));
     }
     let revision = 0;
-    let firstRender=true;
     const printButton=document.querySelector<HTMLButtonElement>("#tc-print");
     if(printButton){
       printButton.hidden=false;
@@ -494,7 +491,7 @@ const labelsPayload = JSON.stringify({
         }
       });
     }
-    async function render(){
+    async function render(writeRoute=true){
       exportCurrent=null;
       if(exportButton)exportButton.disabled=true;
       if(exportStatus)exportStatus.textContent="";
@@ -512,8 +509,7 @@ const labelsPayload = JSON.stringify({
       // Preserve selected IDs and view while loading or after a failed request.
       // A clean, shared catalogue entry must stay canonical on first load.
       // Only explicit selection/view state or subsequent interaction writes IDs.
-      if(!firstRender||params.has("left")||params.has("right")||params.has("view"))syncSelection(left,right);
-      firstRender=false;
+      if(writeRoute)syncSelection(left,right);
       if(retry)retry.hidden=true;
       const error = document.querySelector<HTMLElement>("#tc-load-error");
       if (error) error.hidden = true;
@@ -679,9 +675,10 @@ const labelsPayload = JSON.stringify({
       document.addEventListener("focusin",event=>{
         if(event.target instanceof Node&&!input.parentElement?.contains(event.target))close();
       });
+      return ()=>close();
     }
     picker.classList.add("tc-js-ready");
-    makeCombobox("left",leftSelect);makeCombobox("right",rightSelect);
+    const closeLeft=makeCombobox("left",leftSelect),closeRight=makeCombobox("right",rightSelect);
     leftSelect.addEventListener("change",()=>{changedSide="left";render();});
     rightSelect.addEventListener("change",()=>{changedSide="right";render();});
     const swap=document.querySelector<HTMLButtonElement>("#tc-swap");
@@ -704,7 +701,7 @@ const labelsPayload = JSON.stringify({
       if(differentNote)differentNote.hidden=!differentOnly;
     }
     syncFilterControls();
-    retry?.addEventListener("click",()=>render());
+    retry?.addEventListener("click",()=>render(readRoute().explicit));
     function setFilter(view:"all"|"shared"|"different"){
       commonOnly=view==="shared";
       differentOnly=view==="different";
@@ -714,7 +711,19 @@ const labelsPayload = JSON.stringify({
     all?.addEventListener("click",()=>setFilter("all"));
     shared?.addEventListener("click",()=>setFilter("shared"));
     differentButton?.addEventListener("click",()=>setFilter("different"));
-    render();
+    const restoreRoute=()=>{
+      const route=readRoute();
+      leftSelect.value=route.left;rightSelect.value=route.right;
+      commonOnly=route.view==="shared";differentOnly=route.view==="different";
+      changedSide="left";closeLeft?.();closeRight?.();
+      syncFilterControls();
+      // Re-render invalidates any older asynchronous response. Restoring a
+      // clean URL must not synthesize a new pair query or steal focus.
+      void render(route.explicit);
+    };
+    window.addEventListener("popstate",restoreRoute);
+    window.addEventListener("pageshow",event=>{if(event.persisted)restoreRoute();});
+    void render(initialRoute.explicit);
   }
 
 </script>

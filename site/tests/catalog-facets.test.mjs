@@ -86,7 +86,7 @@ test("catalogue stays a crawlable technical reference, even with a two-column re
   assert.match(layout,/const canonicalUrl = indexingEnabled\s*\? new URL\(Astro.url.pathname, Astro.site!\)/);
   assert.match(layout,/href: new URL\(localizedPath\(locale, plainPath\), Astro.site!\)/);
   assert.match(compare,/const initiallySharedOnly=Astro.url.searchParams.get\("view"\)==="shared"/);
-  assert.match(compare,/let commonOnly=params.get\("view"\)==="shared"/);
+  assert.match(compare,/let commonOnly=initialRoute.view==="shared"/);
   assert.match(compare,/all\?\.setAttribute\("aria-pressed",String\(!commonOnly&&!differentOnly\)\)/);
   assert.match(compare,/shared\?\.setAttribute\("aria-pressed",String\(commonOnly\)\)/);
   assert.match(compare,/differentButton\?\.setAttribute\("aria-pressed",String\(differentOnly\)\)/);

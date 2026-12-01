@@ -22,6 +22,7 @@ test("discovery preserves clean links and limits visitor-state links",()=>{
  assert.match(read("src/components/HomeExperience.astro"),/\?q=.*rel="nofollow"/);
  assert.match(read("src/components/LocaleSuggestion.astro"),/id="locale-suggestion-link" href="\/" rel="nofollow"/);
  const compare=read("src/components/TractorComparison.astro");
- assert.match(compare,/if\(!firstRender\|\|params\.has\("left"\)\|\|params\.has\("right"\)\|\|params\.has\("view"\)\)syncSelection\(left,right\);/);
+ assert.match(compare,/if\(writeRoute\)syncSelection\(left,right\);/);
+ assert.match(compare,/void render\(initialRoute.explicit\)/);
  assert.match(read("src/layouts/SiteLayout.astro"),/link\.relList\.toggle\("nofollow",next\.includes\("\?"\)\)/);
 });
