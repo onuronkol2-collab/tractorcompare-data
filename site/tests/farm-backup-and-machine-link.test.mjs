@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createBackup,parseBackup,planMerge,SECTIONS} from "../src/lib/farm-backup.mjs";
+import {createBackup,parseBackup,planMerge,restorePreviewCurrent,SECTIONS} from "../src/lib/farm-backup.mjs";
 import {filterJobs,readJobsStrict,csv} from "../src/lib/field-log.mjs";
 const job={id:"a",date:"2026-12-01",kind:"seed",area:2,fuel:15,hours:1,machineId:"m1"};
 const machine={id:"m1",name:"Synthetic tractor",meter:100,target:150};
@@ -37,3 +37,19 @@ test("backup byte bound and exact top-level shape",()=>{
  assert.throws(()=>parseBackup("界".repeat(700000)));
 });
 test("malformed machine filters fail closed",()=>{assert.deepEqual(filterJobs([job],"","xx:m1"),[])});
+
+test("backup preview becomes stale only when its selected section changes",()=>{
+ const map=new Map(),storage={getItem:key=>map.get(key)??null};
+ assert.equal(restorePreviewCurrent(storage,"field",null),true);
+ map.set(SECTIONS.accounts.key,"[]");
+ assert.equal(restorePreviewCurrent(storage,"field",null),true);
+ map.set(SECTIONS.field.key,"[]");
+ assert.equal(restorePreviewCurrent(storage,"field",null),false);
+ assert.equal(restorePreviewCurrent(storage,"field","[]"),true);
+ const raw=JSON.stringify([job]);map.set(SECTIONS.field.key,raw);
+ assert.equal(restorePreviewCurrent(storage,"field","[]"),false);
+ assert.equal(restorePreviewCurrent(storage,"field",raw),true);
+ map.delete(SECTIONS.field.key);
+ assert.equal(restorePreviewCurrent(storage,"field",raw),false);
+ assert.equal(restorePreviewCurrent(storage,"__proto__",null),false);
+});

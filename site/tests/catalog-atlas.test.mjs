@@ -13,3 +13,12 @@ test("CSV protects spreadsheet formulas and does not expose internal IDs",()=>{
  const csv=atlasCsv(catalogAtlas([{...a,id:"PRIVATE_ID",market:"=1+1"}]));
  assert.match(csv,/market,"'=1\+1",true,1/);assert.doesNotMatch(csv,/PRIVATE_ID/);
 });
+
+test("CSV uses the same Unicode formula guard as comparison evidence exports",()=>{
+ for(const value of ["＝1+1","\u200B=1+1","\u0001@SUM(1)","＋1","－1","＠SUM(1)"]){
+  const result=atlasCsv(catalogAtlas([{...a,market:value}]));
+  assert.ok(result.includes('market,"'+ "'"+value+'",true,1'),JSON.stringify(value));
+ }
+ const value='Source, "quoted"';
+ assert.ok(atlasCsv(catalogAtlas([{...a,market:value}])).includes('market,"Source, ""quoted""",true,1'));
+});

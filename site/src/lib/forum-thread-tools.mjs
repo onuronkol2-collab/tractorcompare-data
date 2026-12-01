@@ -1,3 +1,4 @@
+import {forumSearchText} from "./forum-search.mjs";
 // Pure helpers shared by UI and regression tests.
 const replyId=/^reply-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export function discussionLink(canonical,id=""){
@@ -9,7 +10,7 @@ export function discussionLink(canonical,id=""){
  return url.href;
 }
 export function replyMatches(text,query,locale){
- const normalized=(value)=>String(value??"").normalize("NFKC").toLocaleLowerCase(locale).replace(/\s+/gu," ").trim();
+ const normalized=(value)=>forumSearchText(value,locale).replace(/\s+/gu," ").trim();
  const search=normalized(query).slice(0,160);
  const haystack=normalized(text);
  return !search||search.split(" ").every(term=>haystack.includes(term));

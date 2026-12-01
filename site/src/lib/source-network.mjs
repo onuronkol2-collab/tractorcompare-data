@@ -1,3 +1,4 @@
+import {spreadsheetSafeCell as cell} from "./spreadsheet-safe-cell.mjs";
 export function sourceNetwork(records){
  const domains=new Map(),seen=new Set();
  for(const r of records){
@@ -21,7 +22,7 @@ export function sourceNetwork(records){
  return [...domains.values()].sort((a,b)=>b.models-a.models||a.domain.localeCompare(b.domain,"en"));
 }
 export function networkCsv(rows){
- const cell=s=>'"'+String(s).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
+
  return ["source_domain,model_records,linked_technical_entries,manufacturer_linked_models,independent_linked_models",...rows.map(r=>[cell(r.domain),r.models,r.linked,r.manufacturer,r.independent].join(","))].join("\r\n");
 }
 export const SYMPTOMS=["start","engine","hydraulic","drive","electrical","other"];

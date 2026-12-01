@@ -1006,3 +1006,24 @@ test("verified exact manufacturer category enriches search snippets without turn
  const tr=modelSeoMetadata(model,"tr");assert.match(tr.searchDescription,/Üretici güç sınıfı: 31–40 HP/);assert.doesNotMatch(tr.description,/Motor gücü: 40 HP/);
  const altered=modelSeoMetadata({...model,market:"Europe"},"en");assert.doesNotMatch(altered.description,/31–40 HP/);
 });
+
+test("identical localized variant and market labels appear once in metadata without losing distinct identity",async()=>{
+  const {marketDisplayName}=await import("../src/lib/market-display.ts");
+  const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
+  for(const lang of locales){
+    const market=marketDisplayName("Europe",lang);
+    const row={...tractor,variant:market,market:"Europe",model_year:2025,horsepower:null};
+    const result=modelSeoMetadata(row,lang);
+    for(const [field,value] of Object.entries(result)){
+      assert.ok(value.includes(market),lang+" "+field+" must retain the market label");
+      assert.ok(value.includes("2025"),lang+" "+field+" must retain the year");
+      assert.equal(value.split(market).length-1,1,lang+" "+field+" repeated the same qualifier");
+    }
+    const distinct={...row,variant:market+" / ROPS"};
+    const detailed=modelSeoMetadata(distinct,lang);
+    assert.ok(detailed.description.includes(market+" / ROPS · "+market),lang+" distinct configuration must survive");
+    assert.ok(detailed.title.includes("ROPS"),lang+" distinct title configuration must survive");
+    assert.ok(detailed.title.includes(market),lang+" distinct title market must survive");
+    assert.equal(modelStructuredData(row,lang,"https://tractorvs.example")["@graph"][2].disambiguatingDescription,market+" · Europe · 2025",lang+" raw source identity must remain unchanged");
+  }
+});

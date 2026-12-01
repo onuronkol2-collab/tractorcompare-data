@@ -22,3 +22,11 @@ test("ten locale arrays are complete",()=>{
  assert.equal(Object.keys(labels).length,10);
  for(const c of Object.values(labels))assert.equal(c.length,33);
 });
+
+test("CSV text cell encoding stays formula-safe even for malformed caller rows",()=>{
+ for(const domain of [" \t=1+1","\u200B@SUM(1)","＝1+1","＋1","－1","＠SUM(1)"]){
+  const result=networkCsv([{domain,models:1,linked:1,manufacturer:1,independent:0}]);
+  assert.ok(result.includes('"'+ "'"+domain+'",1,1,1,0'),JSON.stringify(domain));
+ }
+ assert.match(networkCsv([{domain:'example,"x"',models:1,linked:1,manufacturer:1,independent:0}]),/"example,""x""",1,1,1,0$/);
+});

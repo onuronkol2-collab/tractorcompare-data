@@ -346,6 +346,17 @@ function reviewedRemainingTitleIdentity(tractor:TractorRecord, rawVariant:string
   return {variant,market};
 }
 
+/** Search presentation only: an exactly identical rendered variant and market
+ * label needs to appear once, not twice. Never collapse partial matches or
+ * distinct source qualifiers; the raw catalogue and structured identity stay
+ * unchanged. Keep a separately stated year even if it matches another label. */
+function metadataIdentityQualifiers(
+  variant: string | null, market: string | null, year: TractorRecord["model_year"]
+): string[] {
+  return [variant, market === variant ? null : market, year == null ? null : String(year)]
+    .filter((part): part is string => Boolean(part));
+}
+
 export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
   const model = tractor.brand_name + " " + tractor.model_name;
   // The three verified manufacturer families below contain *catalogue-source notes*
@@ -502,10 +513,10 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
       ? reviewedSourceNotes.markets.map(region=>marketDisplayName(region,lang)).join(" / ")
     : marketDisplayName(rawMarket, lang);
   const buildTitle=(titleVariant:string|null,titleMarket=marketLabel,reviewedLong=false)=>{
-  const qualifiers = [
+  const qualifiers = metadataIdentityQualifiers(
     titleVariant && (reviewedLong || titleVariant.length <= 48) ? titleVariant : null,
-    titleMarket, tractor.model_year == null ? null : String(tractor.model_year)
-  ].filter((part):part is string=>Boolean(part));
+    titleMarket, tractor.model_year
+  );
   const identityQualifiers=qualifiers.length ? " — " + qualifiers.join(" · ") : "";
   const fullTitle=model + " " + t(lang,"modelSpecsTitle") + identityQualifiers + " | TractorVS";
   // 60 characters is an audit-tool guidance value, not a Google hard limit.
@@ -580,9 +591,7 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
   const independentCount = new Set(tractor.specifications.map(spec =>
     reviewedIndependentSourceUrl(spec)).filter(Boolean)).size;
   const variantContext = originalVariantNote(tractor);
-  const details = [variantLabel, marketLabel,
-    tractor.model_year == null ? null : String(tractor.model_year)]
-    .filter((part):part is string=>Boolean(part));
+  const details = metadataIdentityQualifiers(variantLabel, marketLabel, tractor.model_year);
   const identity = model + (details.length ? " (" + details.join(" · ") + ")" : "");
   // Search snippets must never assert an engine power number merely because
   // an unsourced catalogue summary field contains one. The numeric claim
@@ -665,7 +674,7 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
     (reviewedLong.brand==="Yanmar" && ["YM347","YM359"].includes(reviewedLong.model)));
   if(auditedSnippetRow && tractor.specifications.length && searchDescription.length>160){
     const reviewedMarket=reviewedLong.market ? marketDisplayName(reviewedLong.market,lang) : marketLabel;
-    const qualifiers=[reviewedLong.variant,reviewedMarket,tractor.model_year==null?null:String(tractor.model_year)].filter(Boolean).join(" · ");
+    const qualifiers=metadataIdentityQualifiers(reviewedLong.variant,reviewedMarket,tractor.model_year).join(" · ");
     const compact=model+" — "+CONCISE_SPECS_TITLE[lang]+" ("+qualifiers+").";
     if(compact.length<=160 && compact.length<searchDescription.length)searchDescription=compact;
   }
