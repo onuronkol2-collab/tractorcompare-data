@@ -9,6 +9,12 @@ import {spawnSync} from "node:child_process";
 import {auditRegistry,registryInventory,verifyLockParity} from "./dependency-version-audit.mjs";
 import {verifyDependencyContract,verifyRegistryIntegrity,verifyWranglerChain} from "./ci-lockfile-contract.mjs";
 
+// npm refuses to load the same pathname at two configuration levels.
+export function isolatedNpmEnvironment(scratch,home,pathValue){
+ const user=join(scratch,"user.npmrc"),global=join(scratch,"global.npmrc");
+ writeFileSync(user,"");writeFileSync(global,"");
+ return {PATH:pathValue??"/usr/bin:/bin",HOME:home,TMPDIR:scratch,CI:"true",LANG:"C.UTF-8",npm_config_userconfig:user,npm_config_globalconfig:global,npm_config_cache:join(scratch,"cache"),npm_config_registry:"https://registry.npmjs.org/",npm_config_ignore_scripts:"true",npm_config_strict_ssl:"true"};
+}
 export function solverArgs(){return ["update","--package-lock-only","--ignore-scripts","--no-audit","--no-fund","--prefer-online","--registry=https://registry.npmjs.org/","--strict-ssl=true","--lockfile-version=3"];}
 export function diffLockVersions(before,after){
  const b=before.packages,a=after.packages;
@@ -41,8 +47,7 @@ export async function prepareLatest(source){
  const scratch=mkdtempSync(join(tmpdir(),"tractorvs-latest-"));
  const workspace=join(scratch,"workspace"),standalone=join(scratch,"standalone"),home=join(scratch,"home");
  for(const path of [join(workspace,"site"),standalone,home])mkdirSync(path,{recursive:true});
- const blank=join(scratch,"empty.npmrc");writeFileSync(blank,"");
- const env={PATH:process.env.PATH??"/usr/bin:/bin",HOME:home,TMPDIR:scratch,CI:"true",LANG:"C.UTF-8",npm_config_userconfig:blank,npm_config_globalconfig:blank,npm_config_cache:join(scratch,"cache"),npm_config_registry:"https://registry.npmjs.org/",npm_config_ignore_scripts:"true",npm_config_strict_ssl:"true"};
+ const env=isolatedNpmEnvironment(scratch,home,process.env.PATH);
  function npm(cwd,args){
   const result=spawnSync("npm",args,{cwd,env,encoding:"utf8",timeout:240000,maxBuffer:8*1024*1024});
   if(result.error||result.status!==0)throw Error("npm failed: "+String(result.error??result.stderr??result.status).slice(-2000));
