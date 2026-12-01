@@ -1,0 +1,242 @@
+name: Verify licensed family photos on the exact production release
+on:
+  push:
+    branches: [qa/photo-902-live]
+    paths: [.github/workflows/qa-photo-902-live.yml]
+permissions:
+  contents: read
+jobs:
+  production-photos:
+    if: github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/qa/photo-902-live'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TARGET_RELEASE: 79bb30094d55c54c042c5e98a5c3068f97265319
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 79bb30094d55c54c042c5e98a5c3068f97265319
+          persist-credentials: false
+      - name: Wait for the exact deployed release
+        env:
+          TRACTORVS_REQUIRE_EXACT_TARGET: "true"
+        run: node site/scripts/live-release-readiness.mjs "$TARGET_RELEASE" /
+      - name: Verify credited photographs, localized captions, model identity and responsive sizes
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET_RELEASE"
+          python3 - <<'PYTHON'
+          from dataclasses import dataclass, field
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.request import Request, HTTPRedirectHandler, build_opener
+          from urllib.parse import urlsplit, unquote
+          import hashlib
+          import json
+          import os
+
+          VOID = {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
+          @dataclass
+          class Element:
+              tag: str
+              attrs: dict = field(default_factory=dict)
+              children: list = field(default_factory=list)
+
+              def walk(self, tag=None, class_name=None):
+                  for child in self.children:
+                      if isinstance(child, Element):
+                          if (tag is None or child.tag == tag) and (class_name is None or class_name in child.attrs.get('class', '').split()):
+                              yield child
+                          yield from child.walk(tag, class_name)
+
+              def text(self):
+                  return ''.join(child.text() if isinstance(child, Element) else child for child in self.children)
+
+
+          class Document(HTMLParser):
+              def __init__(self, text):
+                  super().__init__(convert_charrefs=True)
+                  self.root = Element('document')
+                  self.stack = [self.root]
+                  self.feed(text)
+                  self.close()
+
+              def handle_starttag(self, tag, attrs):
+                  element = Element(tag, dict(attrs))
+                  self.stack[-1].children.append(element)
+                  if tag not in VOID:
+                      self.stack.append(element)
+
+              def handle_startendtag(self, tag, attrs):
+                  self.stack[-1].children.append(Element(tag, dict(attrs)))
+
+              def handle_endtag(self, tag):
+                  for index in range(len(self.stack) - 1, 0, -1):
+                      if self.stack[index].tag == tag:
+                          del self.stack[index:]
+                          break
+
+              def handle_data(self, data):
+                  self.stack[-1].children.append(data)
+
+
+          def release_values(document):
+              heads = list(document.root.walk('head'))
+              if len(heads) != 1:
+                  return []
+              return [node.attrs.get('content', '') for node in heads[0].walk('meta') if node.attrs.get('name', '').lower() == 'tractorvs-release-sha']
+
+
+          def json_nodes(value):
+              if isinstance(value, dict):
+                  yield value
+                  for child in value.values():
+                      yield from json_nodes(child)
+              elif isinstance(value, list):
+                  for child in value:
+                      yield from json_nodes(child)
+
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          origin = "https://tractorvs.com"
+          sha = os.environ["TARGET_RELEASE"]
+          fixtures = {
+            "targets": {
+              "71e2b971-0585-4b12-920a-993c31559c43": "/tractors/tym-t2024-71e2b971/",
+              "2de80a0e-4aac-4bc8-ad69-397fbf2c44cb": "/tractors/tym-t2024-2de80a0e/",
+              "3156002b-c2a4-428d-a63d-1853d4a89812": "/tractors/tym-t5068-3156002b/",
+              "e92e0124-064f-49f3-a189-a4cfab682fb4": "/tractors/tym-t4048-e92e0124/",
+              "cff4bd2c-cb82-43dc-aabe-dc4e4a5f910e": "/tractors/tym-t4048-cff4bd2c/",
+              "02aa9c86-2df5-4b64-96e2-7f6a9b1df830": "/tractors/tym-t4048-02aa9c86/",
+              "efd5ab99-1bc3-4dde-b0e8-581d7559e490": "/tractors/tym-t4048-efd5ab99/",
+              "17f5c6be-1920-4040-b7e2-fc6607171a10": "/tractors/belarus-422-4-17f5c6be/",
+              "1fe0c072-0c88-43f2-b8b1-7f43133317df": "/tractors/belarus-651-1fe0c072/"
+            },
+            "widths": {
+              "belarus-112n-01-homoatrox-belagro-2021": "/tractors/belarus-112n-01-c902e03c/",
+              "belarus-1220-4-dgolnik-2013": "/tractors/belarus-1220-3-6f804cfb/",
+              "belarus-1221-3-homoatrox-2019": "/tractors/belarus-1221-3-6ed6e4a3/",
+              "belarus-451-homoatrox-open-day-2017": "/tractors/belarus-451-5ba81a24/",
+              "belarus-510-homoatrox-open-day-2017": "/tractors/belarus-510-2b4a5d7e/",
+              "belarus-572-bronzedrache-2022": "/tractors/belarus-572-cab2b006/",
+              "belarus-622-homoatrox-2021": "/tractors/belarus-622-e4031ee2/",
+              "belarus-892-2-globetrotter19-2025": "/tractors/belarus-892-2-2f9d2a97/",
+              "belarus-892-ivan2010-2013": "/tractors/belarus-892-4a98cb19/",
+              "belarus-920-2-homoatrox-2021": "/tractors/belarus-920-2-1e1d7219/",
+              "belarus-922-3-bulykin-almaty-2026": "/tractors/belarus-922-3-1cd53d1a/",
+              "belarus-923-4-homoatrox-open-day-2017": "/tractors/belarus-923-3-42bf3116/",
+              "belarus-952-3-gabinho-bucharest-2011": "/tractors/belarus-952-3-be29821d/",
+              "belarus-952-4-homoatrox-2021": "/tractors/belarus-952-4-55df9fc2/",
+              "belarus-952-fraxinus-croat-2011": "/tractors/belarus-952-2f38e961/",
+              "mccormick-x4-080-mbone-agritechnica-2023": "/tractors/mccormick-x4-080-d0c1306b/",
+              "mccormick-x4-085-tm-marcelx42-2023": "/tractors/mccormick-x4-085-tm-2e498a4b/",
+              "mccormick-x6-414-p6-drive-marcelx42-2023": "/tractors/mccormick-x6-413-p6-drive-ea286517/",
+              "mccormick-x7-618-vt-drive-marcelx42-2023": "/tractors/mccormick-x7-417-p6-drive-b4a6a375/",
+              "mccormick-x7-624-vt-drive-marcelx42-2023": "/tractors/mccormick-x7-621-vt-drive-085667ad/",
+              "mccormick-x8-631-vt-drive-marcel-2023": "/tractors/mccormick-x8-631-vt-drive-95fdcc9a/",
+              "steyr-4075-kompakt-joachim-2018": "/tractors/steyr-4075-kompakt-19743251/",
+              "steyr-4085-kompakt-ecotech-commons": "/tractors/steyr-4085-kompakt-c6318a52/",
+              "steyr-4095-kompakt-joachim-2019": "/tractors/steyr-4095-kompakt-5ac93982/",
+              "steyr-4105-kompakt-gt1976-2018": "/tractors/steyr-4105-kompakt-129e9d3f/",
+              "steyr-4115-kompakt-joachim-2019": "/tractors/steyr-4115-kompakt-cb89989e/",
+              "steyr-4120-plus-marcelx42-2023": "/tractors/steyr-4080-plus-5be20b21/",
+              "steyr-4130-expert-cvt-marcel-2024": "/tractors/steyr-4110-expert-cvt-50786f46/",
+              "steyr-4140-expert-cvt-marcel-2023": "/tractors/steyr-4140-expert-cvt-59894dfd/",
+              "steyr-6280-absolut-cvt-marcel-2024": "/tractors/steyr-6200-absolut-cvt-70cf1ba4/",
+              "steyr-6340-terrus-marcel-2023": "/tractors/steyr-6290-terrus-cvt-cd705991/",
+              "vst-932-di-marcelx42-agritechnica-2025": "/tractors/vst-932-di-c5c3e58d/",
+              "vst-939-di-4wd-marcelx42-agritechnica-2025": "/tractors/vst-939-di-651a8b32/",
+              "zetor-6170-marcel-agritechnica-2025": "/tractors/zetor-6130-a2e441c8/"
+            }
+          }
+          evidence = json.loads(Path("site/docs/photo-family-follow-up-evidence-20261201.json").read_text())
+          groups = evidence["groups"]
+          pages = {}
+          assets = {}
+          opener = build_opener(NoRedirect())
+
+          def get(path, mime):
+              assert path.startswith("/") and not path.startswith("//") and not urlsplit(path).netloc
+              with opener.open(Request(origin + path, headers={"Accept":mime,"User-Agent":"TractorVS-release-verification/1.0"}),timeout=30) as response:
+                  assert response.status == 200 and response.headers.get_content_type() == mime, path
+                  data = response.read(12_000_001)
+                  assert len(data) <= 12_000_000, path
+                  return data
+
+          def page(path):
+              if path not in pages:
+                  doc = Document(get(path,"text/html").decode())
+                  assert release_values(doc) == [sha], ("release",path,release_values(doc))
+                  canonical = [n.attrs.get("href") for n in doc.root.walk("link") if n.attrs.get("rel") == "canonical"]
+                  assert canonical == [origin + path], ("canonical",path,canonical)
+                  pages[path] = doc
+              return pages[path]
+
+          def figure_for(doc, file_id):
+              root = next(doc.root.walk(class_name="tractor-photo-gallery--hero"))
+              for figure in root.walk("figure","tractor-photo-frame"):
+                  button = next(figure.walk("button"))
+                  if button.attrs.get("data-photo-url","").rsplit("/",1)[-1].startswith(file_id+"-"):
+                      return figure,button
+              raise ValueError("Missing illustrated photo " + file_id)
+
+          def require_width(figure,file_id,width):
+              img = next(figure.walk("img"))
+              thumb = "/images/tractors/"+file_id+"-480.jpg"
+              candidates = [token.strip().split() for token in img.attrs["srcset"].split(",")]
+              assert [c for c in candidates if c[0] == thumb] == [[thumb,str(width)+"w"]], (file_id,candidates)
+              return img
+
+          def asset(path,digest):
+              if path in assets:
+                  assert assets[path] == digest
+                  return
+              actual = hashlib.sha256(get(path,"image/jpeg")).hexdigest()
+              assert actual == digest, ("asset",path,actual,digest)
+              assets[path] = digest
+
+          langs = ("en","tr","zh","hi","pt-br","fr","de","ru","ja","es")
+          checked = 0
+          for group in groups:
+              file_id = group["fileId"]
+              rights = group["sourceRights"]
+              thumb_width = next(a["width"] for a in group["derivatives"] if a["routeLabel"]==480)
+              for target in group["targets"]:
+                  uuid = target["tractorId"]
+                  for lang in langs:
+                      path = ("" if lang == "en" else "/"+lang) + fixtures["targets"][uuid]
+                      doc = page(path)
+                      figure,button = figure_for(doc,file_id)
+                      caption = next(figure.walk("figcaption"))
+                      links = {unquote(a.attrs.get("href","")):a.text().strip() for a in caption.walk("a")}
+                      assert links[unquote(rights["sourcePage"])] == rights["photographer"], path
+                      assert links[rights["licenseUrl"]] == rights["licenseName"], path
+                      assert button.attrs["data-photo-credit"] == rights["photographer"]
+                      assert button.attrs["data-photo-license"] == rights["licenseUrl"]
+                      img = require_width(figure,file_id,thumb_width)
+                      label = img.attrs["alt"]
+                      identity = group["brand"]+" "+group["depictedModel"]
+                      assert identity in label and identity in caption.text(), path
+                      notices = [n.text().strip() for n in caption.walk("small")]
+                      assert len(notices)>=2 and any(t and t in label and identity not in t for t in notices), path
+                      nodes = [node for script in doc.root.walk("script") if script.attrs.get("type") == "application/ld+json" for node in json_nodes(json.loads(script.text()))]
+                      assert any(n.get("@id")==origin+path+"#tractor" and n.get("identifier")==uuid for n in nodes),path
+                      seo = next(n for n in nodes if n.get("@id")==origin+path+"#photo" and n.get("@type")=="ImageObject")
+                      assert seo["caption"] == label and seo["license"] == rights["licenseUrl"] and seo["creator"]["name"] == rights["photographer"],path
+                      assert unquote(seo["acquireLicensePage"]) == unquote(rights["sourcePage"]),path
+                      assert seo["contentUrl"] == origin+button.attrs["data-photo-url"],path
+                      checked += 1
+              for a in group["derivatives"]:
+                  asset(a["path"].removeprefix("site/public"),a["sha256"])
+              print("Verified",file_id, len(group["targets"])*len(langs),"localized model pages",flush=True)
+          for file_id,path in fixtures["widths"].items():
+              figure,_ = figure_for(page(path),file_id)
+              require_width(figure,file_id,500)
+              thumb = "/images/tractors/"+file_id+"-480.jpg"
+              asset(thumb,hashlib.sha256(Path("site/public"+thumb).read_bytes()).hexdigest())
+          assert release_values(Document(get("/","text/html").decode())) == [sha]
+          assert checked==90 and len(fixtures["targets"])==9 and len(fixtures["widths"])==34
+          print(json.dumps({"release":sha,"models":9,"localizedModelPages":checked,"widthsVerifiedOnLiveModelPages":len(fixtures["widths"]),"distinctHtmlPages":len(pages),"distinctVerifiedJPEGs":len(assets),"status":"passed"}),flush=True)
+          PYTHON
