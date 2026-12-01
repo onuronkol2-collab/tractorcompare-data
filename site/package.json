@@ -15,7 +15,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "build:production": "node scripts/production-release-gate.mjs preflight && npm run build && node scripts/production-release-gate.mjs postflight",
     "deploy:verified": "node scripts/production-release-gate.mjs postflight && wrangler deploy",
-    "build:cloudflare": "node scripts/cloudflare-build.mjs"
+    "build:cloudflare": "node scripts/cloudflare-build.mjs",
+    "audit:versions": "node scripts/dependency-version-audit.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
