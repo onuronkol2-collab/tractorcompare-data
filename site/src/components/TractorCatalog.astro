@@ -225,6 +225,7 @@ const pricePayload = JSON.stringify({
   import {bindCommittedSearch,formatResultCount} from "../lib/committed-search.mjs";
   import {normalizedFacetState,matchesCatalogueFacet,compareCatalogueRows} from "../lib/catalog-facets.mjs";
   import { countryAwareCatalogUrl } from "../lib/catalog-country-url.mjs";
+  import {singleQueryValue,isPublicQueryText,cleanPublicSearchQuery} from "../lib/public-query-state.mjs";
   const dataNode=document.getElementById("catalog-price-payload");
   const countryControl=document.querySelector<HTMLSelectElement>("#catalog-price-country");
   if (dataNode && countryControl) {
@@ -255,10 +256,15 @@ const pricePayload = JSON.stringify({
     // Keep automatic geolocation out of the URL: only visitor-initiated
     // preferences are persisted, without cookies or tracking.
     const allowedCountries=Array.from(countryControl.options, option => option.value);
-    const fromUrl=new URLSearchParams(window.location.search).get("country");
+    const countryParams=new URLSearchParams(window.location.search);
+    const fromUrl=singleQueryValue(countryParams,"country");
     if(fromUrl && allowedCountries.includes(fromUrl)){
       manuallySelected=true;
       refresh(fromUrl as MarketCountry);
+    }else if(countryParams.has("country")){
+      const clean=new URL(location.href);clean.searchParams.delete("country");
+      history.replaceState(history.state,"",clean.pathname+clean.search+clean.hash);
+      window.dispatchEvent(new Event("tractorvs:route-state-changed"));
     }
     countryControl.addEventListener("change",()=>{
       const selected=countryControl.value;
@@ -271,6 +277,7 @@ const pricePayload = JSON.stringify({
         link.href=countryAwareCatalogUrl(link.href,selected,[...allowedCountries]);
         link.relList.toggle("nofollow",Boolean(new URL(link.href).search));
       }
+      window.dispatchEvent(new Event("tractorvs:route-state-changed"));
     });
     if (!manuallySelected) fetch("/api/visitor-country",{credentials:"same-origin",cache:"no-store"})
       .then(r=>r.ok?r.json():null)
@@ -332,7 +339,7 @@ const pricePayload = JSON.stringify({
     lastSortedOrder=order;
   };
   const filterCatalog = (query: string) => {
-    const normalized = normalizeTractorQuery(query);
+    const normalized = normalizeTractorQuery(cleanPublicSearchQuery(query));
     const terms = normalized.split(/\s+/).filter(Boolean);
     const state=facetState();
     let visible = 0;
@@ -358,7 +365,7 @@ const pricePayload = JSON.stringify({
   // Keep refresh/share and locale switching aligned with the user's current
   // filter. Canonical SEO stays on the clean published catalogue URL.
   const syncSearchURL = (raw: string) => {
-    const query = raw.trim().slice(0,100);
+    const query = cleanPublicSearchQuery(raw);
     const next=new URL(location.href);
     if(query) next.searchParams.set("q",query);
     else next.searchParams.delete("q");
@@ -429,7 +436,7 @@ const pricePayload = JSON.stringify({
   }
   // A homepage search or brand chip lands on a real, filtered catalogue.
   // Keep the canonical URL on the clean catalogue path for search engines.
-  const requested = new URLSearchParams(window.location.search).get("q")?.trim().slice(0,100);
+  const requested = cleanPublicSearchQuery(singleQueryValue(new URLSearchParams(window.location.search),"q",isPublicQueryText));
   sortCards();
   if (search && requested) {
     search.value = requested;searchBinding?.reset();

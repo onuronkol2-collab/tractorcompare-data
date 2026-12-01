@@ -33,8 +33,8 @@ test("comparison UI preserves sourced spec identities and deep-linked model sele
   assert.match(read("lib/comparison-specs.ts"),/specLabel\(spec, lang\)/);
   assert.match(read("lib/comparison-specs.ts"),/officialManufacturerSourceUrl\(spec, tractor.brand_name\)/);
   assert.match(compare,/new URLSearchParams\(window.location.search\)/);
-  assert.match(compare,/params.get\("left"\)/);
-  assert.match(compare,/params.get\("right"\)/);
+  assert.match(compare,/singleQueryValue\(params,"left"\)/);
+  assert.match(compare,/singleQueryValue\(params,"right"\)/);
   assert.match(compare,/role="combobox"/);
   assert.match(compare,/role="listbox"/);
   assert.match(compare,/id="tc-swap"/);

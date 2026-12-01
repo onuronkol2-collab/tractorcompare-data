@@ -39,7 +39,7 @@ test("published model links remain server-rendered and the accessible search cou
 });
 
 test("search remains same-page filtering and synchronizes shareable q across language choices",()=>{
- assert.match(catalog,/normalizeTractorQuery\(query\)/);
+ assert.match(catalog,/normalizeTractorQuery\(cleanPublicSearchQuery\(query\)\)/);
  assert.match(catalog,/card\.hidden = !match/);
  assert.match(catalog,/next\.searchParams\.set\("q",query\)/);
  assert.match(catalog,/next\.searchParams\.delete\("q"\)/);
@@ -47,7 +47,7 @@ test("search remains same-page filtering and synchronizes shareable q across lan
  assert.match(catalog,/\[data-language-choice\]/);
  assert.match(catalog,/destination\.searchParams\.set\("q",query\)/);
  assert.match(catalog,/history\.replaceState\(history\.state/);
- assert.match(catalog,/new URLSearchParams\(window\.location\.search\)\.get\("q"\)/);
+ assert.match(catalog,/singleQueryValue\(new URLSearchParams\(window\.location\.search\),"q",isPublicQueryText\)/);
  assert.match(catalog,/const empty = visible === 0/);
  assert.match(catalog,/if \(noResults && noResults.hidden === empty\) noResults\.hidden = !empty/);
  assert.match(catalog,/if\(visibleCount.textContent!==countText\) visibleCount.textContent=countText/);
@@ -58,7 +58,7 @@ test("search remains same-page filtering and synchronizes shareable q across lan
 test("explicit market-price country survives locale changes without consent tracking or automatic URL leakage",()=>{
  assert.match(catalog,/countryAwareCatalogUrl\(window\.location\.href,selected/);
  assert.match(catalog,/countryAwareCatalogUrl\(link\.href,selected/);
- assert.match(catalog,/fromUrl=new URLSearchParams\(window\.location\.search\)\.get\("country"\)/);
+ assert.match(catalog,/fromUrl=singleQueryValue\(countryParams,"country"\)/);
  assert.match(catalog,/allowedCountries\.includes\(fromUrl\)/);
  assert.match(catalog,/manuallySelected=true;\s*refresh\(fromUrl as MarketCountry\)/);
  assert.match(catalog,/if\(!manuallySelected && geo/);

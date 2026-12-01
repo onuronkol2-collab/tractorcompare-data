@@ -276,6 +276,7 @@ const labelsPayload = JSON.stringify({
   import { nextComboboxOption } from "../lib/combobox-navigation.mjs";
   import {comparisonEvidenceCsv} from "../lib/comparison-evidence-export.mjs";
   import {bindCommittedSearch} from "../lib/committed-search.mjs";
+  import {singleQueryValue} from "../lib/public-query-state.mjs";
   import { requiresConditionCaution, requiresTransmissionCaution } from "../lib/compare-conditions";
   type Spec = { key:string; label:string; value:string; unit:string|null; context:string|null; rpm:number|null; source:string|null; independent:boolean; notice:string|null };
   type Model = { id:string; title:string; brand:string; modelName:string;
@@ -315,10 +316,12 @@ const labelsPayload = JSON.stringify({
     const searchIndex=prepareComparisonSearch(models);
     const dataDirectory = picker.dataset.directory!;
     const params=new URLSearchParams(window.location.search);
-    if(params.get("left")&&byId(params.get("left")!))leftSelect.value=params.get("left")!;
-    if(params.get("right")&&byId(params.get("right")!))rightSelect.value=params.get("right")!;
-    let commonOnly=params.get("view")==="shared";
-    let differentOnly=params.get("view")==="different";
+    const requestedLeft=singleQueryValue(params,"left"),requestedRight=singleQueryValue(params,"right");
+    if(requestedLeft&&byId(requestedLeft))leftSelect.value=requestedLeft;
+    if(requestedRight&&byId(requestedRight))rightSelect.value=requestedRight;
+    const requestedView=singleQueryValue(params,"view");
+    let commonOnly=requestedView==="shared";
+    let differentOnly=requestedView==="different";
     let changedSide:"left"|"right"="left";
 
     function addText(parent:Element,tag:string,text:string,css?:string){

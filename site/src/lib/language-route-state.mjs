@@ -1,5 +1,6 @@
 /** Route-specific visitor state only. No storage, requests, or authentication forwarding.
  * Adapted from the V30 archive to the current V95 routes. */
+import {singleQueryValue,isPublicQueryText} from "./public-query-state.mjs";
 const localePrefix=/^\/(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)(?=\/|$)/;
 export function plainLocalePath(path){
  if(typeof path!=="string"||!path.startsWith("/")||path.startsWith("//")||/[?#\\]/.test(path))return null;
@@ -7,7 +8,7 @@ export function plainLocalePath(path){
 }
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const oneOf=(...values)=>value=>values.includes(value);
-const text=limit=>value=>value.length>0&&value.length<=limit&&!/[\u0000-\u001f\u007f]/.test(value);
+const text=limit=>value=>isPublicQueryText(value,limit);
 const country=oneOf("TR","IN","CN","US","BR","FR","DE","RU","JP","CA","ES");
 const policies=new Map([
  ["/tractors/",{q:text(100),brand:text(200),power:oneOf("up50","p51","p101","over150"),year:oneOf("recent","older"),market:country,sort:oneOf("brand","newest","powerAsc","powerDesc"),country}],
@@ -32,8 +33,8 @@ export function languageRouteSuffix(path,search="",hash=""){
  const output=new URLSearchParams();
  const policy=policies.get(plain);
  if(policy)for(const [key,validate] of Object.entries(policy)){
-  const values=input.getAll(key);
-  if(values.length===1&&validate(values[0]))output.set(key,values[0]);
+  const value=singleQueryValue(input,key,validate);
+  if(value)output.set(key,value);
  }
  const calculator=plain==="/guides/farm-cost-calculator/"&&(calculatorAnchors.has(hash)||/^#farm-equipment--[a-z0-9-]{1,160}$/.test(hash));
  const publicSection=(plain==="/guides/tractor-technical-terms/"&&hash==="#traktor-parcalari")||(plain==="/articles/"&&articlesAnchors.has(hash))||(plain==="/field-lab/"&&fieldLabAnchors.has(hash))||(/^\/tractors\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(plain)&&plain.length<=172&&modelAnchors.has(hash));
