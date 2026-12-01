@@ -4,12 +4,20 @@ import {stripTypeScriptTypes} from "node:module";
 // Exercise the actual browser client in an inert DOM; the regular preview build
 // intentionally has no production forum records or credentials.
 const read=name=>readFileSync(new URL("../src/lib/"+name,import.meta.url),"utf8");
-const withoutModules=source=>source.replace(/^import .*;\s*$/gm,"").replace(/^export /gm,"");
+// Keep the inert fixture's dependency graph explicit. A new runtime import
+// must be present before its consumer; don't silently strip dependencies.
+const modules=["committed-search.mjs","forum-search.mjs","forum-thread-tools.mjs","forum-thread-tools-i18n.ts","forum-thread-tools-client.ts"];
+const loaded=new Set();
 const client=[
- withoutModules(read("committed-search.mjs")),
- withoutModules(read("forum-thread-tools.mjs")),
- withoutModules(stripTypeScriptTypes(read("forum-thread-tools-i18n.ts"))),
- withoutModules(stripTypeScriptTypes(read("forum-thread-tools-client.ts"))),
+ ...modules.map(name=>{
+  const raw=read(name),source=name.endsWith(".ts")?stripTypeScriptTypes(raw):raw;
+  for(const line of source.split("\n").filter(line=>/^\s*import\b/.test(line))){
+   const m=/^import\s+.+\s+from\s+["']\.\/([^"'/]+)["'];\s*$/.exec(line.trim());
+   if(!m||!loaded.has(m[1]))throw Error("Forum fixture missing or unsupported runtime dependency in "+name+": "+line.trim());
+  }
+  loaded.add(name);
+  return source.replace(/^\s*import .*;\s*$/gm,"").replace(/^export /gm,"");
+ }),
  'initForumThreadTools(document.querySelector("[data-thread-tools-lang]"));'
 ].join("\n");
 const id="reply-11111111-2222-4333-8444-555555555555";
@@ -27,7 +35,10 @@ test("thread tools retain drafts, search replies, share exact links and include 
   Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async value=>{window.copiedUrl=value}}});
   window.print=()=>{window.printed=true};
  });
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
  await page.addScriptTag({content:client});
+ expect(pageErrors).toEqual([]);
  await page.locator('[data-thread-action="copy-topic"]').click();
  await expect.poll(()=>page.evaluate(()=>window.copiedUrl)).toBe("https://tractorvs.com/tr/forum/test-topic-12345/");
  await page.locator('[data-thread-action="copy-reply"]').click();
@@ -61,4 +72,5 @@ test("thread tools retain drafts, search replies, share exact links and include 
  await expect(page.locator("[data-thread-filter-status]")).toContainText("2/3");
  await page.locator('[data-thread-action="clear"]').click();
  await expect(page.locator("[data-static-reply-id]").nth(1)).toBeVisible();
+ expect(pageErrors).toEqual([]);
 });
