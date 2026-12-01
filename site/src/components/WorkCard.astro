@@ -1,0 +1,28 @@
+---
+import labels from "../lib/work-card-copy.json";
+import field from "../lib/field-log-copy.json";
+import {JOB_TYPES} from "../lib/field-log.mjs";
+import type {Locale} from "../lib/locales";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang],f=field[lang];
+---
+<section data-work-card data-copy={JSON.stringify(c)} data-field-copy={JSON.stringify(f)} data-lang={lang} data-clarity-mask="true" aria-labelledby="work-card-title">
+ <h3 id="work-card-title">{c[0]}</h3><p>{c[1]}</p><p>{c[2]}</p>
+ <label>{f[15]}<select data-card-kind disabled>{JOB_TYPES.map((kind,i)=><option value={kind}>{f[16+i]}</option>)}</select></label>
+ <p data-card-own></p>
+ <button type="button" data-card-download disabled>{c[3]}</button>
+ <label>{c[4]}<input type="file" data-card-import accept=".json,application/json" disabled /></label>
+ <button type="button" data-card-clear disabled>{c[5]}</button>
+ <p data-card-other></p>
+ <div data-card-comparison hidden><p>{c[6]}</p><dl data-card-metrics></dl></div>
+ <p data-card-status role="status"></p>
+</section>
+<style>
+ [data-work-card]{margin-block:1rem;padding:1rem;border:1px solid currentColor;border-radius:.7rem;min-width:0;overflow-wrap:anywhere}
+ [data-work-card] :is(button,input,select){font:inherit;min-height:44px;max-width:100%;box-sizing:border-box}
+ [data-work-card] [hidden]{display:none!important}
+</style>
+<script>
+ import {mountWorkCard} from "../lib/work-card-client.mjs";
+ for(const root of document.querySelectorAll("[data-work-card]"))mountWorkCard(root);
+</script>

@@ -1,0 +1,17 @@
+import {JOB_TYPES,MAX_JOBS,validJob,totals} from "./field-log.mjs";
+export const MAX_CARD_BYTES=4096;
+const keys=["format","version","kind","count","area","fuel","hours"];
+const num=(v,lo,hi)=>typeof v==="number"&&Number.isFinite(v)&&v>=lo&&v<=hi;
+export function validateWorkCard(card){
+ if(!card||typeof card!=="object"||Object.keys(card).length!==keys.length||keys.some(k=>!Object.hasOwn(card,k))||card.format!=="tractorvs-work-card"||card.version!==1||!JOB_TYPES.includes(card.kind)||!Number.isSafeInteger(card.count)||card.count<1||card.count>MAX_JOBS||!num(card.area,0.001*card.count,100000*card.count)||!num(card.fuel,0,1000000*card.count)||!num(card.hours,0.01*card.count,10000*card.count))throw Error("invalid work card");
+ return Object.fromEntries(keys.map(k=>[k,card[k]]));
+}
+export function makeWorkCard(rows,kind){
+ if(!JOB_TYPES.includes(kind))throw Error("invalid operation");
+ const valid=rows.filter(j=>validJob(j)&&j.kind===kind);if(!valid.length)return null;
+ const t=totals(valid);
+ return validateWorkCard({format:"tractorvs-work-card",version:1,kind,count:valid.length,area:t.area,fuel:t.fuel,hours:t.hours});
+}
+export function parseWorkCard(raw){if(typeof raw!=="string"||new TextEncoder().encode(raw).length>MAX_CARD_BYTES)throw Error("invalid file");return validateWorkCard(JSON.parse(raw))}
+export function cardRates(card){const c=validateWorkCard(card);return {fuelPerArea:c.fuel/c.area,areaPerHour:c.area/c.hours,fuelPerHour:c.fuel/c.hours}}
+export function compareCards(own,other){const a=validateWorkCard(own),b=validateWorkCard(other);if(a.kind!==b.kind)return null;const x=cardRates(a),y=cardRates(b);return {own:x,other:y,difference:Object.fromEntries(Object.keys(x).map(k=>[k,x[k]-y[k]]))}}

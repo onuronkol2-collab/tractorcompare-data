@@ -1,0 +1,27 @@
+// A research screen, never a compatibility certification or price estimate.
+export const DECISION_KEY="tractorvs:purchase-decisions:v1", MAX_DECISIONS=50, MAX_FILE=262144;
+export const REVIEW_FIELDS=Object.freeze({
+ pto_power_hp:"hp",rear_pto_power_hp:"hp",hydraulic_service_flow_standard_lpm:"l/min",hydraulic_main_flow:"l/min",hydraulic_implement_flow:"l/min",rear_lift_capacity:"kg",rear_lift_capacity_kg:"kg",rear_hitch_lift_capacity_kg:"kg"
+});
+const str=(v,n)=>typeof v==="string"&&v.length>0&&v.length<=n&&v.trim()===v&&!/[\u0000-\u001f\u007f]/.test(v);
+const slug=v=>typeof v==="string"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)&&v.length<=160;
+export function safeSource(v){if(typeof v!=="string"||v.length>2048)return false;try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)&&!!u.hostname&&!u.username&&!u.password}catch{return false}}
+const num=(v,min,max)=>typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max;
+export function validFact(f){return !!f&&Object.hasOwn(REVIEW_FIELDS,f.key)&&f.unit===REVIEW_FIELDS[f.key]&&num(f.value,0.001,1e9)&&str(f.context,400)&&(f.rpm===null||num(f.rpm,1,100000))&&safeSource(f.url)}
+export function sameMeasure(a,b){return validFact(a)&&validFact(b)&&a.key===b.key&&a.unit===b.unit&&a.context===b.context&&a.rpm===b.rpm}
+export function reviewFacts(rows){if(!Array.isArray(rows))return [];return rows.filter(validFact).filter((f,i,a)=>a.findIndex(x=>sameMeasure(f,x))===i&&!a.some(x=>sameMeasure(f,x)&&x.value!==f.value)).map(({key,unit,context,rpm,value,url})=>({key,unit,context,rpm,value,url}))}
+export function screenModels(models,reference,minimum,excluded=""){
+ if(!validFact(reference)||!num(minimum,0,1e9)||!Array.isArray(models))throw Error("invalid screen");
+ const ids=new Set();const out=[];
+ for(const m of models){if(!slug(m?.slug)||!str(m.name,400)||ids.has(m.slug)||m.slug===excluded)continue;ids.add(m.slug);
+  const f=reviewFacts(m.facts).find(x=>sameMeasure(x,reference));if(f&&f.value>=minimum)out.push({slug:m.slug,name:m.name,fact:f,margin:f.value-minimum})}
+ return out.sort((a,b)=>a.margin-b.margin||a.slug.localeCompare(b.slug));
+}
+const checkKeys=["identity","history","safety","engine","drive","hydraulic","tyres","mechanic"];
+export const INSPECTION_KEYS=Object.freeze(checkKeys);
+const validTime=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
+export function validDecision(d){return !!d&&typeof d.id==="string"&&/^[a-z0-9-]{1,80}$/i.test(d.id)&&slug(d.slug)&&validTime(d.recordedAt)&&Array.isArray(d.facts)&&d.facts.length<=8&&d.facts.every(validFact)&&reviewFacts(d.facts).length===d.facts.length&&Array.isArray(d.checked)&&d.checked.length<=8&&d.checked.every(k=>checkKeys.includes(k))&&new Set(d.checked).size===d.checked.length}
+export function readDecisions(raw){if(raw===null)return [];if(typeof raw!=="string"||raw.length>MAX_FILE||new TextEncoder().encode(raw).length>MAX_FILE)throw Error("invalid storage");const rows=JSON.parse(raw);if(!Array.isArray(rows)||rows.length>MAX_DECISIONS||!rows.every(validDecision)||new Set(rows.map(d=>d.id)).size!==rows.length)throw Error("invalid storage");return rows.map(d=>({id:d.id,slug:d.slug,recordedAt:d.recordedAt,checked:[...d.checked],facts:reviewFacts(d.facts)}))}
+export function decisionExport(rows){const valid=readDecisions(JSON.stringify(rows));return JSON.stringify({format:"tractorvs-purchase-decisions",version:1,records:valid})}
+export function mergeDecisionFile(raw,existing){if(typeof raw!=="string"||new TextEncoder().encode(raw).length>MAX_FILE)throw Error("invalid file");const f=JSON.parse(raw);if(!f||Object.keys(f).length!==3||f.format!=="tractorvs-purchase-decisions"||f.version!==1)throw Error("invalid file");const old=readDecisions(JSON.stringify(existing)),fresh=readDecisions(JSON.stringify(f.records));const map=new Map(old.map(d=>[d.id,d]));for(const d of fresh){if(map.has(d.id)&&JSON.stringify(map.get(d.id))!==JSON.stringify(d))throw Error("record conflict");map.set(d.id,d)}return readDecisions(JSON.stringify([...map.values()]))}
+export function evidenceChanges(oldFacts,currentFacts){const before=reviewFacts(oldFacts),now=reviewFacts(currentFacts),out=[];for(const old of before){const f=now.find(x=>sameMeasure(x,old));if(!f)out.push({kind:"removed",before:old,after:null});else if(f.value!==old.value||f.url!==old.url)out.push({kind:"changed",before:old,after:f})}for(const f of now)if(!before.some(x=>sameMeasure(x,f)))out.push({kind:"added",before:null,after:f});return out}
