@@ -99,8 +99,16 @@ test("model-specific decision archive saves checks and rejects invalid import",a
  await page.locator("#tractorvs-analytics-reject").click();
  const select=page.locator("[data-equipment-model]"),root=page.locator("[data-decision-workbench]");
  await expect(select).toBeEnabled();
- await expect(root.locator("[data-review-controls]")).toBeDisabled();
- await select.selectOption("fixture-review-a");await expect(root.locator("[data-review-controls]")).toBeEnabled();
+ // Assert the native fieldset property and its actionable descendants; Playwright may not classify fieldsets as disableable controls.
+ await expect(root.locator("[data-review-controls]")).toHaveJSProperty("disabled",true);
+ await expect(root.locator("[data-review-save]")).toBeDisabled();
+ await expect(root.locator("[data-review-check]").first()).toBeDisabled();
+ await select.selectOption("fixture-review-a");
+ await expect(root.locator("[data-review-controls]")).toHaveJSProperty("disabled",false);
+ await expect(root.locator("[data-review-save]")).toBeEnabled();
+ await expect(root.locator("[data-review-check]").first()).toBeEnabled();
+ await expect(root.locator("[data-screen-controls]")).toHaveJSProperty("disabled",false);
+ await expect(root.locator("[data-screen-run]")).toBeEnabled();
  await expect(root.locator("[data-review-facts]")).toContainText("1.000 kg");
  await root.locator("[data-screen-min]").fill("1200");await root.locator("[data-screen-run]").click();
  await expect(root.locator("[data-screen-status]")).toHaveText("Eşleşen kayıtlar: 1");
@@ -116,7 +124,10 @@ test("model-specific decision archive saves checks and rejects invalid import",a
  await root.locator("[data-review-import]").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
  await expect(root.locator("[data-review-status]")).toContainText("Geçersiz");
  await expect(history).toContainText("1/8");
- await select.selectOption("fixture-review-d");await expect(root.locator("[data-screen-controls]")).toBeDisabled();
+ await select.selectOption("fixture-review-d");
+ await expect(root.locator("[data-screen-controls]")).toHaveJSProperty("disabled",true);
+ await expect(root.locator("[data-screen-run]")).toBeDisabled();
+ await expect(root.locator("[data-screen-min]")).toBeDisabled();
 });
 test("unmodified calculator cannot save a review or screen without selecting a real record",async({page})=>{
  await page.goto("/tr/guides/farm-cost-calculator/");
