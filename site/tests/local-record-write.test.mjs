@@ -34,3 +34,28 @@ test("storage exceptions do not trigger a second write",()=>{
  assert.throws(()=>commitLocalRows(storage,key,null,[row],readMachines),/quota/);
  assert.equal(writes,1);
 });
+
+test("permissive or unstable canonical readers cannot silently lose local records",()=>{
+ const f=fixture(null);
+ const dropping=raw=>JSON.parse(raw).slice(0,1);
+ assert.throws(()=>commitLocalRows(f.storage,key,null,[row,{...row,id:"b"}],dropping),/lost records/);
+ const unstable=raw=>JSON.parse(raw).map(r=>({...r,meter:r.meter+1}));
+ assert.throws(()=>commitLocalRows(f.storage,key,null,[row],unstable),/unstable storage serialization/);
+ assert.equal(f.writes(),0);
+ assert.equal(f.value(),null);
+});
+test("unverified post-write state is not reported as saved or rolled back",()=>{
+ let stored=null,writes=0;
+ const concurrent=JSON.stringify([{...row,id:"other"}]);
+ const storage={getItem:()=>stored,setItem:()=>{writes++;stored=concurrent}};
+ assert.throws(()=>commitLocalRows(storage,key,null,[row],readMachines),/could not be verified/);
+ assert.equal(writes,1);
+ assert.equal(stored,concurrent);
+});
+test("post-write read exceptions must not retry or restore a stale snapshot",()=>{
+ let reads=0,writes=0,stored=null;
+ const storage={getItem:()=>{if(++reads>1)throw Error("read unavailable");return stored},setItem:(k,v)=>{assert.equal(k,key);writes++;stored=v}};
+ assert.throws(()=>commitLocalRows(storage,key,null,[row],readMachines),/read unavailable/);
+ assert.equal(writes,1);
+ assert.deepEqual(readMachines(stored),[row]);
+});
