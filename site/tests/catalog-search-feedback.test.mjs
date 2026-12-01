@@ -61,7 +61,10 @@ test("explicit market-price country survives locale changes without consent trac
  assert.match(catalog,/fromUrl=singleQueryValue\(countryParams,"country"\)/);
  assert.match(catalog,/allowedCountries\.includes\(fromUrl\)/);
  assert.match(catalog,/manuallySelected=true;\s*refresh\(fromUrl as MarketCountry\)/);
- assert.match(catalog,/if\(!manuallySelected && geo/);
+ assert.match(catalog,/if\(geo && allowedCountries.includes\(geo.country\|\|""\)\)/);
+ assert.match(catalog,/if\(!manuallySelected\)refresh\(automaticCountry\)/);
+ assert.match(catalog,/addEventListener\("popstate",restorePricingCountry\)/);
+ assert.match(catalog,/addEventListener\("popstate",restoreCatalogueRoute\)/);
  assert.match(catalog,/history\.replaceState\(history\.state/);
  assert.doesNotMatch(catalog,/localStorage|sessionStorage|document\.cookie/);
 });
