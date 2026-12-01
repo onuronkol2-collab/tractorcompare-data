@@ -1,5 +1,6 @@
 // Direct HTTP evidence, not a scraper's cleaned HTML. No paid API or database.
 import {fileURLToPath} from "node:url";
+import {tractorThumbnailWidth} from "../src/lib/tractor-photo-srcset.mjs";
 import {resolve} from "node:path";
 const ORIGIN="https://tractorvs.com";
 const ROUTES=["/zh/","/ja/"];
@@ -23,7 +24,8 @@ export function checkHomePhotos(html,path){
     const stem="/images/tractors/"+match[1];
     const srcset=attribute(image,"srcset")||"";
     const sizes=attribute(image,"sizes");
-    if(!srcset.includes(stem+"-480.jpg 480w")||!srcset.includes(stem+"-960.jpg 960w")||sizes!==SIZES)
+    const candidates=srcset.split(",").map(entry=>entry.trim());
+    if(!candidates.includes(src+" "+tractorThumbnailWidth(match[1])+"w")||!candidates.includes(stem+"-960.jpg 960w")||sizes!==SIZES)
       throw Error("Missing responsive home photo markup: "+path+" "+stem);
     if(attribute(image,"loading")!=="lazy"||!attribute(image,"alt")||!attribute(image,"width")||!attribute(image,"height"))
       throw Error("Missing photo dimensions, lazy loading or alt: "+path);

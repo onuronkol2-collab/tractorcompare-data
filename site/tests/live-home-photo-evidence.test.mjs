@@ -30,3 +30,11 @@ test("sample must contain real licensed photos from a single live release",async
  await assert.rejects(auditLiveHomePhotos({fetchFn:async url=>new Response(html(new URL(url).pathname,sha,""),{headers:{"content-type":"text/html"}})}),/No actual featured photo/);
  await assert.rejects(auditLiveHomePhotos({fetchFn:async()=>new Response("",{status:404})}),/Unexpected live homepage response/);
 });
+
+test("a 500px archived thumbnail requires its true width on the homepage", () => {
+  const model = "belarus-451-homoatrox-open-day-2017";
+  const wrong = card.replaceAll("reviewed-model", model);
+  const correct = wrong.replace("-480.jpg 480w", "-480.jpg 500w");
+  assert.equal(checkHomePhotos(html("/ja/",sha,correct),"/ja/").photos.length,1);
+  assert.throws(()=>checkHomePhotos(html("/ja/",sha,wrong),"/ja/"),/Missing responsive/);
+});

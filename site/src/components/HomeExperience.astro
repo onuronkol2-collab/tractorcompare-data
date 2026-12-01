@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import fieldLogLabels from "../lib/field-log-copy.json";
 import labLabels from "../lib/field-lab/copy.json";
 import TractorPhoto from "./TractorPhoto.astro";
 import "../styles/home-experience.css";
@@ -200,6 +201,11 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
         <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#experiment"}>
           <span class="home-action-symbol" aria-hidden="true">≈</span>
           <div><h3>{labLabels[lang].challenge}</h3><p>{labLabels[lang].intro}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#field-log"}>
+          <span class="home-action-symbol" aria-hidden="true">▤</span>
+          <div><h3>{fieldLogLabels[lang][0]}</h3><p>{fieldLogLabels[lang][1]}</p></div>
           <span class="home-task-arrow" aria-hidden="true">↗</span>
         </a>
         <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#passport"}>

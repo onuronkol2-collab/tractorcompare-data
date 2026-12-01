@@ -28,8 +28,7 @@ test("non-hero slots and lazy hero extras use accurate sizes; first hero priorit
   assert.ok(photo.includes('data-photo-url={photo.fullUrl}'));
   assert.ok(photo.includes('data-photo-license={photo.licenseUrl}'));
   assert.ok(photo.includes('data-photo-source={photo.sourcePage}'));
-  assert.ok(photo.includes('photo.thumbUrl+" 480w, "'));
-  assert.ok(photo.includes('photo.displayUrl+" 960w"'));
+  assert.ok(photo.includes("srcset={tractorPhotoSrcset(photo,mobile)}"));
 });
 
 test("catalog and detail lazy image slots follow their actual layout rather than a hero width",()=>{
@@ -47,5 +46,4 @@ test("catalog and detail lazy image slots follow their actual layout rather than
  assert.match(css,/\.tractor-photo-frame:first-child \{\s*grid-column:1 \/ -1/);
  assert.ok(photo.includes('loading={mode==="hero"&&index===0?"eager":"lazy"}'));
  assert.ok(photo.includes('srcset={mobile.webpUrl+" 720w"}'));
- assert.ok(photo.includes('mobile.jpegUrl+" 720w, "'));
 });
