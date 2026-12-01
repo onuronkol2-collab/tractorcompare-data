@@ -1,0 +1,98 @@
+name: TractorVS isolated GitHub pilot version verification (read only)
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: SHA of trusted current main package
+        required: true
+        type: string
+      package_run:
+        description: Successful packaging run ID
+        required: true
+        type: string
+      package_attempt:
+        description: Successful packaging run attempt
+        required: true
+        type: string
+      version_id:
+        description: Version ID from actual isolated upload
+        required: true
+        type: string
+      version_url:
+        description: Exact non-aliased version URL from isolated upload
+        required: true
+        type: string
+      upload_started_at:
+        description: Independently recorded upload start (ISO 8601)
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+concurrency:
+  group: tractorvs-github-pilot-verify
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'onuronkol2-collab/tractorcompare-data' && vars.TRACTORVS_GITHUB_PILOT_VERIFY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: tractorvs-isolated-pilot
+    env:
+      EXPECTED: ${{ inputs.expected_sha }}
+      PACKAGE_RUN: ${{ inputs.package_run }}
+      PACKAGE_ATTEMPT: ${{ inputs.package_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Confirm exact current trusted main
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$PACKAGE_RUN" =~ ^[1-9][0-9]*$ ]]
+          [[ "$PACKAGE_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          test "$EXPECTED" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git ls-remote https://github.com/onuronkol2-collab/tractorcompare-data.git refs/heads/main | cut -f1)" = "$EXPECTED"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+      - name: Run archive negative fixtures before downloading
+        run: python3 -B site/tests/github_pilot_extract_test.py
+      - name: Download exact attested package and verify before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/package"
+          gh run download "$PACKAGE_RUN" --repo onuronkol2-collab/tractorcompare-data --name "tractorvs-pilot-$EXPECTED-$PACKAGE_RUN-$PACKAGE_ATTEMPT" --dir "$RUNNER_TEMP/package"
+          python3 -B site/scripts/github-pilot-extract.py "$RUNNER_TEMP/package/tractorvs-pilot.tar.gz" "$RUNNER_TEMP/pilot-verified" --sha "$EXPECTED" --run "$PACKAGE_RUN" --attempt "$PACKAGE_ATTEMPT" > "$RUNNER_TEMP/pilot-digest.json"
+      - name: Verify provider version and exact served bytes (read only)
+        env:
+          PILOT_ACCOUNT: ${{ vars.PILOT_ACCOUNT_ID }}
+          PILOT_SUBDOMAIN: ${{ vars.PILOT_WORKERS_SUBDOMAIN }}
+          PILOT_VERSION: ${{ inputs.version_id }}
+          PILOT_URL: ${{ inputs.version_url }}
+          PILOT_STARTED: ${{ inputs.upload_started_at }}
+          PILOT_CF_READ_TOKEN: ${{ secrets.PILOT_CF_READ_TOKEN }}
+          PILOT_READ_TOKEN: ${{ secrets.PILOT_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE' > "$RUNNER_TEMP/pilot-http-proof.json"
+          import {readFileSync} from 'node:fs';
+          import {verifyIsolatedReceipt} from './site/scripts/github-pilot-receipt.mjs';
+          const e=process.env;
+          const d=JSON.parse(readFileSync(e.RUNNER_TEMP+'/pilot-digest.json','utf8'));
+          const proof=await verifyIsolatedReceipt({directory:e.RUNNER_TEMP+'/pilot-verified',commit:e.EXPECTED,runId:e.PACKAGE_RUN,attempt:e.PACKAGE_ATTEMPT,manifestSha256:d.manifestSha256,account:e.PILOT_ACCOUNT,subdomain:e.PILOT_SUBDOMAIN,versionId:e.PILOT_VERSION,versionUrl:e.PILOT_URL,readToken:e.PILOT_READ_TOKEN,apiToken:e.PILOT_CF_READ_TOKEN,notBefore:e.PILOT_STARTED});
+          console.log(JSON.stringify(proof,null,2));
+          NODE
+          test "$(git ls-remote https://github.com/onuronkol2-collab/tractorcompare-data.git refs/heads/main | cut -f1)" = "$EXPECTED"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tractorvs-isolated-http-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot-http-proof.json
+          retention-days: 3
+          if-no-files-found: error
