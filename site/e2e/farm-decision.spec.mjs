@@ -80,12 +80,33 @@ test("planning deep links open and field window reports a real shortfall, then c
  await expect(form.locator('[data-window="remainingHours"]')).toHaveText("20");
 });
 
+// CI deliberately builds without public catalogue credentials. Supply deterministic
+// synthetic options only in the intercepted localhost test document, never in SSR,
+// the published catalogue, or production. Keep real application scripts unchanged.
 test("model-specific decision archive saves checks and rejects invalid import",async({page})=>{
+ const fixtureFact={key:"rear_lift_capacity",unit:"kg",context:"Fixture link-end measurement",rpm:null,value:1000,url:"https://example.invalid/spec"};
+ const rows=[["fixture-review-a","Fixture A",[fixtureFact]],["fixture-review-b","Fixture B",[{...fixtureFact,value:1500}]],["fixture-review-c","Fixture C",[{...fixtureFact,value:2000,context:"Different measurement point"}]],["fixture-review-d","Fixture D",[]]];
+ const escape=s=>String(s).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+ await page.route("**/tr/guides/farm-cost-calculator/",async route=>{
+  const response=await route.fetch();expect(response.ok()).toBeTruthy();
+  const html=await response.text();
+  const pattern=/(<select\b[^>]*\bdata-equipment-model\b[^>]*>)[\s\S]*?(<\/select>)/;
+  expect(html).toMatch(pattern);
+  const options='<option value="">Fixture selection</option>'+rows.map(([slug,name,facts])=>'<option value="'+slug+'" data-model-link="/tr/tractors/'+slug+'/" data-model-facts="[]" data-review-facts="'+escape(JSON.stringify(facts))+'">'+name+'</option>').join("");
+  await route.fulfill({response,body:html.replace(pattern,(_,open,close)=>open+options+close)});
+ });
  await page.goto("/tr/guides/farm-cost-calculator/");
  await page.locator("#tractorvs-analytics-reject").click();
  const select=page.locator("[data-equipment-model]"),root=page.locator("[data-decision-workbench]");
- await expect(select).toBeEnabled();const first=await select.locator("option").nth(1).getAttribute("value");expect(first).toBeTruthy();
- await select.selectOption(first);await expect(root.locator("[data-review-controls]")).toBeEnabled();
+ await expect(select).toBeEnabled();
+ await expect(root.locator("[data-review-controls]")).toBeDisabled();
+ await select.selectOption("fixture-review-a");await expect(root.locator("[data-review-controls]")).toBeEnabled();
+ await expect(root.locator("[data-review-facts]")).toContainText("1.000 kg");
+ await root.locator("[data-screen-min]").fill("1200");await root.locator("[data-screen-run]").click();
+ await expect(root.locator("[data-screen-status]")).toHaveText("Eşleşen kayıtlar: 1");
+ await expect(root.locator("[data-screen-results]")).toContainText("Fixture B");
+ await expect(root.locator("[data-screen-results]")).not.toContainText("Fixture C");
+ await expect(root.locator("[data-screen-results]")).not.toContainText("Fixture D");
  await root.locator("[data-review-check]").first().check();await root.locator("[data-review-save]").click();
  const history=root.locator("[data-review-history]");await expect(history).toContainText("1/8");
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs:purchase-decisions:v1"))[0].checked)).toEqual(["identity"]);
@@ -95,4 +116,13 @@ test("model-specific decision archive saves checks and rejects invalid import",a
  await root.locator("[data-review-import]").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
  await expect(root.locator("[data-review-status]")).toContainText("Geçersiz");
  await expect(history).toContainText("1/8");
+ await select.selectOption("fixture-review-d");await expect(root.locator("[data-screen-controls]")).toBeDisabled();
+});
+test("unmodified calculator cannot save a review or screen without selecting a real record",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/");
+ await expect(page.locator("[data-equipment-model]")).toBeEnabled();
+ const root=page.locator("[data-decision-workbench]");
+ await expect(root.locator("[data-review-save]")).toBeDisabled();
+ await expect(root.locator("[data-screen-run]")).toBeDisabled();
+ expect(await page.evaluate(()=>localStorage.getItem("tractorvs:purchase-decisions:v1"))).toBeNull();
 });
