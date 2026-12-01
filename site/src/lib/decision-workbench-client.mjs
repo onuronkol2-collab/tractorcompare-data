@@ -1,3 +1,4 @@
+import {commitLocalRows} from "./local-record-write.mjs";
 import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches} from "./decision-workbench.mjs";
 export function mountDecisionWorkbench(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
@@ -6,7 +7,7 @@ export function mountDecisionWorkbench(root){
  const models=[...select.options].slice(1).flatMap(o=>{try{return [{slug:o.value,name:o.textContent.trim(),href:o.dataset.modelLink,facts:reviewFacts(JSON.parse(o.dataset.reviewFacts||"[]"))}]}catch{return []}}),bySlug=new Map(models.map(m=>[m.slug,m]));
  const check=[...root.querySelectorAll("[data-review-check]")],controls=q("[data-review-controls]"),screen=q("[data-screen-controls]"),fact=q("[data-screen-fact]"),minimum=q("[data-screen-min]"),history=q("[data-review-history]"),status=q("[data-review-status]"),results=q("[data-screen-results]"),screenStatus=q("[data-screen-status]"),file=q("[data-review-import]"),exp=q("[data-review-export]");
  const extraFacts=[...root.querySelectorAll("[data-screen-extra-fact]")],extraMinimums=[...root.querySelectorAll("[data-screen-extra-min]")],screenDetails=q("[data-screen-details]");
- let selected="",current=null,rows=[],revision=0;
+ let selected="",current=null,rows=[],revision=0,storageRaw=null;
  const clearScreen=()=>{results.replaceChildren();screenStatus.textContent="";screenDetails.textContent=""};
  function syncExtraMinimums(){for(let i=0;i<extraFacts.length;i++)extraMinimums[i].disabled=!extraFacts[i].value}
  function populateFacts(model,changed){
@@ -25,8 +26,8 @@ export function mountDecisionWorkbench(root){
  const measureLabels=JSON.parse(root.dataset.measureLabels),factText=f=>[measureLabels[f.key.includes("pto")?0:f.key.includes("hydraulic")?1:2],f.key,fmt.format(f.value)+" "+f.unit,f.context,f.rpm===null?"":fmt.format(f.rpm)+" rpm"].filter(Boolean).join(" · ");
  function addFact(parent,f,unverified=false){const li=document.createElement("li"),a=document.createElement("a");if(unverified){li.textContent=factText(f)+" · "+f.url;parent.append(li);return}a.textContent=c[13];a.href=f.url;a.rel="noopener noreferrer";a.target="_blank";li.append(document.createTextNode(factText(f)+" · "),a);parent.append(li)}
  function modelLink(parent,m){const a=document.createElement("a");a.textContent=m.name;if(/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?tractors\/[a-z0-9-]+\/$/.test(m.href||""))a.href=m.href;parent.append(a)}
- function load(){try{rows=readDecisions(localStorage.getItem(DECISION_KEY));file.disabled=false;return true}catch{status.textContent=c[14];file.disabled=exp.disabled=true;controls.disabled=true;history.replaceChildren();return false}}
- function save(next){try{const valid=readDecisions(JSON.stringify(next));localStorage.setItem(DECISION_KEY,JSON.stringify(valid));rows=valid;renderHistory();status.textContent=c[15];return true}catch{status.textContent=c[14];return false}}
+ function load(){try{storageRaw=localStorage.getItem(DECISION_KEY);rows=readDecisions(storageRaw);file.disabled=false;return true}catch{rows=[];status.textContent=c[14];file.disabled=exp.disabled=true;controls.disabled=true;history.replaceChildren();return false}}
+ function save(next){try{const saved=commitLocalRows(localStorage,DECISION_KEY,storageRaw,next,readDecisions);if(!saved){if(load())renderHistory();status.textContent=c[14];return false}rows=saved.rows;storageRaw=saved.raw;renderHistory();status.textContent=c[15];return true}catch{status.textContent=c[14];return false}}
  function freshSnapshot(row){
   if(!load())return false;
   if(decisionSnapshotMatches(rows,row))return true;
@@ -104,14 +105,15 @@ export function mountDecisionWorkbench(root){
    if(f.size>MAX_FILE)throw Error("invalid file");
    const raw=await f.text();
    if(ticket!==revision||!load())return;
-   const next=mergeDecisionFile(raw,rows),original=JSON.stringify(rows);
+   const next=mergeDecisionFile(raw,rows),original=storageRaw;
    if(window.confirm(c[26]+": "+(next.length-rows.length))){
-    if(ticket!==revision||!load()||JSON.stringify(rows)!==original)throw Error("storage changed");
+    if(ticket!==revision||!load()||storageRaw!==original)throw Error("storage changed");
     save(next);
    }
   }catch{if(ticket===revision)status.textContent=c[14]}
   finally{if(ticket===revision)file.value=""}
  };
  select.addEventListener("change",render);host.querySelector("[data-model-search]")?.addEventListener("input",()=>queueMicrotask(render));window.addEventListener("hashchange",render);window.addEventListener("storage",e=>{if(e.key===DECISION_KEY||e.key===null){if(load())renderHistory();render()}});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(load())renderHistory();render()}});
  if(load()){file.disabled=false;renderHistory()}render();queueMicrotask(render);
 }

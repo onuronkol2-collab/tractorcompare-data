@@ -1,3 +1,4 @@
+import {commitLocalRows} from "./local-record-write.mjs";
 import {SECTIONS,MAX_BACKUP_BYTES,createBackup,parseBackup,planMerge,restorePreviewCurrent} from "./farm-backup.mjs";
 export function mountBackup(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
@@ -38,9 +39,9 @@ export function mountBackup(root){
   const p=prepared,s=SECTIONS[p.id];
   if(!window.confirm(c[16]))return;
   try{
-   if(!restorePreviewCurrent(localStorage,p.id,p.raw)){clear();status.textContent=c[17];return}
+   if(prepared!==p||section.value!==p.id||!restorePreviewCurrent(localStorage,p.id,p.raw)){clear();status.textContent=c[17];return}
    if(!p.plan.added){status.textContent=c[15];return}
-   localStorage.setItem(s.key,JSON.stringify(p.plan.merged));
+   if(!commitLocalRows(localStorage,s.key,p.raw,p.plan.merged,s.read)){clear();status.textContent=c[17];return}
   }catch{clear();status.textContent=c[13];return}
   clear();status.textContent=c[14];
   window.dispatchEvent(new StorageEvent("storage",{key:s.key,storageArea:localStorage}));

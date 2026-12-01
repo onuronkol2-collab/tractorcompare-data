@@ -1,3 +1,4 @@
+import {commitLocalRows,retainFilterValues} from "./local-record-write.mjs";
 import {ACCOUNTS_KEY,MAX_RECORDS,amountHundredths,validRecord,readRecords,accountSummary,selectAccountRows,accountSnapshotMatches,updateAccountRecord,accountsCSV} from "./farm-accounts.mjs";
 import {farmAreaInHectares} from "./farm-cost.mjs";
 import {localDate} from "./farm-planner.mjs";
@@ -12,7 +13,7 @@ export function mountFarmAccounts(root){
  function fail(){rows=[];status.textContent=c[24];controls.forEach(x=>x.disabled=true);year.disabled=month.disabled=typeFilter.disabled=download.disabled=csv.disabled=true;list.replaceChildren();summary.replaceChildren()}
  function load(){try{raw=localStorage.getItem(ACCOUNTS_KEY);rows=readRecords(raw);controls.forEach(x=>x.disabled=false);year.disabled=month.disabled=typeFilter.disabled=false;return true}catch{fail();return false}}
  function conflict(){if(load()){render();status.textContent=c[34]}return false}
- function save(next){try{if(localStorage.getItem(ACCOUNTS_KEY)!==raw)return conflict();const serialized=JSON.stringify(next);const normalized=readRecords(serialized);localStorage.setItem(ACCOUNTS_KEY,serialized);raw=serialized;rows=normalized;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}}
+ function save(next){try{const saved=commitLocalRows(localStorage,ACCOUNTS_KEY,raw,next,readRecords);if(!saved)return conflict();rows=saved.rows;raw=saved.raw;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}}
  function paragraph(s){const p=document.createElement("p");p.textContent=s;summary.append(p)}
  function viewRows(){return selectAccountRows(rows,year.value,month.value,typeFilter.value)}
  function editButtons(){
@@ -23,7 +24,8 @@ export function mountFarmAccounts(root){
   if(form.dataset.accountForm==="cash")f.namedItem("amount").value="";else{f.namedItem("area").value="";f.namedItem("kg").value=""}
  }
  function beginEdit(r){
-  if(editing)return;
+  if(editing||!load())return;
+  if(!accountSnapshotMatches(rows,r)){conflict();return}
   editing=r;const form=forms.find(f=>f.dataset.accountForm===r.type),f=form.elements;
   f.namedItem("label").value=r.label;f.namedItem("date").value=r.date;
   if(r.type==="cash"){f.namedItem("kind").value=r.kind;f.namedItem("currency").value=r.currency;f.namedItem("amount").value=(r.amount/100).toFixed(2)}
@@ -31,7 +33,7 @@ export function mountFarmAccounts(root){
   status.textContent="";render();f.namedItem("label").focus();
  }
  function render(){
-  const selected=year.value,years=[...new Set([...rows.map(r=>r.date.slice(0,4)),...(selected?[selected]:[])])].sort().reverse();
+  const selected=year.value,years=retainFilterValues(rows.map(r=>r.date.slice(0,4)),/^\d{4}$/.test(selected)&&Number(selected)>=1900&&Number(selected)<=2100?selected:"").sort().reverse();
   year.replaceChildren(new Option(c[26],""));for(const y of years)year.add(new Option(y,y));year.value=years.includes(selected)?selected:"";
   const view=viewRows(),result=accountSummary(view);summary.replaceChildren();list.replaceChildren();download.disabled=!rows.length;csv.disabled=!view.length;editButtons();
   for(const v of result.cash)paragraph([v.currency,c[15]+": "+fmt(v.income/100),c[16]+": "+fmt(v.expense/100),c[17]+": "+fmt(v.net/100)].join(" · "));
@@ -61,7 +63,7 @@ export function mountFarmAccounts(root){
     if(!validRecord(record))throw Error("invalid record");
     next=snapshot?updateAccountRecord(rows,snapshot,record):[...rows,record];
    }catch{status.textContent=c[24];return}
-   if(save(next)){if(snapshot)editing=null;status.textContent="";clearEntry(form);render();f.namedItem("label").focus()}
+   if(save(next)){if(snapshot){editing=null;f.namedItem("date").value=localDate()}status.textContent="";clearEntry(form);render();f.namedItem("label").focus()}
   });
  }
  for(const el of [year,month,typeFilter])el.addEventListener("change",render);

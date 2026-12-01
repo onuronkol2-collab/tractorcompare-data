@@ -22,3 +22,15 @@ test("retain the selected scope even after its last matching entry disappears",(
  assert.deepEqual(retainFilterValues(["a","b"],"a"),["a","b"]);
  assert.deepEqual(retainFilterValues([],""),[]);
 });
+
+test("exact raw changes are rejected even if they normalize to the same rows",()=>{
+ const original=JSON.stringify([row]),formatted=JSON.stringify([row],null,2),f=fixture(formatted);
+ assert.equal(commitLocalRows(f.storage,key,original,[{...row,meter:101}],readMachines),null);
+ assert.equal(f.value(),formatted);assert.equal(f.writes(),0);
+});
+test("storage exceptions do not trigger a second write",()=>{
+ let writes=0;
+ const storage={getItem:()=>null,setItem:()=>{writes++;throw Error("quota")}};
+ assert.throws(()=>commitLocalRows(storage,key,null,[row],readMachines),/quota/);
+ assert.equal(writes,1);
+});
