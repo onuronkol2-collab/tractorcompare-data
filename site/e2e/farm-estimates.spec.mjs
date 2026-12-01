@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {readFile} from "node:fs/promises";
 test.beforeEach(async({page})=>{
  await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
@@ -36,4 +37,14 @@ test("ten locales render all estimate forms and price comparison",async({page})=
   await expect(page.locator("#farm-estimates form")).toHaveCount(4);
   await expect(page.locator("#price-observations form fieldset").first()).toBeEnabled();
  }
+});
+
+test("calculation downloads retain inputs and scope, and edits invalidate old reports",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#farm-estimates");
+ const form=page.locator('form[data-estimate="irrigation"]');
+ for(const [name,v] of Object.entries({area:2,depth:10,efficiency:80}))await form.locator('[name="'+name+'"]').fill(String(v));
+ await form.locator("button[type=submit]").click();
+ const pending=page.waitForEvent("download");await form.locator("[data-estimate-download]").click();
+ const report=await readFile(await (await pending).path(),"utf8");expect(report).toContain("Brüt su (m³): 250");expect(report).toContain("Alan (ha): 2");
+ await form.locator("[name=area]").fill("3");await expect(form.locator("[data-estimate-download]")).toBeDisabled();
 });

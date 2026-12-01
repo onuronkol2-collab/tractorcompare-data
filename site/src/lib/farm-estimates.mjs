@@ -1,3 +1,4 @@
+import {buildPlanningReport} from "./farm-planning-report.mjs";
 export const ESTIMATE_TOOLS={
  irrigation:{title:4,fields:[["area",5,.0001,1e6],["depth",6,0,1e4],["efficiency",7,.01,100]],outputs:[8,9],note:10},
  pricing:{title:11,fields:[["hours",12,.01,1e5],["hourly",13,0,1e12],["other",14,0,1e12],["markup",15,0,10000]],outputs:[16,17,18],note:19},
@@ -13,4 +14,13 @@ export function farmEstimate(kind,input){
  case "energy":{const mean=x.power*x.load/100;return [mean*x.hours,mean]}
  case "emissions":{const kg=x.litres*x.factor;return [kg,kg/1000]}
  }
+}
+
+/** Reports contain only submitted values, results and the existing scope note. */
+export function farmEstimateReport(kind,input,c,format=String){
+ const values=farmEstimate(kind,input),tool=ESTIMATE_TOOLS[kind];
+ return buildPlanningReport(c[tool.title],c[1]+" "+c[tool.note],[
+  {title:c[34],entries:tool.fields.map(([key,label])=>[c[label],format(input[key])])},
+  {title:c[35],entries:tool.outputs.map((label,i)=>[c[label],format(values[i])])}
+ ]);
 }

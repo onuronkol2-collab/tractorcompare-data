@@ -1,16 +1,23 @@
-import {farmEstimate} from "./farm-estimates.mjs";
+import {farmEstimate,farmEstimateReport} from "./farm-estimates.mjs";
+import {downloadLocalText} from "./local-text-download.mjs";
 export function mountEstimates(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
- const fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:8});
+ const c=JSON.parse(root.dataset.copy),fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:8});
  for(const form of root.querySelectorAll("form[data-estimate]")){
-  const outputs=[...form.querySelectorAll("[data-estimate-result]")],error=form.querySelector("[data-estimate-error]");
-  const clear=()=>{for(const el of outputs)el.textContent="—";error.textContent=""};
-  form.addEventListener("input",clear);
+  const outputs=[...form.querySelectorAll("[data-estimate-result]")],error=form.querySelector("[data-estimate-error]"),download=form.querySelector("[data-estimate-download]");
+  const values=()=>Object.fromEntries([...form.querySelectorAll("input")].map(el=>[el.name,el.valueAsNumber]));
+  let snapshot=null,report="";
+  const clear=()=>{snapshot=null;report="";download.disabled=true;for(const el of outputs)el.textContent="—";error.textContent=""};
+  for(const event of ["input","change","reset"])form.addEventListener(event,clear);
   form.addEventListener("submit",e=>{
    e.preventDefault();clear();if(!form.reportValidity())return;
-   try{const x=Object.fromEntries([...form.querySelectorAll("input")].map(el=>[el.name,el.valueAsNumber]));const result=farmEstimate(form.dataset.estimate,x);outputs.forEach((el,i)=>el.textContent=fmt.format(result[i]))}
-   catch{error.textContent=root.dataset.invalid}
+   try{const x=values(),result=farmEstimate(form.dataset.estimate,x);report=farmEstimateReport(form.dataset.estimate,x,c,v=>fmt.format(v));snapshot=JSON.stringify(x);outputs.forEach((el,i)=>el.textContent=fmt.format(result[i]));download.disabled=false}
+   catch{clear();error.textContent=root.dataset.invalid}
   });
+  download.onclick=()=>{
+   if(!report||!form.checkValidity()||JSON.stringify(values())!==snapshot){clear();return}
+   try{downloadLocalText("tractorvs-"+form.dataset.estimate+".txt",report)}catch{error.textContent=c[36]}
+  };
   form.querySelector("fieldset").disabled=false;
  }
 }
