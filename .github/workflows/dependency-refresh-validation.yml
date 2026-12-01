@@ -1,0 +1,109 @@
+name: TractorVS latest dependency resolution (no deploy)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "site/package.json"
+      - "site/package-lock.json"
+      - "site/scripts/prepare-latest-lockfiles.mjs"
+      - ".github/workflows/dependency-refresh-validation.yml"
+permissions:
+  contents: read
+concurrency:
+  group: latest-dependency-resolution-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  resolve:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/infra-latest-20261201'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+      - name: Install pinned npm
+        run: npm install --global npm@12.2.3 --ignore-scripts --no-audit --no-fund
+      - name: Resolve newest compatible npm packages in isolated directories
+        run: |
+          mkdir -p "$RUNNER_TEMP/latest-evidence"
+          node site/scripts/prepare-latest-lockfiles.mjs > "$RUNNER_TEMP/latest-evidence/report.json"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import crypto from 'node:crypto';
+          const dir=path.join(process.env.RUNNER_TEMP,'latest-evidence');
+          const report=JSON.parse(fs.readFileSync(path.join(dir,'report.json'),'utf8'));
+          for(const [label,src,dest] of [['root','workspace/package-lock.json','package-lock.json'],['site','standalone/package-lock.json','site-package-lock.json']]){
+            const bytes=fs.readFileSync(path.join(report.scratch,src));
+            fs.writeFileSync(path.join(dir,dest),bytes);
+            const a=JSON.parse(fs.readFileSync(label==='root'?'package-lock.json':'site/package-lock.json','utf8')),b=JSON.parse(bytes);
+            const equal=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+            const changes=[];
+            for(const k of new Set([...Object.keys(a.packages),...Object.keys(b.packages)])){
+              if(!equal(a.packages[k],b.packages[k]))changes.push([k,b.packages[k]??null]);
+            }
+            const top={...b};delete top.packages;
+            console.log('LOCK_RESULT '+JSON.stringify({label,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),changes:changes.length,top}));
+            for(const [key,record] of changes)console.log('LOCK_ENTRY '+JSON.stringify({label,key,record}));
+          }
+          console.log('RESOLUTION_SUMMARY '+JSON.stringify({before:report.before,after:report.after,changes:report.changes}));
+          NODE
+      - name: Validate generated root and standalone installations and audit
+        run: |
+          set -euo pipefail
+          export npm_config_ignore_scripts=true npm_config_strict_ssl=true npm_config_registry=https://registry.npmjs.org/
+          dir="$RUNNER_TEMP/latest-evidence"
+          scratch="$(node -p "JSON.parse(require('node:fs').readFileSync(process.argv[1],'utf8')).scratch" "$dir/report.json")"
+          for layout in workspace standalone; do
+            (
+              cd "$scratch/$layout"
+              npm ci --ignore-scripts --no-audit --no-fund
+              set +e
+              npm outdated --all --json > "$dir/$layout-outdated.json"
+              outdated_status=$?
+              npm audit --json > "$dir/$layout-audit.json"
+              audit_status=$?
+              set -e
+              echo "OUTDATED_STATUS $layout $outdated_status"
+              echo "AUDIT_STATUS $layout $audit_status"
+              test "$outdated_status" -le 1
+              node -e 'const x=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"));if(x.error||!x.metadata?.vulnerabilities)throw Error("Incomplete audit"); console.log("AUDIT_SUMMARY "+JSON.stringify(x.metadata.vulnerabilities));if(x.metadata.vulnerabilities.high||x.metadata.vulnerabilities.critical)process.exitCode=1' "$dir/$layout-audit.json"
+            )
+          done
+      - name: Retain exact dependency evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: latest-dependency-evidence
+          path: ${{ runner.temp }}/latest-evidence/
+          if-no-files-found: error
+          retention-days: 7
+  python-resolve:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/infra-latest-20261201'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Check image and translation Python wheel resolution
+        run: |
+          python -m pip install --dry-run --ignore-installed --only-binary=:all: --report "$RUNNER_TEMP/python-deps.json" Pillow==13.0.0 PyYAML==6.0.4 transformers==5.24.1 sentencepiece==0.2.3
+          python -m pip install --dry-run --ignore-installed --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu --report "$RUNNER_TEMP/torch-deps.json" torch==2.15.0
+      - name: Retain wheel evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-dependency-evidence
+          path: |
+            ${{ runner.temp }}/python-deps.json
+            ${{ runner.temp }}/torch-deps.json
+          if-no-files-found: error
+          retention-days: 7
