@@ -10,7 +10,7 @@ DEVAM only; no public database changes, CI trigger, test execution, deployment, 
 
 ## Other source and photo work
 
-- LS J27: distinguish the GEAR and HST variants in the [manufacturer table](https://www.lstractor.com/en/product/tractor/j-series); do not transfer one transmission, speed, weight or PTO claim into the other. Conflicting generic highlights versus exact variant rows require separate resolution before adding numerical search titles. No new data or title claim prepared here.
+- LS J27: distinguish the GEAR and HST variants in the [manufacturer table](https://www.lstractor.com/en/product/tractor/tractor_J); do not transfer one transmission, speed, weight or PTO claim into the other. Conflicting generic highlights versus exact variant rows require separate resolution before adding numerical search titles. No new data or title claim prepared here.
 - Existing McCormick X5.120, X5.110 HC and X6.414 photograph records were checked to avoid duplicates. SAME Dorado 90.4 must not be assigned to DORADO NATURAL 90.4 without an exact identity match. Older Landini H-series photos, Iseki TG6490 and ambiguous VST imagery cannot stand in for different catalogued variants. No new photograph approved or uploaded in this pass.
 - Prioritize existing TAFE, LS, Başak, Swaraj and Tümosan pages on observed demand; preserve canonical URLs. Detailed private Search Console and GA4 records are not included in this repository document. Live page inspection was not available from the public web tool; no claims about the deployed metadata are made.
 
