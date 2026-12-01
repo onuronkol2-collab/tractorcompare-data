@@ -16,3 +16,18 @@ export function technicalRecordReference(spec:Pick<PublicSpec,"spec_id"|"verifie
  if(!anchor||checked===null)return null;
  return {id:spec.spec_id,anchor,verifiedDate:new Date(checked).toISOString().slice(0,10)};
 }
+
+/** Only emit a focus target when a real answer points to exactly one rendered
+ * record. Unreferenced specs need no extra navigation attributes. */
+export function linkedSpecificationAnchors(
+ rows:readonly Pick<PublicSpec,"spec_id">[],
+ rendered:readonly Pick<PublicSpec,"spec_id">[],
+ references:readonly TechnicalRecordReference[]
+):Map<string,string>{
+ const all=specificationAnchors(rows),visible=specificationAnchors(rendered);
+ const linked=new Map<string,string>();
+ for(const ref of references){
+  if(all.get(ref.id)===ref.anchor&&visible.get(ref.id)===ref.anchor)linked.set(ref.id,ref.anchor);
+ }
+ return linked;
+}

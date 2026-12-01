@@ -17,7 +17,7 @@ import {glossaryAnchorForKey} from "../lib/tractor-glossary.ts";
 import { groupSpecifications, officialManufacturerSourceUrl, reviewedIndependentSourceUrl, specLabel, verificationNotice, type TractorRecord } from "../lib/catalog";
 import {INDEPENDENT_SOURCE_COPY} from "../lib/independent-source-i18n.ts";
 import { localizedPath, LOCALE_TAGS, type Locale } from "../lib/locales";
-import {specificationAnchors} from "../lib/technical-record-reference.ts";
+import {linkedSpecificationAnchors} from "../lib/technical-record-reference.ts";
 import { t } from "../lib/ui";
 import { compareText as cx } from "../lib/compare-ux";
 import { BRAND_COUNTRY_LABEL, brandCountryName, marketDisplayName } from "../lib/market-display";
@@ -67,7 +67,8 @@ const originalNote = originalVariantNote(tractor);
 const answerItems=modelEvidenceAnswers(safeEvidenceTractor,lang);
 const answerCopy=MODEL_ANSWER_UI[lang];
 const recordCopy=ANSWER_RECORD_COPY[lang];
-const rawRecordAnchors=specificationAnchors(tractor.specifications);
+const rawRecordAnchors=linkedSpecificationAnchors(tractor.specifications,
+ groups.flatMap(group=>group.specifications),answerItems.map(item=>item.record));
 const recordDateFormat=new Intl.DateTimeFormat(LOCALE_TAGS[lang],{dateStyle:"medium",timeZone:"UTC"});
 const answerMethodLocale=modelAnswerMethodLocale(lang);
 const cover=primaryTractorPhoto(tractor);

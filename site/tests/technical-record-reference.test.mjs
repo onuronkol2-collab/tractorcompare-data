@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {specificationAnchors,technicalRecordReference} from "../src/lib/technical-record-reference.ts";
+import {specificationAnchors,technicalRecordReference,linkedSpecificationAnchors} from "../src/lib/technical-record-reference.ts";
 import {ANSWER_RECORD_COPY} from "../src/lib/model-evidence-answer-i18n.ts";
 import {LOCALES} from "../src/lib/locales.ts";
 test("only exact unique safe record IDs receive navigable anchors",()=>{
@@ -21,4 +21,14 @@ test("visible record navigation and UTC date use the same catalogue identity in 
  assert.match(page,/href=\{"#"\+item.record.anchor\}/);
  assert.match(page,/datetime=\{item.record.verifiedDate\}/);
  assert.match(page,/timeZone:"UTC"/);
+});
+
+test("record links receive only exact, unique, actually rendered targets",()=>{
+ const a={spec_id:"a"},b={spec_id:"b"},c={spec_id:"c"},dup={spec_id:"dup"};
+ const ref=id=>({id,anchor:"spec-record-"+id,verifiedDate:"2026-11-18"});
+ assert.deepEqual([...linkedSpecificationAnchors([a,b,c,dup,dup],[a,b,dup],[ref("a"),ref("a"),ref("c"),ref("dup"),{...ref("b"),anchor:"spec-record-a"}])],[["a","spec-record-a"]]);
+ assert.deepEqual([...linkedSpecificationAnchors([a],[a,a],[ref("a")])],[]);
+ assert.deepEqual([...linkedSpecificationAnchors([a],[a],[])],[]);
+ const page=readFileSync(new URL("../src/components/TractorDetail.astro",import.meta.url),"utf8");
+ assert.ok(page.includes("groups.flatMap(group=>group.specifications),answerItems.map(item=>item.record)"));
 });
