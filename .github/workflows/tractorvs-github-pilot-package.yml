@@ -1,0 +1,89 @@
+name: TractorVS isolated GitHub pilot package (no deploy)
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact current main SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: tractorvs-github-pilot-package
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main' && github.repository == 'onuronkol2-collab/tractorcompare-data' && vars.TRACTORVS_GITHUB_PILOT_PACKAGE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Confirm explicit current trusted main SHA
+        env:
+          EXPECTED: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[a-f0-9]{40}$ ]]
+          test "$EXPECTED" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git ls-remote https://github.com/onuronkol2-collab/tractorcompare-data.git refs/heads/main | cut -f1)" = "$EXPECTED"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm install --global npm@12.2.3
+      - run: node site/scripts/verify-cloudflare-build-contract.mjs
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Build exact production-equivalent public artifacts (not deploy)
+        working-directory: site
+        env:
+          SITE_URL: https://tractorvs.com
+          PUBLIC_INDEXING_ENABLED: "true"
+          SUPABASE_URL: https://aaufxtcvnzgavtlintiv.supabase.co
+          SUPABASE_ANON_KEY: ${{ secrets.TRACTORVS_SUPABASE_ANON_JWT }}
+          WORKERS_CI_BRANCH: main
+          WORKERS_CI_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          npm run build:production
+          node scripts/verify-brand-discovery-pilot.mjs
+          node scripts/verify-manufacturer-conflicts.mjs
+          npx --no-install wrangler deploy --dry-run --outdir ../.wrangler-production-audit
+      - run: node site/scripts/github-build-evidence.mjs
+      - name: Stage verified exact artifact, with conservative quota ceilings
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/pilot-package"
+          mkdir "$stage"
+          cp -a site/dist "$stage/dist"
+          cp -a .wrangler-production-audit "$stage/bundle"
+          cp site/wrangler.jsonc package-lock.json "$RUNNER_TEMP/tractorvs-github-shadow.json" "$stage/"
+          node --input-type=module <<'NODE'
+          import {verifyPilotDirectory} from './site/scripts/github-isolated-pilot.mjs';
+          import {readFileSync} from 'node:fs';
+          const env=process.env;
+          const manifestSha256=readFileSync(env.RUNNER_TEMP+'/tractorvs-github-shadow.sha256','utf8').split(' ')[0];
+          await verifyPilotDirectory({directory:env.RUNNER_TEMP+'/pilot-package',commit:env.GITHUB_SHA,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,manifestSha256});
+          NODE
+          tar -C "$stage" -czf "$RUNNER_TEMP/tractorvs-pilot.tar.gz" dist bundle wrangler.jsonc package-lock.json tractorvs-github-shadow.json
+          test "$(stat -c %s "$RUNNER_TEMP/tractorvs-pilot.tar.gz")" -le 104857600
+          test "$(git ls-remote https://github.com/onuronkol2-collab/tractorcompare-data.git refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+      - name: Attest archive from trusted main
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/tractorvs-pilot.tar.gz
+      - name: Retain attested package briefly
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tractorvs-pilot-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tractorvs-pilot.tar.gz
+          retention-days: 1
+          if-no-files-found: error

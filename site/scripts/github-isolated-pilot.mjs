@@ -18,6 +18,7 @@ const fileDigest=async p=>{require((await lstat(p)).isFile(),"not a regular file
 export function verifyPilotIdentity(m,{commit,runId,attempt}){
  require(validSha(commit)&&numeric(runId)&&numeric(attempt),"invalid independent expected identity");
  require(m?.schema===1&&m.repository===repo&&m.commit===commit&&m.ref==="refs/heads/main"&&["push","workflow_dispatch"].includes(m.event)&&m.runId===runId&&m.attempt===attempt,"not exact trusted-main shadow identity");
+ require(m.workflowRef===repo+"/.github/workflows/tractorvs-github-pilot-package.yml@refs/heads/main","not pilot packaging workflow");
  require(m.kind==="shadow-no-deploy"&&m.productionEligible===false&&m.releasePages===releasePages.length,"invalid shadow mode");
  require(m.node==="26.14.0"&&m.npm==="12.2.3","runtime drift");
  return true;
@@ -66,7 +67,8 @@ export async function prepareIsolatedPilot(options){
  // Fail closed if Wrangler's actual bundle layout has not been reviewed.
  require(proof.manifest.workerFiles.some(x=>x.path==="index.js"),"review actual bundle entrypoint before pilot");
  require(proof.manifest.workerFiles.every(x=>["index.js","index.js.map"].includes(x.path)),"unreviewed bundle modules");
- require(!proof.manifest.staticFiles.some(x=>["_headers","_redirects","_worker.js"].includes(x.path)),"special asset routing directives require review");
+ // Existing verified _headers is retained byte-for-byte; wrapper overrides its response headers.
+ require(!proof.manifest.staticFiles.some(x=>["_redirects","_worker.js",".assetsignore"].includes(x.path)),"special asset routing directives require review");
  await mkdir(out,{recursive:false});
  await cp(join(root,"dist"),join(out,"dist"),{recursive:true,errorOnExist:true,force:false});
  await mkdir(join(out,"bundle"));
