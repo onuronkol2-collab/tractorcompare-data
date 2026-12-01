@@ -8,6 +8,7 @@
  */
 import type {PublicSpec,TractorRecord} from "./catalog.ts";
 import {reviewedSonalikaCategory} from "./sonalika-category-evidence.ts";
+import {documentedPowerAnswers} from "./documented-power-answers.ts";
 import {officialManufacturerSourceUrl,reviewedIndependentSourceUrl} from "./catalog.ts";
 
 import {LOCALE_TAGS,type Locale} from "./locales.ts";
@@ -342,5 +343,6 @@ export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"mo
   });
   // At most one answer per exact field; keep every independently qualified original fact.
  }
+ answers.push(...documentedPowerAnswers(tractor,name,lang));
  return answers;
 }
