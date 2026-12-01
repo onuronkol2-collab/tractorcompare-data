@@ -35,22 +35,22 @@ jobs:
       TRACTORVS_REQUIRE_SHARED_COMMONS_BUDGET: '1'
       TRACTORVS_SHARED_COMMONS_LANE: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "22.23.4"
-      - uses: actions/setup-python@v5
+          node-version: "22.23.5"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.12'
+          python-version: "3.15.2"
       - name: Validate trusted research context before credentials or provider requests
         env:
           REQUESTED_MODE: ${{ inputs.mode }}
         run: python site/scripts/photo-research-preflight.py
       - name: Install pinned private archive decoder before credential steps
         run: |
-          python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps Pillow==12.3.0
+          python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps Pillow==13.0.0
       - name: Restore latest trusted shared checkpoint
         id: restore
         env:
@@ -137,7 +137,7 @@ jobs:
       - name: Retain checkpoint for the next trusted main run
         id: persist
         if: always() && steps.seal.outcome == 'success'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tractorvs-shared-photo-state
           path: |
@@ -163,7 +163,7 @@ jobs:
       - name: Archive public-only source research without publishing drafts
         id: public_report
         if: always() && steps.mode.outputs.mode == 'research' && steps.public_guard.outcome == 'success'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tractorvs-all-model-photo-research
           path: |
@@ -182,7 +182,7 @@ jobs:
       - name: Archive independent-only research during Commons cooldown (not full coverage)
         id: independent_report
         if: always() && steps.mode.outputs.mode == 'deferred' && steps.public_guard.outcome == 'success'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tractorvs-independent-photo-research
           path: |

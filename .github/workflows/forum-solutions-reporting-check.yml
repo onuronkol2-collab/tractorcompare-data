@@ -34,7 +34,7 @@ jobs:
       - name: Set up Node.js for SQL preflight
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "26.13.1"
+          node-version: "26.14.0"
       - name: Fail fast on corrupted SQL delimiters
         run: |
           node scripts/check-sql-dollar-delimiters.mjs --self-test supabase/verification/forum_solutions_reporting_fixture.sql supabase/sql/forum_solutions_reporting_candidate.sql supabase/verification/forum_solutions_reporting_test.sql supabase/rollback/forum_solutions_reporting_rollback.sql

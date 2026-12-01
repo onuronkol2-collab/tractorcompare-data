@@ -22,7 +22,7 @@ test("release readiness uses a YAML block scalar for the Workers Builds check",(
 test('Node version selectors and both Cloudflare runtime dates stay synchronized',()=>{
  const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
  const version=read('.node-version').trim();
- assert.equal(version,'26.13.1');
+ assert.equal(version,'26.14.0');
  for(const p of ['site/.node-version','site/.nvmrc']) assert.equal(read(p).trim(),version,p);
  const root=JSON.parse(read('wrangler.jsonc')),site=JSON.parse(read('site/wrangler.jsonc'));
  assert.equal(root.compatibility_date,'2026-11-29');
