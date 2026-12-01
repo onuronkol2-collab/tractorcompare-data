@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "state": "supplemental-translation-draft",
+  "reviewed": false,
+  "notForPublication": true,
+  "sourceComponent": "site/src/components/TractorTechnicalDeepDive.astro",
+  "sourceComponentBlobSha": "228734a22279638b35bca3be75ce8cd6de4180f8",
+  "scope": "Two EN/TR worked examples and two new UI labels only. Original 24 article drafts retain their publication restrictions; no localized routes are enabled. Translation was authored from the exact bilingual source; numbers, hypothetical conditions, measurement points, manufacturer instructions and absence of safety approval must be preserved.",
+  "source": {
+    "pto-comparison-example": {
+      "heading": {
+        "tr": "Motor gücüyle PTO gücü nasıl karşılaştırılır?",
+        "en": "How do you compare engine power and PTO power?"
+      },
+      "paragraphs": [
+        {
+          "tr": "Örnek olarak, bir katalogda 80 kW motor gücü ve kullanacağınız ekipmanın kılavuzunda 60 kW PTO gereksinimi yazdığını varsayalım. 80 − 60 = 20 kW işlemi, kullanılabilir PTO güç payını göstermez: iki sayı farklı ölçüm noktalarına aittir.",
+          "en": "Suppose a brochure lists 80 kW of engine power and an implement manual specifies 60 kW of PTO demand. Subtracting 60 from 80 gives 20 kW, but this is not usable PTO power reserve: the figures describe different measurement points."
+        },
+        {
+          "tr": "Aynı gerekli PTO devrinde ve geçerli çalışma koşullarında belgelenmiş 62 kW PTO çıkış gücü olsaydı, 62 − 60 = 2 kW nominal fark hesaplanabilirdi. Bu fark güvenli çalışma onayı değildir; yük değişimleri, ekipman özellikleri, traktör kılavuzu ve üreticinin uyum şartları ayrıca değerlendirilmelidir.",
+          "en": "If documented PTO output were 62 kW at the required PTO speed and applicable operating conditions, 62 − 60 = 2 kW would be the nominal difference. This is not safety approval or a compatibility certificate: changing loads, implement requirements, the tractor manual and manufacturer limits still matter."
+        },
+        {
+          "tr": "Bu sayılar yalnızca hesaplama örneğidir; hiçbir gerçek traktörün testi, performans iddiası veya uyumluluk garantisi değildir.",
+          "en": "These are illustrative numbers only, not test results for any real tractor, a performance claim, or a compatibility guarantee."
+        }
+      ],
+      "links": [
+        {
+          "tr": "İlgili ölçüm yöntemini inceleyin",
+          "en": "Explore the related measurement method"
+        },
+        {
+          "tr": "Belgelenmiş verilere göre traktör ön elemesi",
+          "en": "Screen tractors using documented information"
+        }
+      ]
+    },
+    "pto-speed-example": {
+      "heading": {
+        "tr": "PTO gücü yeterli görünüyorsa devir neden önemlidir?",
+        "en": "Why does PTO speed matter even when power looks sufficient?"
+      },
+      "paragraphs": [
+        {
+          "tr": "Bir ekipman kılavuzunun 540 rpm PTO devri istediğini, traktör için bulduğunuz güç belgesinin ise yalnızca 1.000 rpm PTO konumunu kapsadığını varsayalım. Belgedeki güç daha yüksek görünse bile bu, 540 rpm konumundaki çıkış gücünü kanıtlamaz.",
+          "en": "Suppose an implement manual requires a PTO speed of 540 rpm but the tractor power document you found covers only the 1,000 rpm PTO setting. Even a larger power figure does not establish output at the 540 rpm setting."
+        },
+        {
+          "tr": "Ekipmanın tam modelini, şaft bağlantısını, üreticinin izin verdiği PTO devrini ve o devirde belgelenmiş gücü birlikte kontrol edin. 540, 540E ve 1.000 rpm etiketlerini yalnızca sayısal güç farkıyla birbirinin yerine kullanmayın. Ayar ve güvenlik işlemleri için her iki üreticinin kılavuzuna uyun.",
+          "en": "Check the exact implement, shaft connection, permitted PTO speed and documented output at that speed together. Do not substitute 540, 540E or 1,000 rpm settings on the basis of a numerical power comparison. Follow both manufacturers' manuals for settings and safety procedures."
+        },
+        {
+          "tr": "Bu bir varsayımsal belge okuma örneğidir; bir makinenin denenmiş performansı veya çalışma izni değildir.",
+          "en": "This is a hypothetical example of reading documents, not measured machine performance or operating approval."
+        }
+      ],
+      "links": [
+        {
+          "tr": "Motor ve PTO gücü arasındaki sayısal fark örneği",
+          "en": "Worked example of the difference between engine and PTO power"
+        }
+      ]
+    }
+  },
+  "labels": {
+    "workedComparison": {
+      "en": "WORKED COMPARISON",
+      "tr": "UYGULAMALI KARŞILAŞTIRMA"
+    },
+    "workedExampleUpdate": {
+      "en": "Worked example update: ",
+      "tr": "Örnek güncellemesi: "
+    }
+  },
+  "translations": {
+    "de": {
+      "labels": {
+        "workedComparison": "RECHEN- UND VERGLEICHSBEISPIEL",
+        "workedExampleUpdate": "Aktualisierung des Beispiels: "
+      },
+      "examples": {
+        "pto-comparison-example": {
+          "heading": "Wie vergleicht man Motorleistung und Zapfwellenleistung?",
+          "paragraphs": [
+            "Angenommen, ein Prospekt nennt 80 kW Motorleistung und die Anleitung eines Anbaugeräts fordert 60 kW Zapfwellenleistung (PTO). 80 minus 60 ergibt 20 kW. Das ist jedoch keine nutzbare Leistungsreserve an der Zapfwelle: Die Werte beziehen sich auf unterschiedliche Messpunkte.",
+            "Wären bei der benötigten Zapfwellendrehzahl und den zutreffenden Betriebsbedingungen 62 kW Ausgangsleistung an der Zapfwelle dokumentiert, ergäbe 62 − 60 = 2 kW die nominale Differenz. Das ist weder eine Sicherheitsfreigabe noch ein Kompatibilitätsnachweis. Laständerungen, Geräteanforderungen, die Traktoranleitung und die Herstellervorgaben bleiben maßgeblich.",
+            "Die Zahlen dienen nur der Veranschaulichung. Sie sind weder Testergebnisse eines realen Traktors noch eine Leistungsangabe oder Kompatibilitätsgarantie."
+          ],
+          "links": [
+            "Die zugehörige Messmethode ansehen",
+            "Traktoren anhand dokumentierter Daten vorauswählen"
+          ]
+        },
+        "pto-speed-example": {
+          "heading": "Warum ist die Zapfwellendrehzahl auch bei scheinbar ausreichender Leistung wichtig?",
+          "paragraphs": [
+            "Angenommen, die Geräteanleitung verlangt 540 U/min an der Zapfwelle (PTO), die gefundene Leistungsdokumentation des Traktors gilt aber nur für die Einstellung mit 1.000 U/min. Auch ein höherer Leistungswert belegt nicht die Ausgangsleistung bei 540 U/min.",
+            "Prüfen Sie gemeinsam das genaue Anbaugerät, den Wellenanschluss, die zulässige Zapfwellendrehzahl und die für diese Drehzahl dokumentierte Leistung. Ersetzen Sie die Einstellungen 540, 540E und 1.000 U/min nicht aufgrund eines reinen Zahlenvergleichs der Leistung. Beachten Sie für Einstellungen und Sicherheitsmaßnahmen die Anleitungen beider Hersteller.",
+            "Dies ist ein hypothetisches Beispiel für die Auswertung von Unterlagen, keine gemessene Maschinenleistung und keine Betriebsfreigabe."
+          ],
+          "links": [
+            "Rechenbeispiel zum Unterschied zwischen Motor- und Zapfwellenleistung"
+          ]
+        }
+      }
+    },
+    "fr": {
+      "labels": {
+        "workedComparison": "EXEMPLE DE COMPARAISON",
+        "workedExampleUpdate": "Mise à jour de l’exemple : "
+      },
+      "examples": {
+        "pto-comparison-example": {
+          "heading": "Comment comparer la puissance du moteur et celle de la prise de force ?",
+          "paragraphs": [
+            "Supposons qu’une brochure indique une puissance moteur de 80 kW et que le manuel d’un outil exige 60 kW à la prise de force (PTO). La soustraction de 60 à 80 donne 20 kW, mais ce résultat ne représente pas une réserve de puissance utilisable à la prise de force : les valeurs correspondent à des points de mesure différents.",
+            "Si une puissance de sortie de 62 kW à la prise de force était documentée au régime requis et dans les conditions de fonctionnement applicables, 62 − 60 = 2 kW serait l’écart nominal. Cela ne constitue ni une autorisation de fonctionnement en sécurité ni un certificat de compatibilité. Les variations de charge, les exigences de l’outil, le manuel du tracteur et les limites des fabricants restent déterminants.",
+            "Ces chiffres ne servent qu’à illustrer le calcul. Ils ne constituent ni les résultats d’un essai de tracteur réel, ni une affirmation de performance, ni une garantie de compatibilité."
+          ],
+          "links": [
+            "Consulter la méthode de mesure correspondante",
+            "Présélectionner des tracteurs à partir de données documentées"
+          ]
+        },
+        "pto-speed-example": {
+          "heading": "Pourquoi le régime de la prise de force compte-t-il même si la puissance semble suffisante ?",
+          "paragraphs": [
+            "Supposons que le manuel de l’outil exige un régime de prise de force (PTO) de 540 tr/min, alors que le document de puissance du tracteur ne concerne que le réglage à 1 000 tr/min. Même une puissance supérieure ne démontre pas la puissance de sortie au réglage de 540 tr/min.",
+            "Vérifiez ensemble le modèle exact de l’outil, le raccordement de l’arbre, le régime de prise de force autorisé et la puissance documentée à ce régime. Ne substituez pas les réglages 540, 540E ou 1 000 tr/min sur la seule base d’une comparaison chiffrée de puissance. Suivez les manuels des deux fabricants pour les réglages et les procédures de sécurité.",
+            "Il s’agit d’un exemple hypothétique de lecture de documents, et non d’une mesure des performances d’une machine ou d’une autorisation d’utilisation."
+          ],
+          "links": [
+            "Exemple chiffré de la différence entre puissance moteur et puissance à la prise de force"
+          ]
+        }
+      }
+    },
+    "es": {
+      "labels": {
+        "workedComparison": "EJEMPLO DE COMPARACIÓN",
+        "workedExampleUpdate": "Actualización del ejemplo: "
+      },
+      "examples": {
+        "pto-comparison-example": {
+          "heading": "¿Cómo comparar la potencia del motor y la de la toma de fuerza?",
+          "paragraphs": [
+            "Supongamos que un folleto indica 80 kW de potencia del motor y que el manual de un apero exige 60 kW en la toma de fuerza (PTO). Restar 60 a 80 da 20 kW, pero no representa una reserva de potencia utilizable en la toma de fuerza: las cifras corresponden a puntos de medición distintos.",
+            "Si estuvieran documentados 62 kW de potencia de salida en la toma de fuerza al régimen requerido y en las condiciones de trabajo aplicables, 62 − 60 = 2 kW sería la diferencia nominal. Esto no constituye una autorización de funcionamiento seguro ni un certificado de compatibilidad. Siguen siendo relevantes las variaciones de carga, los requisitos del apero, el manual del tractor y los límites del fabricante.",
+            "Estas cifras solo ilustran el cálculo; no son resultados de pruebas de un tractor real, una afirmación de rendimiento ni una garantía de compatibilidad."
+          ],
+          "links": [
+            "Consultar el método de medición correspondiente",
+            "Preseleccionar tractores con información documentada"
+          ]
+        },
+        "pto-speed-example": {
+          "heading": "¿Por qué importa el régimen de la toma de fuerza aunque la potencia parezca suficiente?",
+          "paragraphs": [
+            "Supongamos que el manual de un apero exige 540 rpm en la toma de fuerza (PTO), pero el documento de potencia del tractor solo cubre el ajuste de 1.000 rpm. Ni siquiera una cifra de potencia superior demuestra la potencia de salida con el ajuste de 540 rpm.",
+            "Compruebe conjuntamente el modelo exacto del apero, la conexión del eje, el régimen permitido de la toma de fuerza y la potencia documentada a ese régimen. No sustituya los ajustes de 540, 540E o 1.000 rpm basándose únicamente en una comparación numérica de potencia. Siga los manuales de ambos fabricantes para los ajustes y los procedimientos de seguridad.",
+            "Este es un ejemplo hipotético de lectura de documentos, no una medición del rendimiento de una máquina ni una autorización de uso."
+          ],
+          "links": [
+            "Ejemplo numérico de la diferencia entre la potencia del motor y la de la toma de fuerza"
+          ]
+        }
+      }
+    },
+    "pt-br": {
+      "labels": {
+        "workedComparison": "EXEMPLO DE COMPARAÇÃO",
+        "workedExampleUpdate": "Atualização do exemplo: "
+      },
+      "examples": {
+        "pto-comparison-example": {
+          "heading": "Como comparar a potência do motor e a da tomada de potência?",
+          "paragraphs": [
+            "Suponha que um catálogo informe 80 kW de potência do motor e o manual de um implemento exija 60 kW na tomada de potência (PTO, também chamada TDP). Subtrair 60 de 80 resulta em 20 kW, mas isso não representa uma reserva de potência utilizável na TDP: os valores correspondem a pontos de medição diferentes.",
+            "Se estivessem documentados 62 kW de potência de saída na TDP, na rotação exigida e nas condições de operação aplicáveis, 62 − 60 = 2 kW seria a diferença nominal. Isso não constitui aprovação de segurança nem certificado de compatibilidade. Variações de carga, requisitos do implemento, manual do trator e limites do fabricante continuam relevantes.",
+            "Os números são meramente ilustrativos, não resultados de ensaios de um trator real, uma alegação de desempenho ou uma garantia de compatibilidade."
+          ],
+          "links": [
+            "Consultar o método de medição relacionado",
+            "Pré-selecionar tratores com informações documentadas"
+          ]
+        },
+        "pto-speed-example": {
+          "heading": "Por que a rotação da TDP importa mesmo quando a potência parece suficiente?",
+          "paragraphs": [
+            "Suponha que o manual de um implemento exija 540 rpm na tomada de potência (PTO/TDP), mas o documento de potência do trator cubra apenas a configuração de 1.000 rpm. Mesmo um valor de potência maior não comprova a potência de saída na configuração de 540 rpm.",
+            "Verifique em conjunto o modelo exato do implemento, a conexão do eixo, a rotação permitida da TDP e a potência documentada nessa rotação. Não substitua as configurações de 540, 540E ou 1.000 rpm com base apenas em uma comparação numérica de potência. Siga os manuais dos dois fabricantes para ajustes e procedimentos de segurança.",
+            "Este é um exemplo hipotético de leitura de documentos, não uma medição do desempenho da máquina nem uma autorização de operação."
+          ],
+          "links": [
+            "Exemplo numérico da diferença entre potência do motor e potência na TDP"
+          ]
+        }
+      }
+    },
+    "zh": {
+      "labels": {
+        "workedComparison": "计算与比较示例",
+        "workedExampleUpdate": "示例更新："
+      },
+      "examples": {
+        "pto-comparison-example": {
+          "heading": "如何比较发动机功率与动力输出轴功率？",
+          "paragraphs": [
+            "假设产品手册标注发动机功率为80 kW，农具说明书要求动力输出轴（PTO）功率为60 kW。80减去60得到20 kW，但这并不代表可用的PTO功率储备，因为两组数值对应不同的测量位置。",
+            "如果有文件证明在所需PTO转速及适用工况下，PTO输出功率为62 kW，那么62 − 60 = 2 kW才是名义差值。这不是安全操作许可，也不是兼容性认证；仍须考虑负载变化、农具要求、拖拉机说明书以及制造商规定的限制。",
+            "这些数值仅用于举例说明，不是任何真实拖拉机的试验结果、性能声明或兼容性保证。"
+          ],
+          "links": [
+            "查看相关测量方法",
+            "根据有文件依据的信息初步筛选拖拉机"
+          ]
+        },
+        "pto-speed-example": {
+          "heading": "为什么即使功率看似足够，PTO转速仍然重要？",
+          "paragraphs": [
+            "假设农具说明书要求PTO转速为540 rpm，而找到的拖拉机功率文件只涵盖1,000 rpm的PTO挡位。即使标注的功率更大，也无法证明540 rpm挡位下的输出功率。",
+            "请同时核对农具的确切型号、轴连接方式、允许的PTO转速及该转速下有文件依据的功率。不要仅凭功率数值比较，就把540、540E或1,000 rpm挡位相互替代。调整设置和执行安全程序时，应遵循双方制造商的说明书。",
+            "这是一个假设性的资料解读示例，并非机器性能实测结果，也不是操作许可。"
+          ],
+          "links": [
+            "发动机功率与PTO功率差值的计算示例"
+          ]
+        }
+      }
+    },
+    "hi": {
+      "labels": {
+        "workedComparison": "गणना सहित तुलना का उदाहरण",
+        "workedExampleUpdate": "उदाहरण का अद्यतन: "
+      },
+      "examples": {
+        "pto-comparison-example": {
+          "heading": "इंजन की शक्ति और पावर टेक-ऑफ की शक्ति की तुलना कैसे करें?",
+          "paragraphs": [
+            "मान लें कि किसी ब्रोशर में इंजन की शक्ति 80 kW लिखी है और कृषि उपकरण की पुस्तिका में पावर टेक-ऑफ (PTO) पर 60 kW की आवश्यकता बताई गई है। 80 में से 60 घटाने पर 20 kW मिलता है, लेकिन यह PTO पर उपलब्ध अतिरिक्त शक्ति नहीं है: दोनों आंकड़े अलग-अलग मापन बिंदुओं के हैं।",
+            "यदि आवश्यक PTO गति और लागू परिचालन परिस्थितियों में 62 kW की आउटपुट शक्ति दस्तावेज़ में दर्ज होती, तो 62 − 60 = 2 kW नाममात्र का अंतर होता। यह सुरक्षित संचालन की मंजूरी या अनुकूलता का प्रमाणपत्र नहीं है। भार में बदलाव, उपकरण की आवश्यकताएं, ट्रैक्टर की पुस्तिका और निर्माता की सीमाएं अब भी महत्वपूर्ण हैं।",
+            "ये आंकड़े केवल गणना समझाने के लिए हैं। ये किसी वास्तविक ट्रैक्टर के परीक्षण के परिणाम, प्रदर्शन का दावा या अनुकूलता की गारंटी नहीं हैं।"
+          ],
+          "links": [
+            "संबंधित मापन विधि देखें",
+            "दस्तावेज़ों में दर्ज जानकारी के आधार पर ट्रैक्टरों का प्रारंभिक चयन करें"
+          ]
+        },
+        "pto-speed-example": {
+          "heading": "शक्ति पर्याप्त लगने पर भी PTO की गति क्यों महत्वपूर्ण है?",
+          "paragraphs": [
+            "मान लें कि कृषि उपकरण की पुस्तिका में PTO की गति 540 rpm आवश्यक बताई गई है, लेकिन ट्रैक्टर की शक्ति संबंधी उपलब्ध दस्तावेज़ में केवल 1,000 rpm वाली PTO सेटिंग शामिल है। अधिक शक्ति का आंकड़ा भी 540 rpm की सेटिंग पर उपलब्ध आउटपुट शक्ति प्रमाणित नहीं करता।",
+            "उपकरण का सटीक मॉडल, शाफ्ट का कनेक्शन, अनुमत PTO गति और उस गति पर दस्तावेज़ में दर्ज शक्ति, इन सभी की एक साथ जांच करें। केवल शक्ति के आंकड़ों की तुलना के आधार पर 540, 540E या 1,000 rpm की सेटिंग को एक-दूसरे की जगह इस्तेमाल न करें। सेटिंग और सुरक्षा प्रक्रियाओं के लिए दोनों निर्माताओं की पुस्तिकाओं का पालन करें।",
+            "यह दस्तावेज़ पढ़ने का एक काल्पनिक उदाहरण है, मशीन के मापे गए प्रदर्शन का परिणाम या संचालन की अनुमति नहीं।"
+          ],
+          "links": [
+            "इंजन और PTO शक्ति के अंतर की गणना का उदाहरण"
+          ]
+        }
+      }
+    },
+    "ru": {
+      "labels": {
+        "workedComparison": "ПРИМЕР СРАВНЕНИЯ С РАСЧЁТОМ",
+        "workedExampleUpdate": "Обновление примера: "
+      },
+      "examples": {
+        "pto-comparison-example": {
+          "heading": "Как сравнивать мощность двигателя и мощность на валу отбора мощности?",
+          "paragraphs": [
+            "Предположим, в каталоге указана мощность двигателя 80 кВт, а руководство к орудию требует 60 кВт на валу отбора мощности (ВОМ, PTO). Если из 80 вычесть 60, получится 20 кВт, но это не доступный запас мощности на ВОМ: значения относятся к разным точкам измерения.",
+            "Если бы при требуемой частоте вращения ВОМ и применимых условиях эксплуатации была документально подтверждена выходная мощность 62 кВт, то 62 − 60 = 2 кВт составили бы номинальную разницу. Это не разрешение на безопасную эксплуатацию и не сертификат совместимости. Изменения нагрузки, требования орудия, руководство трактора и ограничения производителя по-прежнему необходимо учитывать.",
+            "Числа приведены только для иллюстрации расчёта; это не результаты испытаний реального трактора, не заявление о его характеристиках и не гарантия совместимости."
+          ],
+          "links": [
+            "Ознакомиться с соответствующим методом измерения",
+            "Предварительно отобрать тракторы по документально подтверждённым данным"
+          ]
+        },
+        "pto-speed-example": {
+          "heading": "Почему частота вращения ВОМ важна, даже если мощности, по-видимому, достаточно?",
+          "paragraphs": [
+            "Предположим, руководство к орудию требует частоту вращения ВОМ 540 об/мин, а найденный документ о мощности трактора относится только к режиму 1 000 об/мин. Даже большее значение мощности не подтверждает выходную мощность в режиме 540 об/мин.",
+            "Совместно проверьте точную модель орудия, соединение вала, допустимую частоту вращения ВОМ и документально подтверждённую мощность при этой частоте. Не заменяйте режимы 540, 540E или 1 000 об/мин только на основании численного сравнения мощности. При настройке и выполнении мер безопасности следуйте руководствам обоих производителей.",
+            "Это гипотетический пример чтения документации, а не измеренные характеристики машины или разрешение на эксплуатацию."
+          ],
+          "links": [
+            "Пример расчёта разницы между мощностью двигателя и мощностью на ВОМ"
+          ]
+        }
+      }
+    },
+    "ja": {
+      "labels": {
+        "workedComparison": "計算による比較例",
+        "workedExampleUpdate": "例の更新："
+      },
+      "examples": {
+        "pto-comparison-example": {
+          "heading": "エンジン出力とPTO出力はどのように比較するのか？",
+          "paragraphs": [
+            "カタログにエンジン出力80 kW、作業機の取扱説明書に必要な動力取出軸（PTO）出力60 kWと記載されていると仮定します。80から60を引くと20 kWになりますが、これはPTOで利用できる出力の余裕ではありません。数値は異なる測定位置のものだからです。",
+            "必要なPTO回転速度と適用される運転条件で62 kWのPTO出力が文書で確認できるなら、62 − 60 = 2 kWが公称上の差となります。ただし、安全な運転の承認や適合証明ではありません。負荷の変動、作業機の要件、トラクターの取扱説明書、メーカーの制限も考慮する必要があります。",
+            "これらの数値は計算を説明するための例にすぎず、実在のトラクターの試験結果、性能の主張、適合性の保証ではありません。"
+          ],
+          "links": [
+            "関連する測定方法を確認する",
+            "文書で確認できる情報をもとにトラクターを予備選定する"
+          ]
+        },
+        "pto-speed-example": {
+          "heading": "出力が十分に見えても、なぜPTO回転速度が重要なのか？",
+          "paragraphs": [
+            "作業機の取扱説明書で必要なPTO回転速度が540 rpmとされている一方、見つかったトラクターの出力資料は1,000 rpmのPTO設定だけを対象としていると仮定します。出力値が高くても、540 rpm設定での出力が確認できたことにはなりません。",
+            "作業機の正確な型式、軸の接続、許容されるPTO回転速度、その速度で文書に記載された出力を合わせて確認してください。数値上の出力比較だけを根拠に、540、540E、1,000 rpmの設定を相互に置き換えないでください。設定や安全手順については双方のメーカーの取扱説明書に従ってください。",
+            "これは資料の読み方を示す仮定の例であり、実測された機械性能や運転の許可を示すものではありません。"
+          ],
+          "links": [
+            "エンジン出力とPTO出力の差を計算する例"
+          ]
+        }
+      }
+    }
+  }
+}
