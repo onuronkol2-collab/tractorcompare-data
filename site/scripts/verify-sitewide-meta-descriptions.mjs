@@ -20,8 +20,8 @@ import {readOpeningTagAttribute as attribute} from "./seo-html-attributes.mjs";
  * echo into HTML, or mutate any source content; skip comments and rawtext
  * nodes in place, respecting quoted attributes and their embedded '>' signs.
  */
-export function scanHeadTags(head,{document=false,includeJsonLd=false}={}){
-  const links=[],metas=[],titles=[],headLinks=[],headMetas=[],htmlTags=[],headJsonLd=[],mainAnchors=[];
+export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMainText=false}={}){
+  const links=[],metas=[],titles=[],headLinks=[],headMetas=[],htmlTags=[],headJsonLd=[],mainAnchors=[],mainTextChunks=[];
   let inHead=false,inMain=false,headCount=0,mainCount=0;
   let templateDepth=0;
   let cursor=0;
@@ -30,6 +30,10 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false}={}){
   const opening=/<(\/?)([a-z][a-z0-9:-]*)/iy;
   while(cursor<head.length){
     const start=head.indexOf("<",cursor);
+    if(document&&includeMainText&&inMain&&!templateDepth){
+      const chunk=head.slice(cursor,start<0?head.length:start);
+      if(chunk.trim())mainTextChunks.push(chunk);
+    }
     if(start<0)break;
     if(head.startsWith("<!--",start)){
       const close=head.indexOf("-->",start+4);
@@ -91,7 +95,7 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false}={}){
       cursor=closing.lastIndex;
     }
   }
-  return document?{links,metas,titles,headLinks,headMetas,htmlTags,headCount,mainCount,headJsonLd,mainAnchors}:
+  return document?{links,metas,titles,headLinks,headMetas,htmlTags,headCount,mainCount,headJsonLd,mainAnchors,...(includeMainText?{mainTextChunks}:{})}:
     includeJsonLd?{links,metas,titles,headJsonLd}:{links,metas,titles};
 }
 const displayText=value=>value.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#(?:x[0-9a-f]+|[0-9]+));/gi,token=>{

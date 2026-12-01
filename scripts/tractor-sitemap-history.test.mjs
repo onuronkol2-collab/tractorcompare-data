@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import {join,dirname} from "node:path";
 import {createHash} from "node:crypto";
 import {significantContentDigest,deriveHistory,auditBuiltSitemap,extractPublishedUrls,migrateDigestCheckpoint,DIGEST_ALGORITHM,historicalModelSlugs,prepareHistoricalCatalogSource,verifyRebuiltCheckpoint,ORIGIN} from "./tractor-sitemap-history.mjs";
-import {inspectSitemapDrift} from "./tractor-sitemap-drift-report.mjs";
+import {inspectSitemapDrift,compareSitemapDriftSections} from "./tractor-sitemap-drift-report.mjs";
 
 const a=ORIGIN+"/", b=ORIGIN+"/tr/tractors/safe-model/";
 const hash=s=>createHash("sha256").update(s).digest("hex");
@@ -502,4 +502,20 @@ test("drift report separates changed groups without modifying either persistent 
   const unverified=limited.groups.find(g=>g.lang==="tr"&&g.kind==="model");
   assert.equal(unverified.sectionCompared,0);assert.equal(unverified.mainMarkupChanged,null);
  }finally{rmSync(prior.root,{recursive:true,force:true});rmSync(candidate.root,{recursive:true,force:true});}
+});
+
+test("drift diagnostics distinguish source text, link destinations, JSON-LD and inert markup",()=>{
+ const old='<html><head><title>Model</title><meta name="description" content="Evidence"><script type="application/ld+json">{"name":"A"}</script></head><body><main><p>75 HP</p><a href="/guide/">Guide</a><!-- hidden --><template>Draft</template><script>const x="Hidden";</script></main></body></html>';
+ const sameText=old.replace("<p>75 HP</p>",'<p class="new-style">75 HP</p>').replace("Draft","Other draft").replace('const x="Hidden"','const x="Different script"');
+ const markup=compareSitemapDriftSections(old,sameText);
+ assert.equal(markup.mainMarkupChanged,true);
+ assert.equal(markup.mainSourceTextChanged,false);
+ assert.equal(markup.mainAnchorSequenceChanged,false);
+ assert.equal(markup.headJsonLdChanged,false);
+ const changed=compareSitemapDriftSections(old,old.replace("75 HP","80 HP").replace("/guide/","/another/").replace('{"name":"A"}','{"name":"B"}'));
+ assert.equal(changed.mainSourceTextChanged,true);
+ assert.equal(changed.mainAnchorSequenceChanged,true);
+ assert.equal(changed.headJsonLdChanged,true);
+ assert.equal(changed.descriptionChanged,false);
+ assert.equal(changed.titleChanged,false);
 });
