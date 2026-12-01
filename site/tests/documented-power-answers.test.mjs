@@ -49,3 +49,12 @@ test("maximum without boost retains its qualifier; mixed conditions cannot becom
  assert.match(documentedPowerAnswers(model([row]),"Example","tr")[0].answer,/takviye olmadan/);
  assert.deepEqual(documentedPowerAnswers(model([row,spec({spec_id:"other"})]),"Example","en"),[]);
 });
+
+test("power answers cannot ignore padded alias keys or ambiguous record identifiers",()=>{
+ const row=spec();
+ for(const other of [spec({spec_id:"other",canonical_key:" ENGINE_MAX_POWER_KW ",spec_value:"110"}),spec({source_url:row.source_url}),spec({spec_id:"other",verified_at:"2026-11-18"})]){
+  assert.deepEqual(documentedPowerAnswers(model([row,other]),"Example","en"),[]);
+ }
+ const a=documentedPowerAnswers(model([row]),"Example","en")[0];
+ assert.deepEqual(a.record,{id:"one",anchor:"spec-record-one",verifiedDate:"2026-11-18"});
+});

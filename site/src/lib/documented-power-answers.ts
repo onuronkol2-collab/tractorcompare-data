@@ -4,6 +4,7 @@ import {LOCALE_TAGS,type Locale} from "./locales.ts";
 import type {EvidenceAnswer} from "./model-evidence-answers.ts";
 import {hasModelAnswerTermGuides} from "./model-evidence-answer-i18n.ts";
 import {isUnresolvedComparisonSpec} from "./manufacturer-conflicts.mjs";
+import {specificationAnchors,technicalRecordReference} from "./technical-record-reference.ts";
 
 // Exact key / source-context / name combinations observed in reviewed published
 // records. They do not generalize to other rating standards or units.
@@ -173,24 +174,26 @@ type Model=Pick<TractorRecord,"brand_name"|"model_name"|"specifications">&Partia
 export function documentedPowerAnswers(tractor:Model,name:string,lang:Locale):EvidenceAnswer[]{
  const c=copy[lang],fmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumFractionDigits:2});
  const result:EvidenceAnswer[]=[];
+ const anchors=specificationAnchors(tractor.specifications);
  for(const rule of rules){
-  const rows=tractor.specifications.filter(s=>(rule.keys as readonly string[]).includes(s.canonical_key||""));
+  const rows=tractor.specifications.filter(s=>(rule.keys as readonly string[]).includes((s.canonical_key||"").trim().toLowerCase()));
   if(!rows.length)continue;
   const found=rows.map(s=>{
    const context=approvedContext(s,tractor.brand_name),source=officialManufacturerSourceUrl(s,tractor.brand_name);
-   if(isUnresolvedComparisonSpec(tractor,s)||!context||!source||s.unit?.trim().toLowerCase()!=="kw"||s.rated_rpm!==null||!/^\d{1,4}(?:\.\d{1,2})?$/.test(s.spec_value.trim()))return null;
+   const record=technicalRecordReference(s,anchors);
+   if(isUnresolvedComparisonSpec(tractor,s)||!record||!context||!source||s.unit?.trim().toLowerCase()!=="kw"||s.rated_rpm!==null||!/^\d{1,4}(?:\.\d{1,2})?$/.test(s.spec_value.trim()))return null;
    const value=Number(s.spec_value);
-   return value>0&&value<=1000?{value,context,source,rawContext:s.measurement_standard,withoutBoost:s.spec_name==="Maximum engine power without boost"}:null;
+   return value>0&&value<=1000?{value,context,source,record,rawContext:s.measurement_standard,withoutBoost:s.spec_name==="Maximum engine power without boost"}:null;
   });
   if(found.some(x=>x===null))continue;
   const entries=found.filter((x):x is NonNullable<typeof x>=>x!==null);
   const first=entries[0];
   if(!first||entries.some(x=>x.value!==first.value||x.context!==first.context||x.rawContext!==first.rawContext||x.withoutBoost!==first.withoutBoost))continue;
-  const source=[...new Set(entries.map(x=>x.source))].sort()[0];
+  const selected=[...entries].sort((a,b)=>a.source.localeCompare(b.source)||a.record.id.localeCompare(b.record.id))[0];
   const label=c[rule.kind]+(first.withoutBoost?" ("+conditions[lang][0]+")":""),value=fmt.format(first.value);
   // Keep raw operating conditions for boost; do not invent a numbered ISO standard.
   const context=first.context==="ISO (number unspecified in brochure)"?c[4]:rule.kind===2?conditions[lang][first.rawContext==="Boost may depend on PTO, road speed or traction"?2:1]:first.context;
-  result.push({id:rule.id,question:name+" — "+label+"?",answer:name+": "+label+" — "+value+" kW. "+c[3]+". "+c[rule.kind===2?6:5],sourceUrl:source,sourceType:"manufacturer",guidePath:hasModelAnswerTermGuides(lang)?"/guides/tractor-engine-power-and-torque/":null,measurementNote:context});
+  result.push({id:rule.id,question:name+" — "+label+"?",answer:name+": "+label+" — "+value+" kW. "+c[3]+". "+c[rule.kind===2?6:5],sourceUrl:selected.source,sourceType:"manufacturer",record:selected.record,guidePath:hasModelAnswerTermGuides(lang)?"/guides/tractor-engine-power-and-torque/":null,measurementNote:context});
  }
  return result;
 }

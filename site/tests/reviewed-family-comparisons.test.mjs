@@ -43,7 +43,7 @@ test('a complete exact-source family renders and changed facts fail closed',()=>
  const f=reviewedFamilies.find(f=>f.slug==='ls-j27');
  const models=f.models.map((m,i)=>{
   const t=make(f,m,i);
-  const spec=(key,value,unit)=>({spec_id:m.id+key,canonical_key:key,spec_name:key,spec_value:value,unit,measurement_standard:'J27 '+m.variant+' factory specification',rated_rpm:null,verified_at:'2026-11-29',source_url:f.sources[0],source_type:'official_product_page',evidence_text:'Synthetic regression fixture'});
+  const spec=(key,value,unit)=>({spec_id:m.id+key,canonical_key:key,spec_name:key,spec_value:value,unit,measurement_standard:'J27 '+m.variant+' factory specification',rated_rpm:null,verified_at:'2026-11-29T12:00:00Z',source_url:f.sources[0],source_type:'official_product_page',evidence_text:'Synthetic regression fixture'});
   return {...t,specifications:[...f.fields.map(field=>spec(field.key,field.values[i],field.unit)),spec('transmission_type',i===0?'HST':'Mechanical',null)]};
  });
  assert.ok(reviewedFamilyFor(models[0],models));
@@ -56,7 +56,7 @@ test('a complete exact-source family renders and changed facts fail closed',()=>
 test("source-mismatched duplicate and changed transmission context block a family",()=>{
  const f=reviewedFamilies.find(f=>f.slug==="ls-j27");
  const models=f.models.map((m,i)=>{
-  const spec=(key,value,unit)=>({spec_id:m.id+key,canonical_key:key,spec_name:key,spec_value:value,unit,measurement_standard:"J27 "+m.variant+" factory specification",rated_rpm:null,verified_at:"2026-11-29",source_url:f.sources[0],source_type:"official_product_page",evidence_text:"Synthetic fixture"});
+  const spec=(key,value,unit)=>({spec_id:m.id+key,canonical_key:key,spec_name:key,spec_value:value,unit,measurement_standard:"J27 "+m.variant+" factory specification",rated_rpm:null,verified_at:"2026-11-29T12:00:00Z",source_url:f.sources[0],source_type:"official_product_page",evidence_text:"Synthetic fixture"});
   return {...make(f,m,i),specifications:[...f.fields.map(field=>spec(field.key,field.values[i],field.unit)),spec("transmission_type",i===0?"HST":"Mechanical",null)]};
  });
  assert.ok(reviewedFamilyFor(models[0],models));

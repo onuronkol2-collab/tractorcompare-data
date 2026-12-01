@@ -1,5 +1,6 @@
 import type {TractorRecord} from "./catalog.ts";
 import {officialManufacturerSourceUrl} from "./catalog.ts";
+import {specificationAnchors,technicalRecordReference} from "./technical-record-reference.ts";
 import type {Locale} from "./locales.ts";
 import {SONALIKA_EXPORT_COPY} from "./sonalika-context-i18n.ts";
 
@@ -531,5 +532,7 @@ export function reviewedSonalikaCategory(tractor:Model,lang:Locale){
  const value=Number(row.spec_value.match(/^\d+/)?.[0]);
  if(!Number.isSafeInteger(value)||value!==expected.value||value<=0)return null;
  const answer=SONALIKA_EXPORT_COPY[lang].hpDescription(value);
- return {value,market:expected.market,question:question[lang],answer,snippet:answer,sourceUrl:expected.source_url};
+ const record=technicalRecordReference(row,specificationAnchors(tractor.specifications));
+ if(!record)return null;
+ return {value,market:expected.market,question:question[lang],answer,snippet:answer,sourceUrl:expected.source_url,record};
 }
