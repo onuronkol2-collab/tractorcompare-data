@@ -78,6 +78,8 @@ const sharedStarts = async page => (await events(page)).filter(args => args[1] =
 
 test("a shared blind guess counts its first real edit after consent, once", async ({page}) => {
   await page.goto("/tr/field-lab/#round=7565-field&guess=0");
+  // An overflowing field-log input expands the mobile layout viewport and misaligns taps on the fixed consent card.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width + 1);
   const guess = page.locator("[data-guess] input[name=guess]");
   await expect(guess).toBeEnabled();
   await guess.fill("100");
