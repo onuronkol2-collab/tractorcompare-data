@@ -69,6 +69,7 @@ export function mountDecision(root,c,portable=false,seed=null,originalPeer=undef
     restore(incoming);
     peerScenario=originalPeer===undefined?read():originalPeer;
     fromPeer=Boolean(peerScenario);notice.textContent=c.shared+" · "+c.prompt;notice.hidden=!fromPeer;
+    f.toggleAttribute("data-shared-start", fromPeer);
   }else if(requestedPair && Object.hasOwn(pairs,requestedPair)){
     selectPair(requestedPair);
   }else if(validScenario(saved?.scenario)){
@@ -116,10 +117,12 @@ export function mountDecision(root,c,portable=false,seed=null,originalPeer=undef
   const signal=name=>window.dispatchEvent(new Event("tractorvs:fuel-"+name));
   window.addEventListener("hashchange",()=>{
     if(!root.isConnected)return;
+    f.removeAttribute("data-shared-start");
     const raw=new URLSearchParams(location.hash.slice(1)).get("scenario");
     const s=raw && raw.length<1200 ? parse(raw) : null;
     if(!validScenario(s))return;
     restore(s);peerScenario=read();original=JSON.stringify(peerScenario);fromPeer=true;lastCompleted="";
+    f.setAttribute("data-shared-start", "");
     notice.textContent=c.shared+" · "+c.prompt;notice.hidden=false;show();
   });
   f.addEventListener("submit",e=>{

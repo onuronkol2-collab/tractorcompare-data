@@ -26,6 +26,7 @@ export function wireFarm(root,c,f,lang,options){
   let current=null;
   function open(raw,incoming){
     if(!validFarm(raw))return false;
+    predict.toggleAttribute("data-shared-start", incoming);
     const {v,job,soil,unit,depth,area,litres}=raw;
     current={v,job,soil,unit,depth,area,litres};author.hidden=incoming;
     predict.reset();own.reset();own.querySelector("output").textContent="";

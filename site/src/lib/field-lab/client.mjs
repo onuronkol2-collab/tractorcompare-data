@@ -16,7 +16,7 @@ export function mountLab(root,c,lang,options={}){
     const key=args.get("round")??options.seed?.round;
     const round=rounds.find(r=>r.key===key);
     const raw=args.get("guess")??options.seed?.guess;
-    const n=raw==null || raw===""?NaN:Number(raw);
+    const n=raw==null || String(raw).trim()===""?NaN:Number(raw);
     return {round,peer:round && Number.isFinite(n) && n>=0 && n<=100000?n:null};
   }
   function answer(r){return r.cycle==="field"?r.trial.rate*100:r.trial.roadRate*10}
@@ -52,6 +52,7 @@ export function mountLab(root,c,lang,options={}){
   }
   function start(round,sender=null){
     active=round;peer=sender;guess=null;
+    el("[data-guess]").toggleAttribute("data-shared-start", sender !== null);
     const t=active.trial,isField=active.cycle==="field";
     el("[data-week]").textContent=peer!==null?c.shared:active.key===weekRound().key?c.weekly:"DLG PowerMix";
     el("[data-question]").textContent=isField?c.fieldQ:c.roadQ;
@@ -116,6 +117,8 @@ export function mountLab(root,c,lang,options={}){
   });
   const receiveFarm=wireFarm(el("#farm"),c,options.farmCopy,lang,options);
   const onHash=()=>{if(!root.isConnected){window.removeEventListener("hashchange",onHash);return}
+    el("[data-guess]").removeAttribute("data-shared-start");
+    el("[data-predict]").removeAttribute("data-shared-start");
     if(new URLSearchParams(location.hash.slice(1)).has("farm"))receiveFarm();
     if(new URLSearchParams(location.hash.slice(1)).has("round"))enter()};
   window.addEventListener("hashchange",onHash);history();enter();

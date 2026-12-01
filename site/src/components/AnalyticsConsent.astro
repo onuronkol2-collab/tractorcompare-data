@@ -252,9 +252,19 @@ const c = analyticsText(lang);
   // model IDs or visitor information; preserve the native form navigation.
   function trackAnonymousAction(name: typeof PRODUCT_ACTION_EVENTS[keyof typeof PRODUCT_ACTION_EVENTS]) {
     if (storedChoice() !== "accepted" ||
-        !document.querySelector("script[data-tractorvs-ga4]")) return;
+        !document.querySelector("script[data-tractorvs-ga4]") || !analyticsWindow.gtag) return false;
     analyticsWindow.gtag?.("event", name);
+    return true;
   }
+
+  document.addEventListener("input", event => {
+    if (!event.isTrusted || !(event.target instanceof Element)) return;
+    if (!event.target.closest("[data-field-lab], [data-fuel-decision]")) return;
+    const form = event.target.closest("form[data-shared-start]");
+    if (form && trackAnonymousAction(PRODUCT_ACTION_EVENTS.sharedStart)) {
+      form.removeAttribute("data-shared-start");
+    }
+  });
 
   // This is a genuine comparison launch, not a catalog page impression.
   document.addEventListener("submit", (event) => {
