@@ -1,4 +1,4 @@
-import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges} from "./decision-workbench.mjs";
+import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches} from "./decision-workbench.mjs";
 export function mountDecisionWorkbench(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const host=root.closest("[data-model-context]"),select=host?.querySelector("[data-equipment-model]");if(!select)return;
@@ -27,15 +27,50 @@ export function mountDecisionWorkbench(root){
  function modelLink(parent,m){const a=document.createElement("a");a.textContent=m.name;if(/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?tractors\/[a-z0-9-]+\/$/.test(m.href||""))a.href=m.href;parent.append(a)}
  function load(){try{rows=readDecisions(localStorage.getItem(DECISION_KEY));file.disabled=false;return true}catch{status.textContent=c[14];file.disabled=exp.disabled=true;controls.disabled=true;history.replaceChildren();return false}}
  function save(next){try{const valid=readDecisions(JSON.stringify(next));localStorage.setItem(DECISION_KEY,JSON.stringify(valid));rows=valid;renderHistory();status.textContent=c[15];return true}catch{status.textContent=c[14];return false}}
- function renderHistory(){history.replaceChildren();exp.disabled=!rows.length;
-  for(const row of [...rows].reverse()){const li=document.createElement("li"),m=bySlug.get(row.slug),b=document.createElement("button"),remove=document.createElement("button"),detail=document.createElement("ul");
+ function freshSnapshot(row){
+  if(!load())return false;
+  if(decisionSnapshotMatches(rows,row))return true;
+  renderHistory();status.textContent=c[14];return false;
+ }
+ function renderHistory(){
+  history.replaceChildren();exp.disabled=!rows.length;
+  const checkLabel=key=>check.find(el=>el.value===key)?.parentElement?.textContent.trim()||key;
+  for(const row of [...rows].reverse()){
+   const li=document.createElement("li"),m=bySlug.get(row.slug),b=document.createElement("button"),restore=document.createElement("button"),remove=document.createElement("button"),detail=document.createElement("ul");
    li.append(document.createTextNode(row.recordedAt.slice(0,10)+" · "));if(m)modelLink(li,m);else li.append(document.createTextNode(row.slug));
    li.append(document.createTextNode(" · "+row.checked.length+"/8 "));
-   b.type=remove.type="button";b.textContent=c[16];remove.textContent=c[17];b.disabled=!m;
-   b.onclick=()=>{if(!m)return;detail.replaceChildren();const snapshot=document.createElement("li"),stored=document.createElement("ul");snapshot.textContent=row.recordedAt;for(const f of row.facts)addFact(stored,f,true);snapshot.append(stored);detail.append(snapshot);const changes=evidenceChanges(row.facts,m.facts);if(!changes.length){const x=document.createElement("li");x.textContent=c[18];detail.append(x)}
-    for(const change of changes){const item=document.createElement("li");item.textContent=c[{removed:19,changed:20,added:21}[change.kind]];const evidence=document.createElement("ul");if(change.before)addFact(evidence,change.before,true);if(change.after)addFact(evidence,change.after);item.append(evidence);detail.append(item)}};
-   remove.onclick=()=>{if(window.confirm(c[22])&&load())save(rows.filter(d=>d.id!==row.id))};li.append(b,remove,detail);history.append(li)}
+   b.type=restore.type=remove.type="button";b.textContent=c[16];restore.textContent=c[33];remove.textContent=c[17];restore.disabled=!m;
+   b.onclick=()=>{
+    detail.replaceChildren();const snapshot=document.createElement("li"),stored=document.createElement("ul");
+    snapshot.textContent=row.recordedAt+" · "+c[35]+": "+(row.checked.map(checkLabel).join(" · ")||"—");
+    for(const f of row.facts)addFact(stored,f,true);
+    snapshot.append(stored);detail.append(snapshot);
+    if(!m){const item=document.createElement("li");item.textContent=c[36];detail.append(item);return}
+    const changes=evidenceChanges(row.facts,m.facts);
+    if(!changes.length){const x=document.createElement("li");x.textContent=c[18];detail.append(x)}
+    for(const change of changes){
+     const item=document.createElement("li");item.textContent=c[{removed:19,changed:20,added:21}[change.kind]];
+     const evidence=document.createElement("ul");
+     if(change.before)addFact(evidence,change.before,true);
+     if(change.after)addFact(evidence,change.after);
+     item.append(evidence);detail.append(item);
+    }
+   };
+   restore.onclick=()=>{
+    if(!m||!window.confirm(c[34])||!freshSnapshot(row))return;
+    const search=host.querySelector("[data-model-search]");
+    if(search){search.value="";search.dispatchEvent(new Event("input",{bubbles:true}))}
+    if(![...select.options].some(o=>o.value===row.slug)){status.textContent=c[36];return}
+    select.value=row.slug;select.dispatchEvent(new Event("change",{bubbles:true}));
+    if(controls.disabled||current?.slug!==row.slug){status.textContent=c[14];return}
+    for(const el of check)el.checked=row.checked.includes(el.value);
+    status.textContent=c[37];check[0]?.focus();
+   };
+   remove.onclick=()=>{if(window.confirm(c[22])&&freshSnapshot(row))save(rows.filter(d=>d.id!==row.id))};
+   li.append(b,restore,remove,detail);history.append(li);
+  }
  }
+
  function render(){const m=bySlug.get(select.value),changed=selected!==(m?.slug||"");if(changed){selected=m?.slug||"";for(const el of check)el.checked=false;for(const el of [minimum,...extraMinimums])el.value="";clearScreen()}
   current=m||null;controls.disabled=!m||!load();q("[data-review-model]").textContent=m?.name||"—";const list=q("[data-review-facts]");list.replaceChildren();for(const f of m?.facts||[])addFact(list,f);if(m&&!m.facts.length){const li=document.createElement("li");li.textContent=c[23];list.append(li)}
   populateFacts(m,changed);screen.disabled=!m?.facts.length;

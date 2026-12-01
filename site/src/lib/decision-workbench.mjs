@@ -55,3 +55,12 @@ export function readDecisions(raw){if(raw===null)return [];if(typeof raw!=="stri
 export function decisionExport(rows){const valid=readDecisions(JSON.stringify(rows));const raw=JSON.stringify({format:FORMAT,version:1,records:valid});if(new TextEncoder().encode(raw).length>MAX_FILE)throw Error("invalid file");return raw}
 export function mergeDecisionFile(raw,existing){if(typeof raw!=="string"||raw.length>MAX_FILE||new TextEncoder().encode(raw).length>MAX_FILE)throw Error("invalid file");const f=JSON.parse(raw);if(!f||Object.keys(f).length!==3||f.format!==FORMAT||f.version!==1)throw Error("invalid file");const old=readDecisions(JSON.stringify(existing)),fresh=readDecisions(JSON.stringify(f.records));const map=new Map(old.map(d=>[d.id,d]));for(const d of fresh){if(map.has(d.id)&&JSON.stringify(map.get(d.id))!==JSON.stringify(d))throw Error("record conflict");map.set(d.id,d)}return readDecisions(JSON.stringify([...map.values()]))}
 export function evidenceChanges(oldFacts,currentFacts){const before=reviewFacts(oldFacts),now=reviewFacts(currentFacts),out=[];for(const old of before){const f=now.find(x=>sameMeasure(x,old));if(!f)out.push({kind:"removed",before:old,after:null});else if(f.value!==old.value||f.url!==old.url)out.push({kind:"changed",before:old,after:f})}for(const f of now)if(!before.some(x=>sameMeasure(x,f)))out.push({kind:"added",before:null,after:f});return out}
+
+
+/** Compare the canonical local snapshot before deleting or restoring it. */
+export function decisionSnapshotMatches(rows,snapshot){
+ if(!Array.isArray(rows)||!validDecision(snapshot))return false;
+ const found=rows.find(r=>r.id===snapshot.id);
+ if(!validDecision(found))return false;
+ try{return JSON.stringify(readDecisions(JSON.stringify([found])))===JSON.stringify(readDecisions(JSON.stringify([snapshot])))}catch{return false}
+}

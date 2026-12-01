@@ -131,6 +131,13 @@ test("model-specific decision archive saves checks and rejects invalid import",a
  await page.reload();await expect(history).toContainText("1/8");
  await history.getByRole("button",{name:"Güncel kanıtlarla yeniden değerlendir"}).click();
  await expect(history).toContainText("Bu kayıttan beri");
+ await expect(history).toContainText("Kayıtlı işaretler");
+ const rawBefore=await page.evaluate(()=>localStorage.getItem("tractorvs:purchase-decisions:v1"));
+ await page.locator("[data-model-search]").fill("does not exist");
+ await expect(select).toHaveValue("");
+ page.once("dialog",d=>d.accept());await history.getByRole("button",{name:"Kayıtlı inceleme listesini aç",exact:true}).click();
+ await expect(select).toHaveValue("fixture-review-a");await expect(root.locator("[data-review-check]").first()).toBeChecked();
+ expect(await page.evaluate(()=>localStorage.getItem("tractorvs:purchase-decisions:v1"))).toBe(rawBefore);
  await root.locator("[data-review-import]").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
  await expect(root.locator("[data-review-status]")).toContainText("Geçersiz");
  await expect(history).toContainText("1/8");
