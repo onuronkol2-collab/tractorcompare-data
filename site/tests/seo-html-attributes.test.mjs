@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta,indexBlockingResponseHeader} from "../scripts/seo-html-attributes.mjs";
+import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta,indexBlockingResponseHeader,publicSearchMetaRestrictions,publicSearchHeaderRestrictions} from "../scripts/seo-html-attributes.mjs";
 
 test("real live forum description with Turkish apostrophe is not truncated",()=>{
  const html='<meta name="description" content="Avrupa'+"'"+
@@ -59,4 +59,15 @@ test("published pages reject restrictive Google-specific meta and none shorthand
 test("response header catches none as well as noindex",()=>{
  for(const value of ["none","NOINDEX, follow","googlebot: none","googlebot: noindex"])assert.equal(indexBlockingResponseHeader(value),true);
  for(const value of [null,"index, follow","max-snippet: 0","noindexing"])assert.equal(indexBlockingResponseHeader(value),false);
+});
+
+test("search restrictions distinguish engines and ignore benign directives",()=>{
+ const meta=(name,content)=>'<meta name="'+name+'" content="'+content+'">';
+ assert.deepEqual(publicSearchMetaRestrictions([meta("googlebot","max-snippet: 0")]),["google-snippet"]);
+ assert.deepEqual(publicSearchMetaRestrictions([meta("bingbot","noindex,nocache")]),["bing-index","bing-grounding"]);
+ assert.deepEqual(publicSearchMetaRestrictions([meta("robots","nosnippet")]),["google-snippet","bing-snippet"]);
+ assert.deepEqual(publicSearchMetaRestrictions([meta("robots","index,follow,max-snippet:-1,max-image-preview:large"),meta("googlebot-news","nosnippet"),meta("description","nosnippet"),meta("googlebot","noarchive")]),[]);
+ assert.deepEqual(publicSearchHeaderRestrictions("bingbot: nocache"),["grounding"]);
+ assert.deepEqual(publicSearchHeaderRestrictions("googlebot: max-snippet: 0"),["snippet"]);
+ assert.deepEqual(publicSearchHeaderRestrictions("max-snippet: -1, noindexing"),[]);
 });

@@ -1,6 +1,6 @@
 import {localStylesheets,stylesheetProblem} from "./live-stylesheets.mjs";
 import {comparisonSampleId,comparisonDataProblems} from "./comparison-data-indexing.mjs";
-import {readIndexingHead,googleIndexingBlockedInHtml} from "./indexing-head.mjs";
+import {readIndexingHead,googleIndexingBlockedInHtml,publicSearchRestrictionsInHtml} from "./indexing-head.mjs";
 import {inspectPublicRobotsCoverage} from "./canonical-robots-coverage.mjs";
 import {scanHeadTags,inspectMetaDescription,descriptionReuseGroups} from "./verify-sitewide-meta-descriptions.mjs";
 import {inspectSocialMetadata} from "./verify-sitewide-social-metadata.mjs";
@@ -9,7 +9,7 @@ import {inspectDocumentImageAlts,inspectUndocumentedEmptyImageAlts} from "./veri
 import {hasBibliographicTitleLeak,inspectSeoTitle,crossLocaleModelTitleGroups} from "./verify-sitewide-seo-titles.mjs";
 import {writeFileSync} from "node:fs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph,canonicalGraphProblems} from "./production-internal-link-graph.mjs";
-import {readOpeningTagAttribute,indexBlockingResponseHeader} from "./seo-html-attributes.mjs";
+import {readOpeningTagAttribute,indexBlockingResponseHeader,publicSearchHeaderRestrictions} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations} from "./verify-published-site-inventory.mjs";
 import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,sitemapCapacityReport,inspectSitemapDates} from "./production-sitemap-inventory.mjs";
 // Read-only production SEO coverage audit. No credentials or writes.
@@ -53,6 +53,7 @@ function metadata(html,file){
   title:title?.title||"",titleErrors:title?.errors||["missing-document-title"],
   description:description?.description||"",descriptionErrors:description?.errors||[], robots:m("robots")||"",
   noindex:googleIndexingBlockedInHtml(html,metas),
+  searchRestrictions:publicSearchRestrictionsInHtml(html,metas),
   canonical:annotations.canonical,
   alternates:annotations.alternates,
   annotationErrors:annotations.errors,
@@ -198,6 +199,8 @@ for(let i=0;i<urls.length;i+=8){
    const social=inspectSocialMetadata(body,p);
    for(const reason of social?.errors ?? [])error("social-metadata",p,reason);
    if(meta.noindex)error("blocked-meta",p,"Robots or Googlebot meta blocks indexing (noindex or none)");
+   for(const issue of meta.searchRestrictions)error("public-search-meta-restriction",p,issue);
+   for(const issue of publicSearchHeaderRestrictions(response.headers.get("x-robots-tag")))error("public-search-header-restriction",p,issue);
    for(const reason of meta.titleErrors)error("title-integrity",p,reason);
    for(const reason of meta.descriptionErrors)error("description-integrity",p,reason);
    if(meta.canonical.length!==1 || meta.canonical[0]!==page)

@@ -3,7 +3,7 @@
  * Shares the live sitemap inventory and discovery graph implementations. */
 import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {join} from "node:path";
-import {readIndexingHead,googleIndexingBlockedInHtml} from "./indexing-head.mjs";
+import {readIndexingHead,googleIndexingBlockedInHtml,publicSearchRestrictionsInHtml} from "./indexing-head.mjs";
 import {inspectPublicRobotsCoverage} from "./canonical-robots-coverage.mjs";
 import {parseProductionSitemapInventory} from "./production-sitemap-inventory.mjs";
 import {scanHeadTags} from "./verify-sitewide-meta-descriptions.mjs";
@@ -21,6 +21,7 @@ export function inspectSitemapHtml(html,url,pages){
  if(a.errors.length)errors.push(...a.errors);
  if(a.canonical.length!==1||a.canonical[0]!==url)errors.push("wrong-or-duplicate-canonical");
  if(googleIndexingBlockedInHtml(html,metas))errors.push("index-blocked");
+ for(const issue of publicSearchRestrictionsInHtml(html,metas))errors.push("public-search-"+issue);
  if(metas.some(tag=>(attr(tag,"http-equiv")||"").trim().toLowerCase()==="refresh"))
   errors.push("meta-refresh");
  const pathname=new URL(url).pathname;

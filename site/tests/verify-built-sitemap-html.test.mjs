@@ -63,3 +63,11 @@ test("built and reverse sitemap checks agree on real body robots meta versus ine
  const inert=doc().replace("<main>",'<main><template><meta name="robots" content="noindex"></template><!-- <meta name="robots" content="noindex"> -->');
  assert.deepEqual(inspectSitemapHtml(inert,en,pages),[]);
 });
+
+test("public sitemap pages detect snippet or Bing grounding restrictions, not inert examples",()=>{
+ for(const [tag,issue] of [['<meta name="bingbot" content="NOINDEX">',"bing-index"],['<meta name="googlebot" content="max-snippet: 0">',"google-snippet"],['<meta name="robots" content="nosnippet">',"bing-snippet"],['<meta name="bingbot" content="nocache">',"bing-grounding"]]){
+  assert.ok(inspectSitemapHtml(doc(base+tag),en,pages).includes("public-search-"+issue));
+  assert.ok(inspectSitemapHtml(doc().replace("<main>","<main>"+tag),en,pages).includes("public-search-"+issue));
+  assert.deepEqual(inspectSitemapHtml(doc(base+"<!-- "+tag+" -->"),en,pages),[]);
+ }
+});
