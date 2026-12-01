@@ -1,4 +1,6 @@
 import {wrapCardText,modelCitation} from "./model-citation.mjs";
+import {catalogueSearchIndex,matchesCatalogueSearch,normalizeTractorQuery} from "./search.ts";
+import {bindCommittedSearch} from "./committed-search.mjs";
 export function mountCitation(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),out=root.querySelector("[data-citation-value]"),wrap=root.querySelector("[data-citation-wrap]"),status=root.querySelector("[data-citation-status]");
@@ -6,7 +8,18 @@ export function mountCitation(root){
  const card=root.querySelector("[data-citation-card]"),select=root.querySelector("[data-citation-select]"),buttons=[...root.querySelectorAll("[data-citation-kind]")];
  let citation=null;
  function refresh(){revision++;citation=null;out.value="";wrap.hidden=true;status.textContent="";try{if(select.value)citation=modelCitation(select.value,select.selectedOptions[0].textContent)}catch{};for(const b of [...buttons,card])b.disabled=!citation;}
- select.disabled=select.options.length<2;select.addEventListener("change",refresh);
+ const search=root.querySelector("[data-citation-search]"),count=root.querySelector("[data-citation-count]"),fmt=new Intl.NumberFormat(root.dataset.locale);
+ const placeholder=select.options[0],choices=[...select.options].slice(1).map(option=>({option,key:catalogueSearchIndex(option.textContent+" "+option.value,option.dataset.brand||"",option.dataset.model||"",option.dataset.market||null)}));
+ function filter(value){
+  const query=normalizeTractorQuery(value),terms=query.split(/\s+/).filter(Boolean),selected=select.value;
+  const matches=value.length>160?[]:!query?choices:choices.filter(({key})=>matchesCatalogueSearch(key,query,terms));
+  select.replaceChildren(placeholder,...matches.map(x=>x.option));select.value=matches.some(x=>x.option.value===selected)?selected:"";
+  select.disabled=!matches.length;count.textContent=matches.length?c[13]+": "+fmt.format(matches.length):choices.length?c[14]:"";
+  refresh();
+ }
+ search.disabled=!choices.length;select.disabled=!choices.length;
+ bindCommittedSearch(search,filter);
+ select.addEventListener("change",refresh);if(choices.length)count.textContent=c[13]+": "+fmt.format(choices.length);
  if(card){card.onclick=async()=>{if(!citation)return;const chosen=citation;
   card.disabled=true;const ticket=++revision;status.textContent="";
   try{
@@ -25,14 +38,14 @@ export function mountCitation(root){
    y+=35;ctx.fillStyle="#d4e2da";for(const line of note){ctx.fillText(line,70,y,1060);y+=38}
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)throw Error("PNG unavailable");if(ticket!==revision)return;
    const href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download="tractorvs-model-source.png";a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
-  }catch{if(ticket===revision)status.textContent=c[9]}finally{card.disabled=!citation}
+  }catch{if(ticket===revision)status.textContent=c[9]}finally{if(ticket===revision)card.disabled=!citation}
  };}
 
  for(const button of root.querySelectorAll("[data-citation-kind]")){
   button.onclick=async()=>{
    const kind=button.dataset.citationKind;if(kind!=="text"&&kind!=="html")return;
    const ticket=++revision,value=citation?.[kind];if(!value)return;
-   out.value=value;wrap.hidden=false;status.textContent="";
+   out.value=value;wrap.hidden=false;status.textContent="";if(card)card.disabled=!citation;
    try{await navigator.clipboard.writeText(value);if(ticket===revision)status.textContent=c[4]}
    catch{if(ticket===revision){out.focus();out.select();status.textContent=c[3]}}
   }
