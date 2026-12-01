@@ -64,6 +64,9 @@ jobs:
       - name: Test conservative specification deduplication
         run: npm run test --workspace=tractorvs-site
 
+      - name: Test isolated pilot archive rejection (offline, no credentials)
+        run: python3 -B site/tests/github_pilot_extract_test.py
+
       - name: Build through the repository-root entrypoint
         run: npm run build
 
