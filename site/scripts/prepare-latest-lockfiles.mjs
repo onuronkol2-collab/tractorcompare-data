@@ -6,6 +6,7 @@ import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {spawnSync} from "node:child_process";
+import {runtimePolicy} from "./node-runtime-policy.mjs";
 import {auditRegistry,registryInventory,verifyLockParity} from "./dependency-version-audit.mjs";
 import {verifyDependencyContract,verifyRegistryIntegrity,verifyWranglerChain} from "./ci-lockfile-contract.mjs";
 
@@ -36,7 +37,7 @@ export async function prepareLatest(source){
  if(process.platform!=="linux")throw Error("Use the trusted Linux npm runner");
  const read=p=>readFileSync(resolve(source,p),"utf8"),parse=p=>JSON.parse(read(p));
  const rootPkg=parse("package.json"),sitePkg=parse("site/package.json");
- const expectedNode=rootPkg.engines?.node?.match(/^>=(\d+\.\d+\.\d+)$/)?.[1];
+ const expectedNode=runtimePolicy.ci;
  const expectedNpm=rootPkg.packageManager?.match(/^npm@(\d+\.\d+\.\d+)$/)?.[1];
  if(!expectedNode||!expectedNpm||process.versions.node!==expectedNode)throw Error("Wrong Node runtime");
  const oldRoot=parse("package-lock.json"),oldSite=parse("site/package-lock.json");

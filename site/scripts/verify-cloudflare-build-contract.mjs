@@ -3,13 +3,15 @@ import {readFileSync,existsSync} from "node:fs";
 import {resolve} from "node:path";
 import {execFileSync} from "node:child_process";
 import {verifyDependencyContract,verifyWorkerRouteContract,verifyRegistryIntegrity,verifyWranglerChain} from "./ci-lockfile-contract.mjs";
+import {runtimePolicy,verifyRuntimeVersion} from "./node-runtime-policy.mjs";
 const root=resolve(import.meta.dirname,"../../");
 const load=(p)=>JSON.parse(readFileSync(resolve(root,p),"utf8"));
 const fail=(msg)=>{throw new Error("[TractorVS BUILD CONTRACT] "+msg);};
 const actualNode = process.versions.node;
 const actualNpm = execFileSync("npm", ["--version"], {encoding:"utf8"}).trim();
-if (actualNode !== "26.14.0") fail("Node.js runtime version drift: " + actualNode);
-if (actualNpm !== "12.2.3") fail("npm runtime version drift: " + actualNpm);
+const expectedNode=process.argv.includes("--cloudflare-runtime")?runtimePolicy.cloudflare:runtimePolicy.ci;
+verifyRuntimeVersion(actualNode,expectedNode);
+if (actualNpm !== runtimePolicy.npm) fail("npm runtime version drift: " + actualNpm);
 const repoPkg=load("package.json"),sitePkg=load("site/package.json");
 const rootWrangler=load("wrangler.jsonc"),siteWrangler=load("site/wrangler.jsonc");
 verifyWorkerRouteContract(rootWrangler,siteWrangler);
@@ -17,7 +19,7 @@ if(rootWrangler.compatibility_date!==siteWrangler.compatibility_date||rootWrangl
  fail("Cloudflare Worker compatibility date drift");
 for(const [label,pkg] of [["root",repoPkg],["site",sitePkg]]){
  if(pkg.packageManager!=="npm@12.2.3")fail(label+" package manager is not pinned");
- if(pkg.engines?.node!==">=26.14.0"||pkg.engines?.npm!==">=12.2.3")fail(label+" runtime engines are not pinned");
+ if(pkg.engines?.node!==">="+runtimePolicy.cloudflare||pkg.engines?.npm!==">=12.2.3")fail(label+" runtime engines are not pinned");
  if(!pkg.scripts["build:production"]||!pkg.scripts["deploy:verified"]||!pkg.scripts["build:cloudflare"])
   fail(label+" is missing release scripts");
  if(!pkg.scripts.deploy?.includes("deploy:verified"))fail(label+" legacy deploy script bypasses production safety gate");
@@ -34,7 +36,7 @@ for(const [label,cfg,expected] of [["root",rootWrangler,{main:"./site/worker/ind
   fail(label+" canonical root must be statically served, not Worker-first");
 }
 for(const file of [".node-version","site/.node-version","site/.nvmrc"]){
- if(!existsSync(resolve(root,file))||readFileSync(resolve(root,file),"utf8").trim()!=="26.14.0")
+ if(!existsSync(resolve(root,file))||readFileSync(resolve(root,file),"utf8").trim()!==runtimePolicy.cloudflare)
   fail("Node version pin is missing: "+file);
 }
 if(!existsSync(resolve(root,"site/scripts/production-release-gate.mjs")))
