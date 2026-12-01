@@ -8,17 +8,29 @@ const CONDITION_SENSITIVE_KEYS = new Set([
   "rear_lift_capacity",
   "overall_height",
   "wheelbase",
+  "overall_width","overall_width_mm","overall_height_mm","ground_clearance",
+  "engine_rated_power","rated_engine_power","engine_power","engine_power_kw",
+  "engine_rated_power_ece_r120_kw","engine_rated_power_ece_r120_cv",
+  "engine_max_power_kw","engine_max_power_ece_r120_kw","engine_max_power_ece_r120_cv",
+  "engine_max_power_iso14396_kw","engine_power_max_iso14396_kw",
+  "engine_boost_power_kw","engine_boost_power_hp","engine_max_torque","engine_max_torque_nm",
+  "pto_power_hp","rear_pto_power_hp","pto_speeds",
+  "hydraulic_main_flow","hydraulic_implement_flow","hydraulic_total_flow","hydraulic_steering_flow",
+  "hydraulic_service_flow_standard_lpm",
 ]);
 
 export type ComparedMeasurement = {
   context: string | null;
   unit?: string | null;
+  rpm?: number | null;
 };
 
 function signature(spec: ComparedMeasurement): string {
   const context = spec.context?.trim().replace(/\s+/g, " ").toLowerCase() || "__unspecified__";
   const unit = spec.unit?.trim().toLowerCase() || "__unspecified__";
-  return JSON.stringify([context, unit]);
+  // An omitted speed and a recorded speed are not equal conditions.
+  const rpm=spec.rpm==null?"__unspecified__":Number.isFinite(spec.rpm)&&spec.rpm>0?spec.rpm:"__invalid__";
+  return JSON.stringify([context, unit,rpm]);
 }
 
 /**

@@ -207,3 +207,15 @@ test("live comparison locale links keep the latest selected IDs without modifyin
   assert.match(workflow,/node site\/scripts\/live-release-readiness\.mjs "\$GITHUB_SHA" \/tr\/compare\/ \/tr\/tractors\//);
   assert.match(workflow,/site\/src\/layouts\/SiteLayout\.astro/);
 });
+
+test("explicit engine, PTO and hydraulic fields retain unequal units, ratings and speed warnings",()=>{
+ for(const key of ["engine_rated_power","engine_max_power_kw","engine_max_power_ece_r120_kw","engine_boost_power_kw","engine_max_torque","pto_power_hp","hydraulic_main_flow","overall_width"]){
+  const a={...row(100,"Manufacturer measurement","kW"),rpm:2100};
+  assert.equal(requiresConditionCaution(key,[a],[{...a,rpm:2200}]),true,key);
+  assert.equal(requiresConditionCaution(key,[a],[{...a,rpm:null}]),true,key);
+  assert.equal(requiresConditionCaution(key,[a],[{...a,context:"Optional configuration"}]),true,key);
+  assert.equal(requiresConditionCaution(key,[a],[{...a,unit:"hp"}]),true,key);
+  assert.equal(requiresConditionCaution(key,[a],[{...a,value:"110"}]),false,key);
+ }
+ assert.equal(requiresConditionCaution("fuel_tank_capacity",[row(100,"Different", "L")],[row(150,null,"L")]),false);
+});
