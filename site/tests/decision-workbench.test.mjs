@@ -30,7 +30,9 @@ test("obsolete file errors cannot replace newer import status",()=>{
  const source=readFileSync(new URL("../src/lib/decision-workbench-client.mjs",import.meta.url),"utf8");
  assert.match(source,/catch\{if\(ticket===revision\)status.textContent=c\[14\]\}/);
  assert.match(source,/finally\{if\(ticket===revision\)file.value=""\}/);
- assert.match(source,/ticket!==revision\|\|!load\(\)\|\|JSON.stringify\(rows\)!==original/);
+ assert.match(source,/original=storageRaw/);
+ assert.match(source,/ticket!==revision\|\|!load\(\)\|\|storageRaw!==original/);
+ assert.match(source,/commitLocalRows\(localStorage,DECISION_KEY,storageRaw,next,readDecisions\)/);
 });
 
 test("multiple documented requirements intersect exact conditions and separate missing from insufficient",()=>{

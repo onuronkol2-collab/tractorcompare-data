@@ -6,6 +6,7 @@ import {stripTypeScriptTypes} from "node:module";
 const read=name=>readFileSync(new URL("../src/lib/"+name,import.meta.url),"utf8");
 const withoutModules=source=>source.replace(/^import .*;\s*$/gm,"").replace(/^export /gm,"");
 const client=[
+ withoutModules(read("committed-search.mjs")),
  withoutModules(read("forum-thread-tools.mjs")),
  withoutModules(stripTypeScriptTypes(read("forum-thread-tools-i18n.ts"))),
  withoutModules(stripTypeScriptTypes(read("forum-thread-tools-client.ts"))),
@@ -40,6 +41,15 @@ test("thread tools retain drafts, search replies, share exact links and include 
  await expect(page.locator("textarea")).toHaveValue(/Mevcut taslak\s+> Hidrolik pompa basıncı/);
  await expect(page.locator("textarea")).toHaveValue(new RegExp(id));
  const search=page.locator("[data-thread-reply-search]");
+ await expect(search).toBeVisible();
+ await search.fill("pompa");
+ await search.dispatchEvent("compositionstart");
+ await search.fill("lastik");
+ await expect(page.locator("[data-static-reply-id]").nth(0)).toBeVisible();
+ await expect(page.locator("[data-static-reply-id]").nth(1)).toBeHidden();
+ await search.dispatchEvent("compositionend");
+ await expect(page.locator("[data-static-reply-id]").nth(0)).toBeHidden();
+ await expect(page.locator("[data-static-reply-id]").nth(1)).toBeVisible();
  await search.fill("pompa");
  await expect(page.locator("[data-static-reply-id]").nth(0)).toBeVisible();
  await expect(page.locator("[data-static-reply-id]").nth(1)).toBeHidden();
