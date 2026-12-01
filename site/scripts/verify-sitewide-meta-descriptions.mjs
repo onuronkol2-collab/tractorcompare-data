@@ -20,8 +20,9 @@ import {readOpeningTagAttribute as attribute} from "./seo-html-attributes.mjs";
  * echo into HTML, or mutate any source content; skip comments and rawtext
  * nodes in place, respecting quoted attributes and their embedded '>' signs.
  */
-export function scanHeadTags(head){
-  const links=[],metas=[],titles=[];
+export function scanHeadTags(head,{document=false}={}){
+  const links=[],metas=[],titles=[],headLinks=[];
+  let inHead=false,headCount=0,mainCount=0;
   let templateDepth=0;
   let cursor=0;
   // Sticky matching reads the original string at the exact tag offset,
@@ -62,12 +63,16 @@ export function scanHeadTags(head){
     const name=match[2].toLowerCase();
     if(match[1]){
       if(name==="template"&&templateDepth)templateDepth--;
+      if(document&&!templateDepth&&name==="head")inHead=false;
       continue;
     }
     if(name==="template"){templateDepth++;continue;}
     const tag=head.slice(start,cursor);
     if(!templateDepth){
-      if(name==="link")links.push(tag);
+      if(document&&name==="head"){headCount++;inHead=true;}
+      if(document&&name==="body")inHead=false;
+      if(document&&name==="main"&&!inHead)mainCount++;
+      if(name==="link"){links.push(tag);if(document&&inHead)headLinks.push(tag);}
       else if(name==="meta")metas.push(tag);
     }
     if(["script","style","title","textarea","noscript"].includes(name)){
@@ -80,7 +85,7 @@ export function scanHeadTags(head){
       cursor=closing.lastIndex;
     }
   }
-  return {links,metas,titles};
+  return document?{links,metas,titles,headLinks,headCount,mainCount}:{links,metas,titles};
 }
 const displayText=value=>value.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#(?:x[0-9a-f]+|[0-9]+));/gi,token=>{
   const key=token.slice(1,-1).toLowerCase();

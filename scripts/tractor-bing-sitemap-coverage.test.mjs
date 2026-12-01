@@ -204,3 +204,18 @@ test("unrelated 404, broken robots and invalid XML never get a retry or pass",as
 test("retry budget cannot become unbounded",async()=>{
  await assert.rejects(verifyAfterDeployment({maxAttempts:7}),/Invalid sitemap verification attempt limit/);
 });
+
+test("commented sitemap declarations and blocked regional crawlers cannot pass coverage",()=>{
+ const commented=good();
+ commented.robots=commented.robots.replace("Sitemap: "+SITEMAPS.image,"# Sitemap: "+SITEMAPS.image);
+ assert.throws(()=>evaluateBingSitemapCoverage(commented),/robots.txt/);
+ for(const agent of ["bingbot","Yandex","Yeti","PerplexityBot"]){
+  const blocked=good();
+  blocked.robots+="\nUser-agent: "+agent+"\nDisallow: /tr/";
+  assert.throws(()=>evaluateBingSitemapCoverage(blocked),/robots.txt/);
+ }
+ const malformed=good();
+ malformed.forum="<urlset><url>";
+ malformed.children[2].xml=malformed.forum;
+ assert.throws(()=>evaluateBingSitemapCoverage(malformed));
+});

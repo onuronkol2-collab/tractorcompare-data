@@ -19,13 +19,13 @@ function mock({pages=[home,model],status=200,badPage=null}={}){
    requests.push({url,options});
    if(url===INDEXNOW_URL)return new Response("",{status});
    if(url===KEY_URL)return new Response(KEY);
-   if(url===ORIGIN+"/robots.txt")return new Response("User-agent: *\nAllow: /\nSitemap: "+ORIGIN+"/sitemap-index.xml");
+   if(url===ORIGIN+"/robots.txt")return new Response("User-agent: *\nAllow: /\n"+["sitemap-index.xml","forum-sitemap.xml","image-sitemap.xml"].map(x=>"Sitemap: "+ORIGIN+"/"+x).join("\n"));
    if(url===ORIGIN+"/sitemap-index.xml")return new Response(children()[0]);
    if(url===ORIGIN+"/sitemap-0.xml")
      return new Response('<urlset>'+pages.map(u=>'<url><loc>'+u+'</loc></url>').join("")+'</urlset>');
    if(url===ORIGIN+"/forum-sitemap.xml"||url===ORIGIN+"/image-sitemap.xml")
      return new Response('<urlset></urlset>',{status:200});
-   if(pages.includes(url))return new Response(body(url===badPage?home:url),{status:200});
+   if(pages.includes(url))return new Response(body(url===badPage?home:url),{status:200,headers:{"content-type":"text/html; charset=utf-8"}});
    return new Response("missing",{status:404});
  };
  return {fetchFn,requests};
@@ -240,5 +240,44 @@ test("failed rate-limited large-batch IndexNow request cannot advance 120 verifi
   assert.equal(Object.keys(saved).length,2);
   assert.equal(m.requests.filter(x=>x.url===INDEXNOW_URL).length,1);
   assert.equal(m.requests.filter(x=>INDEXNOW_FALLBACK_URLS.includes(x.url)).length,0);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test("strict discovery rejects incomplete XML, inert entries, invalid dates and hidden canonical tags",()=>{
+ assert.throws(()=>parseIndex("<sitemapindex><sitemap><loc>"+ORIGIN+"/sitemap-0.xml</loc></sitemap>"));
+ for(const xml of [
+  "<urlset><url><loc>"+home+"</loc></url>",
+  "<urlset><!-- <url><loc>"+home+"</loc></url> --></urlset>",
+  "<urlset><url><loc>"+home+"</loc><lastmod>2026-02-30</lastmod></url></urlset>",
+  "<urlset><url><loc>"+ORIGIN+"/x/../</loc></url></urlset>",
+ ])assert.throws(()=>parsePageSitemap(xml));
+ assert.equal(parsePageSitemap("<urlset></urlset>",{allowEmpty:true}).size,0);
+ assert.throws(()=>parsePageSitemap("<urlset><url>",{allowEmpty:true}));
+ for(const html of [
+  '<html><!-- <head><link rel="canonical" href="'+home+'"></head> --><body><main>page</main></body></html>',
+  '<html><head><link rel="canonical" data-href="'+home+'"></head><body><main>page</main></body></html>',
+  body(home).replace("<main>Real readable page</main>","<!-- <main>page</main> -->"),
+  body(home).replace("</head>",'<meta name="bingbot" content="NOINDEX"></head>'),
+  body(home).replace("</head>",'<meta name="robots" content="none"></head>'),
+ ])assert.throws(()=>validatePage(html,home));
+ assert.equal(validatePage(body(home).replace("</head>",'<!-- <meta name="robots" content="noindex"> --></head>'),home),true);
+});
+test("discovery refuses blocked crawler paths, non-HTML responses and offsite notifications",async()=>{
+ const dir=mkdtempSync(join(tmpdir(),"tractorvs-search-policy-"));
+ try{
+  const statePath=join(dir,"state.json"),base=mock();
+  await run({fetchFn:base.fetchFn,statePath});
+  const live=mock({pages:[home,model,added]});
+  await assert.rejects(()=>run({statePath,fetchFn:async(url,opts)=>{
+   if(url===ORIGIN+"/robots.txt")return new Response(await (await live.fetchFn(url,opts)).text()+"\nUser-agent: bingbot\nDisallow: /tr/");
+   return live.fetchFn(url,opts);
+  }}),/robots.txt/);
+  await assert.rejects(()=>run({statePath,fetchFn:async(url,opts)=>{
+   if(url===added)return new Response(body(added),{headers:{"content-type":"application/json"}});
+   return live.fetchFn(url,opts);
+  }}),/Non-HTML/);
+  assert.equal(Object.hasOwn(JSON.parse(readFileSync(statePath,"utf8")).urls,added),false);
+  assert.equal(live.requests.some(x=>x.url===INDEXNOW_URL),false);
+  await assert.rejects(()=>submitIndexNow(["https://other.example/"],{fetchFn:()=>{throw Error("must not fetch")}}),/Noncanonical/);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
