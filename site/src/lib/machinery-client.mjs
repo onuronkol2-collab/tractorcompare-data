@@ -1,4 +1,4 @@
-import {GARAGE_KEY,MAX_MACHINES,validMachine,readMachines,serviceRemaining,replaceMachine} from "./machinery.mjs";
+import {GARAGE_KEY,MAX_MACHINES,validMachine,readMachines,serviceRemaining,replaceMachine,machineSnapshotMatches} from "./machinery.mjs";
 export function mountMachinery(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),form=q("form"),f=form.elements,controls=q("fieldset"),list=q("[data-machinery-list]"),status=q("[data-machinery-status]"),cancel=q("[data-machinery-cancel]");
@@ -18,17 +18,23 @@ export function mountMachinery(root){
    span.textContent=[m.name,fmt.format(m.meter)+" h",remaining===null?c[10]:remaining<=0?c[8]:c[9]+": "+fmt.format(remaining)].join(" · ");
    edit.type=remove.type="button";edit.textContent=c[6];remove.textContent=c[7];
    edit.setAttribute("aria-label",c[6]+" "+m.name);remove.setAttribute("aria-label",c[7]+" "+m.name);
-   edit.onclick=()=>{if(!load())return;const fresh=rows.find(x=>x.id===m.id);if(!fresh){render();return}editing=fresh.id;nameInput.value=fresh.name;f.meter.value=String(fresh.meter);f.target.value=fresh.target===null?"":String(fresh.target);cancel.hidden=false;f.meter.focus()};
-   remove.onclick=()=>{if(!window.confirm(c[16])||!load())return;if(save(rows.filter(x=>x.id!==m.id))){if(editing===m.id)reset();else nameInput.focus()}};
+   edit.onclick=()=>{if(!load())return;const fresh=rows.find(x=>x.id===m.id);if(!fresh){render();return}editing={...fresh};nameInput.value=fresh.name;f.meter.value=String(fresh.meter);f.target.value=fresh.target===null?"":String(fresh.target);cancel.hidden=false;f.meter.focus()};
+   remove.onclick=()=>{
+    if(!window.confirm(c[16])||!load())return;
+    if(!machineSnapshotMatches(rows,m)){render();status.textContent=c[14];return}
+    if(save(rows.filter(x=>x.id!==m.id))){if(editing?.id===m.id)reset();else nameInput.focus()}
+   };
    li.append(span,edit,remove);list.append(li);
   }
  }
  cancel.onclick=reset;
  form.addEventListener("submit",e=>{
   e.preventDefault();if(!form.reportValidity()||!load())return;
-  if(editing&&!rows.some(x=>x.id===editing)){reset();render();status.textContent=c[14];return}
+  // Keep the user's typed fields intact after a concurrent change. Cancel or
+  // explicitly reopen the latest record before submitting a new edit.
+  if(editing&&!machineSnapshotMatches(rows,editing)){render();status.textContent=c[14];return}
   if(!editing&&rows.length>=MAX_MACHINES){status.textContent=c[15];return}
-  const m={id:editing||crypto.randomUUID(),name:nameInput.value.trim(),meter:f.meter.valueAsNumber,target:f.target.value===""?null:f.target.valueAsNumber};
+  const m={id:editing?.id||crypto.randomUUID(),name:nameInput.value.trim(),meter:f.meter.valueAsNumber,target:f.target.value===""?null:f.target.valueAsNumber};
   if(!validMachine(m)){status.textContent=c[14];return}
   if(save(replaceMachine(rows,m)))reset();
  });
