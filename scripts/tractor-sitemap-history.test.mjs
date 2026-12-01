@@ -5,6 +5,7 @@ import {tmpdir} from "node:os";
 import {join,dirname} from "node:path";
 import {createHash} from "node:crypto";
 import {significantContentDigest,deriveHistory,auditBuiltSitemap,extractPublishedUrls,migrateDigestCheckpoint,DIGEST_ALGORITHM,historicalModelSlugs,prepareHistoricalCatalogSource,verifyRebuiltCheckpoint,ORIGIN} from "./tractor-sitemap-history.mjs";
+import {inspectSitemapDrift} from "./tractor-sitemap-drift-report.mjs";
 
 const a=ORIGIN+"/", b=ORIGIN+"/tr/tractors/safe-model/";
 const hash=s=>createHash("sha256").update(s).digest("hex");
@@ -471,4 +472,24 @@ test("ledger ignores commented sitemap URLs and rejects ambiguous or incomplete 
   writeFileSync(path,original.replace("</loc>","</loc><lastmod>2026-11-20</lastmod><lastmod>2026-11-21</lastmod>"));
   assert.throws(()=>extractPublishedUrls(ctx.dist),/repeated sitemap lastmod/);
  }finally{rmSync(ctx.root,{recursive:true,force:true})}
+});
+
+test("drift report separates changed groups without modifying either persistent checkpoint",()=>{
+ const prior=setup(),candidate=setup();
+ try{
+  auditBuiltSitemap({...prior,now:date1,minPages:2});
+  const h=readFileSync(prior.historyPath,"utf8"),d=readFileSync(prior.lastmodPath,"utf8");
+  candidate.write(b,"Substantial corrected technical content");
+  const result=inspectSitemapDrift({dist:candidate.dist,historyPath:prior.historyPath,baselineDist:prior.dist});
+  assert.deepEqual(result.summary,{oldPages:2,newPages:2,unchanged:1,changed:1,added:0,removed:0});
+  assert.equal(result.baselineVerified,true);assert.equal(result.publicationApproved,false);
+  const group=result.groups.find(g=>g.lang==="tr"&&g.kind==="model");
+  assert.equal(group.mainMarkupChanged,1);assert.equal(group.titleChanged,0);
+  assert.equal(group.samples[0].url,b);
+  assert.equal(readFileSync(prior.historyPath,"utf8"),h);assert.equal(readFileSync(prior.lastmodPath,"utf8"),d);
+  prior.write(a,"Corrupt historical checkpoint reproduction");
+  assert.throws(()=>inspectSitemapDrift({dist:candidate.dist,historyPath:prior.historyPath,baselineDist:prior.dist}),/cannot reproduce checkpoint/);
+  const limited=inspectSitemapDrift({dist:candidate.dist,historyPath:prior.historyPath});
+  assert.equal(limited.baselineVerified,false);assert.equal(limited.summary.changed,1);
+ }finally{rmSync(prior.root,{recursive:true,force:true});rmSync(candidate.root,{recursive:true,force:true});}
 });
