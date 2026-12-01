@@ -19,11 +19,14 @@ export function comparisonSpecs(tractor: TractorRecord, lang: Locale) {
     rows[0].notice=[rows[0].notice,...unresolved.map(item=>item.message)]
       .filter(Boolean).join(" ");
   }
-  // Suppress only a redundant summary of the same value, unit, speed and citation.
-  // Distinct conditions, warnings and source documents remain individually visible.
-  return rows.filter((row, index) => !rows.some((other, j) => j !== index &&
-    row.key === other.key && row.value === other.value && row.unit === other.unit &&
-    row.independent === other.independent && row.rpm === other.rpm && row.source === other.source && row.notice === other.notice &&
-    ((!row.context && Boolean(other.context)) || (row.context === other.context && j < index))
-  ));
+  // Collapse only identical presentation records. A missing condition is
+  // NOT equivalent to a recorded condition, even when source and value match.
+  // Retain warnings and distinct source documents; linear pass in input order.
+  const seen=new Set<string>();
+  return rows.filter(row=>{
+    const identity=JSON.stringify([row.key,row.value,row.unit,row.context,row.rpm,row.source,row.independent,row.notice]);
+    if(seen.has(identity))return false;
+    seen.add(identity);
+    return true;
+  });
 }

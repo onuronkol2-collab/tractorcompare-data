@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import { extractAdvisorFacts, selectAdvisorFacts } from "../src/lib/advisor-evidence.ts";
 import { advisorText, advisorTranslationIssues } from "../src/lib/advisor-i18n.ts";
 import { LOCALES } from "../src/lib/locales.ts";
@@ -87,4 +88,15 @@ test("advisor never hides an unsupported competing row and keeps the remaining s
  assert.deepEqual(lift.record,{id:valid.spec_id,anchor:"spec-record-"+valid.spec_id,verifiedDate:"2026-11-21"});
  assert.ok(!("evidence_text" in lift));
  for(const bad of ["0","-100","unknown"])assert.deepEqual(extractAdvisorFacts(tractor([spec("overall_width",bad,"mm")])),[]);
+});
+
+test("farm advisor displays only original measurement note, checked date and model-local record reference",()=>{
+ const s=readFileSync(new URL("../src/components/FarmAdvisor.astro",import.meta.url),"utf8");
+ assert.match(s,/fact\.context/);
+ assert.match(s,/fact\.rpm/);
+ assert.match(s,/factVerifiedDate/);
+ assert.match(s,/record\.verifiedDate/);
+ assert.match(s,/\/#"\+record.anchor/);
+ assert.match(s,/timeZone:"UTC"/);
+ assert.doesNotMatch(s,/fact\.evidence_text/);
 });

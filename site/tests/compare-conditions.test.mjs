@@ -219,3 +219,14 @@ test("explicit engine, PTO and hydraulic fields retain unequal units, ratings an
  }
  assert.equal(requiresConditionCaution("fuel_tank_capacity",[row(100,"Different", "L")],[row(150,null,"L")]),false);
 });
+
+test("normalized public gear keys receive the transmission-specific warning",async()=>{
+ const {comparisonKey}=await import("../src/lib/catalog.ts");
+ for(const key of ["forward_gears","reverse_gears","transmission_forward_gears","transmission_reverse_gears"]){
+  const canonical=comparisonKey({canonical_key:key,spec_name:key});
+  const left={...row(16,"Dyna-4",null),rpm:2100};
+  const right={...row(24,"Dyna-6",null),rpm:2200};
+  assert.equal(requiresTransmissionCaution(canonical,[left],[right]),true,key);
+  assert.equal(requiresTransmissionCaution(canonical,[left],[{...left,rpm:2200}]),false,key+" RPM alone is not a transmission variant");
+ }
+});

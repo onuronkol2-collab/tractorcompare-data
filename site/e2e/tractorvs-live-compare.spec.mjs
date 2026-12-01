@@ -529,6 +529,27 @@ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
   await expect(family.locator("tbody td a[href^='https://']")).toHaveCount(24);
   await expect(family.locator(".family-current-power")).toBeVisible();
   await expect(family.locator(".family-decision")).toBeVisible();
+  // A summarized fact must link to its own actual catalogue row and source,
+  // not another measurement or the page's latest edit date.
+  for(const id of ["engine-rated-kw","engine-maximum-kw"]){
+   const answer=page.locator("#answer-"+id);
+   await expect(answer).toBeVisible();
+   const local=answer.locator('a[href^="#spec-record-"]');
+   await expect(local).toHaveCount(1);
+   expect((await local.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+   const fragment=await local.getAttribute("href");
+   expect(fragment).toMatch(/^#spec-record-[A-Za-z0-9_-]+$/);
+   const row=page.locator(fragment);
+   await expect(row).toHaveCount(1);
+   expect(await row.getAttribute("data-spec-id")).toBe(fragment.slice("#spec-record-".length));
+   const stamp=await answer.locator("time").getAttribute("datetime");
+   expect(stamp).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+   expect(new Date(stamp+"T00:00:00Z").toISOString().slice(0,10)).toBe(stamp);
+   const source=await answer.locator('a[href^="https://"]').first().getAttribute("href");
+   expect(await row.locator('a[href^="https://"]').evaluateAll(links=>links.map(link=>link.getAttribute("href")))).toContain(source);
+   await local.focus();await expect(local).toBeFocused();await local.press("Enter");
+   await expect.poll(()=>new URL(page.url()).hash).toBe(fragment);
+  }
   const pairs=family.locator("[data-family-compare]");
   await expect(pairs).toHaveCount(2);
   for(const pair of await pairs.all()){

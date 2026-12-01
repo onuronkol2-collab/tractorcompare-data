@@ -25,12 +25,12 @@ export type ComparedMeasurement = {
   rpm?: number | null;
 };
 
-function signature(spec: ComparedMeasurement): string {
+function signature(spec: ComparedMeasurement,includeRpm:boolean): string {
   const context = spec.context?.trim().replace(/\s+/g, " ").toLowerCase() || "__unspecified__";
   const unit = spec.unit?.trim().toLowerCase() || "__unspecified__";
   // An omitted speed and a recorded speed are not equal conditions.
   const rpm=spec.rpm==null?"__unspecified__":Number.isFinite(spec.rpm)&&spec.rpm>0?spec.rpm:"__invalid__";
-  return JSON.stringify([context, unit,rpm]);
+  return JSON.stringify(includeRpm?[context,unit,rpm]:[context,unit]);
 }
 
 /**
@@ -44,7 +44,7 @@ export function requiresConditionCaution(
   if (!CONDITION_SENSITIVE_KEYS.has(key)) return false;
   const rows = [...left, ...right];
   if (rows.length < 2) return false;
-  return new Set(rows.map(signature)).size > 1;
+  return new Set(rows.map(spec=>signature(spec,true))).size > 1;
 }
 
 /**
@@ -55,9 +55,11 @@ export function requiresConditionCaution(
 const TRANSMISSION_OPTION_KEYS = new Set([
   "forward_gears",
   "reverse_gears",
+  "transmission_forward_gears",
+  "transmission_reverse_gears",
   "transmission_gear_configuration",
 ]);
-const TRANSMISSION_CONTEXT = /\b(?:hst|hydrostatic|hydrostat|mechanical|manual|powershift|power-shift|shuttle|ss|cvt)\b|\bdyna[\s-]?[46]\b/i;
+const TRANSMISSION_CONTEXT = /\b(?:hst|hydrostatic|hydrostat|mechanical|manual|powershift|power-shift|shuttle|ss|cvt|dct|i-hmt)\b|\bdyna[\s-]?[46]\b/i;
 
 export function requiresTransmissionCaution(
   key: string, left: readonly ComparedMeasurement[], right: readonly ComparedMeasurement[]
@@ -68,5 +70,5 @@ export function requiresTransmissionCaution(
   // A different count alone does not prove a different configuration.
   // At least one source must explicitly name a transmission option.
   if (!rows.some(spec => TRANSMISSION_CONTEXT.test(spec.context || ""))) return false;
-  return new Set(rows.map(signature)).size > 1;
+  return new Set(rows.map(spec=>signature(spec,false))).size > 1;
 }
