@@ -1,0 +1,22 @@
+# TEST #917 reconciliation — DEVAM, 1 December 2026
+## Scope and concurrency
+- Existing PR #917 stays open at 7aa12ec93d1198dbb23f0d1b7270cefa136188df; existing main is 1f4122de555841d6ed9b8277ab2318b90a51205e (merged #916). No ref, PR, CI, merge, release, provider, production data or credential mutation was triggered.
+- #916's seven exact infrastructure paths were integrated in detached commit a264800aaa966ea6895d136b7c13a9a94cfe0d8b. All 2,274 leaf records were checked; no overlap or unexpected difference. Preserve shadow evidence, exact SHA and production barrier. Provider cutover phases 2 and 3 remain separate.
+- #916 production browser run 46715042799 reported all four projects and the aggregate production-browser check successful. This is evidence for #916, not #917.
+- Owner release run 46713073607 stopped with "Main changed; new TEST evidence required". Do not reuse its old head/base authorization or checks.
+## Root causes and corrections prepared
+- 70b290b306e00acd08693655e7e9c9960c424d0f: catalogue search and raw local-storage snapshot guards are the new contracts; keep actual facet/search behavior and compare raw bytes before import.
+- 448545973075214885c68e7a03f0af883d630703, 36a5ec094f6823656a4483a0d83bc79fb1bebc63, b95ff552f0b108ef650c341c059b57c26d353976: distinct actual source-review date and new worked-example revision. Original rendering fingerprint and all existing translation text preserved; exact current rendering fingerprint and explicit original-source-only coverage, two pending example anchors and pending UI labels. No eight-language publication approval. The original English/Turkish safety instructions and references remain unchanged. Original 24 drafts remain nonpublic.
+- 33914c561d7be1015d36cd80e2d908319c5f0f17: inert browser fixtures require noindex/nofollow and absence of JSON-LD. Actual production HTML must pass WebSite, article inventory, breadcrumb and correct safety source/date checks in addition to existing sitemap/graph gates. No indexability policy or workflow permission relaxation.
+- 26b339a67669437c3bce897d0162e3c14c675634: only uniquely identified, actually rendered source records that receive real answer links gain focus targets. Unreferenced cards do not acquire extra markup.
+- 26f2c912bceb64cca25e001bdc8a94a0cdd2bc35 and this follow-up: read-only sitemap drift diagnostic using the existing exact digest algorithm. Old run 46713006082 blocked 5,024 changes among 5,252 pages (4,950 model, 74 other, no additions). No proof yet that these are merely markup changes, no new bulk-copy exemption, no checkpoint reset and no fabricated lastmod.
+- 80e45e90beff9550b875b7a4fca02737957cc31e: both actual forum search dependencies included, explicit ordered dependency validation and browser page-error assertion, composition start/end regression.
+## Next TEST, not executed
+1. Recheck current main, #917 head, other open work including #775/#758/#757/#24, and provider production barrier. Compare actual candidate tree and exact base; never overwrite concurrent edits.
+2. With TEST authorization, attach this detached descendant to the existing PR using a guarded fast-forward only if still valid. Run all required tests on the new exact head; no old results carried over. Verify production graph, ten locale browser coverage, raw storage protections, new draft coverage and forum search composition.
+3. Reconcile lastmod from the actual rendered evidence. On candidate and exact checkpoint-reproducing historical directories, run:
+   `node scripts/tractor-sitemap-drift-report.mjs <candidate-dist> <history.json> [verified-baseline-dist]`
+   Without the optional baseline, section-level differences are unknown, not zero. The report never writes either ledger; an historical directory must reproduce every old digest to be accepted. If genuine broad drift remains, keep the existing fail-closed guard and review real before/after pages and exact data/markup differences before governed reconciliation. Do not claim approval from this report.
+4. Use existing protected release only if all mandatory checks, applicable reviews and exact identity/production conditions pass. Verify actual Cloudflare SHA and affected features in all relevant locales. Do not modify #916 or unrelated account work.
+## Status
+These are code and regression preparations, not new executed tests, a passed CI run, or a live deployment. The 53 active / 85 cancelled project inventory remains unchanged. No source data or draft publication state was changed.

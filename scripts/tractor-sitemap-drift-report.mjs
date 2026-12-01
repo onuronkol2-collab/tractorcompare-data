@@ -54,9 +54,9 @@ export function inspectSitemapDrift({dist=join(ROOT,"site/dist"),historyPath=HIS
  const groups=new Map();
  function record(url,state,signals=null){
   const {lang,kind}=routeGroup(url),key=lang+"/"+kind;
-  if(!groups.has(key))groups.set(key,{lang,kind,unchanged:0,changed:0,added:0,removed:0,titleChanged:0,descriptionChanged:0,mainMarkupChanged:0,samples:[]});
+  if(!groups.has(key))groups.set(key,{lang,kind,unchanged:0,changed:0,added:0,removed:0,sectionCompared:0,titleChanged:baselineDist?0:null,descriptionChanged:baselineDist?0:null,mainMarkupChanged:baselineDist?0:null,samples:[]});
   const group=groups.get(key);group[state]++;
-  if(signals)for(const [k,v] of Object.entries(signals))if(v)group[k]++;
+  if(signals){group.sectionCompared++;for(const [k,v] of Object.entries(signals))if(v)group[k]++;}
   if(state!=="unchanged"&&group.samples.length<3)group.samples.push({url,state,...(signals||{})});
  }
  const summary={oldPages:oldUrls.length,newPages:urls.length,unchanged:0,changed:0,added:0,removed:0};

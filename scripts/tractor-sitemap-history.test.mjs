@@ -484,12 +484,14 @@ test("drift report separates changed groups without modifying either persistent 
   assert.deepEqual(result.summary,{oldPages:2,newPages:2,unchanged:1,changed:1,added:0,removed:0});
   assert.equal(result.baselineVerified,true);assert.equal(result.publicationApproved,false);
   const group=result.groups.find(g=>g.lang==="tr"&&g.kind==="model");
-  assert.equal(group.mainMarkupChanged,1);assert.equal(group.titleChanged,0);
+  assert.equal(group.sectionCompared,1);assert.equal(group.mainMarkupChanged,1);assert.equal(group.titleChanged,0);
   assert.equal(group.samples[0].url,b);
   assert.equal(readFileSync(prior.historyPath,"utf8"),h);assert.equal(readFileSync(prior.lastmodPath,"utf8"),d);
   prior.write(a,"Corrupt historical checkpoint reproduction");
   assert.throws(()=>inspectSitemapDrift({dist:candidate.dist,historyPath:prior.historyPath,baselineDist:prior.dist}),/cannot reproduce checkpoint/);
   const limited=inspectSitemapDrift({dist:candidate.dist,historyPath:prior.historyPath});
   assert.equal(limited.baselineVerified,false);assert.equal(limited.summary.changed,1);
+  const unverified=limited.groups.find(g=>g.lang==="tr"&&g.kind==="model");
+  assert.equal(unverified.sectionCompared,0);assert.equal(unverified.mainMarkupChanged,null);
  }finally{rmSync(prior.root,{recursive:true,force:true});rmSync(candidate.root,{recursive:true,force:true});}
 });
