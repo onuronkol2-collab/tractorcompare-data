@@ -173,3 +173,9 @@ test("IMT source links are limited to the seven individually reviewed OEM pages"
   assert.equal(modelSourceIndex({brand_name:"IMT",specifications:[row(url,patch)]}).manufacturerDocuments,0,url);
  }
 });
+
+test("source index accepts explicitly zoned PostgreSQL timestamps with the same UTC date rules",()=>{
+ assert.equal(verifiedRecordDate("2026-11-19 23:30:00.123456-03"),"2026-11-20");
+ assert.equal(verifiedRecordDate("2026-11-20 00:30:00.000000+03"),"2026-11-19");
+ for(const raw of ["2026-11-19 24:00:00+00","2026-11-19 10:00:00","2026-11-19T10:00:00+00"])assert.equal(verifiedRecordDate(raw),null,raw);
+});

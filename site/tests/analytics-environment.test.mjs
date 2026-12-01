@@ -69,3 +69,11 @@ test("standalone forum OAuth errors and recovery markers are excluded in every l
  assert.equal(analyticsEnvironment("https://tractorvs.com/tr/compare/?error=example"),"production");
  assert.equal(analyticsEnvironment("https://tractorvs.com/articles/?type=recovery"),"production");
 });
+
+test("private field-share fragments remain excluded before canonical redirects and on wrong paths",()=>{
+ for(const path of ["/guides/farm-cost-calculator","/tr/guides/farm-cost-calculator","/pt-br/guides/farm-cost-calculator/"]){
+  for(const suffix of ["?field-share=1","?FIELD-SHARE=1","#field-scenario-v1=area=10"])assert.equal(analyticsEnvironment("https://tractorvs.com"+path+suffix),"off");
+ }
+ for(const path of ["/","/tr/compare/","/articles/"])assert.equal(analyticsEnvironment("https://tractorvs.com"+path+"#field-scenario-v1=area=10"),"off");
+ assert.equal(analyticsEnvironment("https://tractorvs.com/compare/?field-share=1"),"production");
+});

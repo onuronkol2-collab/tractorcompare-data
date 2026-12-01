@@ -8,8 +8,10 @@ export function analyticsEnvironment(href: string): AnalyticsEnvironment {
   if (url.username || url.password) return "off";
   // A shared field scenario carries explicitly disclosed physical inputs,
   // not tracking parameters. Keep the entire marked landing page unmeasured.
-  if (/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?guides\/farm-cost-calculator\/$/.test(url.pathname) &&
-      (url.searchParams.has("field-share") || url.hash.startsWith("#field-scenario-v1="))) return "off";
+  // A physical-input fragment is private even if a link lands on a wrong route.
+  if (url.hash.startsWith("#field-scenario-v1=")) return "off";
+  if (/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?guides\/farm-cost-calculator\/?$/.test(url.pathname) &&
+      [...url.searchParams.keys()].some(key=>key.toLowerCase()==="field-share")) return "off";
   // The forum handles standalone OAuth errors and password-recovery markers
   // even without a token. Never measure those authentication landings either.
   // Keep ordinary non-forum query parameters and public reply anchors intact.

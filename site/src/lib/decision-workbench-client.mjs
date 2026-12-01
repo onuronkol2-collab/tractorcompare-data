@@ -27,8 +27,21 @@ export function mountDecisionWorkbench(root){
  q("[data-review-save]").onclick=()=>{if(!current||!load())return;if(rows.length>=MAX_DECISIONS){status.textContent=c[24];return}save([...rows,{id:crypto.randomUUID(),slug:current.slug,recordedAt:new Date().toISOString(),facts:current.facts,checked:check.filter(x=>x.checked).map(x=>x.value)}])};
  q("[data-screen-run]").onclick=()=>{results.replaceChildren();try{const reference=current?.facts[Number(fact.value)],n=minimum.valueAsNumber;if(!minimum.validity.valid||!reference)throw Error("invalid");const found=screenModels(models,reference,n,current.slug);screenStatus.textContent=c[25]+": "+found.length;for(const m of found.slice(0,50)){const li=document.createElement("li");modelLink(li,bySlug.get(m.slug));const list=document.createElement("ul");addFact(list,m.fact);li.append(list);results.append(li)}}catch{screenStatus.textContent=c[14]}};
  for(const el of [fact,minimum])el.addEventListener("input",()=>{results.replaceChildren();screenStatus.textContent=""});
- exp.onclick=()=>{if(!load())return;const url=URL.createObjectURL(new Blob([decisionExport(rows)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="tractorvs-purchase-decisions.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
- file.onchange=async()=>{const ticket=++revision,f=file.files?.[0];if(!f||f.size>MAX_FILE){status.textContent=c[14];return}try{const raw=await f.text();if(ticket!==revision||!load())return;const next=mergeDecisionFile(raw,rows),original=JSON.stringify(rows);if(window.confirm(c[26]+": "+(next.length-rows.length))){if(!load()||JSON.stringify(rows)!==original)throw Error("storage changed");save(next)}}catch{status.textContent=c[14]}finally{if(ticket===revision)file.value=""}};
+ exp.onclick=()=>{if(!load())return;try{const url=URL.createObjectURL(new Blob([decisionExport(rows)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="tractorvs-purchase-decisions.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{status.textContent=c[14]}};
+ file.onchange=async()=>{
+  const ticket=++revision,f=file.files?.[0];if(!f)return;
+  try{
+   if(f.size>MAX_FILE)throw Error("invalid file");
+   const raw=await f.text();
+   if(ticket!==revision||!load())return;
+   const next=mergeDecisionFile(raw,rows),original=JSON.stringify(rows);
+   if(window.confirm(c[26]+": "+(next.length-rows.length))){
+    if(ticket!==revision||!load()||JSON.stringify(rows)!==original)throw Error("storage changed");
+    save(next);
+   }
+  }catch{if(ticket===revision)status.textContent=c[14]}
+  finally{if(ticket===revision)file.value=""}
+ };
  select.addEventListener("change",render);host.querySelector("[data-model-search]")?.addEventListener("input",()=>queueMicrotask(render));window.addEventListener("hashchange",render);window.addEventListener("storage",e=>{if(e.key===DECISION_KEY||e.key===null){if(load())renderHistory();render()}});
  if(load()){file.disabled=false;renderHistory()}render();queueMicrotask(render);
 }
