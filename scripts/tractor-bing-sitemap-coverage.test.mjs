@@ -219,3 +219,9 @@ test("commented sitemap declarations and blocked regional crawlers cannot pass c
  malformed.children[2].xml=malformed.forum;
  assert.throws(()=>evaluateBingSitemapCoverage(malformed));
 });
+
+test("training-only crawler restrictions do not block public search discovery",()=>{
+ const data=good();
+ data.robots+="\nUser-agent: GPTBot\nDisallow: /\nUser-agent: Google-Extended\nDisallow: /";
+ assert.equal(evaluateBingSitemapCoverage(data).main_page_urls,21);
+});

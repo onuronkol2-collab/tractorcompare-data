@@ -45,11 +45,10 @@ export function evaluateBingSitemapCoverage({
   robots, index, children, image, forum, minimumMainUrls = 1000,
   minimumModelUrls = 1000,
 }) {
-  if (typeof robots !== "string" || /^Disallow:\s*\/\s*$/mi.test(robots))
-    fail("robots.txt blocks crawlers or is absent");
-  for (const url of Object.values(SITEMAPS))
-    if (!robots.includes("Sitemap: " + url))
-      fail("robots.txt does not advertise " + url);
+  // A block for a training-only agent is not a public search block.
+  // The shared group-aware parser below validates all required declarations.
+  if (typeof robots !== "string" || !robots.trim())
+    fail("robots.txt is absent");
 
   const childUrls = parseIndex(index);
   if (!children || !Array.isArray(children) || children.length !== childUrls.length)

@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import {productionIndexingEnabled} from "../lib/public-indexing-policy.mjs";
 
 export const prerender = true;
 
@@ -7,10 +8,7 @@ export const prerender = true;
 // unprefixed custom variables are not necessarily exposed via Vite import.meta.env.
 export const GET: APIRoute = ({ site }) => {
   const siteUrl = site?.toString();
-  const canIndex =
-    import.meta.env.PUBLIC_INDEXING_ENABLED === "true" &&
-    typeof siteUrl === "string" &&
-    siteUrl === "https://tractorvs.com/";
+  const canIndex = productionIndexingEnabled(import.meta.env.PUBLIC_INDEXING_ENABLED,site);
 
   const body = canIndex
     ? `User-agent: *
