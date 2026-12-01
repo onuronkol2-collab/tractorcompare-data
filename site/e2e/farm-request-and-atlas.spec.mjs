@@ -15,12 +15,16 @@ test("request drafts use selected categories and clear when edited",async({page}
  await form.locator("button[type=submit]").click();
  await expect(out).toHaveValue(/Nakliye sorgusu/);
  await expect(out).toHaveValue(/Synthetic requirements/);
+ const pending=page.waitForEvent("download");await root.locator("[data-request-download]").click();
+ const exported=await readFile(await (await pending).path(),"utf8");expect(exported).toContain("Synthetic requirements");expect(exported).toContain("Nakliye sorgusu");
  await root.locator("[data-request-copy]").click();
  await expect(root.locator("[data-request-status]")).toContainText("elle kopyala");
  expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain("Synthetic requirements");
  await form.locator("[name=requirements]").fill("Changed");
  await expect(out).toHaveValue("");
- await expect(root.locator("[data-request-copy]")).toBeDisabled();
+ await expect(root.locator("[data-request-copy]")).toBeDisabled();await expect(root.locator("[data-request-download]")).toBeDisabled();
+ await form.locator("button[type=submit]").click();await expect(out).toHaveValue(/Changed/);
+ await form.locator("button[type=reset]").click();await expect(out).toHaveValue("");await expect(root.locator("[data-request-download]")).toBeDisabled();
 });
 test("catalog atlas and request form appear in all locales",async({page})=>{
  test.setTimeout(120000);

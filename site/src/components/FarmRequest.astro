@@ -13,10 +13,10 @@ const c=labels[lang];
   <label>{c.region}<input name="region" maxlength="120"/></label>
   <label>{c.requirements}<textarea name="requirements" maxlength="1600" rows="5" required></textarea></label>
   <label>{c.budget}<input name="budget" maxlength="160"/></label>
-  <button type="submit">{c.generate}</button>
+  <button type="submit">{c.generate}</button><button type="reset">{c.reset}</button>
  </fieldset></form>
  <label data-request-wrap hidden>{c.draft}<textarea data-request-output rows="9" readonly></textarea></label>
- <button type="button" data-request-copy disabled>{c.copyButton}</button><p data-request-status role="status"></p>
+ <button type="button" data-request-copy disabled>{c.copyButton}</button><button type="button" data-request-download disabled>{c.download}</button><p data-request-status role="status"></p>
 </section>
 <style>
  .farm-request{margin:2rem auto;max-width:72rem;padding:1rem;border:1px solid #708478;border-radius:1rem;min-width:0}

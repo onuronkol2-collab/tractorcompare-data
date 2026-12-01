@@ -30,7 +30,10 @@
     "invalid": "Check the fields.",
     "draft": "Request draft",
     "caution": "Review before sharing. Do not include contact details, payment credentials, serial numbers or private addresses. Verify the counterparty and terms separately.",
-    "privacy": "This tool does not send or store entries."
+    "privacy": "This tool does not send or store entries.",
+    "download": "Download request (TXT)",
+    "reset": "Clear form",
+    "downloadError": "Download unavailable. Try again."
   },
   "tr": {
     "title": "Tarımsal talep ve teklif hazırlayıcı",
@@ -63,7 +66,10 @@
     "invalid": "Alanları kontrol et.",
     "draft": "Talep taslağı",
     "caution": "Paylaşmadan önce incele. İletişim bilgisi, ödeme bilgisi, seri numarası veya özel adres ekleme. Karşı tarafı ve koşulları ayrıca doğrula.",
-    "privacy": "Bu araç girdileri göndermez veya saklamaz."
+    "privacy": "Bu araç girdileri göndermez veya saklamaz.",
+    "download": "Talebi indir (TXT)",
+    "reset": "Formu temizle",
+    "downloadError": "İndirme yapılamadı. Tekrar deneyin."
   },
   "zh": {
     "title": "农业需求与报价准备",
@@ -96,7 +102,10 @@
     "invalid": "请检查字段。",
     "draft": "需求草稿",
     "caution": "分享前检查。不要填写联系方式、支付凭据、序列号或私人地址。另行核实对方和条款。",
-    "privacy": "工具不会发送或保存输入。"
+    "privacy": "工具不会发送或保存输入。",
+    "download": "下载需求（TXT）",
+    "reset": "清空表单",
+    "downloadError": "无法下载，请重试。"
   },
   "hi": {
     "title": "कृषि अनुरोध तैयार करें",
@@ -129,7 +138,10 @@
     "invalid": "फ़ील्ड जांचें।",
     "draft": "अनुरोध मसौदा",
     "caution": "साझा करने से पहले जांचें। संपर्क, भुगतान विवरण, सीरियल नंबर या निजी पते न दें। दूसरे पक्ष और शर्तों को अलग से सत्यापित करें।",
-    "privacy": "यह उपकरण इनपुट भेजता या सहेजता नहीं है।"
+    "privacy": "यह उपकरण इनपुट भेजता या सहेजता नहीं है।",
+    "download": "अनुरोध डाउनलोड करें (TXT)",
+    "reset": "फ़ॉर्म साफ़ करें",
+    "downloadError": "डाउनलोड उपलब्ध नहीं है। फिर से प्रयास करें।"
   },
   "pt-br": {
     "title": "Preparador de pedidos rurais",
@@ -162,7 +174,10 @@
     "invalid": "Confira os campos.",
     "draft": "Rascunho do pedido",
     "caution": "Revise antes de compartilhar. Não informe contatos, credenciais de pagamento, números de série ou endereços privados. Verifique a contraparte e os termos separadamente.",
-    "privacy": "A ferramenta não envia nem salva entradas."
+    "privacy": "A ferramenta não envia nem salva entradas.",
+    "download": "Baixar solicitação (TXT)",
+    "reset": "Limpar formulário",
+    "downloadError": "Download indisponível. Tente novamente."
   },
   "fr": {
     "title": "Préparer une demande agricole",
@@ -195,7 +210,10 @@
     "invalid": "Vérifiez les champs.",
     "draft": "Brouillon",
     "caution": "Relisez avant de partager. N’ajoutez ni coordonnées, ni données de paiement, ni numéros de série, ni adresses privées. Vérifiez séparément le prestataire et les conditions.",
-    "privacy": "Aucune saisie envoyée ni enregistrée."
+    "privacy": "Aucune saisie envoyée ni enregistrée.",
+    "download": "Télécharger la demande (TXT)",
+    "reset": "Effacer le formulaire",
+    "downloadError": "Téléchargement indisponible. Réessayez."
   },
   "de": {
     "title": "Landwirtschaftliche Anfrage vorbereiten",
@@ -228,7 +246,10 @@
     "invalid": "Felder prüfen.",
     "draft": "Anfrageentwurf",
     "caution": "Vor dem Teilen prüfen. Keine Kontaktdaten, Zahlungsdaten, Seriennummern oder Privatadressen angeben. Gegenpartei und Bedingungen separat prüfen.",
-    "privacy": "Keine Eingaben werden gesendet oder gespeichert."
+    "privacy": "Keine Eingaben werden gesendet oder gespeichert.",
+    "download": "Anfrage herunterladen (TXT)",
+    "reset": "Formular leeren",
+    "downloadError": "Download nicht verfügbar. Bitte erneut versuchen."
   },
   "ru": {
     "title": "Подготовка сельскохозяйственного запроса",
@@ -261,7 +282,10 @@
     "invalid": "Проверьте поля.",
     "draft": "Черновик запроса",
     "caution": "Проверьте перед отправкой. Не указывайте контакты, платёжные данные, серийные номера или частные адреса. Отдельно проверьте контрагента и условия.",
-    "privacy": "Введённые данные не отправляются и не сохраняются."
+    "privacy": "Введённые данные не отправляются и не сохраняются.",
+    "download": "Скачать запрос (TXT)",
+    "reset": "Очистить форму",
+    "downloadError": "Скачивание недоступно. Попробуйте снова."
   },
   "ja": {
     "title": "農業の依頼・見積もり作成",
@@ -294,7 +318,10 @@
     "invalid": "入力欄を確認してください。",
     "draft": "依頼の下書き",
     "caution": "共有前に確認してください。連絡先、決済情報、製造番号、私的住所を入力しないでください。相手方と条件は別途確認してください。",
-    "privacy": "入力の送信や保存は行いません。"
+    "privacy": "入力の送信や保存は行いません。",
+    "download": "依頼文をダウンロード（TXT）",
+    "reset": "フォームを消去",
+    "downloadError": "ダウンロードできません。もう一度お試しください。"
   },
   "es": {
     "title": "Preparador de solicitudes agrícolas",
@@ -327,6 +354,9 @@
     "invalid": "Revisa los campos.",
     "draft": "Borrador de solicitud",
     "caution": "Revisa antes de compartir. No incluyas contactos, credenciales de pago, números de serie ni domicilios privados. Verifica la contraparte y las condiciones por separado.",
-    "privacy": "Las entradas no se envían ni guardan."
+    "privacy": "Las entradas no se envían ni guardan.",
+    "download": "Descargar solicitud (TXT)",
+    "reset": "Borrar formulario",
+    "downloadError": "Descarga no disponible. Inténtalo de nuevo."
   }
 }
