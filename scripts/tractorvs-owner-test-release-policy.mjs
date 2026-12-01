@@ -18,8 +18,27 @@ export function authorization(event,env,now=Date.now()){
  if(!Number.isSafeInteger(number)||number<1||!sha(head)||!sha(base)||head===base||env.GITHUB_SHA!==base)return null;
  return {number,head,base,commentId};
 }
+// Diagnostic codes are fixed labels; never print API tokens, comments or PR text.
+export function ownerPRIdentityFailures(pr,selection,files){
+ const failures=[];
+ const require=(ok,code)=>{if(!ok)failures.push(code);};
+ require(pr?.number===selection.number,"number");
+ require(pr?.state==="open"&&!pr?.draft,"open-nondraft");
+ require(pr?.user?.id===OWNER_ID&&pr?.user?.login===OWNER,"owner");
+ require(pr?.head?.repo?.full_name===REPO&&pr?.base?.repo?.full_name===REPO&&pr?.base?.ref==="main","repository-ref");
+ require(pr?.head?.sha===selection.head&&pr?.base?.sha===selection.base,"exact-sha");
+ require(!pr?.requested_reviewers?.length&&!pr?.requested_teams?.length,"requested-review");
+ require(!/^(qa|research|dependabot)\//i.test(pr?.head?.ref??"")&&!/\b(QA only|research only|draft|TEST only)\b/i.test(pr?.title??""),"scope");
+ require(Array.isArray(files)&&files.length===pr?.changed_files&&files.length>0&&files.length<=300,"file-inventory");
+ return failures;
+}
 function matchesOwnerPRIdentity(pr,selection,files){
- return pr?.number===selection.number&&pr.state==="open"&&!pr.draft&&pr.user?.id===OWNER_ID&&pr.user?.login===OWNER&&pr.head?.repo?.full_name===REPO&&pr.base?.repo?.full_name===REPO&&pr.base?.ref==="main"&&pr.head.sha===selection.head&&pr.base.sha===selection.base&&!pr.requested_reviewers?.length&&!pr.requested_teams?.length&&!/^(qa|research|dependabot)\//i.test(pr.head.ref??"")&&!/\b(QA only|research only|draft|TEST only)\b/i.test(pr.title??"")&&Array.isArray(files)&&files.length===pr.changed_files&&files.length>0&&files.length<=300;
+ return ownerPRIdentityFailures(pr,selection,files).length===0;
+}
+export function ownerPRReadinessDiagnostic(pr,selection,files){
+ const identity=ownerPRIdentityFailures(pr,selection,files);
+ const allowed=["clean","unstable","has_hooks","unknown","blocked","dirty","behind","draft"];
+ return {identity,mergeable:typeof pr?.mergeable==="boolean"?pr.mergeable:null,mergeableState:allowed.includes(pr?.mergeable_state)?pr.mergeable_state:"other",reportedFiles:Number.isSafeInteger(pr?.changed_files)?pr.changed_files:null,observedFiles:Array.isArray(files)?files.length:null};
 }
 export function matchesAuthorizedPR(pr,selection,files){
  return matchesOwnerPRIdentity(pr,selection,files)&&pr.mergeable===true&&["clean","unstable","has_hooks"].includes(pr.mergeable_state);

@@ -1,6 +1,6 @@
 // Trusted-main only; never checkout, import, build or run candidate code.
 import {readFileSync,appendFileSync} from "node:fs";
-import {authorization,matchesAuthorizedPR,ownerPRReadiness,assessOwnerEvidence,pendingOwnerChecks,waitForOwnerEvidence,OWNER,OWNER_ID} from "./tractorvs-owner-test-release-policy.mjs";
+import {authorization,matchesAuthorizedPR,ownerPRReadiness,ownerPRReadinessDiagnostic,assessOwnerEvidence,pendingOwnerChecks,waitForOwnerEvidence,OWNER,OWNER_ID} from "./tractorvs-owner-test-release-policy.mjs";
 import {REPO,assertProtectedReleaseRule,actionRunId} from "./tractorvs-protected-candidate-policy.mjs";
 import {withAppToken} from "./tractorvs-integrated-publication-pilot.mjs";
 import {assertProductionSettled,waitForProductionBarrier} from "./tractorvs-production-barrier.mjs";
@@ -34,6 +34,7 @@ async function verify({allowClosed=false,allowPending=false}={}){
  }
  const [files,checks,statuses,reviews]=await Promise.all([pages("/pulls/"+number+"/files"),pages("/commits/"+head+"/check-runs?filter=latest","check_runs"),pages("/commits/"+head+"/statuses"),pages("/pulls/"+number+"/reviews")]);
  const readiness=allowPending?ownerPRReadiness(pr,selection,files,checks):matchesAuthorizedPR(pr,selection,files)?"verified":"invalid";
+ if(readiness==="invalid")console.log("OWNER_PR_DIAGNOSTIC "+JSON.stringify(ownerPRReadinessDiagnostic(pr,selection,files)));
  must(readiness!=="invalid","Not the reviewed exact open owner PR");
  const cmp=await get(api,"/compare/"+base+"..."+head);must(cmp.status==="ahead"&&cmp.behind_by===0&&cmp.merge_base_commit?.sha===base,"PR not current with main");
  const by=new Map(reviews.filter(x=>x.user?.login&&["APPROVED","CHANGES_REQUESTED","DISMISSED"].includes(x.state)).map(x=>[x.user.login,x.state]));
