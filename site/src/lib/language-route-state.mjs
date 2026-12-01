@@ -17,6 +17,11 @@ const policies=new Map([
 const homeAnchors=new Set(["#platform","#data","#approach"]);
 const advisorAnchors=new Set(["#farm-advisor-form","#advisor-land-title","#advisor-equipment-title","#advisor-more-title"]);
 const forumAnchors=new Set(["#forum-compose","#forum-register-heading","#forum-signin","#forum-members"]);
+// Fixed, public section targets only. Never transfer form values, record IDs,
+// personal search history, authentication or serialized field scenarios.
+const articlesAnchors=new Set(["#rehberler","#incelemeler","#editorial-guide-title","#editorial-review-title","#editorial-intent-heading","#editorial-practical-heading","#editorial-trust-heading","#knowledge-path","#learning-path","#catalog-atlas","#atlas-market","#atlas-year","#atlas-engine","#model-citation-heading","#technical-source-network","#service-notes","#test-references","#farm-request"]);
+const fieldLabAnchors=new Set(["#field-log","#machinery","#farm-planner","#farm-overview","#farm-calendar","#farm-accounts","#farm-backup"]);
+const modelAnchors=new Set(["#model-answers-heading","#model-source-index-title","#model-forum-heading"]);
 const calculatorAnchors=new Set(["#farm-cost-form","#farm-scenarios","#farm-service","#farm-finance","#farm-ownership-plan","#farm-ownership-alternatives","#farm-field-plan","#farm-units","#farm-equipment","#farm-used","#farm-journal",
  "#farm-estimates","#price-observations","#farm-partial-budget","#field-capacity-reference",
  "#equipment-reference","#purchase-review"]);
@@ -31,7 +36,8 @@ export function languageRouteSuffix(path,search="",hash=""){
   if(values.length===1&&validate(values[0]))output.set(key,values[0]);
  }
  const calculator=plain==="/guides/farm-cost-calculator/"&&(calculatorAnchors.has(hash)||/^#farm-equipment--[a-z0-9-]{1,160}$/.test(hash));
- const anchor=(calculator||hash==="#main"||(plain==="/"&&homeAnchors.has(hash))||(plain==="/forum/"&&forumAnchors.has(hash))||(plain==="/farm-advisor/"&&advisorAnchors.has(hash)))?hash:"";
+ const publicSection=(plain==="/articles/"&&articlesAnchors.has(hash))||(plain==="/field-lab/"&&fieldLabAnchors.has(hash))||(/^\/tractors\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(plain)&&plain.length<=172&&modelAnchors.has(hash));
+ const anchor=(calculator||publicSection||hash==="#main"||(plain==="/"&&homeAnchors.has(hash))||(plain==="/forum/"&&forumAnchors.has(hash))||(plain==="/farm-advisor/"&&advisorAnchors.has(hash)))?hash:"";
  const query=output.toString();
  return (query?"?"+query:"")+anchor;
 }

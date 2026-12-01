@@ -66,3 +66,13 @@ test("language switching retains the published farm-tool jump targets including 
   assert.equal(languageRouteSuffix("/farm-advisor/","",hash),"");
  }
 });
+
+test("public article, model and private-workspace section targets survive locale navigation without transferring record values",()=>{
+ const targets={"/articles/":["#knowledge-path","#learning-path","#catalog-atlas","#atlas-market","#atlas-year","#atlas-engine","#model-citation-heading","#technical-source-network","#service-notes","#test-references","#farm-request"],"/field-lab/":["#field-log","#machinery","#farm-planner","#farm-overview","#farm-calendar","#farm-accounts","#farm-backup"],"/tractors/sample-model/":["#model-answers-heading","#model-source-index-title","#model-forum-heading"]};
+ for(const [path,hashes] of Object.entries(targets))for(const hash of hashes){
+  assert.equal(translatedLanguageHref("/ja"+path,origin+"/tr"+path+"?private=secret&access_token=sentinel"+hash),"/ja"+path+hash);
+  assert.equal(languageRouteSuffix("/compare/","",hash),"");
+ }
+ for(const path of Object.keys(targets))for(const hash of ["#field-scenario-v1=area=10","#farm-log--private-id","#access_token=secret","#farm-accounts?record=secret","#knowledge-path%2F","#model-answers-heading?value=secret"])assert.equal(languageRouteSuffix(path,"?private=secret",hash),"");
+ assert.equal(translatedLanguageHref("/ja/tractors/other-model/",origin+"/tr/tractors/sample-model/#model-source-index-title"),null);
+});

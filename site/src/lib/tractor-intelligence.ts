@@ -1,6 +1,7 @@
 import { officialManufacturerSourceUrl, reviewedIndependentSourceUrl, type PublicSpec, type TractorRecord } from './catalog.ts';
 
 import { isUnresolvedComparisonSpec } from './manufacturer-conflicts.mjs';
+import { verifiedTimestamp } from './source-verification-time.mjs';
 
 export type Evidence = { id:string; key:string; value:string; unit:string|null; context:string|null; rpm:number|null; verifiedAt:string; url:string; provenance:'manufacturer'|'independent' };
 // Only approved public evidence. Never serialize evidence_text or internal QA records.
@@ -9,7 +10,7 @@ export function passport(tractor: TractorRecord): Evidence[] {
   return tractor.specifications.flatMap((spec:PublicSpec): Evidence[] => {
     if (isUnresolvedComparisonSpec(tractor,spec)) return [];
     const key=spec.canonical_key?.trim(), value=spec.spec_value?.trim();
-    if (!spec.spec_id || !key || !value || !spec.verified_at || !Number.isFinite(Date.parse(spec.verified_at)) || Date.parse(spec.verified_at)>Date.now() || !spec.evidence_text?.trim()) return [];
+    if (!spec.spec_id || !key || !value || !spec.verified_at || verifiedTimestamp(spec.verified_at)===null || !spec.evidence_text?.trim()) return [];
     if(spec.rated_rpm!==null&&(!Number.isFinite(spec.rated_rpm)||spec.rated_rpm<=0))return [];
     const official=officialManufacturerSourceUrl(spec,tractor.brand_name);
     const url=official || reviewedIndependentSourceUrl(spec);
