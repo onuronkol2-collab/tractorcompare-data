@@ -42,3 +42,27 @@ test("both SSR and client navigation use the shared policy; preserve canonical m
  assert.doesNotMatch(layout,/destination\.search = window\.location\.search/);
  assert.match(layout,/new URL\(Astro\.url\.pathname, Astro\.site!\)/);
 });
+
+test("language switching retains the published farm-tool jump targets including #913 purchase review",()=>{
+ const source=readFileSync(new URL("../src/components/FarmCost.astro",import.meta.url),"utf8");
+ const jumpNav=source.match(/<nav class="farm-tool-jump"[\s\S]*?<\/nav>/)?.[0];
+ assert.ok(jumpNav);
+ const anchors=[...jumpNav.matchAll(/href="(#[a-z-]+)"/g)].map(m=>m[1]);
+ assert.ok(anchors.length>=14);
+ const workbench=readFileSync(new URL("../src/components/DecisionWorkbench.astro",import.meta.url),"utf8");
+ assert.match(workbench,/id="purchase-review"/);
+ for(const anchor of [...anchors,"#purchase-review","#field-capacity-reference","#equipment-reference"]){
+  assert.equal(translatedLanguageHref("/ja/guides/farm-cost-calculator/",origin+"/tr/guides/farm-cost-calculator/?code=sentinel"+anchor),"/ja/guides/farm-cost-calculator/"+anchor,anchor);
+  assert.equal(languageRouteSuffix("/forum/","",anchor),"");
+ }
+ const advisor=readFileSync(new URL("../src/components/FarmAdvisor.astro",import.meta.url),"utf8");
+ for(const anchor of ["#farm-advisor-form","#advisor-land-title","#advisor-equipment-title","#advisor-more-title"]){
+  assert.ok(advisor.includes('id="'+anchor.slice(1)+'"'));
+  assert.equal(translatedLanguageHref("/fr/farm-advisor/",origin+"/tr/farm-advisor/"+anchor),"/fr/farm-advisor/"+anchor);
+  assert.equal(languageRouteSuffix("/guides/farm-cost-calculator/","",anchor),"");
+ }
+ for(const hash of ["#access_token=sentinel","#field-scenario-v1=area=10","#advisor-results","#purchase-review?cost=123","#purchase-review%2F"]){
+  assert.equal(languageRouteSuffix("/guides/farm-cost-calculator/","",hash),"");
+  assert.equal(languageRouteSuffix("/farm-advisor/","",hash),"");
+ }
+});

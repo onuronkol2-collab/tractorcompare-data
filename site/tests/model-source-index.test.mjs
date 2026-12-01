@@ -142,3 +142,10 @@ test("model citation points to the real localized catalogue page and preserves i
  assert.match(view,/navigator.clipboard.writeText\(field.value\)/);
  assert.doesNotMatch(view,/localStorage|sessionStorage|fetch\(/);
 });
+
+test("source verification date rejects rollover and malformed clock fields without losing valid timezone conversion",()=>{
+ for(const raw of ["2026-11-19T24:00:00Z","2026-11-19T24:00:00.000Z","2026-11-19T12:60:00Z","2026-11-19T12:00:60Z","2026-11-19T12:00:00+24:00","2026-11-19T12:00:00+03:60","2026-02-29T10:00:00Z"])assert.equal(verifiedRecordDate(raw),null,raw);
+ assert.equal(verifiedRecordDate("2024-02-29T12:00:00Z"),"2024-02-29");
+ assert.equal(verifiedRecordDate("2026-11-19T23:30:00-03:00"),"2026-11-20");
+ assert.equal(verifiedRecordDate("2026-11-20T00:30:00+03:00"),"2026-11-19");
+});

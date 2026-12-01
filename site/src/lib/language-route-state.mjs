@@ -15,8 +15,11 @@ const policies=new Map([
  ["/forum/",{model:value=>uuid.test(value),tractor:value=>uuid.test(value),category:oneOf("all","questions","maintenance","reviews","news","comparison","general"),view:oneOf("latest","popular","unanswered","following","saved","unread","events")}]
 ]);
 const homeAnchors=new Set(["#platform","#data","#approach"]);
+const advisorAnchors=new Set(["#farm-advisor-form","#advisor-land-title","#advisor-equipment-title","#advisor-more-title"]);
 const forumAnchors=new Set(["#forum-compose","#forum-register-heading","#forum-signin","#forum-members"]);
-const calculatorAnchors=new Set(["#farm-cost-form","#farm-scenarios","#farm-service","#farm-finance","#farm-ownership-plan","#farm-ownership-alternatives","#farm-field-plan","#farm-units","#farm-equipment","#farm-used","#farm-journal"]);
+const calculatorAnchors=new Set(["#farm-cost-form","#farm-scenarios","#farm-service","#farm-finance","#farm-ownership-plan","#farm-ownership-alternatives","#farm-field-plan","#farm-units","#farm-equipment","#farm-used","#farm-journal",
+ "#farm-estimates","#price-observations","#farm-partial-budget","#field-capacity-reference",
+ "#equipment-reference","#purchase-review"]);
 export function languageRouteSuffix(path,search="",hash=""){
  const plain=plainLocalePath(path);
  if(plain===null)return "";
@@ -28,7 +31,7 @@ export function languageRouteSuffix(path,search="",hash=""){
   if(values.length===1&&validate(values[0]))output.set(key,values[0]);
  }
  const calculator=plain==="/guides/farm-cost-calculator/"&&(calculatorAnchors.has(hash)||/^#farm-equipment--[a-z0-9-]{1,160}$/.test(hash));
- const anchor=(calculator||hash==="#main"||(plain==="/"&&homeAnchors.has(hash))||(plain==="/forum/"&&forumAnchors.has(hash)))?hash:"";
+ const anchor=(calculator||hash==="#main"||(plain==="/"&&homeAnchors.has(hash))||(plain==="/forum/"&&forumAnchors.has(hash))||(plain==="/farm-advisor/"&&advisorAnchors.has(hash)))?hash:"";
  const query=output.toString();
  return (query?"?"+query:"")+anchor;
 }
