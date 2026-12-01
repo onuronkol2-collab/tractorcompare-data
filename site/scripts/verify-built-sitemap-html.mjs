@@ -10,6 +10,7 @@ import {scanHeadTags} from "./verify-sitewide-meta-descriptions.mjs";
 import {readOpeningTagAttribute as attr} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations,PUBLIC_LOCALE_TAGS} from "./verify-published-site-inventory.mjs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
+import {inspectModelSearchGraph,modelIdentityRegistry} from "./model-search-graph.mjs";
 const ORIGIN="https://tractorvs.com";
 const fail=msg=>{throw Error("[TractorVS SITEMAP HTML BLOCKED] "+msg)};
 export function inspectSitemapHtml(html,url,pages){
@@ -114,7 +115,7 @@ export function verifyBuiltSitemapHtml(dist){
  const robotsErrors=inspectPublicRobotsCoverage(readFileSync(join(dist,"robots.txt"),"utf8"),[...inventory.pages].map(url=>new URL(url).pathname),[...children.keys()],inventory.imageAssetPaths);
  if(robotsErrors.length)fail("Public robots coverage: "+robotsErrors.slice(0,10).join(", "));
  const excluded=verifyReverseInventory(dist,inventory.pages);
- const observed=new Map();
+ const observed=new Map(),identities=modelIdentityRegistry();
  for(const url of inventory.pages){
   const path=new URL(url).pathname;
   // All generated HTML routes use trailing slash and URL-safe slugs.
@@ -126,6 +127,12 @@ export function verifyBuiltSitemapHtml(dist){
   catch{fail("sitemap destination has no generated HTML: "+url)}
   const errors=inspectSitemapHtml(html,url,inventory.pages);
   if(errors.length)fail(url+" "+errors.join(", "));
+  const model=/^\/(?:(tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?tractors\/[a-z0-9-]+\/$/.exec(path);
+  if(model){
+   const graph=inspectModelSearchGraph(html,url,PUBLIC_LOCALE_TAGS[model[1]||"en"]);
+   const issues=[...graph.errors,...identities.observe(graph)];
+   if(issues.length)fail(url+" "+issues.join(", "));
+  }
   observed.set(url,extractCanonicalAnchors(html,url,inventory.pages));
  }
  const priorityErrors=inspectPriorityDiscovery(inventory.pages,observed);

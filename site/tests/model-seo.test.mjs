@@ -48,6 +48,9 @@ test("technical comparison page uses WebPage and Thing, not a Product/Vehicle ri
   assert.equal(page["@type"], "WebPage");
   assert.equal(page.mainEntity["@id"], url + "#tractor");
   assert.equal(page.about["@id"], url + "#tractor");
+  assert.equal(page.breadcrumb["@id"],url+"#breadcrumbs");
+  assert.equal(graph[1]["@id"],url+"#breadcrumbs");
+  assert.equal(subject.mainEntityOfPage["@id"],url+"#webpage");
   assert.equal(page.inLanguage, "tr");
   assert.equal(subject["@type"], "Thing");
   assert.equal(subject.url, url);

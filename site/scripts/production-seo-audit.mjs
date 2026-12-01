@@ -11,6 +11,7 @@ import {writeFileSync} from "node:fs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph,canonicalGraphProblems} from "./production-internal-link-graph.mjs";
 import {readOpeningTagAttribute,indexBlockingResponseHeader,publicSearchHeaderRestrictions} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations} from "./verify-published-site-inventory.mjs";
+import {inspectModelSearchGraph,modelIdentityRegistry} from "./model-search-graph.mjs";
 import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,sitemapCapacityReport,inspectSitemapDates} from "./production-sitemap-inventory.mjs";
 // Read-only production SEO coverage audit. No credentials or writes.
 const BASE = "https://tractorvs.com";
@@ -43,7 +44,7 @@ async function fetchPage(url) {
 const attr=(html,name)=>readOpeningTagAttribute(html,name);
 function metadata(html,file){
  const head=/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(html)?.[1] || "";
- const {links,metas}=scanHeadTags(head);
+ const {links,metas,headJsonLd}=scanHeadTags(head,{includeJsonLd:true});
  const annotations=inspectLocaleAnnotations(links);
  const m=(name)=>attr(metas.find(tag=>(attr(tag,"name")||"").toLowerCase()===name)||"","content");
  const title=inspectSeoTitle(html,file);
@@ -59,7 +60,7 @@ function metadata(html,file){
   annotationErrors:annotations.errors,
   lang:html.match(/<html[^>]*lang=['"]([^'"]+)['"]/i)?.[1]||"",
   h1:/<h1\b/i.test(html),
-  json:matches(html,/<script[^>]*type=['"]application\/ld\+json['"][^>]*>([\s\S]*?)<\/script>/gi),
+  json:headJsonLd,
  };
 }
 const robots=await fetchPage("/robots.txt");
@@ -155,6 +156,7 @@ const descriptionRecords=[];
 const descriptionLengths={over160:0,byLocale:Object.fromEntries(Object.keys(languages).map(l=>[l,0]))};
 const stylesheetRefs=new Map();
 const comparisonSamples=new Map();
+const modelIdentities=modelIdentityRegistry();
 // The 60-character threshold is crawler guidance, not a Google requirement.
 // Track it across checked locales as an advisory, without deleting exact
 // model/variant/market/year disambiguators or blocking correct long titles.
@@ -278,27 +280,10 @@ for(let i=0;i<urls.length;i+=8){
     // Length guidance is reported for every page type, not only models.
     if(hasBibliographicTitleLeak(meta.title))
       warn("model-title-source-note",p,"Bibliographic source wording inside model title; verify exact variant before any edit");
-    const graphs=[];
-    for(const raw of meta.json)try{
-      const value=JSON.parse(raw);graphs.push(...(value["@graph"]||[value]));
-    }catch(e){error("jsonld-parse",p,String(e));}
-    for(const type of ["WebPage","BreadcrumbList"])
-     if(!graphs.some(g=>g["@type"]===type))error("jsonld-"+type,p,"Missing "+type);
-    // A noncommercial specifications catalogue must not regain Google Product
-    // rich-result errors by reintroducing Product-derived Vehicle markup.
-    const subject=graphs.find(g=>g["@type"]==="Thing");
-    if(!subject)error("jsonld-main-entity",p,"Missing noncommercial Thing tractor identity");
-    if(subject?.url!==page)error("tractor-entity-url",p,"Incorrect model JSON-LD URL");
-    const webPage=graphs.find(g=>g["@type"]==="WebPage");
-    if(subject && webPage?.mainEntity?.["@id"]!==subject["@id"])
-      error("tractor-main-entity",p,"WebPage mainEntity does not point at tractor");
-    const productTypes=new Set(["Product","Vehicle","Car","IndividualProduct","ProductModel","ProductGroup"]);
-    if(graphs.some(g=>productTypes.has(g["@type"])))
-      error("product-schema",p,"Noncommercial catalogue must not claim Google Product eligibility");
-    if(subject && ["offers","review","aggregateRating","additionalProperty","manufacturer"].some(k=>k in subject))
-      error("thing-product-properties",p,"Thing has inapplicable Product properties");
-    const count=subject?.subjectOf?.length || 0;
-    if(modelSample.length<6)modelSample.push({path:p,title:meta.title,description:meta.description,linkedManufacturerSources:count,entityType:subject?.["@type"],htmlBytes:Buffer.byteLength(body)});
+    const graph=inspectModelSearchGraph(body,page,languages[locale]);
+    for(const reason of [...graph.errors,...modelIdentities.observe(graph)])
+     error("model-search-graph",p,reason);
+    if(modelSample.length<6)modelSample.push({path:p,title:meta.title,description:meta.description,linkedSources:graph.sourceCount,entityType:graph.entityType,htmlBytes:Buffer.byteLength(body)});
    }
    observedAnchors.set(page,extractCanonicalAnchors(body,page,unique));
    pageResults.get(page).inspected=true;

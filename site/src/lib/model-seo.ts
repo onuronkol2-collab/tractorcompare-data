@@ -710,6 +710,7 @@ export function modelStructuredData(tractor: TractorRecord, lang: Locale, siteUr
     name,
     url: pageUrl,
     identifier: tractor.tractor_id,
+    mainEntityOfPage: { "@id": pageUrl + "#webpage" },
     description: meta.description,
   };
   const identityContext = [tractor.variant, tractor.market, tractor.model_year]
@@ -732,11 +733,13 @@ export function modelStructuredData(tractor: TractorRecord, lang: Locale, siteUr
         inLanguage: lang === "zh" ? "zh-Hans" : lang === "pt-br" ? "pt-BR" : lang,
         mainEntity: { "@id": pageUrl + "#tractor" },
         about: { "@id": pageUrl + "#tractor" },
+        breadcrumb: { "@id": pageUrl + "#breadcrumbs" },
         ...(sourceLinks.length ? { citation: sourceLinks } : {}),
         ...(image ? { primaryImageOfPage: { "@id":pageUrl+"#photo" } } : {}),
       },
       {
         "@type": "BreadcrumbList",
+        "@id": pageUrl + "#breadcrumbs",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "TractorVS", item: homeUrl },
           { "@type": "ListItem", position: 2, name: t(lang, "allTractors"), item: listUrl },
