@@ -102,9 +102,17 @@ const c = analyticsText(lang);
       ad_personalization: "denied",
     });
     analyticsWindow.gtag("js", new Date());
+    const isFieldTool = /\/(fuel-decision|field-lab)\/$/.test(window.location.pathname);
+    const tags = new URLSearchParams(window.location.search);
+    const channels = [["gonen_oda", "qr"], ["gonen_sut", "qr"], ["whatsapp", "mesaj"], ["trakkulup", "forum"]];
+    // Keep the shared scenario private while attributing the four printed and digital invitations.
+    const pilot = isFieldTool && tags.get("utm_campaign") === "ilk100"
+      ? channels.find(([source, medium]) => source === tags.get("utm_source") && medium === tags.get("utm_medium"))
+      : undefined;
     analyticsWindow.gtag("config", GA4_MEASUREMENT_ID, {
       send_page_view: true,
-      ...(/\/(fuel-decision|field-lab)\/$/.test(window.location.pathname) ? { page_location: window.location.origin + window.location.pathname } : {}),
+      ...(isFieldTool ? { page_location: window.location.origin + window.location.pathname } : {}),
+      ...(pilot ? { campaign_name: "ilk100", campaign_source: pilot[0], campaign_medium: pilot[1] } : {}),
       ...(isGoogleAccountReferral(document.referrer) ? { ignore_referrer: true } : {}),
     });
     // Product engagement is measured only after explicit analytics consent.

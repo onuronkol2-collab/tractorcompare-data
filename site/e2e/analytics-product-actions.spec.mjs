@@ -127,3 +127,17 @@ for (const [path, key, payload, selector] of [
     expect(await sharedStarts(page)).toEqual([["event", "tractor_shared_start"]]);
   });
 }
+
+test("pilot cards attribute only known channels and omit the private URL", async ({page}) => {
+  const base = "/tr/field-lab/";
+  await page.goto(base + "?utm_campaign=ilk100&utm_source=gonen_oda&utm_medium=qr&extra=private#round=7565-field");
+  await page.locator("#tractorvs-analytics-accept").click();
+  const config = () => page.evaluate(() => (window.dataLayer || []).map(x => Array.from(x)).find(x => x[0] === "config")?.[2]);
+  const clean = new URL(base, page.url()).href;
+  expect(await config()).toMatchObject({page_location: clean, campaign_name:"ilk100", campaign_source:"gonen_oda", campaign_medium:"qr"});
+  await page.goto(base + "?utm_campaign=ilk100&utm_source=unexpected&utm_medium=qr#farm=invalid");
+  const unknown = await config();
+  expect(unknown.page_location).toBe(clean);
+  expect(unknown).not.toHaveProperty("campaign_source");
+  expect(unknown).not.toHaveProperty("campaign_name");
+});
