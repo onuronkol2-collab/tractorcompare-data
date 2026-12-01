@@ -25,12 +25,25 @@
           "route": "/articles/#catalog-atlas",
           "testFiles": [
             "site/tests/catalog-atlas.test.mjs",
-            "site/e2e/farm-request-and-atlas.spec.mjs"
+            "site/e2e/farm-request-and-atlas.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -70,7 +83,8 @@
           "site/src/components/Machinery.astro",
           "site/src/components/FieldLog.astro",
           "site/src/components/FarmOverview.astro",
-          "site/src/lib/farm-overview.mjs"
+          "site/src/lib/farm-overview.mjs",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
@@ -79,12 +93,26 @@
             "site/tests/farm-overview.test.mjs",
             "site/tests/farm-backup-and-machine-link.test.mjs",
             "site/e2e/farm-overview.spec.mjs",
-            "site/e2e/farm-planner-and-field-log.spec.mjs"
+            "site/e2e/farm-planner-and-field-log.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Dijital Çiftlik İkizi",
@@ -113,12 +141,25 @@
           "route": "/articles/#farm-request",
           "testFiles": [
             "site/tests/farm-request.test.mjs",
-            "site/e2e/farm-request-and-atlas.spec.mjs"
+            "site/e2e/farm-request-and-atlas.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -151,12 +192,17 @@
           "route": "/guides/tractor-technical-terms/#traktor-parcalari",
           "testFiles": [
             "site/tests/tractor-glossary.test.mjs",
-            "site/e2e/editorial-hub.spec.mjs"
+            "site/e2e/editorial-hub.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "localePolicy": "Only the existing reviewed English and Turkish editions; no fabricated translations or new indexed routes.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr"
+          ]
         }
       },
       "originalName": "TractorVS Anatomy",
@@ -191,19 +237,34 @@
           "site/src/components/FarmPlanner.astro",
           "site/src/components/FieldLog.astro",
           "site/src/components/FarmOverview.astro",
-          "site/src/lib/farm-overview.mjs"
+          "site/src/lib/farm-overview.mjs",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
           "route": "/field-lab/#farm-overview",
           "testFiles": [
             "site/tests/farm-overview.test.mjs",
-            "site/e2e/farm-overview.spec.mjs"
+            "site/e2e/farm-overview.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Farm Daily",
@@ -226,7 +287,8 @@
         "relatedCode": [
           "site/src/components/FarmPlanner.astro",
           "site/src/components/FarmOverview.astro",
-          "site/src/lib/farm-overview.mjs"
+          "site/src/lib/farm-overview.mjs",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
@@ -234,12 +296,26 @@
           "testFiles": [
             "site/tests/farm-overview.test.mjs",
             "site/tests/farm-planner.test.mjs",
-            "site/e2e/farm-overview.spec.mjs"
+            "site/e2e/farm-overview.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -276,7 +352,8 @@
           "site/src/components/FarmPlanner.astro",
           "site/src/components/Machinery.astro",
           "site/src/components/FarmOverview.astro",
-          "site/src/lib/farm-overview.mjs"
+          "site/src/lib/farm-overview.mjs",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
@@ -284,12 +361,26 @@
           "testFiles": [
             "site/tests/farm-planner.test.mjs",
             "site/tests/machinery-and-fuel-cost.test.mjs",
-            "site/e2e/farm-planner-and-field-log.spec.mjs"
+            "site/e2e/farm-planner-and-field-log.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Maintenance Radar",
@@ -320,19 +411,34 @@
         "relatedCode": [
           "site/src/components/FarmPlanner.astro",
           "site/src/components/FarmOverview.astro",
-          "site/src/lib/farm-overview.mjs"
+          "site/src/lib/farm-overview.mjs",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
           "route": "/field-lab/#farm-planner",
           "testFiles": [
             "site/tests/farm-planner.test.mjs",
-            "site/e2e/farm-planner-and-field-log.spec.mjs"
+            "site/e2e/farm-planner-and-field-log.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Farm Tasks",
@@ -362,12 +468,25 @@
           "route": "/guides/farm-cost-calculator/#price-observations",
           "testFiles": [
             "site/tests/price-observation.test.mjs",
-            "site/e2e/farm-estimates.spec.mjs"
+            "site/e2e/farm-estimates.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -398,19 +517,34 @@
         "acceptance": "Record actual crop weights and area and calculate yield.",
         "remaining": "harvest record and weighted yield acceptance",
         "relatedCode": [
-          "site/src/components/FarmAccounts.astro"
+          "site/src/components/FarmAccounts.astro",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
           "route": "/field-lab/#farm-accounts",
           "testFiles": [
             "site/tests/farm-accounts.test.mjs",
-            "site/e2e/farm-planner-and-field-log.spec.mjs"
+            "site/e2e/farm-planner-and-field-log.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "My Harvest",
@@ -438,19 +572,34 @@
         "acceptance": "Record income and expenses per currency and export net cash flow.",
         "remaining": "currency and record acceptance; no accounting profit",
         "relatedCode": [
-          "site/src/components/FarmAccounts.astro"
+          "site/src/components/FarmAccounts.astro",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
           "route": "/field-lab/#farm-accounts",
           "testFiles": [
             "site/tests/farm-accounts.test.mjs",
-            "site/e2e/farm-planner-and-field-log.spec.mjs"
+            "site/e2e/farm-planner-and-field-log.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Farm Wallet",
@@ -479,12 +628,25 @@
           "route": "/guides/farm-cost-calculator/#estimate-irrigation",
           "testFiles": [
             "site/tests/farm-estimates.test.mjs",
-            "site/e2e/farm-estimates.spec.mjs"
+            "site/e2e/farm-estimates.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -523,7 +685,8 @@
           "site/src/components/Machinery.astro",
           "site/src/components/FieldLog.astro",
           "site/src/components/FarmOverview.astro",
-          "site/src/lib/farm-overview.mjs"
+          "site/src/lib/farm-overview.mjs",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
@@ -531,12 +694,26 @@
           "testFiles": [
             "site/tests/machinery-and-fuel-cost.test.mjs",
             "site/tests/farm-backup-and-machine-link.test.mjs",
-            "site/e2e/farm-planner-and-field-log.spec.mjs"
+            "site/e2e/farm-planner-and-field-log.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Farm Inventory",
@@ -558,7 +735,8 @@
         "remaining": "passport scope and locale acceptance",
         "relatedCode": [
           "site/src/components/TractorIntelligencePanel.astro",
-          "site/src/lib/field-lab/evidence.mjs"
+          "site/src/lib/field-lab/evidence.mjs",
+          "site/src/lib/field-lab/view.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
@@ -566,12 +744,25 @@
           "testFiles": [
             "site/tests/field-lab.test.mjs",
             "site/tests/tractor-intelligence-evidence.test.mjs",
-            "site/e2e/nonforum-research-ux.spec.mjs"
+            "site/e2e/nonforum-research-ux.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Tractor Passport",
@@ -601,12 +792,17 @@
           "testFiles": [
             "site/tests/reviewed-family-comparisons.test.mjs",
             "site/e2e/editorial-hub.spec.mjs",
-            "site/e2e/model-comparison-clarity.spec.mjs"
+            "site/e2e/model-comparison-clarity.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "localePolicy": "Only the existing reviewed English and Turkish editions; no fabricated translations or new indexed routes.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr"
+          ]
         }
       },
       "originalName": "Tractor Evolution",
@@ -635,12 +831,25 @@
           "route": "/guides/farm-cost-calculator/#farm-ownership-alternatives",
           "testFiles": [
             "site/tests/ownership-alternatives.test.mjs",
-            "site/e2e/ownership-alternatives.spec.mjs"
+            "site/e2e/ownership-alternatives.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Buy or Rent",
@@ -669,12 +878,25 @@
           "route": "/guides/farm-cost-calculator/#farm-finance",
           "testFiles": [
             "site/tests/farm-decision.test.mjs",
-            "site/e2e/farm-decision.spec.mjs"
+            "site/e2e/farm-decision.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Break Even",
@@ -702,7 +924,8 @@
         "remaining": "field log and calculator acceptance",
         "relatedCode": [
           "site/src/components/FieldLog.astro",
-          "site/src/components/FarmCost.astro"
+          "site/src/components/FarmCost.astro",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
@@ -710,12 +933,26 @@
           "testFiles": [
             "site/tests/field-log.test.mjs",
             "site/tests/machinery-and-fuel-cost.test.mjs",
-            "site/e2e/farm-planner-and-field-log.spec.mjs"
+            "site/e2e/farm-planner-and-field-log.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Fuel Optimizer",
@@ -743,12 +980,25 @@
           "route": "/guides/farm-cost-calculator/#farm-partial-budget",
           "testFiles": [
             "site/tests/partial-budget-v157.test.mjs",
-            "site/e2e/partial-budget-v157.spec.mjs"
+            "site/e2e/partial-budget-v157.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Upgrade Advisor",
@@ -782,12 +1032,25 @@
           "testFiles": [
             "site/tests/farm-cost.test.mjs",
             "site/tests/farm-transformation-draft.test.mjs",
-            "site/e2e/farm-decision.spec.mjs"
+            "site/e2e/farm-decision.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "True Cost",
@@ -822,12 +1085,25 @@
           "testFiles": [
             "site/tests/farm-decision.test.mjs",
             "site/tests/equipment-reference.test.mjs",
-            "site/e2e/equipment-reference.spec.mjs"
+            "site/e2e/equipment-reference.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Equipment Match",
@@ -855,12 +1131,25 @@
           "route": "/guides/farm-cost-calculator/#farm-finance",
           "testFiles": [
             "site/tests/farm-decision.test.mjs",
-            "site/e2e/farm-decision.spec.mjs"
+            "site/e2e/farm-decision.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Farm Credit",
@@ -890,12 +1179,25 @@
           "testFiles": [
             "site/tests/farm-decision.test.mjs",
             "site/tests/farm-transformation-draft.test.mjs",
-            "site/e2e/farm-decision.spec.mjs"
+            "site/e2e/farm-decision.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Depreciation Lab",
@@ -925,12 +1227,25 @@
           "route": "/guides/farm-cost-calculator/#estimate-pricing",
           "testFiles": [
             "site/tests/farm-estimates.test.mjs",
-            "site/e2e/farm-estimates.spec.mjs"
+            "site/e2e/farm-estimates.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -966,12 +1281,25 @@
           "testFiles": [
             "site/tests/power-unit-converter.test.mjs",
             "site/tests/farm-estimates.test.mjs",
-            "site/e2e/farm-estimates.spec.mjs"
+            "site/e2e/farm-estimates.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -1005,12 +1333,25 @@
           "testFiles": [
             "site/tests/farm-transformation-draft.test.mjs",
             "site/e2e/farm-decision.spec.mjs",
-            "site/e2e/intelligence-release.spec.mjs"
+            "site/e2e/intelligence-release.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Farm Investment",
@@ -1045,12 +1386,25 @@
           "route": "/articles/#model-citation-heading",
           "testFiles": [
             "site/tests/model-citation.test.mjs",
-            "site/e2e/model-citation.spec.mjs"
+            "site/e2e/model-citation.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Browser exercises actual export with explicit synthetic DOM option only when offline build has no catalog; live acceptance must use real published model. Sharing consolidated in article hub to preserve model-page content history."
+          "note": "Browser exercises actual export with explicit synthetic DOM option only when offline build has no catalog; live acceptance must use real published model. Sharing consolidated in article hub to preserve model-page content history.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "VS Cards",
@@ -1085,12 +1439,25 @@
             "site/tests/source-network.test.mjs",
             "site/tests/catalog-atlas.test.mjs",
             "site/tests/test-reference.test.mjs",
-            "site/e2e/source-network.spec.mjs"
+            "site/e2e/source-network.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "VS Open Data",
@@ -1129,12 +1496,25 @@
           "route": "/articles/#model-citation-heading",
           "testFiles": [
             "site/tests/model-citation.test.mjs",
-            "site/e2e/model-citation.spec.mjs"
+            "site/e2e/model-citation.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Browser exercises actual export with explicit synthetic DOM option only when offline build has no catalog; live acceptance must use real published model. Sharing consolidated in article hub to preserve model-page content history."
+          "note": "Browser exercises actual export with explicit synthetic DOM option only when offline build has no catalog; live acceptance must use real published model. Sharing consolidated in article hub to preserve model-page content history.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "VS Creator",
@@ -1169,12 +1549,25 @@
           "testFiles": [
             "site/tests/equipment-reference.test.mjs",
             "site/tests/farm-planning-report.test.mjs",
-            "site/e2e/equipment-reference.spec.mjs"
+            "site/e2e/equipment-reference.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "VS Reports",
@@ -1205,12 +1598,25 @@
             "site/tests/catalog-mobile-html-baseline.test.mjs",
             "site/e2e/mobile-catalog-compare-ux.spec.mjs",
             "site/e2e/sitewide-keyboard-motion.spec.mjs",
-            "site/e2e/lighthouse-a11y.spec.mjs"
+            "site/e2e/lighthouse-a11y.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "VS Mobile",
@@ -1236,19 +1642,34 @@
         "acceptance": "Export and merge validated local farm records without silent overwrites.",
         "remaining": "backup import/export and corrupt storage acceptance; not offline install",
         "relatedCode": [
-          "site/src/components/FarmBackup.astro"
+          "site/src/components/FarmBackup.astro",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
           "route": "/field-lab/#farm-backup",
           "testFiles": [
             "site/tests/farm-backup-and-machine-link.test.mjs",
-            "site/e2e/farm-planner-and-field-log.spec.mjs"
+            "site/e2e/farm-planner-and-field-log.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "VS Offline",
@@ -1279,12 +1700,25 @@
             "site/tests/forum-anon-boundary-audit.test.mjs",
             "site/tests/forum-auth-readiness-audit.test.mjs",
             "site/e2e/forum-compose.spec.mjs",
-            "site/e2e/forum-reporting-moderation.spec.mjs"
+            "site/e2e/forum-reporting-moderation.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Farmer Social",
@@ -1313,12 +1747,25 @@
           "testFiles": [
             "site/tests/forum-browse.test.mjs",
             "site/e2e/forum-compose.spec.mjs",
-            "site/e2e/forum-model-browse.spec.mjs"
+            "site/e2e/forum-model-browse.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Owner Reviews",
@@ -1347,12 +1794,25 @@
           "testFiles": [
             "site/tests/forum-writing-tools.test.mjs",
             "site/e2e/forum-compose.spec.mjs",
-            "site/e2e/forum-empty-recovery.spec.mjs"
+            "site/e2e/forum-empty-recovery.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Ask a Farmer",
@@ -1384,12 +1844,25 @@
           "route": "/articles/#service-notes",
           "testFiles": [
             "site/tests/source-network.test.mjs",
-            "site/e2e/source-network.spec.mjs"
+            "site/e2e/source-network.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Ask a Mechanic",
@@ -1417,12 +1890,25 @@
           "route": "/forum/",
           "testFiles": [
             "site/tests/forum-editor.test.mjs",
-            "site/e2e/forum-editor-media.spec.mjs"
+            "site/e2e/forum-editor-media.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Farm Gallery",
@@ -1451,12 +1937,25 @@
           "testFiles": [
             "site/tests/forum-members.test.mjs",
             "site/e2e/forum-members.spec.mjs",
-            "site/e2e/forum-engagement-consistency.spec.mjs"
+            "site/e2e/forum-engagement-consistency.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Farm Reputation",
@@ -1487,12 +1986,25 @@
           "route": "/articles/#learning-path",
           "testFiles": [
             "site/tests/knowledge-path.test.mjs",
-            "site/e2e/knowledge-path.spec.mjs"
+            "site/e2e/knowledge-path.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -1529,12 +2041,17 @@
           "testFiles": [
             "site/tests/tractor-technical-deep-dives.test.mjs",
             "site/tests/equipment-reference.test.mjs",
-            "site/e2e/knowledge-path.spec.mjs"
+            "site/e2e/knowledge-path.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "localePolicy": "Only the existing reviewed English and Turkish editions; no fabricated translations or new indexed routes.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr"
+          ]
         }
       },
       "evidence": [
@@ -1571,12 +2088,17 @@
           "testFiles": [
             "site/tests/tractor-technical-deep-dives.test.mjs",
             "site/tests/power-unit-converter.test.mjs",
-            "site/e2e/knowledge-path.spec.mjs"
+            "site/e2e/knowledge-path.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "localePolicy": "Only the existing reviewed English and Turkish editions; no fabricated translations or new indexed routes.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr"
+          ]
         }
       },
       "evidence": [
@@ -1612,12 +2134,17 @@
           "route": "/guides/tractor-technical-terms/",
           "testFiles": [
             "site/tests/tractor-glossary.test.mjs",
-            "site/e2e/knowledge-path.spec.mjs"
+            "site/e2e/knowledge-path.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "localePolicy": "Only the existing reviewed English and Turkish editions; no fabricated translations or new indexed routes.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr"
+          ]
         }
       },
       "evidence": [
@@ -1653,12 +2180,17 @@
           "route": "/guides/pto-and-power-take-off/",
           "testFiles": [
             "site/tests/tractor-technical-deep-dives.test.mjs",
-            "site/e2e/knowledge-path.spec.mjs"
+            "site/e2e/knowledge-path.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "localePolicy": "Only the existing reviewed English and Turkish editions; no fabricated translations or new indexed routes.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr"
+          ]
         }
       },
       "evidence": [
@@ -1691,12 +2223,17 @@
           "route": "/guides/pto-and-power-take-off/",
           "testFiles": [
             "site/tests/tractor-technical-deep-dives.test.mjs",
-            "site/e2e/editorial-hub.spec.mjs"
+            "site/e2e/editorial-hub.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "localePolicy": "Only the existing reviewed English and Turkish editions; no fabricated translations or new indexed routes.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr"
+          ]
         }
       },
       "originalName": "Farm Safety",
@@ -1729,12 +2266,25 @@
             "site/tests/source-network.test.mjs",
             "site/tests/tractor-intelligence-evidence.test.mjs",
             "site/e2e/source-network.spec.mjs",
-            "site/e2e/nonforum-research-ux.spec.mjs"
+            "site/e2e/nonforum-research-ux.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -1768,12 +2318,17 @@
           "testFiles": [
             "site/tests/tractor-glossary.test.mjs",
             "site/tests/glossary-review-batch.test.mjs",
-            "site/e2e/knowledge-path.spec.mjs"
+            "site/e2e/knowledge-path.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "localePolicy": "Only the existing reviewed English and Turkish editions; no fabricated translations or new indexed routes.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr"
+          ]
         }
       },
       "originalName": "Agricultural Dictionary",
@@ -1803,12 +2358,25 @@
           "route": "/articles/#knowledge-path",
           "testFiles": [
             "site/tests/knowledge-path.test.mjs",
-            "site/e2e/knowledge-path.spec.mjs"
+            "site/e2e/knowledge-path.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -1845,12 +2413,25 @@
           "testFiles": [
             "site/tests/catalog-atlas.test.mjs",
             "site/e2e/tractorvs-smoke.spec.mjs",
-            "site/e2e/catalog-country-state.spec.mjs"
+            "site/e2e/catalog-country-state.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -1892,12 +2473,25 @@
           "testFiles": [
             "site/tests/model-source-index.test.mjs",
             "site/tests/source-network.test.mjs",
-            "site/e2e/source-network.spec.mjs"
+            "site/e2e/source-network.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Technical Evidence Center",
@@ -1927,12 +2521,25 @@
           "route": "/articles/#test-references",
           "testFiles": [
             "site/tests/test-reference.test.mjs",
-            "site/e2e/knowledge-path.spec.mjs"
+            "site/e2e/knowledge-path.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -1967,12 +2574,17 @@
           "testFiles": [
             "site/tests/tractor-intelligence-core.test.mjs",
             "site/tests/reviewed-family-comparisons.test.mjs",
-            "site/e2e/model-comparison-clarity.spec.mjs"
+            "site/e2e/model-comparison-clarity.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Existing full-body en/tr or exact reviewed comparison; other locale guides must honestly link to original-language content.",
+          "localePolicy": "Only the existing reviewed English and Turkish editions; no fabricated translations or new indexed routes.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr"
+          ]
         }
       },
       "originalName": "Tractor Alternatives",
@@ -2001,7 +2613,8 @@
         "relatedCode": [
           "site/src/components/Machinery.astro",
           "site/src/components/FarmPlanner.astro",
-          "site/src/components/SourceNetwork.astro"
+          "site/src/components/SourceNetwork.astro",
+          "site/src/lib/local-record-write.mjs"
         ],
         "gate": "not_release_verified",
         "releasePlan": {
@@ -2010,12 +2623,26 @@
             "site/tests/machinery-and-fuel-cost.test.mjs",
             "site/tests/farm-planner.test.mjs",
             "site/e2e/farm-planner-and-field-log.spec.mjs",
-            "site/e2e/source-network.spec.mjs"
+            "site/e2e/source-network.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs",
+            "site/tests/local-record-write.test.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "originalName": "Smart Workshop",
@@ -2045,12 +2672,25 @@
           "route": "/guides/farm-cost-calculator/#estimate-emissions",
           "testFiles": [
             "site/tests/farm-estimates.test.mjs",
-            "site/e2e/farm-estimates.spec.mjs"
+            "site/e2e/farm-estimates.spec.mjs",
+            "site/e2e/project-release-inventory.spec.mjs"
           ],
-          "localePolicy": "Ten localized routes when available; real data and empty-state evidence required.",
+          "localePolicy": "Ten existing localized routes; actual data, empty-state and feature-level evidence required.",
           "state": "prepared_not_run",
           "production": "not_verified",
-          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST."
+          "note": "Listed tests are relevant acceptance coverage, not evidence of completeness. Execute full required suite and explicit feature-level live verification in authorized TEST.",
+          "locales": [
+            "en",
+            "tr",
+            "zh",
+            "hi",
+            "pt-br",
+            "fr",
+            "de",
+            "ru",
+            "ja",
+            "es"
+          ]
         }
       },
       "evidence": [
@@ -3984,9 +4624,15 @@
     "retainedUtilityMappings": 36,
     "releasePlan": {
       "mapped": 53,
-      "unitAndBrowserFiles": 64,
+      "unitAndBrowserFiles": 66,
       "state": "prepared_not_run",
-      "main": "33eed055f3dd35f653590a5c031aea6fad17ec27"
+      "main": "e7d59a9a14e4baea47a705d97aea9eafb89f480a",
+      "routeMatrix": {
+        "uniqueBaseRoutes": 10,
+        "localizedRoutes": 60,
+        "gate": "prepared_not_run",
+        "note": "Route existence and anchor smoke coverage are not functional or production acceptance."
+      }
     }
   }
 }

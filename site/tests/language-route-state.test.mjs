@@ -76,3 +76,12 @@ test("public article, model and private-workspace section targets survive locale
  for(const path of Object.keys(targets))for(const hash of ["#field-scenario-v1=area=10","#farm-log--private-id","#access_token=secret","#farm-accounts?record=secret","#knowledge-path%2F","#model-answers-heading?value=secret"])assert.equal(languageRouteSuffix(path,"?private=secret",hash),"");
  assert.equal(translatedLanguageHref("/ja/tractors/other-model/",origin+"/tr/tractors/sample-model/#model-source-index-title"),null);
 });
+
+test("active calculator, passport and parts anchors preserve only public section targets",()=>{
+ const targets={"/guides/farm-cost-calculator/":["#estimate-irrigation","#estimate-pricing","#estimate-energy","#estimate-emissions"],"/field-lab/":["#passport"],"/guides/tractor-technical-terms/":["#traktor-parcalari"]};
+ for(const [path,anchors] of Object.entries(targets))for(const hash of anchors){
+  assert.equal(translatedLanguageHref(path,origin+"/tr"+path+"?access_token=sentinel&private=value"+hash),path+hash);
+  assert.equal(languageRouteSuffix("/forum/","",hash),"");
+  assert.equal(languageRouteSuffix(path,"",hash+"?private=sentinel"),"");
+ }
+});
