@@ -20,8 +20,9 @@ import {readOpeningTagAttribute as attribute} from "./seo-html-attributes.mjs";
  * echo into HTML, or mutate any source content; skip comments and rawtext
  * nodes in place, respecting quoted attributes and their embedded '>' signs.
  */
-export function scanHeadTags(head){
-  const links=[],metas=[],titles=[];
+export function scanHeadTags(head,{document=false,includeJsonLd=false}={}){
+  const links=[],metas=[],titles=[],headLinks=[],headJsonLd=[],mainAnchors=[];
+  let inHead=false,inMain=false,headCount=0,mainCount=0;
   let templateDepth=0;
   let cursor=0;
   // Sticky matching reads the original string at the exact tag offset,
@@ -62,25 +63,35 @@ export function scanHeadTags(head){
     const name=match[2].toLowerCase();
     if(match[1]){
       if(name==="template"&&templateDepth)templateDepth--;
+      if(document&&!templateDepth&&name==="head")inHead=false;
+      if(document&&!templateDepth&&name==="main")inMain=false;
       continue;
     }
     if(name==="template"){templateDepth++;continue;}
     const tag=head.slice(start,cursor);
     if(!templateDepth){
-      if(name==="link")links.push(tag);
+      if(document&&name==="head"){headCount++;inHead=true;}
+      if(document&&name==="body")inHead=false;
+      if(document&&name==="main"&&!inHead){mainCount++;inMain=true;}
+      if(document&&inMain&&name==="a")mainAnchors.push(tag);
+      if(name==="link"){links.push(tag);if(document&&inHead)headLinks.push(tag);}
       else if(name==="meta")metas.push(tag);
     }
-    if(["script","style","title","textarea","noscript"].includes(name)){
+    if(["script","style","title","textarea","noscript","iframe","xmp","noembed","noframes"].includes(name)){
       // Raw text/RCDATA and inert head noscript: do not count embedded markup.
       const closing=new RegExp("</"+name+"(?=[\\s>])[^>]*>","gi");
       closing.lastIndex=cursor;
       const endTag=closing.exec(head);
       if(!endTag)break;
       if(name==="title"&&!templateDepth)titles.push(head.slice(cursor,endTag.index));
+      if((document||includeJsonLd)&&name==="script"&&!templateDepth&&(!document||inHead)&&
+        (attribute(tag,"type")||"").trim().toLowerCase()==="application/ld+json"&&attribute(tag,"src")===null)
+        headJsonLd.push(head.slice(cursor,endTag.index));
       cursor=closing.lastIndex;
     }
   }
-  return {links,metas,titles};
+  return document?{links,metas,titles,headLinks,headCount,mainCount,headJsonLd,mainAnchors}:
+    includeJsonLd?{links,metas,titles,headJsonLd}:{links,metas,titles};
 }
 const displayText=value=>value.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#(?:x[0-9a-f]+|[0-9]+));/gi,token=>{
   const key=token.slice(1,-1).toLowerCase();

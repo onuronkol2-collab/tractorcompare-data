@@ -6,13 +6,19 @@ const c=labels[lang];
 const links=["field-log","machinery","farm-planner","farm-accounts","farm-backup"];
 ---
 <section id="farm-overview" data-farm-overview data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} class="farm-overview" data-clarity-mask="true" aria-labelledby="farm-overview-heading">
- <h2 id="farm-overview-heading">{c[0]}</h2><p>{c[1]}</p>
+ <h2 id="farm-overview-heading">{c[0]}</h2><p>{c[1]}</p><p data-overview-date></p>
  <nav aria-label={c[0]}>{links.map((id,i)=><a href={"#"+id}>{c[15+i]}</a>)}</nav>
  <dl>{c.slice(2,11).map((label,i)=><div><dt>{label}</dt><dd data-overview-metric={i}>—</dd></div>)}</dl>
  <p data-overview-status role="status"></p>
  <h3 id="farm-calendar">{c[11]}</h3>
  <label>{c[12]}<input data-overview-month type="month" autocomplete="off" min="1900-01" max="2100-12" disabled/></label>
- <ul data-overview-calendar></ul>
+ <div class="calendar-filters">
+  <button type="button" data-overview-current disabled>{c[27]}</button>
+  <label>{c[30]}<select data-overview-kind disabled><option value="">{c[21]}</option><option value="task">{c[22]}</option><option value="maintenance">{c[23]}</option></select></label>
+  <label>{c[31]}<select data-overview-state disabled><option value="">{c[24]}</option><option value="open">{c[25]}</option><option value="completed">{c[20]}</option></select></label>
+ </div>
+ <p data-overview-count role="status"></p><ul data-overview-calendar></ul>
+ <button type="button" data-overview-csv disabled>{c[26]}</button>
 </section>
 <style>
  .farm-overview{max-width:72rem;margin:2rem auto;padding:clamp(1rem,3vw,1.5rem);border:1px solid #708478;border-radius:1rem;min-width:0}
@@ -21,7 +27,9 @@ const links=["field-log","machinery","farm-planner","farm-accounts","farm-backup
  .farm-overview dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}
  .farm-overview dd{margin:0;font-size:1.3rem;font-weight:700}
  .farm-overview label{display:grid;gap:.5rem;max-width:20rem}
- .farm-overview input{font:inherit;min-height:44px;min-width:0;max-width:100%}
+ .farm-overview :is(input,select,button){font:inherit;min-height:44px;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+ .calendar-filters{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end;margin-block:.75rem}
+ .calendar-filters label{flex:1 1 12rem;min-width:0}
  .farm-overview li{overflow-wrap:anywhere;margin:.5rem 0}
 </style>
 <script>

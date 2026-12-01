@@ -2455,3 +2455,17 @@ test("421 audited locale-heading pairs resolve to precise display translations",
    assert.equal(specLabel({...spec,spec_name:source.replaceAll(" ","_")},locale),expected);
  }
 });
+
+test("technical evidence labels and links use the same valid clock and HTTPS boundary",()=>{
+ for(const verified_at of ["2026-02-30T10:00:00Z","2026-11-19T24:00:00Z","2026-11-19","invalid","2999-01-01T00:00:00Z","2026-11-19T12:00:00+24:00"]){
+  const row={...official,verified_at};
+  assert.equal(specificationEvidenceLevel(row),"not_verified",verified_at);
+  assert.equal(officialManufacturerSourceUrl(row,"New Holland"),null,verified_at);
+ }
+ for(const source_url of ["http://www.newholland.com.tr/tractor","https://user@www.newholland.com.tr/tractor","https://www.newholland.com.tr:8443/tractor"]){
+  const row={...official,source_url};
+  assert.equal(specificationEvidenceLevel(row),"not_verified",source_url);
+  assert.equal(officialManufacturerSourceUrl(row,"New Holland"),null,source_url);
+ }
+ assert.equal(specificationEvidenceLevel({...official,verified_at:"2026-11-15 12:00:00.123456+00"}),"manufacturer_documented");
+});

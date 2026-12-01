@@ -1,12 +1,8 @@
+import {spreadsheetSafeCell as cell} from './spreadsheet-safe-cell.mjs';
 /** Spreadsheet-safe export of the CURRENT published comparison, without inferred values. */
 const ORIGIN='https://tractorvs.com';
 const HEADERS=['locale','view','side','model_id','model_identity','model_url','spec_key','spec_label','status','value','unit','measurement_context','rated_rpm','source_url','source_type','source_notice','comparison_caution','model_brand','model_name','model_variant_full','recorded_market','model_year'];
-// Quote all cells, preserve UTF-8 text, neutralize spreadsheet formulas including leading whitespace/control chars.
-const cell=value=>{
- let s=String(value??'');
- if(/^[\s\p{Cc}\p{Cf}]*[=+\-@＝＋－＠]/u.test(s)||/^[\t\r\n]/.test(s))s="'"+s;
- return '"'+s.replaceAll('"','""')+'"';
-};
+
 function sourceUrl(raw){if(typeof raw!=='string'||!raw.trim()||/[\p{Cc}]/u.test(raw))return '';try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}}
 function modelContext(m){
  if(typeof m.brand!=='string'||!m.brand.trim()||typeof m.modelName!=='string'||!m.modelName.trim()||

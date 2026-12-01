@@ -7,20 +7,29 @@ const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang],f=field[lang];
 ---
 <section data-work-card data-copy={JSON.stringify(c)} data-field-copy={JSON.stringify(f)} data-lang={lang} data-clarity-mask="true" aria-labelledby="work-card-title">
- <h3 id="work-card-title">{c[0]}</h3><p>{c[1]}</p><p>{c[2]}</p>
+ <h3 id="work-card-title">{c[0]}</h3><p>{c[1]}</p><p>{c[2]}</p><p>{c[11]}</p>
  <label>{f[15]}<select data-card-kind disabled>{JOB_TYPES.map((kind,i)=><option value={kind}>{f[16+i]}</option>)}</select></label>
  <p data-card-own></p>
  <button type="button" data-card-download disabled>{c[3]}</button>
  <label>{c[4]}<input type="file" data-card-import accept=".json,application/json" disabled /></label>
  <button type="button" data-card-clear disabled>{c[5]}</button>
  <p data-card-other></p>
- <div data-card-comparison hidden><p>{c[6]}</p><dl data-card-metrics></dl></div>
+ <div data-card-comparison hidden>
+  <p>{c[6]}. {c[19]}</p>
+  <div class="card-table-wrap" tabindex="0" aria-label={c[6]}>
+   <table><thead><tr><th scope="col">{c[12]}</th><th scope="col">{c[13]}</th><th scope="col">{c[14]}</th><th scope="col">{c[15]}</th><th scope="col">{c[16]}</th></tr></thead><tbody data-card-metrics></tbody></table>
+  </div>
+ </div>
  <p data-card-status role="status"></p>
 </section>
 <style>
  [data-work-card]{margin-block:1rem;padding:1rem;border:1px solid currentColor;border-radius:.7rem;min-width:0;overflow-wrap:anywhere}
  [data-work-card] :is(button,input,select){font:inherit;min-height:44px;max-width:100%;box-sizing:border-box}
  [data-work-card] [hidden]{display:none!important}
+ [data-work-card] .card-table-wrap{max-width:100%;overflow-x:auto}
+ [data-work-card] table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+ [data-work-card] :is(th,td){padding:.5rem;border-bottom:1px solid currentColor;text-align:end;vertical-align:top}
+ [data-work-card] th:first-child{text-align:start}
 </style>
 <script>
  import {mountWorkCard} from "../lib/work-card-client.mjs";

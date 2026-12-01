@@ -506,3 +506,70 @@ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
   expect(new URL(page.url()).searchParams.get("left")).toBe(options[0].id);expect(new URL(page.url()).searchParams.get("right")).toBe(options[1].id);
  });
 }
+
+// Read-only candidate acceptance: the exact reviewed IMPULS family must be
+// visible in every locale and its actions must hydrate the existing compare UI.
+// No analytics opt-in, external navigation, or remote data mutation.
+for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+ test("live reviewed IMPULS family "+lang+" source table and pair navigation",async({page})=>{
+  const prefix=lang==="en"?"":"/"+lang;
+  const route=prefix+"/tractors/steyr-6200-impuls-15383bd8/";
+  const left="15383bd8-8678-489f-b752-67070dc9756d";
+  const right="9f638dfa-335e-43a3-b11c-2bb914558c19";
+  await page.setViewportSize({width:390,height:844});
+  const response=await page.goto(route,{waitUntil:"domcontentloaded"});
+  expect(response?.status()).toBe(200);
+  const reject=page.locator("#tractorvs-analytics-reject");
+  if(await reject.isVisible())await reject.click();
+  const family=page.locator(".reviewed-family");
+  await expect(family).toBeVisible();
+  await expect(family.locator("thead th a")).toHaveCount(3);
+  await expect(family.locator("thead th a[aria-current=page]")).toContainText("6200 IMPULS");
+  await expect(family.locator("tbody tr")).toHaveCount(8);
+  await expect(family.locator("tbody td a[href^='https://']")).toHaveCount(24);
+  await expect(family.locator(".family-current-power")).toBeVisible();
+  await expect(family.locator(".family-decision")).toBeVisible();
+  // A summarized fact must link to its own actual catalogue row and source,
+  // not another measurement or the page's latest edit date.
+  for(const id of ["engine-rated-kw","engine-maximum-kw"]){
+   const answer=page.locator("#answer-"+id);
+   await expect(answer).toBeVisible();
+   const local=answer.locator('a[href^="#spec-record-"]');
+   await expect(local).toHaveCount(1);
+   expect((await local.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+   const fragment=await local.getAttribute("href");
+   expect(fragment).toMatch(/^#spec-record-[A-Za-z0-9_-]+$/);
+   const row=page.locator(fragment);
+   await expect(row).toHaveCount(1);
+   expect(await row.getAttribute("data-spec-id")).toBe(fragment.slice("#spec-record-".length));
+   const stamp=await answer.locator("time").getAttribute("datetime");
+   expect(stamp).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+   expect(new Date(stamp+"T00:00:00Z").toISOString().slice(0,10)).toBe(stamp);
+   const source=await answer.locator('a[href^="https://"]').first().getAttribute("href");
+   expect(await row.locator('a[href^="https://"]').evaluateAll(links=>links.map(link=>link.getAttribute("href")))).toContain(source);
+   await local.focus();await expect(local).toBeFocused();await local.press("Enter");
+   await expect.poll(()=>new URL(page.url()).hash).toBe(fragment);
+  }
+  const pairs=family.locator("[data-family-compare]");
+  await expect(pairs).toHaveCount(2);
+  for(const pair of await pairs.all()){
+   await expect(pair).toHaveAttribute("rel","nofollow");
+   expect((await pair.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+   const url=new URL(await pair.getAttribute("href"),page.url());
+   expect(url.origin).toBe(new URL(page.url()).origin);
+   expect(url.pathname).toBe(prefix+"/compare/");
+   expect(url.searchParams.get("left")).toBe(left);
+   expect([right,"9660dc5e-dfab-49e3-8777-5bab71ad71ab"]).toContain(url.searchParams.get("right"));
+  }
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  const pair=family.locator('[data-family-compare][href*="'+right+'"]');
+  await pair.focus();await expect(pair).toBeFocused();await pair.press("Enter");
+  await expect.poll(()=>new URL(page.url()).pathname).toBe(prefix+"/compare/");
+  expect(new URL(page.url()).searchParams.get("left")).toBe(left);
+  expect(new URL(page.url()).searchParams.get("right")).toBe(right);
+  await expect(page.locator("#tc-left-link")).toContainText("6200 IMPULS");
+  await expect(page.locator("#tc-right-link")).toContainText("6170 IMPULS");
+  await expect(page.locator("#tc-rows tr").first()).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://tractorvs.com"+prefix+"/compare/");
+ });
+}

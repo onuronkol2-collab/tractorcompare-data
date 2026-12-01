@@ -33,3 +33,21 @@ export function seasonPlan(rows,year="",kind="",machine=""){
  return rows.filter(e=>validEntry(e)&&(!year||e.due.slice(0,4)===year)&&(!kind||e.kind===kind)&&(!machine||(machine==="unassigned"?!e.machineId:e.machineId===machine.slice(3))));
 }
 export function planCounts(rows,today){const counts={today:0,overdue:0,upcoming:0,completed:0};for(const e of rows)counts[group(e,today)]++;return counts}
+
+
+/** Compare normalized task fields, not unrelated rows. */
+export function plannerSnapshotMatches(rows,snapshot){
+ if(!Array.isArray(rows)||!validEntry(snapshot))return false;
+ const found=rows.find(e=>e.id===snapshot.id);
+ return validEntry(found)&&found.kind===snapshot.kind&&found.title===snapshot.title&&found.due===snapshot.due&&found.done===snapshot.done&&found.machineId===snapshot.machineId;
+}
+export function updatePlannedEntry(rows,snapshot,patch){
+ if(!plannerSnapshotMatches(rows,snapshot))throw Error("entry changed");
+ const next={id:snapshot.id,kind:patch.kind,title:patch.title,due:patch.due,done:snapshot.done,...(patch.machineId?{machineId:patch.machineId}:{})};
+ if(!validEntry(next))throw Error("invalid entry");
+ return readEntries(JSON.stringify(rows.map(e=>e.id===snapshot.id?next:e)));
+}
+export function filterPlanStatus(rows,today,status=""){
+ if(!validDate(today)||!["","open","today","overdue","upcoming","completed"].includes(status))throw Error("invalid status filter");
+ return rows.filter(e=>validEntry(e)&&(!status||status==="open"&&!e.done||group(e,today)===status));
+}

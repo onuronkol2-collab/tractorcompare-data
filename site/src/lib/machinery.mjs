@@ -21,3 +21,12 @@ export function replaceMachine(rows,m){
  if(rows.length>=MAX_MACHINES)throw Error("limit");
  return [...rows,m];
 }
+
+/** Reject stale edits/deletions of the same machine, while preserving unrelated
+ * records from the newest storage read. This is not an atomic transaction. */
+export function machineSnapshotMatches(rows,snapshot){
+ if(!validMachine(snapshot)||!Array.isArray(rows))return false;
+ const current=rows.find(row=>row.id===snapshot.id);
+ return validMachine(current)&&current.name===snapshot.name&&
+  current.meter===snapshot.meter&&current.target===snapshot.target;
+}

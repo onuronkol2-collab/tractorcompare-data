@@ -11,3 +11,10 @@ test('rejects external model links, same model, empty and mismatched rows',()=>{
 
 test('keeps full raw market, variant and year for every row including notices',()=>{const csv=comparisonEvidenceCsv(input());assert.match(csv,/"model_variant_full","recorded_market","model_year"/);assert.match(csv,/"Unresolved source conflict","","A","75","4WD; cab","Turkey","2026"/);assert.match(csv,/"not_published".*"B","75","","",""/);});
 test('missing identity context is not silently exported as verified',()=>{const x=input();delete x.models[0].year;assert.throws(()=>comparisonEvidenceCsv(x));});
+
+test("comparison CSV still handles invisible and full-width formula prefixes",()=>{
+ for(const value of ["\u200B=1+1","＝1+1","＋1","－1","＠SUM(1)"]){
+  const x=input();x.rows[0].left=[{...spec,value}];
+  assert.ok(comparisonEvidenceCsv(x).includes('"'+ "'"+value+'"'),JSON.stringify(value));
+ }
+});

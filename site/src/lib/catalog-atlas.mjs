@@ -1,3 +1,5 @@
+import {spreadsheetSafeCell as cell} from "./spreadsheet-safe-cell.mjs";
+import {normalizeModelSearch} from "./farm-model-search.mjs";
 export const ATLAS_GROUPS=["market","year","engine"];
 const textValue=v=>typeof v==="string"&&v.trim()&&v.length<=400?v.trim():null;
 export function catalogAtlas(records){
@@ -16,7 +18,23 @@ export function catalogAtlas(records){
  }
  return {count:seen.size,groups:Object.fromEntries(ATLAS_GROUPS.map(k=>[k,[...groups[k].values()].sort((a,b)=>a.value===null?1:b.value===null?-1:k==="year"?Number(b.value)-Number(a.value):b.count-a.count||a.value.localeCompare(b.value,"en"))]))};
 }
-const cell=s=>'"'+(/^[\s]*[=+@-]|^[\t\r\n]/.test(String(s))?"'"+s:String(s)).replaceAll('"','""')+'"';
-export function atlasCsv(atlas){
- return ["group,label,documented,model_records",...ATLAS_GROUPS.flatMap(k=>atlas.groups[k].map(r=>[k,cell(r.value??""),r.value===null?"false":"true",r.count].join(",")))].join("\r\n");
+
+export function atlasRows(atlas){
+ return ATLAS_GROUPS.flatMap(group=>atlas.groups[group].map(r=>({group,value:r.value,count:r.count})));
 }
+export function atlasCoverage(atlas){
+ return Object.fromEntries(ATLAS_GROUPS.map(group=>{
+  const documented=atlas.groups[group].reduce((n,r)=>n+(r.value===null?0:r.count),0);
+  return [group,{documented,unknown:atlas.count-documented,percent:atlas.count?documented/atlas.count*100:null}];
+ }));
+}
+export function filterAtlasRows(rows,group="",state="",query=""){
+ if(!["",...ATLAS_GROUPS].includes(group)||!["","known","unknown"].includes(state)||typeof query!=="string"||query.length>160)throw Error("invalid atlas filter");
+ const terms=normalizeModelSearch(query).split(" ").filter(Boolean);
+ return rows.filter(r=>(!group||r.group===group)&&(!state||(r.value===null)===(state==="unknown"))&&(!terms.length||r.value!==null&&terms.every(t=>normalizeModelSearch(r.value).includes(t))));
+}
+export function atlasRowsCsv(rows){
+ return ["group,label,documented,model_records",...rows.map(r=>[r.group,cell(r.value??""),r.value===null?"false":"true",r.count].join(","))].join("\r\n");
+}
+export function atlasCsv(atlas){return atlasRowsCsv(atlasRows(atlas))}
+

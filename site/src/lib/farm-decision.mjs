@@ -5,7 +5,11 @@ export function ownershipCost(x){
  if(!Number.isInteger(months))throw new RangeError("Invalid term");
  const resale=number(x.resale,0,purchase),years=number(x.years,0.1,100),rent=number(x.rent,0,1e9),hours=number(x.hours,0,8760),operating=number(x.operating,0,1e9);
  const principal=purchase-deposit;
- const payment=rate===0?principal/months:principal*rate/(-Math.expm1(-months*Math.log1p(rate)));
+ const discount=-Math.expm1(-months*Math.log1p(rate));
+ // Compute the dimensionless annuity factor before multiplying by principal:
+ // tiny positive interest rates must not underflow a small principal to zero.
+ const payment=rate===0||discount===0?principal/months:principal*(rate/discount);
+ if(!Number.isFinite(payment))throw new RangeError("Unrepresentable payment");
  const depreciation=(purchase-resale)/years;
  const breakEven=rent>operating&&depreciation>0?depreciation/(rent-operating):null;
  return {payment,interest:Math.max(0,payment*months-principal),depreciation,ownership:depreciation+operating*hours,rental:rent*hours,breakEven:Number.isFinite(breakEven)?breakEven:null};
@@ -25,7 +29,7 @@ export function implementScreenDetails(pairs){
  const invalid=()=>({state:"unknown",rows:Array.from({length:3},unknown)});
  if(!Array.isArray(pairs)||pairs.length!==3)return invalid();
  // Validate non-missing values even when their counterpart is missing.
- if(pairs.some(pair=>!Array.isArray(pair)||pair.length!==2||pair.some(v=>v!==null&&(typeof v!=="number"||!Number.isFinite(v)||v<0||v>1e9))))return invalid();
+ if(Array.from(pairs).some(pair=>!Array.isArray(pair)||pair.length!==2||Array.from(pair).some(v=>v!==null&&(typeof v!=="number"||!Number.isFinite(v)||v<0||v>1e9))))return invalid();
  const rows=pairs.map(([available,required])=>available===null||required===null?unknown():({state:available<required?"insufficient":"matched",margin:available-required}));
  const state=rows.some(row=>row.state==="insufficient")?"insufficient":rows.some(row=>row.state==="unknown")?"unknown":"matched";
  return {state,rows};
@@ -42,13 +46,13 @@ export function readMaintenanceHistory(value){
  if(value===null)return [];
  if(value&&value.version===2){
   if(!Array.isArray(value.records)||value.records.length>MAX_MAINTENANCE_RECORDS)throw new RangeError("Invalid history");
-  return value.records.map(validateMaintenanceNote);
+  return Array.from(value.records,validateMaintenanceNote);
  }
  return [validateMaintenanceNote(value)];
 }
 export function appendMaintenanceRecord(records,note){
  if(!Array.isArray(records)||records.length>=MAX_MAINTENANCE_RECORDS)throw new RangeError("History full");
- return {version:2,records:[...records.map(validateMaintenanceNote),validateMaintenanceNote(note)]};
+ return {version:2,records:[...Array.from(records,validateMaintenanceNote),validateMaintenanceNote(note)]};
 }
 export function maintenanceTotals(records){
  if(!Array.isArray(records)||records.length>MAX_MAINTENANCE_RECORDS)throw new RangeError("Invalid history");
@@ -58,4 +62,5 @@ export function maintenanceTotals(records){
 }
 
 /** Parse only a versioned export. Never treat arbitrary files as trusted records. */
-export function parseMaintenanceExport(raw){if(typeof raw!=="string"||raw.length>262144)throw new RangeError("Invalid history file");const value=JSON.parse(raw);if(!value||value.version!==2)throw new RangeError("Unsupported export");return {version:2,records:readMaintenanceHistory(value)};}
+export const MAX_MAINTENANCE_EXPORT_BYTES=262144;
+export function parseMaintenanceExport(raw){if(typeof raw!=="string"||raw.length>MAX_MAINTENANCE_EXPORT_BYTES||new TextEncoder().encode(raw).byteLength>MAX_MAINTENANCE_EXPORT_BYTES)throw new RangeError("Invalid history file");const value=JSON.parse(raw);if(!value||value.version!==2)throw new RangeError("Unsupported export");return {version:2,records:readMaintenanceHistory(value)};}

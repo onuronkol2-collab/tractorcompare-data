@@ -15,8 +15,14 @@ export const FORUM_DRAFT_LENGTH_COPY = Object.freeze({
  es:{unit:"caracteres",near:"Te acercas al límite de texto. Revisa el final antes de publicar.",full:"Has alcanzado el límite. Comprueba que la última frase esté completa.",paste:"El texto pegado supera el límite. Tu borrador se ha conservado; acorta o divide el contenido."}
 });
 
+// Textarea API values use LF even when the clipboard or imported file uses
+// Windows CRLF or standalone CR. Count the text that will actually be stored;
+// do not trim, collapse spaces, or count surrogate pairs as one character.
+export function normalizeForumTextareaValue(value){
+ return String(value??"").replace(/\r\n?/g,"\n");
+}
 export function draftLengthState(value,max){
- const used=String(value??"").length;
+ const used=normalizeForumTextareaValue(value).length;
  const limit=Number(max);
  if(!Number.isSafeInteger(limit)||limit<=0)throw new RangeError("Invalid forum draft length limit");
  return {used,limit,remaining:Math.max(0,limit-used),warning:used>=Math.ceil(limit*0.9),full:used>=limit};
@@ -26,5 +32,6 @@ export function wouldOverflowForumPaste(value,start,end,paste,max){
   return false;
  const current=String(value??"");
  if(end>current.length)return true;
- return current.length-(end-start)+paste.length>max;
+ // Selection offsets refer to the current normalized textarea API value.
+ return current.length-(end-start)+normalizeForumTextareaValue(paste).length>max;
 }

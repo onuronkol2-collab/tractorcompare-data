@@ -142,3 +142,40 @@ test("model citation points to the real localized catalogue page and preserves i
  assert.match(view,/navigator.clipboard.writeText\(field.value\)/);
  assert.doesNotMatch(view,/localStorage|sessionStorage|fetch\(/);
 });
+
+test("source verification date rejects rollover and malformed clock fields without losing valid timezone conversion",()=>{
+ for(const raw of ["2026-11-19T24:00:00Z","2026-11-19T24:00:00.000Z","2026-11-19T12:60:00Z","2026-11-19T12:00:60Z","2026-11-19T12:00:00+24:00","2026-11-19T12:00:00+03:60","2026-02-29T10:00:00Z"])assert.equal(verifiedRecordDate(raw),null,raw);
+ assert.equal(verifiedRecordDate("2024-02-29T12:00:00Z"),"2024-02-29");
+ assert.equal(verifiedRecordDate("2026-11-19T23:30:00-03:00"),"2026-11-20");
+ assert.equal(verifiedRecordDate("2026-11-20T00:30:00+03:00"),"2026-11-19");
+});
+
+test("IMT source links are limited to the seven individually reviewed OEM pages",()=>{
+ const urls=["https://imttractors.com/products/IMT-539.2-DI.php","https://imttractors.com/products/IMT-539.3-DI.php","https://imttractors.com/products/IMT-549.3-DI.php","https://imttractors.com/products/IMT-549M-OS.php","https://imttractors.com/products/IMT-565.2-DI.php","https://imttractors.com/products/IMT-577M-HVAC.php","https://imttractors.com/products/IMT-587M-HVAC.php"];
+ const row=(url,patch={})=>({...spec("imt",url,"official_product_page","IMT"),...patch});
+ for(const url of urls){
+  const result=modelSourceIndex({brand_name:"IMT",specifications:[row(url)]});
+  assert.equal(result.manufacturerDocuments,1);
+  assert.equal(result.documents[0].url,url);
+  assert.equal(modelSourceIndex({brand_name:"TAFE",specifications:[row(url)]}).totalDocuments,0);
+ }
+ for(const [url,patch] of [
+  ["https://imttractors.com/",{}],
+  ["https://imttractors.com/products/IMT-999.php",{}],
+  [urls[0]+"?other=1",{}],
+  [urls[0].replace("https://","http://"),{}],
+  [urls[0].replace("imttractors.com","imttractors.com.evil.example"),{}],
+  [urls[0].replace("imttractors.com","imttractors.com:8443"),{}],
+  [urls[0],{evidence_text:null}],
+  [urls[0],{verified_at:null}],
+  [urls[0],{source_type:"unreviewed"}]
+ ]){
+  assert.equal(modelSourceIndex({brand_name:"IMT",specifications:[row(url,patch)]}).manufacturerDocuments,0,url);
+ }
+});
+
+test("source index accepts explicitly zoned PostgreSQL timestamps with the same UTC date rules",()=>{
+ assert.equal(verifiedRecordDate("2026-11-19 23:30:00.123456-03"),"2026-11-20");
+ assert.equal(verifiedRecordDate("2026-11-20 00:30:00.000000+03"),"2026-11-19");
+ for(const raw of ["2026-11-19 24:00:00+00","2026-11-19 10:00:00","2026-11-19T10:00:00+00"])assert.equal(verifiedRecordDate(raw),null,raw);
+});

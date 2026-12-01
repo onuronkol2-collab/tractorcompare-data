@@ -32,7 +32,17 @@
     "Technical source network and service report",
     "Report",
     "A model can appear in several domains and both source categories. Do not sum these columns to obtain unique model totals.",
-    "Check the report fields and try again."
+    "Check the report fields and try again.",
+    "Search source domains",
+    "Source category",
+    "All categories",
+    "Both source categories represented",
+    "Sort by",
+    "Matching domains",
+    "No matching domains.",
+    "Download matching domains (CSV)",
+    "Download service report (TXT)",
+    "Download unavailable. Try again."
   ],
   "tr": [
     "Teknik kaynak ağı",
@@ -67,7 +77,17 @@
     "Teknik kaynak ağı ve servis raporu",
     "Rapor",
     "Bir model birden fazla alan adında ve iki kaynak türünde de yer alabilir. Benzersiz model sayısı için bu sütunları toplama.",
-    "Rapor alanlarını kontrol edip yeniden dene."
+    "Rapor alanlarını kontrol edip yeniden dene.",
+    "Kaynak alan adlarını ara",
+    "Kaynak türü",
+    "Tüm türler",
+    "Her iki kaynak türü de var",
+    "Sıralama",
+    "Eşleşen alan adları",
+    "Eşleşen alan adı yok.",
+    "Eşleşen alan adlarını indir (CSV)",
+    "Servis raporunu indir (TXT)",
+    "İndirme yapılamadı. Tekrar deneyin."
   ],
   "zh": [
     "技术来源网络",
@@ -102,7 +122,17 @@
     "技术来源网络与维修报告",
     "报告",
     "同一型号可出现在多个域名和两种来源类别中，不能将各列相加作为唯一型号数。",
-    "请检查报告字段后重试。"
+    "请检查报告字段后重试。",
+    "搜索来源域名",
+    "来源类别",
+    "所有类别",
+    "包含两类来源",
+    "排序方式",
+    "匹配域名",
+    "没有匹配的域名。",
+    "下载匹配域名（CSV）",
+    "下载维修报告（TXT）",
+    "无法下载，请重试。"
   ],
   "hi": [
     "तकनीकी स्रोत नेटवर्क",
@@ -137,7 +167,17 @@
     "तकनीकी स्रोत नेटवर्क और सेवा रिपोर्ट",
     "रिपोर्ट",
     "एक मॉडल कई डोमेन और दोनों स्रोत श्रेणियों में आ सकता है। विशिष्ट मॉडल संख्या के लिए इन स्तंभों को न जोड़ें।",
-    "रिपोर्ट के फ़ील्ड जाँचकर फिर प्रयास करें।"
+    "रिपोर्ट के फ़ील्ड जाँचकर फिर प्रयास करें।",
+    "स्रोत डोमेन खोजें",
+    "स्रोत श्रेणी",
+    "सभी श्रेणियाँ",
+    "दोनों स्रोत श्रेणियाँ मौजूद",
+    "क्रम",
+    "मिलते हुए डोमेन",
+    "कोई डोमेन नहीं मिला।",
+    "मिलते हुए डोमेन डाउनलोड करें (CSV)",
+    "सेवा रिपोर्ट डाउनलोड करें (TXT)",
+    "डाउनलोड उपलब्ध नहीं है। फिर से प्रयास करें।"
   ],
   "pt-br": [
     "Rede de fontes técnicas",
@@ -172,7 +212,17 @@
     "Rede de fontes técnicas e relatório de manutenção",
     "Relatório",
     "Um modelo pode aparecer em vários domínios e nas duas categorias. Não some as colunas para obter modelos únicos.",
-    "Confira os campos e tente novamente."
+    "Confira os campos e tente novamente.",
+    "Buscar domínios de fontes",
+    "Categoria da fonte",
+    "Todas as categorias",
+    "Ambas as categorias de fontes presentes",
+    "Ordenar por",
+    "Domínios correspondentes",
+    "Nenhum domínio correspondente.",
+    "Baixar domínios correspondentes (CSV)",
+    "Baixar relatório de serviço (TXT)",
+    "Download indisponível. Tente novamente."
   ],
   "fr": [
     "Réseau de sources techniques",
@@ -207,7 +257,17 @@
     "Réseau de sources techniques et rapport d’atelier",
     "Rapport",
     "Un modèle peut figurer dans plusieurs domaines et dans les deux catégories. Ne totalisez pas ces colonnes pour compter les modèles uniques.",
-    "Vérifiez les champs et réessayez."
+    "Vérifiez les champs et réessayez.",
+    "Rechercher les domaines sources",
+    "Catégorie de source",
+    "Toutes les catégories",
+    "Deux catégories représentées",
+    "Trier par",
+    "Domaines correspondants",
+    "Aucun domaine correspondant.",
+    "Télécharger les domaines correspondants (CSV)",
+    "Télécharger le rapport d’entretien (TXT)",
+    "Téléchargement indisponible. Réessayez."
   ],
   "de": [
     "Technisches Quellennetz",
@@ -242,7 +302,17 @@
     "Technisches Quellennetz und Werkstattbericht",
     "Bericht",
     "Ein Modell kann in mehreren Domains und beiden Quellkategorien vorkommen. Die Spalten nicht für eindeutige Modellzahlen addieren.",
-    "Prüfen Sie die Berichtsfelder und versuchen Sie es erneut."
+    "Prüfen Sie die Berichtsfelder und versuchen Sie es erneut.",
+    "Quelldomains suchen",
+    "Quellenkategorie",
+    "Alle Kategorien",
+    "Beide Quellenkategorien vorhanden",
+    "Sortieren nach",
+    "Passende Domains",
+    "Keine passenden Domains.",
+    "Passende Domains herunterladen (CSV)",
+    "Servicebericht herunterladen (TXT)",
+    "Download nicht verfügbar. Bitte erneut versuchen."
   ],
   "ru": [
     "Сеть технических источников",
@@ -277,7 +347,17 @@
     "Сеть технических источников и сервисный отчёт",
     "Отчёт",
     "Модель может встречаться в нескольких доменах и обеих категориях. Не суммируйте столбцы для подсчёта уникальных моделей.",
-    "Проверьте поля отчёта и повторите попытку."
+    "Проверьте поля отчёта и повторите попытку.",
+    "Поиск доменов источников",
+    "Категория источника",
+    "Все категории",
+    "Представлены обе категории источников",
+    "Сортировать по",
+    "Подходящие домены",
+    "Подходящих доменов нет.",
+    "Скачать подходящие домены (CSV)",
+    "Скачать сервисный отчёт (TXT)",
+    "Скачивание недоступно. Попробуйте снова."
   ],
   "ja": [
     "技術情報の出典ネットワーク",
@@ -312,7 +392,17 @@
     "技術出典ネットワークと整備報告",
     "報告",
     "モデルは複数のドメインや両方の出典区分に含まれることがあります。列の合計は重複を除いたモデル数ではありません。",
-    "報告の入力欄を確認して再試行してください。"
+    "報告の入力欄を確認して再試行してください。",
+    "情報源のドメインを検索",
+    "情報源の分類",
+    "すべての分類",
+    "両方の情報源分類が存在",
+    "並べ替え",
+    "該当するドメイン",
+    "該当するドメインがありません。",
+    "該当するドメインをダウンロード（CSV）",
+    "整備報告をダウンロード（TXT）",
+    "ダウンロードできません。もう一度お試しください。"
   ],
   "es": [
     "Red de fuentes técnicas",
@@ -347,6 +437,16 @@
     "Red de fuentes técnicas e informe de servicio",
     "Informe",
     "Un modelo puede figurar en varios dominios y ambas categorías. No sumes las columnas para contar modelos únicos.",
-    "Revisa los campos del informe e inténtalo de nuevo."
+    "Revisa los campos del informe e inténtalo de nuevo.",
+    "Buscar dominios de fuentes",
+    "Categoría de fuente",
+    "Todas las categorías",
+    "Ambas categorías representadas",
+    "Ordenar por",
+    "Dominios coincidentes",
+    "No hay dominios coincidentes.",
+    "Descargar dominios coincidentes (CSV)",
+    "Descargar informe de servicio (TXT)",
+    "Descarga no disponible. Inténtalo de nuevo."
   ]
 }

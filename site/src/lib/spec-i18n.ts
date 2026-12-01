@@ -235,11 +235,52 @@ const EXTRA: Record<string,readonly string[]> = {
 
 const INDEX: Record<string, number> = { zh:0, hi:1, "pt-br":2, fr:3, de:4, ru:5, ja:6, es:7 };
 
+// Narrow exact-key labels for reviewed equipment concepts. Preserve the
+// original values, equipment presence/option notes and source contexts.
+const EQUIPMENT_TERM_10: Readonly<Record<string,Readonly<Record<Locale,string>>>> = {
+  "air_compressor": {
+    "en": "Air compressor",
+    "tr": "Hava kompresörü",
+    "zh": "空气压缩机",
+    "hi": "एयर कंप्रेसर",
+    "pt-br": "Compressor de ar",
+    "fr": "Compresseur d’air",
+    "de": "Luftkompressor",
+    "ru": "Воздушный компрессор",
+    "ja": "エアコンプレッサー",
+    "es": "Compresor de aire"
+  },
+  "exhaust_orientation": {
+    "en": "Exhaust orientation",
+    "tr": "Egzoz yönü",
+    "zh": "排气管方向",
+    "hi": "एग्ज़ॉस्ट पाइप की दिशा",
+    "pt-br": "Orientação do escapamento",
+    "fr": "Orientation du tuyau d’échappement",
+    "de": "Ausrichtung des Auspuffs",
+    "ru": "Направление выхлопной трубы",
+    "ja": "排気管の向き",
+    "es": "Orientación del escape"
+  },
+  "hydraulic_oil_pipe_kit": {
+    "en": "Hydraulic oil pipe kit",
+    "tr": "Hidrolik yağ borusu kiti",
+    "zh": "液压油管套件",
+    "hi": "हाइड्रोलिक तेल पाइप किट",
+    "pt-br": "Kit de tubulação de óleo hidráulico",
+    "fr": "Kit de conduites d’huile hydraulique",
+    "de": "Hydraulikölleitungssatz",
+    "ru": "Комплект трубопроводов гидравлического масла",
+    "ja": "油圧オイル配管キット",
+    "es": "Kit de tuberías de aceite hidráulico"
+  }
+};
 export function localizedSpecificationName(key: string | null, specName: string, lang: Locale): string | null {
   // One database key serves both generic power and measurements with a source-specific qualifier.
   if (key === "engine_max_power_kw" && /^maximum engine power (?:without boost|ISO TR 14396)$/i.test(specName.trim())) {
     return lang === "en" ? specName.trim() : publishedSpecificationLabel(specName,lang);
   }
+  if (key && Object.hasOwn(EQUIPMENT_TERM_10,key)) return EQUIPMENT_TERM_10[key][lang] ?? null;
   if (lang === "en" || lang === "tr") return null;
   const value = EXTRA[key || ""] ?? TERM[ALIASES[key || ""] || (key || "")] ?? TERM[specName.trim()];
   return value?.[INDEX[lang]] ?? null;
@@ -251,6 +292,10 @@ export function localizedCategoryName(category: string | null, lang: Locale): st
 }
 
 export function validateTechnicalGlossary(): void {
+  for (const [key, terms] of Object.entries(EQUIPMENT_TERM_10)) {
+    if (Object.keys(terms).length !== 10 || Object.values(terms).some(term => !term.trim()))
+      throw new Error("Invalid ten-language equipment translation for " + key);
+  }
   for (const [key, terms] of Object.entries({ ...TERM, ...EXTRA, ...CATEGORIES })) {
     if (terms.length !== 8 || terms.some((term) => !term.trim())) {
       throw new Error("Invalid technical translation for " + key);

@@ -11,7 +11,10 @@
     "Model record and source link, not a specification or endorsement.",
     "Could not create the card.",
     "Choose a published model",
-    "No published models available."
+    "No published models available.",
+    "Filter published models",
+    "Matching model records",
+    "No models match the search."
   ],
   "tr": [
     "Bu traktörü kaynak bağlantısıyla paylaş",
@@ -25,7 +28,10 @@
     "Model kaydı ve kaynak bağlantısıdır; teknik özellik listesi veya onay değildir.",
     "Kart oluşturulamadı.",
     "Yayımlanmış model seç",
-    "Yayımlanmış model bulunamadı."
+    "Yayımlanmış model bulunamadı.",
+    "Yayımlanmış modelleri filtrele",
+    "Eşleşen model kayıtları",
+    "Aramaya uygun model bulunamadı."
   ],
   "zh": [
     "分享带来源链接的拖拉机",
@@ -39,7 +45,10 @@
     "型号记录和来源链接，并非技术参数或背书。",
     "无法创建卡片。",
     "选择已发布型号",
-    "暂无已发布型号。"
+    "暂无已发布型号。",
+    "筛选已发布车型",
+    "匹配车型记录",
+    "没有符合搜索条件的车型。"
   ],
   "hi": [
     "स्रोत लिंक के साथ ट्रैक्टर साझा करें",
@@ -53,7 +62,10 @@
     "मॉडल रिकॉर्ड और स्रोत लिंक, तकनीकी विवरण या समर्थन नहीं।",
     "कार्ड नहीं बन सका।",
     "प्रकाशित मॉडल चुनें",
-    "कोई प्रकाशित मॉडल उपलब्ध नहीं।"
+    "कोई प्रकाशित मॉडल उपलब्ध नहीं।",
+    "प्रकाशित मॉडल फ़िल्टर करें",
+    "मिलते हुए मॉडल रिकॉर्ड",
+    "खोज से कोई मॉडल नहीं मिला।"
   ],
   "pt-br": [
     "Compartilhe o trator com um link de fonte",
@@ -67,7 +79,10 @@
     "Registro do modelo e link de fonte, não especificações ou endosso.",
     "Não foi possível criar o cartão.",
     "Escolha um modelo publicado",
-    "Nenhum modelo publicado disponível."
+    "Nenhum modelo publicado disponível.",
+    "Filtrar modelos publicados",
+    "Registros de modelos correspondentes",
+    "Nenhum modelo corresponde à busca."
   ],
   "fr": [
     "Partager ce tracteur avec un lien de source",
@@ -81,7 +96,10 @@
     "Fiche modèle et lien source, sans spécifications ni approbation.",
     "Impossible de créer la carte.",
     "Choisissez un modèle publié",
-    "Aucun modèle publié disponible."
+    "Aucun modèle publié disponible.",
+    "Filtrer les modèles publiés",
+    "Fiches de modèles correspondantes",
+    "Aucun modèle ne correspond à la recherche."
   ],
   "de": [
     "Traktor mit Quellenlink teilen",
@@ -95,7 +113,10 @@
     "Modelldatensatz und Quellenlink, keine technischen Daten oder Empfehlung.",
     "Karte konnte nicht erstellt werden.",
     "Veröffentlichtes Modell auswählen",
-    "Keine veröffentlichten Modelle verfügbar."
+    "Keine veröffentlichten Modelle verfügbar.",
+    "Veröffentlichte Modelle filtern",
+    "Passende Modelldatensätze",
+    "Keine Modelle entsprechen der Suche."
   ],
   "ru": [
     "Поделиться трактором со ссылкой на источник",
@@ -109,7 +130,10 @@
     "Запись модели и ссылка, не техническая характеристика или одобрение.",
     "Не удалось создать карточку.",
     "Выберите опубликованную модель",
-    "Нет опубликованных моделей."
+    "Нет опубликованных моделей.",
+    "Фильтровать опубликованные модели",
+    "Подходящие записи моделей",
+    "Нет моделей, соответствующих поиску."
   ],
   "ja": [
     "出典リンク付きでトラクターを共有",
@@ -123,7 +147,10 @@
     "モデル記録と出典リンクであり、諸元一覧や推奨ではありません。",
     "カードを作成できませんでした。",
     "公開モデルを選択",
-    "公開モデルがありません。"
+    "公開モデルがありません。",
+    "公開済みモデルを絞り込む",
+    "該当するモデル記録",
+    "検索条件に一致するモデルがありません。"
   ],
   "es": [
     "Compartir este tractor con enlace de fuente",
@@ -137,6 +164,9 @@
     "Ficha del modelo y enlace de fuente, no especificaciones ni aval.",
     "No se pudo crear la tarjeta.",
     "Elige un modelo publicado",
-    "No hay modelos publicados disponibles."
+    "No hay modelos publicados disponibles.",
+    "Filtrar modelos publicados",
+    "Registros de modelos coincidentes",
+    "Ningún modelo coincide con la búsqueda."
   ]
 }

@@ -1,4 +1,4 @@
-import {hasInternationalSonalikaContext,SONALIKA_EXPORT_COPY} from "./sonalika-context-i18n.ts";
+import {reviewedSonalikaCategory} from "./sonalika-category-evidence.ts";
 import type { TractorRecord } from "./catalog.ts";
 import { officialManufacturerSourceUrl,reviewedIndependentSourceUrl } from "./catalog.ts";
 import {INDEPENDENT_SOURCE_COPY} from "./independent-source-i18n.ts";
@@ -346,6 +346,17 @@ function reviewedRemainingTitleIdentity(tractor:TractorRecord, rawVariant:string
   return {variant,market};
 }
 
+/** Search presentation only: an exactly identical rendered variant and market
+ * label needs to appear once, not twice. Never collapse partial matches or
+ * distinct source qualifiers; the raw catalogue and structured identity stay
+ * unchanged. Keep a separately stated year even if it matches another label. */
+function metadataIdentityQualifiers(
+  variant: string | null, market: string | null, year: TractorRecord["model_year"]
+): string[] {
+  return [variant, market === variant ? null : market, year == null ? null : String(year)]
+    .filter((part): part is string => Boolean(part));
+}
+
 export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
   const model = tractor.brand_name + " " + tractor.model_name;
   // The three verified manufacturer families below contain *catalogue-source notes*
@@ -502,10 +513,10 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
       ? reviewedSourceNotes.markets.map(region=>marketDisplayName(region,lang)).join(" / ")
     : marketDisplayName(rawMarket, lang);
   const buildTitle=(titleVariant:string|null,titleMarket=marketLabel,reviewedLong=false)=>{
-  const qualifiers = [
+  const qualifiers = metadataIdentityQualifiers(
     titleVariant && (reviewedLong || titleVariant.length <= 48) ? titleVariant : null,
-    titleMarket, tractor.model_year == null ? null : String(tractor.model_year)
-  ].filter((part):part is string=>Boolean(part));
+    titleMarket, tractor.model_year
+  );
   const identityQualifiers=qualifiers.length ? " — " + qualifiers.join(" · ") : "";
   const fullTitle=model + " " + t(lang,"modelSpecsTitle") + identityQualifiers + " | TractorVS";
   // 60 characters is an audit-tool guidance value, not a Google hard limit.
@@ -580,9 +591,7 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
   const independentCount = new Set(tractor.specifications.map(spec =>
     reviewedIndependentSourceUrl(spec)).filter(Boolean)).size;
   const variantContext = originalVariantNote(tractor);
-  const details = [variantLabel, marketLabel,
-    tractor.model_year == null ? null : String(tractor.model_year)]
-    .filter((part):part is string=>Boolean(part));
+  const details = metadataIdentityQualifiers(variantLabel, marketLabel, tractor.model_year);
   const identity = model + (details.length ? " (" + details.join(" · ") + ")" : "");
   // Search snippets must never assert an engine power number merely because
   // an unsourced catalogue summary field contains one. The numeric claim
@@ -591,10 +600,8 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
   // retains its separate manufacturer-market wording.
   const headlinePower=matchedHeadlinePowerSource(tractor);
   const countSentence=tractor.specifications.length ? copy.specs(tractor.specifications.length) : copy.empty;
-  const powerSentence=tractor.horsepower == null ? null : (hasInternationalSonalikaContext(tractor)
-    ? SONALIKA_EXPORT_COPY[lang].hpDescription(tractor.horsepower)
-    : headlinePower ? copy.power(tractor.horsepower) : null);
-  const categorySentence=reviewedManufacturerPowerCategory(tractor,lang)?.snippet??null;
+  const powerSentence=tractor.horsepower!=null&&headlinePower ? copy.power(tractor.horsepower) : null;
+  const categorySentence=(reviewedManufacturerPowerCategory(tractor,lang)??reviewedSonalikaCategory(tractor,lang))?.snippet??null;
   const nominalSentence=nominalManufacturerSnippet(tractor,lang,COMPARE_SEARCH_PILOT[lang]?.includes(tractor.slug)===true);
   const manufacturerSentence=sourceCount ? copy.withSources : (independentCount ? null : copy.withoutSources);
   const independentSentence=independentCount ? INDEPENDENT_SOURCE_COPY[lang].seoOnlyIndependent : null;
@@ -625,7 +632,7 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
     if(fullWithCount>160&&addSentence(independentLabel))return true;
     return addSentence(independentSentence)||addSentence(independentLabel);
   };
-  const independentPower=headlinePower?.sourceType==="independent"&&!hasInternationalSonalikaContext(tractor);
+  const independentPower=headlinePower?.sourceType==="independent";
   // A standalone independent power figure must retain its provenance.
   if(independentPower){
     if(independentSentence&&powerSentence&&
@@ -665,7 +672,7 @@ export function modelSeoMetadata(tractor: TractorRecord, lang: Locale) {
     (reviewedLong.brand==="Yanmar" && ["YM347","YM359"].includes(reviewedLong.model)));
   if(auditedSnippetRow && tractor.specifications.length && searchDescription.length>160){
     const reviewedMarket=reviewedLong.market ? marketDisplayName(reviewedLong.market,lang) : marketLabel;
-    const qualifiers=[reviewedLong.variant,reviewedMarket,tractor.model_year==null?null:String(tractor.model_year)].filter(Boolean).join(" · ");
+    const qualifiers=metadataIdentityQualifiers(reviewedLong.variant,reviewedMarket,tractor.model_year).join(" · ");
     const compact=model+" — "+CONCISE_SPECS_TITLE[lang]+" ("+qualifiers+").";
     if(compact.length<=160 && compact.length<searchDescription.length)searchDescription=compact;
   }
@@ -701,6 +708,7 @@ export function modelStructuredData(tractor: TractorRecord, lang: Locale, siteUr
     name,
     url: pageUrl,
     identifier: tractor.tractor_id,
+    mainEntityOfPage: { "@id": pageUrl + "#webpage" },
     description: meta.description,
   };
   const identityContext = [tractor.variant, tractor.market, tractor.model_year]
@@ -723,11 +731,13 @@ export function modelStructuredData(tractor: TractorRecord, lang: Locale, siteUr
         inLanguage: lang === "zh" ? "zh-Hans" : lang === "pt-br" ? "pt-BR" : lang,
         mainEntity: { "@id": pageUrl + "#tractor" },
         about: { "@id": pageUrl + "#tractor" },
+        breadcrumb: { "@id": pageUrl + "#breadcrumbs" },
         ...(sourceLinks.length ? { citation: sourceLinks } : {}),
         ...(image ? { primaryImageOfPage: { "@id":pageUrl+"#photo" } } : {}),
       },
       {
         "@type": "BreadcrumbList",
+        "@id": pageUrl + "#breadcrumbs",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "TractorVS", item: homeUrl },
           { "@type": "ListItem", position: 2, name: t(lang, "allTractors"), item: listUrl },

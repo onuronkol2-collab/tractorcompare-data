@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {readFile} from "node:fs/promises";
 test.beforeEach(async({page})=>{
  await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
@@ -36,4 +37,25 @@ test("ten locales render all estimate forms and price comparison",async({page})=
   await expect(page.locator("#farm-estimates form")).toHaveCount(4);
   await expect(page.locator("#price-observations form fieldset").first()).toBeEnabled();
  }
+});
+
+test("calculation downloads retain inputs and scope, and edits invalidate old reports",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#farm-estimates");
+ const form=page.locator('form[data-estimate="irrigation"]');
+ for(const [name,v] of Object.entries({area:2,depth:10,efficiency:80}))await form.locator('[name="'+name+'"]').fill(String(v));
+ await form.locator("button[type=submit]").click();
+ const pending=page.waitForEvent("download");await form.locator("[data-estimate-download]").click();
+ const report=await readFile(await (await pending).path(),"utf8");expect(report).toContain("Brüt su (m³): 250");expect(report).toContain("Alan (ha): 2");
+ await form.locator("[name=area]").fill("3");await expect(form.locator("[data-estimate-download]")).toBeDisabled();
+});
+
+test("manual price report retains references and invalidates edited snapshots",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#price-observations");
+ const price=page.locator("#price-observations form");
+ for(const [name,value] of Object.entries({item:"Synthetic wheat",market:"Synthetic market",currency:"TRY",unit:"kg",firstDate:"2026-01-01",lastDate:"2026-12-01",firstPrice:"10",lastPrice:"12",firstReference:"User source A",lastReference:"User source B"}))await price.locator('[name="'+name+'"]').fill(value);
+ await price.locator("button[type=submit]").click();
+ const pendingPrice=page.waitForEvent("download");await price.locator("[data-price-download]").click();
+ const priceReport=await readFile(await (await pendingPrice).path(),"utf8");expect(priceReport).toContain("User source A");expect(priceReport).toContain("User source B");expect(priceReport).toContain("doğrulanmamıştır");expect(priceReport).toContain("20%");
+ await price.locator("[name=firstReference]").fill("Changed");await expect(price.locator("[data-price-download]")).toBeDisabled();
+ expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain("User source");
 });

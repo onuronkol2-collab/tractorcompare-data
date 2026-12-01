@@ -31,7 +31,15 @@
     "Currencies are never added together. This is cash flow, not accounting profit.",
     "Area totals count each harvest; they are not unique land area. Yield is grouped by the exact crop name.",
     "Download all records (JSON)",
-    "Limit of 500 records reached."
+    "Limit of 500 records reached.",
+    "Edit record",
+    "Cancel edit",
+    "The record changed or was removed. Your input was kept; cancel and reopen the current record.",
+    "Month",
+    "All months",
+    "Record type",
+    "All record types",
+    "Download filtered records (CSV; cash in hundredths)"
   ],
   "tr": [
     "Çiftlik hesabım ve hasat",
@@ -65,7 +73,15 @@
     "Farklı para birimleri toplanmaz. Bu nakit akışıdır, muhasebe kârı değildir.",
     "Alan toplamları her hasadı içerir; benzersiz arazi alanı değildir. Verim, ürün adının birebir eşleşmesine göre gruplanır.",
     "Tüm kayıtları indir (JSON)",
-    "500 kayıt sınırına ulaşıldı."
+    "500 kayıt sınırına ulaşıldı.",
+    "Kaydı düzenle",
+    "Düzenlemeyi iptal et",
+    "Kayıt değişti veya kaldırıldı. Girdileriniz korundu; iptal edip güncel kaydı yeniden açın.",
+    "Ay",
+    "Tüm aylar",
+    "Kayıt türü",
+    "Tüm kayıt türleri",
+    "Filtrelenen kayıtları indir (CSV; tutarlar para biriminin yüzde biri cinsinden)"
   ],
   "zh": [
     "农场收支与收获",
@@ -99,7 +115,15 @@
     "不同货币不相加。这是现金流，不是会计利润。",
     "面积按每次收获累加，并非独立土地面积。产量按完全相同的作物名称分组。",
     "下载全部记录（JSON）",
-    "已达到500条记录上限。"
+    "已达到500条记录上限。",
+    "编辑记录",
+    "取消编辑",
+    "记录已更改或删除。您的输入已保留；请取消并重新打开当前记录。",
+    "月份",
+    "所有月份",
+    "记录类型",
+    "所有记录类型",
+    "下载筛选记录（CSV，金额以百分之一单位表示）"
   ],
   "hi": [
     "खेत के खाते और फसल",
@@ -133,7 +157,15 @@
     "अलग मुद्राएं नहीं जोड़ी जातीं। यह नकदी प्रवाह है, लेखांकन लाभ नहीं।",
     "क्षेत्र में हर कटाई जुड़ती है, यह अलग भूमि का क्षेत्र नहीं है। उपज समान फसल नाम के आधार पर समूहित है।",
     "सभी रिकॉर्ड डाउनलोड करें (JSON)",
-    "500 रिकॉर्ड की सीमा पूरी हुई।"
+    "500 रिकॉर्ड की सीमा पूरी हुई।",
+    "रिकॉर्ड संपादित करें",
+    "संपादन रद्द करें",
+    "रिकॉर्ड बदल गया है या हटा दिया गया है। आपकी प्रविष्टि सुरक्षित है; रद्द करके वर्तमान रिकॉर्ड फिर खोलें।",
+    "महीना",
+    "सभी महीने",
+    "रिकॉर्ड का प्रकार",
+    "सभी रिकॉर्ड प्रकार",
+    "फ़िल्टर किए गए रिकॉर्ड डाउनलोड करें (CSV; राशि मुद्रा की सौवीं इकाई में)"
   ],
   "pt-br": [
     "Contas e colheitas da fazenda",
@@ -167,7 +199,15 @@
     "Moedas diferentes não são somadas. É fluxo de caixa, não lucro contábil.",
     "A área soma cada colheita, não é área única de terra. A produtividade é agrupada pelo nome exato da cultura.",
     "Baixar todos os registros (JSON)",
-    "Limite de 500 registros atingido."
+    "Limite de 500 registros atingido.",
+    "Editar registro",
+    "Cancelar edição",
+    "O registro foi alterado ou removido. Seus dados digitados foram mantidos; cancele e abra o registro atual.",
+    "Mês",
+    "Todos os meses",
+    "Tipo de registro",
+    "Todos os tipos",
+    "Baixar registros filtrados (CSV; valores em centésimos)"
   ],
   "fr": [
     "Comptes et récoltes agricoles",
@@ -201,7 +241,15 @@
     "Les devises ne sont pas additionnées entre elles. Il s’agit de trésorerie, pas de bénéfice comptable.",
     "La surface cumule chaque récolte, pas les parcelles uniques. Le rendement est regroupé par nom exact de culture.",
     "Télécharger toutes les entrées (JSON)",
-    "Limite de 500 entrées atteinte."
+    "Limite de 500 entrées atteinte.",
+    "Modifier la fiche",
+    "Annuler la modification",
+    "La fiche a été modifiée ou supprimée. Votre saisie est conservée ; annulez puis rouvrez la fiche actuelle.",
+    "Mois",
+    "Tous les mois",
+    "Type de fiche",
+    "Tous les types",
+    "Télécharger les fiches filtrées (CSV ; montants en centièmes)"
   ],
   "de": [
     "Hofbuch und Ernten",
@@ -235,7 +283,15 @@
     "Währungen werden nicht zusammengezählt. Dies ist Zahlungsfluss, kein buchhalterischer Gewinn.",
     "Die Fläche summiert jede Ernte, nicht eindeutige Grundstücksflächen. Erträge werden nach genauem Kulturnamen gruppiert.",
     "Alle Einträge herunterladen (JSON)",
-    "500 Einträge erreicht."
+    "500 Einträge erreicht.",
+    "Eintrag bearbeiten",
+    "Bearbeitung abbrechen",
+    "Der Eintrag wurde geändert oder entfernt. Ihre Eingabe bleibt erhalten; brechen Sie ab und öffnen Sie den aktuellen Eintrag erneut.",
+    "Monat",
+    "Alle Monate",
+    "Eintragsart",
+    "Alle Eintragsarten",
+    "Gefilterte Einträge herunterladen (CSV; Geldbeträge in Hundertsteln)"
   ],
   "ru": [
     "Финансы и урожай хозяйства",
@@ -269,7 +325,15 @@
     "Разные валюты не суммируются. Это денежный поток, а не бухгалтерская прибыль.",
     "Площадь суммируется по каждой уборке, а не по уникальным участкам. Урожайность группируется по точному названию культуры.",
     "Скачать все записи (JSON)",
-    "Достигнут предел в 500 записей."
+    "Достигнут предел в 500 записей.",
+    "Изменить запись",
+    "Отменить изменение",
+    "Запись изменена или удалена. Введённые данные сохранены; отмените изменение и откройте актуальную запись.",
+    "Месяц",
+    "Все месяцы",
+    "Тип записи",
+    "Все типы записей",
+    "Скачать отфильтрованные записи (CSV; суммы в сотых долях)"
   ],
   "ja": [
     "農場の収支と収穫",
@@ -303,7 +367,15 @@
     "異なる通貨は合算しません。会計上の利益ではなく資金収支です。",
     "面積は収穫ごとの合計で、重複を除いた土地面積ではありません。作物名の完全一致で収量を集計します。",
     "全記録をダウンロード（JSON）",
-    "500件の上限に達しました。"
+    "500件の上限に達しました。",
+    "記録を編集",
+    "編集を取り消す",
+    "記録が変更または削除されました。入力内容は保持されています。取り消して現在の記録を開き直してください。",
+    "月",
+    "すべての月",
+    "記録の種類",
+    "すべての種類",
+    "絞り込んだ記録をダウンロード（CSV、金額は100分の1単位）"
   ],
   "es": [
     "Cuentas y cosechas de la finca",
@@ -337,6 +409,14 @@
     "No se suman monedas diferentes. Es flujo de caja, no beneficio contable.",
     "La superficie suma cada cosecha, no la tierra sin duplicados. El rendimiento se agrupa por el nombre exacto del cultivo.",
     "Descargar todos los registros (JSON)",
-    "Se alcanzó el límite de 500 registros."
+    "Se alcanzó el límite de 500 registros.",
+    "Editar registro",
+    "Cancelar edición",
+    "El registro se modificó o eliminó. Se conservó tu entrada; cancela y vuelve a abrir el registro actual.",
+    "Mes",
+    "Todos los meses",
+    "Tipo de registro",
+    "Todos los tipos",
+    "Descargar registros filtrados (CSV; importes en centésimas)"
   ]
 }

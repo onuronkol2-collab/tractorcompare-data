@@ -11,6 +11,7 @@ import { analyticsText } from "../lib/analytics-i18n.ts";
 import { brand } from "../config/brand";
 import {farmCostText} from "../lib/farm-cost-i18n";
 import {brandDirectoryText} from "../lib/brand-directory-i18n.ts";
+import {productionIndexingEnabled} from "../lib/public-indexing-policy.mjs";
 import { LOCALES, LOCALE_NAMES, LOCALE_TAGS, localizedPath, unlocalizedPath, type Locale } from "../lib/locales";
 import { t } from "../lib/ui";
 import {languageRouteSuffix} from "../lib/language-route-state.mjs";
@@ -42,7 +43,7 @@ const structuredJson = reviewedStructuredData ? JSON.stringify(reviewedStructure
 // It is not a deployment signature; the live workflow compares it with the push SHA.
 const releaseSha = verifiedReleaseSha(import.meta.env.WORKERS_CI_COMMIT_SHA);
 const indexingEnabled =
-  import.meta.env.PUBLIC_INDEXING_ENABLED === "true" && Boolean(Astro.site) && indexable;
+  productionIndexingEnabled(import.meta.env.PUBLIC_INDEXING_ENABLED,Astro.site,indexable);
 const homePath = localizedPath(lang, "/");
 const analyticsCopy = analyticsText(lang);
 const plainPath = unlocalizedPath(Astro.url.pathname);
@@ -133,7 +134,7 @@ const openGraphLocale: Record<Locale, string> = {
     <meta name="description" content={description} />
     <meta name="robots" content={indexingEnabled ? "index,follow,max-image-preview:large" : "noindex,nofollow"} />
     <title>{title}</title>
-    {structuredJson && <script type="application/ld+json" set:html={structuredJson} />}
+    {indexingEnabled && structuredJson && <script type="application/ld+json" set:html={structuredJson} />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {alternatives.map((alternate) =>
       <link rel="alternate" hreflang={alternate.locale} href={alternate.href} />

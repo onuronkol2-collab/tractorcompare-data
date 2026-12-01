@@ -336,3 +336,47 @@ export function localizedEvidenceCopy(locale:Exclude<Locale,"en"|"tr">,field:Ans
 // Methodology and the three technical term guides currently exist only in EN/TR.
 export function modelAnswerMethodLocale(locale:Locale):"en"|"tr" {return locale==="tr"?"tr":"en";}
 export function hasModelAnswerTermGuides(locale:Locale):boolean {return locale==="en"||locale==="tr";}
+
+// Record check dates are not manufacturer document issue dates or fresh page updates.
+export const ANSWER_RECORD_COPY:Record<Locale,readonly [string,string]>={
+  "en": [
+    "View technical record",
+    "Record verification date"
+  ],
+  "tr": [
+    "Teknik kaydı görüntüle",
+    "Kaydın doğrulama tarihi"
+  ],
+  "zh": [
+    "查看技术记录",
+    "记录核验日期"
+  ],
+  "hi": [
+    "तकनीकी रिकॉर्ड देखें",
+    "रिकॉर्ड सत्यापन की तारीख"
+  ],
+  "pt-br": [
+    "Ver registro técnico",
+    "Data de verificação do registro"
+  ],
+  "fr": [
+    "Voir la fiche technique correspondante",
+    "Date de vérification de la donnée"
+  ],
+  "de": [
+    "Technischen Dateneintrag ansehen",
+    "Prüfdatum des Dateneintrags"
+  ],
+  "ru": [
+    "Посмотреть техническую запись",
+    "Дата проверки записи"
+  ],
+  "ja": [
+    "該当する技術記録を見る",
+    "記録の確認日"
+  ],
+  "es": [
+    "Ver registro técnico",
+    "Fecha de verificación del registro"
+  ]
+};

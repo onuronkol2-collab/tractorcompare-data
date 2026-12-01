@@ -7,6 +7,10 @@
 import {readFileSync,writeFileSync,mkdirSync,existsSync,appendFileSync} from "node:fs";
 import {dirname,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
+import {canonicalSitemapRecords,productionSitemapChildren,validSitemapLastmod} from "../site/scripts/production-sitemap-inventory.mjs";
+import {inspectPublicRobotsCoverage} from "../site/scripts/canonical-robots-coverage.mjs";
+import {scanHeadTags} from "../site/scripts/verify-sitewide-meta-descriptions.mjs";
+import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta,publicSearchMetaRestrictions,indexBlockingResponseHeader} from "../site/scripts/seo-html-attributes.mjs";
 
 export const ORIGIN="https://tractorvs.com";
 export const KEY="e4b1594b38e2465b9659c00b778571a5";
@@ -27,48 +31,30 @@ const MAX_URLS=20000;
 export const MAX_CHANGED_PER_RUN=120;
 
 function fail(message){throw Error("[TractorVS SEO discovery] "+message);}
-function xmlField(body,tag){
-  return [...body.matchAll(new RegExp("<"+tag+"(?:\\s[^>]*)?>([^<]+)</"+tag+">","g"))].map(x=>x[1].replaceAll("&amp;","&"));
-}
 function allowUrl(raw){
   let url;
   try{url=new URL(raw);}catch{fail("Invalid sitemap URL");}
-  if(url.origin!==ORIGIN||url.username||url.password||url.search||url.hash||url.protocol!=="https:")
+  if(url.origin!==ORIGIN||url.username||url.password||url.search||url.hash||url.href!==raw||
+     !/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(url.pathname)||url.pathname.startsWith("/language/"))
     fail("Noncanonical sitemap URL: "+raw);
-  if(url.pathname.includes("..")||url.pathname.startsWith("/language/"))fail("Unsafe or noncanonical URL: "+raw);
   return url.href;
 }
 export function parseIndex(xml){
-  if(!xml.includes("<sitemapindex"))fail("Missing sitemapindex");
-  const entries=xmlField(xml,"loc").map(allowUrl);
-  if(!entries.length||entries.length>30||new Set(entries).size!==entries.length)
-    fail("Sitemap index is missing, duplicated or too large");
-  for(const url of entries)if(!/^\/(?:sitemap-[0-9]+|forum-sitemap|image-sitemap)\.xml$/.test(new URL(url).pathname))
-    fail("Unexpected sitemap child file");
-  return entries;
+  // Strict shared XML structure check. The caller separately checks that all
+  // three child types exist, retaining the old-index deployment grace signal.
+  return productionSitemapChildren(xml,{requireComplete:false});
 }
-export function parsePageSitemap(xml){
-  if(!xml.includes("<urlset"))fail("Missing urlset");
+export function parsePageSitemap(xml,{allowEmpty=false}={}){
   const items=new Map();
-  const matches=[...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)];
-  if(matches.length>MAX_URLS)fail("Unexpected sitemap size");
-  for(const [,entry] of matches){
-    const url=xmlField(entry,"loc");
-    if(url.length!==1)fail("Invalid sitemap URL entry");
-    const href=allowUrl(url[0]);
+  const records=canonicalSitemapRecords(xml);
+  if(records.length>MAX_URLS)fail("Unexpected sitemap size");
+  for(const {url,lastmod} of records){
+    const href=allowUrl(url);
     if(items.has(href))fail("Duplicate sitemap URL: "+href);
-    const mods=xmlField(entry,"lastmod");
-    let lastmod=null;
-    if(mods.length>1)fail("Duplicate lastmod");
-    if(mods.length===1){
-      const d=Date.parse(mods[0]);
-      if(!Number.isFinite(d)||d>Date.now()+86400000)fail("Invalid/future lastmod");
-      // Preserve trustworthy timestamps (including same-day content changes).
-      lastmod=/^\d{4}-\d\d-\d\d$/.test(mods[0])?mods[0]:new Date(d).toISOString();
-    }
-    items.set(href,lastmod);
+    if(lastmod!==null&&!validSitemapLastmod(lastmod))fail("Invalid/future lastmod");
+    items.set(href,lastmod===null||/^\d{4}-\d\d-\d\d$/.test(lastmod)?lastmod:new Date(lastmod).toISOString());
   }
-  if(!items.size)fail("Empty sitemap");
+  if(!items.size&&!allowEmpty)fail("Empty sitemap");
   return items;
 }
 export function changedUrls(previous,current,limit=MAX_CHANGED_PER_RUN){
@@ -86,19 +72,23 @@ function validSavedState(state){
   if(Object.keys(state.urls).length>MAX_URLS)fail("Checkpoint too large");
   for(const [url,mod] of Object.entries(state.urls)){
     allowUrl(url);
-    if(mod!==null && (!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d\.\d{3}Z)?$/.test(mod)||!Number.isFinite(Date.parse(mod))))
+    if(mod!==null && (!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d\.\d{3}Z)?$/.test(mod)||!validSitemapLastmod(mod)))
       fail("Invalid checkpoint date");
   }
   return state;
 }
 export function validatePage(html,url){
-  if(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)||
-     /<meta\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html))
+  allowUrl(url);
+  const scan=scanHeadTags(html,{document:true});
+  if(googleIndexingBlockedByMeta(scan.metas)||publicSearchMetaRestrictions(scan.metas).includes("bing-index"))
     fail("Noindex page cannot be notified: "+url);
-  const canonical=html.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi)||[];
-  if(canonical.length!==1||!canonical[0].includes('href="'+url+'"'))
+  if(scan.metas.some(tag=>(attr(tag,"http-equiv")||"").trim().toLowerCase()==="refresh"))
+    fail("Redirecting page cannot be notified: "+url);
+  const canonical=tags=>tags.filter(tag=>(attr(tag,"rel")||"").trim().toLowerCase().split(/\s+/).includes("canonical"));
+  const head=canonical(scan.headLinks),all=canonical(scan.links);
+  if(scan.headCount!==1||head.length!==1||all.length!==1||attr(head[0],"href")!==url)
     fail("Missing/wrong canonical on "+url);
-  if(!/<main\b/i.test(html))fail("No main landmark: "+url);
+  if(scan.mainCount!==1)fail("No unique main landmark: "+url);
   return true;
 }
 async function fetchWithTimeout(url,opts={},fetchFn=fetch){
@@ -112,8 +102,6 @@ export async function liveSitemap({fetchFn=fetch}={}){
     return r.text();
   };
   const robots=await fetchText(ORIGIN+"/robots.txt");
-  if(!robots.includes("Sitemap: "+ORIGIN+"/sitemap-index.xml")||
-     /^Disallow:\s*\/\s*$/mi.test(robots))fail("robots.txt sitemap or crawling policy invalid");
   const key=(await fetchText(KEY_URL)).trim();
   if(key!==KEY)fail("IndexNow ownership key mismatch");
   const children=parseIndex(await fetchText(ORIGIN+"/sitemap-index.xml"));
@@ -122,23 +110,24 @@ export async function liveSitemap({fetchFn=fetch}={}){
      !children.includes(ORIGIN+"/image-sitemap.xml")||
      !children.some(url=>/^\/sitemap-[0-9]+\.xml$/.test(new URL(url).pathname)))
     fail("Root sitemap index must contain HTML, forum and image sitemap files");
-  const all=new Map();
+  const all=new Map(),imagePages=new Set();
   for(const child of children){
     const xml=await fetchText(child);
-    // Image page references overlap HTML URLs: never send them twice via IndexNow.
-    if(child===ORIGIN+"/image-sitemap.xml")continue;
-    // No approved forum topics yet is a valid empty public forum sitemap.
-    if(child===ORIGIN+"/forum-sitemap.xml"&&!/<url>/i.test(xml)){
-      if(!/<urlset(?:\s|>)/.test(xml))fail("Invalid empty approved forum sitemap");
+    // Image references must point to real public pages, never become submissions.
+    if(child===ORIGIN+"/image-sitemap.xml"){
+      for(const url of parsePageSitemap(xml,{allowEmpty:true}).keys())imagePages.add(url);
       continue;
     }
-    const urls=parsePageSitemap(xml);
+    const urls=parsePageSitemap(xml,{allowEmpty:child===ORIGIN+"/forum-sitemap.xml"});
     for(const [url,mod] of urls){
       if(all.has(url))fail("Duplicate URL across HTML and forum sitemaps");
       all.set(url,mod);
     }
     if(all.size>MAX_URLS)fail("Sitemap URL cap exceeded");
   }
+  for(const url of imagePages)if(!all.has(url))fail("Image sitemap references a noncanonical public page: "+url);
+  const robotsErrors=inspectPublicRobotsCoverage(robots,[...all.keys()].map(url=>new URL(url).pathname),children);
+  if(robotsErrors.length)fail("robots.txt sitemap or crawling policy invalid: "+robotsErrors.slice(0,10).join(", "));
   return all;
 }
 async function validateChangedPages(urls,fetchFn=fetch){
@@ -146,7 +135,8 @@ async function validateChangedPages(urls,fetchFn=fetch){
     await Promise.all(urls.slice(i,i+8).map(async(url)=>{
       const res=await fetchWithTimeout(url,{},fetchFn);
       if(res.status!==200)fail("New/changed page not live with 200: "+url+" ("+res.status+")");
-      if((res.headers.get("x-robots-tag")||"").includes("noindex"))fail("Noindex header: "+url);
+      if(indexBlockingResponseHeader(res.headers.get("x-robots-tag")))fail("Noindex header: "+url);
+      if(!/^text\/html(?:\s*;|$)/i.test(res.headers.get("content-type")||""))fail("Non-HTML canonical page: "+url);
       const html=await res.text();
       validatePage(html,url);
     }));
@@ -155,6 +145,8 @@ async function validateChangedPages(urls,fetchFn=fetch){
 export async function submitIndexNow(urls,{fetchFn=fetch}={}){
   if(!urls.length)return {status:"no_changes",sent:0};
   if(urls.length>MAX_CHANGED_PER_RUN)fail("Unbounded IndexNow batch");
+  if(new Set(urls).size!==urls.length)fail("Duplicate IndexNow submission");
+  urls.forEach(allowUrl);
   const body=JSON.stringify({host:"tractorvs.com",key:KEY,keyLocation:KEY_URL,urlList:urls});
   const failures=[];
   // One successful IndexNow endpoint shares the update with participants.

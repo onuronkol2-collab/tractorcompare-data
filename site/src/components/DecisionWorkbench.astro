@@ -17,9 +17,15 @@ const c=labels[lang],d=farmDecisionText(lang);
  <fieldset data-screen-controls disabled><legend>{c[5]}</legend>
   <label>{c[6]}<select data-screen-fact></select></label>
   <label>{c[7]}<input data-screen-min type="number" min="0" max="1000000000" step="any" inputmode="decimal" /></label>
+  <p>{c[28]}</p>
+  {[1,2].map(i=><div class="extra-requirement">
+   <label>{c[29]} {i}<select data-screen-extra-fact><option value="">{c[27]}</option></select></label>
+   <label>{c[7]}<input data-screen-extra-min type="number" min="0" max="1000000000" step="any" inputmode="decimal" disabled /></label>
+  </div>)}
+  <p>{c[32]}</p>
   <button type="button" data-screen-run>{c[8]}</button>
  </fieldset>
- <p role="status" data-screen-status></p><ul data-screen-results></ul>
+ <p role="status" data-screen-status></p><p data-screen-details aria-live="polite"></p><ul data-screen-results></ul>
  <h4>{c[9]}</h4><p>{c[10]}</p>
  <button type="button" data-review-export disabled>{c[11]}</button>
  <label>{c[12]}<input type="file" data-review-import accept=".json,application/json" disabled /></label>
@@ -29,6 +35,9 @@ const c=labels[lang],d=farmDecisionText(lang);
  [data-decision-workbench]{padding:1rem;margin-block:1rem;border:1px solid currentColor;border-radius:.75rem;min-width:0;overflow-wrap:anywhere}
  [data-decision-workbench] fieldset{min-inline-size:0;border:0;padding:0;margin-block:1rem}
  [data-decision-workbench] :is(select,input,button){font:inherit;min-height:44px;max-width:100%;box-sizing:border-box}
+ [data-decision-workbench] .extra-requirement{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;margin-block:.75rem}
+ [data-decision-workbench] label:not(.review-check){display:grid;gap:.3rem;min-width:0}
+ [data-decision-workbench] :is(select,input[type=number]){width:100%;min-width:0}
  [data-decision-workbench] .review-check{display:flex;align-items:center;gap:.5rem;min-height:44px}
  [data-decision-workbench] input[type=checkbox]{width:1.1rem;min-height:1.1rem}
 </style>

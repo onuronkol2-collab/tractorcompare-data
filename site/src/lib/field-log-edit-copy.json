@@ -1,0 +1,82 @@
+{
+  "en": [
+    "Edit",
+    "Save changes",
+    "Cancel edit",
+    "Editing job",
+    "This job changed or was removed. Your input is retained; cancel and reopen the current record.",
+    "All operations"
+  ],
+  "tr": [
+    "Düzenle",
+    "Değişiklikleri kaydet",
+    "Düzenlemeyi iptal et",
+    "Düzenlenen iş",
+    "Bu iş değişmiş veya silinmiş. Girdilerin korunuyor; iptal edip güncel kaydı yeniden aç.",
+    "Tüm iş türleri"
+  ],
+  "zh": [
+    "编辑",
+    "保存更改",
+    "取消编辑",
+    "正在编辑作业",
+    "此作业已更改或删除。输入内容已保留；请取消编辑并重新打开当前记录。",
+    "所有作业类型"
+  ],
+  "hi": [
+    "संपादित करें",
+    "बदलाव सहेजें",
+    "संपादन रद्द करें",
+    "संपादित किया जा रहा काम",
+    "यह काम बदला या हटाया गया है। आपकी प्रविष्टियाँ बनी रहेंगी; संपादन रद्द करके मौजूदा रिकॉर्ड फिर खोलें।",
+    "सभी कार्य प्रकार"
+  ],
+  "pt-br": [
+    "Editar",
+    "Salvar alterações",
+    "Cancelar edição",
+    "Editando trabalho",
+    "Este trabalho foi alterado ou removido. Seus dados digitados foram mantidos; cancele e reabra o registro atual.",
+    "Todas as operações"
+  ],
+  "fr": [
+    "Modifier",
+    "Enregistrer les modifications",
+    "Annuler la modification",
+    "Travail en cours de modification",
+    "Ce travail a été modifié ou supprimé. Votre saisie est conservée ; annulez puis rouvrez l’enregistrement actuel.",
+    "Toutes les opérations"
+  ],
+  "de": [
+    "Bearbeiten",
+    "Änderungen speichern",
+    "Bearbeitung abbrechen",
+    "Arbeit in Bearbeitung",
+    "Diese Arbeit wurde geändert oder gelöscht. Ihre Eingaben bleiben erhalten; brechen Sie ab und öffnen Sie den aktuellen Eintrag erneut.",
+    "Alle Arbeitsgänge"
+  ],
+  "ru": [
+    "Изменить",
+    "Сохранить изменения",
+    "Отменить редактирование",
+    "Редактируемая работа",
+    "Запись о работе изменена или удалена. Введённые данные сохранены в форме; отмените редактирование и откройте актуальную запись.",
+    "Все виды работ"
+  ],
+  "ja": [
+    "編集",
+    "変更を保存",
+    "編集をキャンセル",
+    "編集中の作業記録",
+    "この作業記録は変更または削除されました。入力内容は保持されています。編集をキャンセルして現在の記録を開き直してください。",
+    "すべての作業"
+  ],
+  "es": [
+    "Editar",
+    "Guardar cambios",
+    "Cancelar edición",
+    "Editando trabajo",
+    "Este trabajo ha cambiado o se ha eliminado. Se conserva lo que has introducido; cancela y vuelve a abrir el registro actual.",
+    "Todas las operaciones"
+  ]
+}

@@ -9,6 +9,8 @@ import {
   type TractorRecord, type PublicSpec,
 } from "./catalog.ts";
 import type { FarmInputs } from "./farm-advisor.ts";
+import {specificationAnchors,technicalRecordReference,type TechnicalRecordReference} from "./technical-record-reference.ts";
+import {isUnresolvedComparisonSpec} from "./manufacturer-conflicts.mjs";
 
 export type AdvisorFactKind =
   "pto" | "rearLift" | "hydraulicService" | "hydraulicMain" |
@@ -20,15 +22,21 @@ export interface AdvisorFact {
   unit: string | null;
   sourceUrl: string;
   provenance: "manufacturer" | "independent";
+  context:string|null;
+  rpm:number|null;
+  record:TechnicalRecordReference;
 }
 
 const CANONICAL_FACTS: Record<string, AdvisorFactKind> = {
   pto_speeds: "pto",
   rear_pto_speeds: "pto",
   rear_lift_capacity: "rearLift",
+  rear_lift_capacity_kg: "rearLift",
+  rear_hitch_lift_capacity_kg: "rearLift",
   hydraulic_service_flow_standard_lpm: "hydraulicService",
   hydraulic_main_flow: "hydraulicMain",
   overall_width: "width",
+  overall_width_mm: "width",
   transmission_type: "transmission",
   drivetrain: "drivetrain",
 };
@@ -43,18 +51,18 @@ function safeValue(spec: PublicSpec, kind: AdvisorFactKind): string | null {
   const unit = (spec.unit || "").trim().toLowerCase();
   if (!value || value.length > 100) return null;
   if (kind === "pto")
-    return unit === "rpm" && /^[\d\s/,Ee+.()-]+$/.test(value) ? value : null;
+    return unit === "rpm" && /^[\d\s/,Ee+.()-]+$/.test(value) && /\b[1-9]\d{2,3}\b|[1-9]\d{2,3}[Ee]/.test(value) ? value : null;
   if (kind === "rearLift")
-    return unit === "kg" && /^\d{1,6}(?:[.,]\d{1,2})?$/.test(value) ? value : null;
+    return unit === "kg" && /^\d{1,6}(?:[.,]\d{1,2})?$/.test(value) && Number(value.replace(",","."))>0 ? value : null;
   if (kind === "hydraulicService" || kind === "hydraulicMain")
-    return ["l/min", "lpm"].includes(unit) && /^\d{1,4}(?:[.,]\d{1,2})?$/.test(value)
+    return ["l/min", "lpm"].includes(unit) && /^\d{1,4}(?:[.,]\d{1,2})?$/.test(value) && Number(value.replace(",","."))>0
       ? value : null;
   if (kind === "width")
-    return unit === "mm" && /^\d{2,5}(?:[.,]\d{1,2})?$/.test(value) ? value : null;
+    return unit === "mm" && /^\d{2,5}(?:[.,]\d{1,2})?$/.test(value) && Number(value.replace(",","."))>0 ? value : null;
   if (kind === "drivetrain")
     return /^(?:2wd|4wd|mfwd)$/i.test(value) ? value : null;
   // Transmission type is descriptive, not a numerical fitness metric.
-  return value.length <= 90 && !/[<>]/.test(value) ? value : null;
+  return value.length <= 90 && !unit && !/[<>\u0000-\u001f\u007f]/.test(value) ? value : null;
 }
 
 function measurementIdentity(spec: PublicSpec, value: string): string {
@@ -72,26 +80,30 @@ function measurementIdentity(spec: PublicSpec, value: string): string {
  * public model detail pages, not freshly guessed here.
  */
 export function extractAdvisorFacts(
-  tractor: Pick<TractorRecord, "brand_name" | "specifications">,
+  tractor: Pick<TractorRecord, "brand_name" | "specifications">&Partial<Pick<TractorRecord,"tractor_id"|"model_name"|"variant"|"market"|"model_year">>,
 ): AdvisorFact[] {
   const candidates = new Map<AdvisorFactKind, {
     fact: AdvisorFact; identity: string;
   }[]>();
 
+  const blocked=new Set<AdvisorFactKind>();
+  const anchors=specificationAnchors(tractor.specifications);
   for (const spec of tractor.specifications) {
-    const key=(spec.canonical_key || "").trim();
+    const key=(spec.canonical_key || "").trim().toLowerCase();
     if (!Object.hasOwn(CANONICAL_FACTS,key)) continue;
     const kind = CANONICAL_FACTS[key];
     const value = safeValue(spec, kind);
-    if (!value) continue;
+    const record=technicalRecordReference(spec,anchors);
+    if (!value||!record||isUnresolvedComparisonSpec(tractor,spec)||(spec.rated_rpm!==null&&(!Number.isFinite(spec.rated_rpm)||spec.rated_rpm<=0))) {blocked.add(kind);continue;}
     const official = officialManufacturerSourceUrl(spec, tractor.brand_name);
     const independent = official ? null : reviewedIndependentSourceUrl(spec);
     const sourceUrl = official || independent;
-    if (!sourceUrl) continue;
+    if (!sourceUrl) {blocked.add(kind);continue;}
     const item = {
       fact: {
         kind, value, unit: spec.unit,
         sourceUrl, provenance: official ? "manufacturer" as const : "independent" as const,
+        context:spec.measurement_standard||null,rpm:spec.rated_rpm,record,
       },
       identity: measurementIdentity(spec, value),
     };
@@ -101,7 +113,7 @@ export function extractAdvisorFacts(
   const verified: AdvisorFact[] = [];
   for (const kind of ORDER) {
     const group = candidates.get(kind) || [];
-    if (!group.length || new Set(group.map(item => item.identity)).size !== 1) continue;
+    if (blocked.has(kind)||!group.length || new Set(group.map(item => item.identity)).size !== 1) continue;
     group.sort((a,b) =>
       (a.fact.provenance === "manufacturer" ? 0 : 1)
       - (b.fact.provenance === "manufacturer" ? 0 : 1)

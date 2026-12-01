@@ -52,3 +52,28 @@ test("shared scenario landings are excluded without disabling ordinary routes",(
  }
  assert.equal(analyticsEnvironment("https://tractorvs.com/tr/compare/?field-share=1"),"production");
 });
+
+test("standalone forum OAuth errors and recovery markers are excluded in every locale",()=>{
+ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+  const path=(lang==="en"?"":"/"+lang)+"/forum/";
+  for(const route of [path,path+"published-topic/"]){
+   for(const suffix of ["#error=access_denied","?error=fixture","#ERROR=fixture","#type=recovery","?type=RECOVERY"]){
+    assert.equal(analyticsEnvironment("https://tractorvs.com"+route+suffix),"off",lang+suffix);
+    assert.equal(analyticsEnvironment("http://127.0.0.1:4173"+route+suffix),"off",lang+suffix);
+   }
+   for(const suffix of ["#forum-compose","#forum-signin","#reply-11111111-2222-4333-8444-555555555555","?q=engine","?type=maintenance"]){
+    assert.equal(analyticsEnvironment("https://tractorvs.com"+route+suffix),"production",lang+suffix);
+   }
+  }
+ }
+ assert.equal(analyticsEnvironment("https://tractorvs.com/tr/compare/?error=example"),"production");
+ assert.equal(analyticsEnvironment("https://tractorvs.com/articles/?type=recovery"),"production");
+});
+
+test("private field-share fragments remain excluded before canonical redirects and on wrong paths",()=>{
+ for(const path of ["/guides/farm-cost-calculator","/tr/guides/farm-cost-calculator","/pt-br/guides/farm-cost-calculator/"]){
+  for(const suffix of ["?field-share=1","?FIELD-SHARE=1","#field-scenario-v1=area=10"])assert.equal(analyticsEnvironment("https://tractorvs.com"+path+suffix),"off");
+ }
+ for(const path of ["/","/tr/compare/","/articles/"])assert.equal(analyticsEnvironment("https://tractorvs.com"+path+"#field-scenario-v1=area=10"),"off");
+ assert.equal(analyticsEnvironment("https://tractorvs.com/compare/?field-share=1"),"production");
+});

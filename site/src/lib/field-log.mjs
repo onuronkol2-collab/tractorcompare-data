@@ -52,3 +52,21 @@ export function machineOperationTotals(rows){
  for(const j of rows){if(!validJob(j))continue;const machineId=j.machineId??null,key=JSON.stringify([machineId,j.kind]);if(!buckets.has(key))buckets.set(key,{machineId,kind:j.kind,jobs:[]});buckets.get(key).jobs.push(j)}
  return [...buckets.values()].map(({machineId,kind,jobs})=>({machineId,kind,count:jobs.length,...totals(jobs)})).sort((a,b)=>(a.machineId??"").localeCompare(b.machineId??"")||JOB_TYPES.indexOf(a.kind)-JOB_TYPES.indexOf(b.kind));
 }
+
+
+export function filterOperation(rows,kind=""){
+ if(kind!==""&&!JOB_TYPES.includes(kind))throw Error("invalid operation filter");
+ return rows.filter(j=>validJob(j)&&(!kind||j.kind===kind));
+}
+/** Preserve unrelated records; compare the edited job against its saved snapshot. */
+export function jobSnapshotMatches(rows,snapshot){
+ if(!Array.isArray(rows)||!validJob(snapshot))return false;
+ const current=rows.find(j=>j.id===snapshot.id);
+ return validJob(current)&&["date","kind","area","fuel","hours","machineId"].every(k=>current[k]===snapshot[k]);
+}
+export function updateFieldJob(rows,snapshot,patch){
+ if(!jobSnapshotMatches(rows,snapshot))throw Error("job changed");
+ const next={id:snapshot.id,date:patch.date,kind:patch.kind,area:patch.area,fuel:patch.fuel,hours:patch.hours,...(patch.machineId?{machineId:patch.machineId}:{})};
+ if(!validJob(next))throw Error("invalid job");
+ return readJobsStrict(JSON.stringify(rows.map(j=>j.id===snapshot.id?next:j)));
+}

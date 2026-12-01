@@ -38,7 +38,9 @@ export const COMMONS_THUMBNAIL_STEPS=new Set([20,40,60,120,250,330,500,960,1280,
 export function isSupportedCommonsPhotoOrigin(source:string):boolean{
   let url:URL;
   try{url=new URL(source);}catch{return false;}
-  if(url.protocol!=="https:"||url.hostname!=="upload.wikimedia.org"||
+  // Compare the complete normalized HTTPS origin, including the effective
+  // port. A matching hostname on an alternate port is not the approved CDN.
+  if(url.origin!=="https://upload.wikimedia.org"||
      url.username||url.password||url.search||url.hash||
      !url.pathname.startsWith("/wikipedia/commons/"))return false;
   if(!url.pathname.startsWith("/wikipedia/commons/thumb/"))return true;

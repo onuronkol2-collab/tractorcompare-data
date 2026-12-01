@@ -85,7 +85,8 @@ test("planning deep links open and field window reports a real shortfall, then c
 // the published catalogue, or production. Keep real application scripts unchanged.
 test("model-specific decision archive saves checks and rejects invalid import",async({page})=>{
  const fixtureFact={key:"rear_lift_capacity",unit:"kg",context:"Fixture link-end measurement",rpm:null,value:1000,url:"https://example.invalid/spec"};
- const rows=[["fixture-review-a","Fixture A",[fixtureFact]],["fixture-review-b","Fixture B",[{...fixtureFact,value:1500}]],["fixture-review-c","Fixture C",[{...fixtureFact,value:2000,context:"Different measurement point"}]],["fixture-review-d","Fixture D",[]]];
+ const ptoFact={...fixtureFact,key:"pto_power_hp",unit:"hp",context:"Rated PTO at 540 rpm",rpm:540,value:40};
+ const rows=[["fixture-review-a","Fixture A",[fixtureFact,ptoFact]],["fixture-review-b","Fixture B",[{...fixtureFact,value:1500},{...ptoFact,value:55}]],["fixture-review-c","Fixture C",[{...fixtureFact,value:2000,context:"Different measurement point"},{...ptoFact,value:65}]],["fixture-review-d","Fixture D",[]]];
  const escape=s=>String(s).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
  await page.route("**/tr/guides/farm-cost-calculator/",async route=>{
   const response=await route.fetch();expect(response.ok()).toBeTruthy();
@@ -115,12 +116,28 @@ test("model-specific decision archive saves checks and rejects invalid import",a
  await expect(root.locator("[data-screen-results]")).toContainText("Fixture B");
  await expect(root.locator("[data-screen-results]")).not.toContainText("Fixture C");
  await expect(root.locator("[data-screen-results]")).not.toContainText("Fixture D");
+ const extra=root.locator("[data-screen-extra-fact]").first(),threshold=root.locator("[data-screen-extra-min]").first();
+ await extra.selectOption("1");await expect(threshold).toBeEnabled();
+ await threshold.fill("60");await root.locator("[data-screen-run]").click();
+ await expect(root.locator("[data-screen-status]")).toHaveText("Eşleşen kayıtlar: 0");
+ await threshold.fill("50");await root.locator("[data-screen-run]").click();
+ await expect(root.locator("[data-screen-status]")).toHaveText("Eşleşen kayıtlar: 1");
+ await expect(root.locator("[data-screen-results]")).toContainText("Fixture B");
+ await expect(root.locator("[data-screen-results]")).toContainText("55 hp");
+ await extra.selectOption("");await expect(threshold).toBeDisabled();
  await root.locator("[data-review-check]").first().check();await root.locator("[data-review-save]").click();
  const history=root.locator("[data-review-history]");await expect(history).toContainText("1/8");
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs:purchase-decisions:v1"))[0].checked)).toEqual(["identity"]);
  await page.reload();await expect(history).toContainText("1/8");
  await history.getByRole("button",{name:"Güncel kanıtlarla yeniden değerlendir"}).click();
  await expect(history).toContainText("Bu kayıttan beri");
+ await expect(history).toContainText("Kayıtlı işaretler");
+ const rawBefore=await page.evaluate(()=>localStorage.getItem("tractorvs:purchase-decisions:v1"));
+ await page.locator("[data-model-search]").fill("does not exist");
+ await expect(select).toHaveValue("");
+ page.once("dialog",d=>d.accept());await history.getByRole("button",{name:"Kayıtlı inceleme listesini aç",exact:true}).click();
+ await expect(select).toHaveValue("fixture-review-a");await expect(root.locator("[data-review-check]").first()).toBeChecked();
+ expect(await page.evaluate(()=>localStorage.getItem("tractorvs:purchase-decisions:v1"))).toBe(rawBefore);
  await root.locator("[data-review-import]").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
  await expect(root.locator("[data-review-status]")).toContainText("Geçersiz");
  await expect(history).toContainText("1/8");

@@ -49,3 +49,17 @@ test("JA and ZH forum hub metadata is original, informative, and bounded",()=>{
  for(const lang of locales.filter(x=>!["ja","zh"].includes(x)))
   assert.equal(forumHubSeoDescription(lang,"Original"),"Original");
 });
+
+test("CRLF and standalone CR count as LF without weakening native UTF-16 draft limits",()=>{
+ const a="A".repeat(11998);
+ assert.equal(wouldOverflowForumPaste(a,11998,11998,"B\r\n",12000),false);
+ assert.equal(wouldOverflowForumPaste(a,11998,11998,"B\r",12000),false);
+ assert.equal(wouldOverflowForumPaste(a,11998,11998,"B\r\nC",12000),true);
+ const full="A".repeat(12000);
+ assert.equal(wouldOverflowForumPaste(full,11996,12000,"X\r\n😀",12000),false);
+ assert.equal(wouldOverflowForumPaste(full,11996,12000,"X\r\n😀Y",12000),true);
+ const reply="A".repeat(5998);
+ assert.equal(wouldOverflowForumPaste(reply,5998,5998,"\r\nX",6000),false);
+ assert.equal(wouldOverflowForumPaste(reply,5998,5998,"\r\n😀",6000),true);
+ assert.equal(draftLengthState("A\r\nB\rC\n😀",6000).used,8);
+});

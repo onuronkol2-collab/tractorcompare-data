@@ -19,3 +19,20 @@ test('actual selector keeps published IDs, visible context and native option sel
  assert.match(source,/id: leftSelect\.options\[index\]\.value/);
  assert.match(source,/select\.value=model\.id/);
 });
+
+test('comparison search recognizes reviewed market aliases across all ten locales',()=>{
+ const markets=[
+  model('TAFE','6028 M',{market:'Brezilya',rawMarket:'Brazil'}),
+  model('TAFE','6028 M',{market:'Hindistan',rawMarket:'India'}),
+  model('TAFE','6028 M',{market:'Europe / UK 2025 manufacturer brochure',rawMarket:'Europe / UK 2025 manufacturer brochure'}),
+  model('TAFE','6028 M',{market:null,rawMarket:null})
+ ];
+ const before=JSON.stringify(markets),indexed=prepareComparisonSearch(markets);
+ const aliases=[['Brazil','Brezilya','巴西','ब्राज़ील','Brasil','Brésil','Brasilien','Бразилия','ブラジル'],['India','Hindistan','印度','भारत','Índia','Inde','Indien','Индия','インド']];
+ for(const [i,labels] of aliases.entries())for(const label of labels){
+  assert.deepEqual(selectComparisonMatches(indexed,'TAFE '+label).map(x=>x.model),[markets[i]],label);
+ }
+ assert.deepEqual(selectComparisonMatches(indexed,'TAFE UK 2025').map(x=>x.model),[markets[2]]);
+ assert.deepEqual(selectComparisonMatches(indexed,'TAFE Avrupa'),[]);
+ assert.equal(JSON.stringify(markets),before);
+});

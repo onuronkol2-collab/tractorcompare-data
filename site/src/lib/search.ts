@@ -18,6 +18,28 @@ export function matchesTractorTerms(searchKey: string, terms: readonly string[])
   return terms.every(term => searchKey.includes(term));
 }
 
+/** One immutable search-only index per published catalogue card. Keep model
+ * identity separate from variants, and never infer a market from the locale.
+ * All aliases are drawn from the same reviewed helpers as home autocomplete. */
+export function catalogueSearchIndex(rawSearch: string, rawBrand: string, rawModel: string, market: string | null) {
+  const brand=normalizeTractorQuery(rawBrand);
+  const model=normalizeTractorQuery(rawModel);
+  return {
+    brand,
+    modelCode:compactModelCode(model),
+    target:normalizeTractorQuery(rawSearch+" "+marketSearchText(market)),
+  };
+}
+export function matchesCatalogueSearch(
+  index: ReturnType<typeof catalogueSearchIndex>, normalizedQuery: string, terms: readonly string[]
+): boolean {
+  if(matchesTractorTerms(index.target,terms))return true;
+  if(matchesModelCode(normalizedQuery,index.brand,index.modelCode))return true;
+  const native=hindiBrandQuery(normalizedQuery,index.brand);
+  return native!==null&&(matchesTractorTerms(index.target,native.split(/\s+/))||
+    matchesModelCode(native,index.brand,index.modelCode));
+}
+
 /** Published-only home autocomplete. The original catalog names remain unchanged. */
 export interface TractorSuggestion {
   brand: string;

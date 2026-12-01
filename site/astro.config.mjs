@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import {readFileSync} from "node:fs";
 import {buildConcurrency} from "./scripts/build-performance-policy.mjs";
 import {buildResourceProfile} from "./scripts/build-resource-profile.mjs";
+import {productionIndexingEnabled} from "./src/lib/public-indexing-policy.mjs";
 
 // Only dates backed by a persistent rendered-content change audit are used.
 // Never put the build time into every sitemap <lastmod>.
@@ -12,7 +13,7 @@ if(recordedDates.version!==1||typeof recordedDates.dates!=="object")
 
 
 const siteUrl = process.env.SITE_URL;
-const indexingEnabled = process.env.PUBLIC_INDEXING_ENABLED === "true" && Boolean(siteUrl);
+const indexingEnabled = productionIndexingEnabled(process.env.PUBLIC_INDEXING_ENABLED,siteUrl);
 const profileIntegrations = process.env.TRACTORVS_BUILD_PROFILE === "true" ? [buildResourceProfile()] : [];
 
 export default defineConfig({
