@@ -185,3 +185,13 @@ test("914 scan diagnostics distinguish exact identity failures without relaxing 
  assert.equal(matchesAuthorizedPR(bad,selection,files),false);
  assert.equal(ownerPRReadinessDiagnostic({...pr,mergeable_state:"untrusted text"},selection,files).mergeableState,"other");
 });
+
+
+test("GitHub build pilot changes trigger exact-head mandatory browser and sitemap evidence",async()=>{
+ const paths=[".github/workflows/tractorvs-github-pilot-*.yml","site/scripts/github-*.mjs","site/scripts/github-pilot-*.py","site/tests/github-*.test.mjs","site/tests/github_pilot_*.py","site/docs/github-isolated-pilot-*.md",".github/workflows/site-build.yml"];
+ for(const workflow of ["playwright-accessibility","tractorvs-sitemap-history"]){
+  const yaml=readFileSync(new URL("../../.github/workflows/"+workflow+".yml",import.meta.url),"utf8");
+  const pr=yaml.split("  pull_request:\n")[1]?.split(/\n  [a-z_]+:/)[0]??"";
+  for(const path of paths)assert.ok(pr.includes('      - "'+path+'"'),workflow+" missing "+path);
+ }
+});
