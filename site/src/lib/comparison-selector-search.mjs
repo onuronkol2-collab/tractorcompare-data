@@ -1,3 +1,4 @@
+import {marketSearchText} from './market-search.ts';
 import {normalizeModelSearch} from './farm-model-search.mjs';
 import {compactModelCode,matchesModelCode} from './model-code-search.mjs';
 import {hindiBrandQuery} from './hindi-brand-search.mjs';
@@ -7,7 +8,7 @@ import {hindiBrandQuery} from './hindi-brand-search.mjs';
 export function prepareComparisonSearch(models){
  return models.map((model,index)=>{
   const brand=normalizeModelSearch(model.brand),code=compactModelCode(normalizeModelSearch(model.modelName));
-  return {model,index,brand,code,name:normalizeModelSearch(model.title),target:normalizeModelSearch([model.title,model.variantFull,model.market,model.rawMarket,model.year].filter(x=>x!=null).join(' '))};
+  return {model,index,brand,code,name:normalizeModelSearch(model.title),target:normalizeModelSearch([model.title,model.variantFull,model.market,model.rawMarket,marketSearchText(model.rawMarket),model.year].filter(x=>x!=null).join(' '))};
  });
 }
 export function selectComparisonMatches(index,query,limit=8){
