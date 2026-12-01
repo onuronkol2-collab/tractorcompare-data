@@ -176,3 +176,53 @@ test("engine power labels retain the recorded standard and boost condition in ev
   if(lang!=="en")assert.notEqual(unboosted,"Maximum engine power without boost");
  }
 });
+
+test("new equipment headings preserve distinct concepts in all ten languages",()=>{
+ const expected={
+  "air_compressor": {
+    "en": "Air compressor",
+    "tr": "Hava kompresörü",
+    "zh": "空气压缩机",
+    "hi": "एयर कंप्रेसर",
+    "pt-br": "Compressor de ar",
+    "fr": "Compresseur d’air",
+    "de": "Luftkompressor",
+    "ru": "Воздушный компрессор",
+    "ja": "エアコンプレッサー",
+    "es": "Compresor de aire"
+  },
+  "exhaust_orientation": {
+    "en": "Exhaust orientation",
+    "tr": "Egzoz yönü",
+    "zh": "排气管方向",
+    "hi": "एग्ज़ॉस्ट पाइप की दिशा",
+    "pt-br": "Orientação do escapamento",
+    "fr": "Orientation du tuyau d’échappement",
+    "de": "Ausrichtung des Auspuffs",
+    "ru": "Направление выхлопной трубы",
+    "ja": "排気管の向き",
+    "es": "Orientación del escape"
+  },
+  "hydraulic_oil_pipe_kit": {
+    "en": "Hydraulic oil pipe kit",
+    "tr": "Hidrolik yağ borusu kiti",
+    "zh": "液压油管套件",
+    "hi": "हाइड्रोलिक तेल पाइप किट",
+    "pt-br": "Kit de tubulação de óleo hidráulico",
+    "fr": "Kit de conduites d’huile hydraulique",
+    "de": "Hydraulikölleitungssatz",
+    "ru": "Комплект трубопроводов гидравлического масла",
+    "ja": "油圧オイル配管キット",
+    "es": "Kit de tuberías de aceite hidráulico"
+  }
+};
+ for(const lang of LOCALES){
+  const labels=Object.entries(expected).map(([key,terms])=>{
+   assert.equal(localizedSpecificationName(key,"",lang),terms[lang],lang+" "+key);
+   return terms[lang];
+  });
+  assert.equal(new Set(labels).size,3);
+ }
+ assert.equal(localizedSpecificationName("unreviewed_hydraulic_pipe","", "tr"),null);
+ assert.equal(localizedSpecificationName("constructor","", "tr"),null);
+});

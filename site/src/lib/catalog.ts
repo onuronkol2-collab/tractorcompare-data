@@ -2590,6 +2590,18 @@ const approvedManufacturerHosts: Record<string, string[]> = {
 // The original German F36 brochure is served from TYM's named Umbraco media
 // tenant. Only THIS reviewed exact PDF is permitted, never the shared CDN root.
 const approvedExactManufacturerDocuments: Record<string, string[]> = {
+  // Seven model-specific IMT/TAFE technical tables reviewed 2026-12-01.
+  // Exact source URLs only; this is NOT draft promotion or acceptance of
+  // conflicting equipment claims, market availability or photo reuse.
+  "imt": [
+    "https://imttractors.com/products/IMT-539.2-DI.php",
+    "https://imttractors.com/products/IMT-539.3-DI.php",
+    "https://imttractors.com/products/IMT-549.3-DI.php",
+    "https://imttractors.com/products/IMT-549M-OS.php",
+    "https://imttractors.com/products/IMT-565.2-DI.php",
+    "https://imttractors.com/products/IMT-577M-HVAC.php",
+    "https://imttractors.com/products/IMT-587M-HVAC.php",
+  ],
   // Original Türkiye Stage V technical charts, pages 13 and 15; exact reviewed PDF only.
   "deutz-fahr": [
     "https://www.deutz-fahr.com/media/5D_Keyline_Faz_5_TRK.pdf",
