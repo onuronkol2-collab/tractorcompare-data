@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {APPROVED_TRACTOR_PHOTOS,tractorPhotos,tractorPhotoAlt,photoText,resolveApprovedPhotoSource} from "../src/lib/tractor-photos.ts";
+import {tractorPhotoSrcset} from "../src/lib/tractor-photo-srcset.mjs";
+import {approvedMobilePhotoFormats} from "../src/lib/approved-mobile-photo-assets.mjs";
 import {LOCALES} from "../src/lib/locales.ts";
 import {modelStructuredData} from "../src/lib/model-seo.ts";
 
@@ -114,7 +116,17 @@ test("bulk coverage preserves the previous valid catalogue and resolves 51 missi
     for(const fileId of row.sourceFileIds)assert.ok(has(row,fileId),"Preserved prior source scope: "+fileId);
   }
   for(const row of addedRows)assert.ok(tractorPhotos(tractor(row)).length,"New coverage: "+row.tractorId);
-  for(const row of remainingRows)assert.equal(tractorPhotos(tractor(row)).length,0,"Unverified target remains unillustrated");
+  const followUp=JSON.parse(readFileSync(new URL("../docs/photo-family-follow-up-evidence-20261201.json",import.meta.url),"utf8"));
+  const expectedFollowUp=new Map(followUp.groups.flatMap(group=>group.targets.map(target=>[target.tractorId,{...target,brand:group.brand,fileId:group.fileId}])));
+  assert.equal(expectedFollowUp.size,9,"Only nine separately reviewed UUIDs can extend the historical snapshot");
+  assert.ok([...expectedFollowUp.keys()].every(id=>remainingRows.some(row=>row.tractorId===id)));
+  for(const row of remainingRows){
+    const expected=expectedFollowUp.get(row.tractorId);
+    if(!expected){assert.equal(tractorPhotos(tractor(row)).length,0,"Unverified target remains unillustrated");continue;}
+    assert.equal(row.brand,expected.brand);
+    assert.equal(row.model,expected.model);
+    assert.deepEqual(tractorPhotos(tractor(row)).map(photo=>photo.fileId),[expected.fileId]);
+  }
   const allIds=new Set([...beforeCoveredRows,...addedRows,...remainingRows].map(row=>row.tractorId));
   assert.equal(allIds.size,495);
 });
@@ -161,5 +173,19 @@ test("replacement T495 front view cannot reuse the retired rear-image URL or cac
     const route=`/images/tractors/${retired}-${width}.jpg`;
     assert.equal(resolveApprovedPhotoSource(route),null);
     assert.equal(existsSync(new URL("../public"+route,import.meta.url)),false);
+  }
+});
+
+test("every approved thumbnail's responsive width matches its JPEG frame", () => {
+  for (const photo of APPROVED_TRACTOR_PHOTOS) {
+    const thumbnail = readFileSync(new URL("../public" + photo.thumbUrl, import.meta.url));
+    const {width} = jpegDimensions(thumbnail);
+    const expected = [photo.thumbUrl + " " + width + "w"];
+    const mobile = approvedMobilePhotoFormats(photo.fileId);
+    if (!photo.localOnly480) {
+      if (mobile) expected.push(mobile.jpegUrl + " 720w");
+      expected.push(photo.displayUrl + " 960w");
+    }
+    assert.equal(tractorPhotoSrcset(photo, mobile), expected.join(", "), photo.fileId);
   }
 });

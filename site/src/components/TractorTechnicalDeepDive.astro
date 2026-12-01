@@ -1,4 +1,5 @@
 ---
+import {tractorPhotoSrcset} from "../lib/tractor-photo-srcset.mjs";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {guidePhotos} from "../lib/editorial-photos.ts";
 import {TECHNICAL_DEEP_DIVES,getTechnicalDeepDive,type TechnicalDeepDiveSlug} from "../lib/tractor-technical-deep-dives.ts";
@@ -112,7 +113,7 @@ const structuredData={
       data-photo-credit={hero.photographer} data-photo-source={hero.sourcePage}
       data-photo-license={hero.licenseUrl} data-photo-license-name={hero.licenseName}
       aria-label={tr?"Fotoğrafı tam ekran gör":"View photograph full screen"}>
-      <img src={hero.displayUrl} srcset={hero.thumbUrl+" 480w, "+hero.displayUrl+" 960w"}
+      <img src={hero.displayUrl} srcset={tractorPhotoSrcset(hero)}
        sizes="(max-width:860px) 100vw, 530px" width={hero.width} height={hero.height}
        loading="eager" decoding="async" alt={(tr?"Temsilî traktör fotoğrafı: ":"Illustrative tractor photo: ")+hero.brand+" "+hero.model}/>
       <span class="learn-zoom" aria-hidden="true">⤢</span>

@@ -94,9 +94,7 @@ test("old URLs, unknown IDs, unpublished identities, fullscreen/credits and all 
  assert.match(worker,/resolveApprovedPhotoSource\(url\.pathname\)/);
  assert.match(ui,/<picture>/);
  assert.match(ui,/mobile\.webpUrl\+" 720w"/);
- assert.match(ui,/mobile\.jpegUrl\+" 720w/);
- assert.match(ui,/photo\.thumbUrl\+" 480w/);
- assert.match(ui,/photo\.displayUrl\+" 960w"/);
+ assert.ok(ui.includes("srcset={tractorPhotoSrcset(photo,mobile)}"));
  assert.match(ui,/data-photo-url=\{photo\.fullUrl\}/);
  assert.match(ui,/photoText\(lang,"resizedDerivative"\)/);
  for(const locale of LOCALES){

@@ -138,8 +138,7 @@ test("editorial glossary actually uses approved mobile WebP with JPEG fallback a
  assert.match(content,/approvedMobilePhotoFormats/);
  assert.match(content,/galleryPhotos\.map/);
  assert.match(content,/type="image\/webp"/);
- assert.match(content,/mobile\.jpegUrl\+" 720w/);
- assert.match(content,/photo\.displayUrl\+" 960w"/);
+ assert.ok(content.includes("srcset={tractorPhotoSrcset(photo,mobile)}"));
  assert.match(content,/photoText\(lang,"resizedDerivative"\)/);
  assert.match(content,/data-photo-url=\{photo\.fullUrl\}/);
  assert.match(content,/href=\{photo\.sourcePage\}/);
