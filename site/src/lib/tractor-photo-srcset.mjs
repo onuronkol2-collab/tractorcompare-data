@@ -36,10 +36,15 @@ const thumbsAt500 = new Set([
   "zetor-6170-marcel-agritechnica-2025",
 ]);
 
+/** @param {string} fileId */
 export function tractorThumbnailWidth(fileId) {
   return thumbsAt500.has(fileId) ? 500 : 480;
 }
 
+/**
+ * @param {{fileId: string, thumbUrl: string, displayUrl: string, localOnly480?: boolean}} photo
+ * @param {{jpegUrl: string} | null} [mobile]
+ */
 export function tractorPhotoSrcset(photo, mobile = null) {
   const candidates = [photo.thumbUrl + " " + tractorThumbnailWidth(photo.fileId) + "w"];
   if (!photo.localOnly480) {
