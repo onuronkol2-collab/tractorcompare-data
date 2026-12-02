@@ -4,19 +4,28 @@ import {readFileSync} from "node:fs";
 import {verifyLiveBrowserReport} from "../scripts/verify-live-browser-report.mjs";
 const project="chromium";
 const spec=(title,skip=false)=>({title,tests:[{projectName:project,status:skip?"skipped":"expected",expectedStatus:skip?"skipped":"passed",results:[{status:skip?"skipped":"passed"}]}]});
+const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
+const family=lang=>"live reviewed IMPULS family "+lang+" source table and pair navigation";
 const report=(pre=false)=>{
- const specs=Array.from({length:pre?11:43},(_,i)=>spec("passing case "+i));
- for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"])specs.push(spec("live farm tools "+lang+" calculation and local shortlist"));
- if(pre){
-  for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"])
-   for(const name of ["language switch retains","research sidebar filters","shared technical view remains"])specs.push(spec("live "+lang+" "+name,true));
-  specs.push(spec("live mobile comparison announces loading, recovers from a failed request and preserves citations",true),spec("live different-entry view and empty catalogue reset survive real user interactions",true));
- }
- return {stats:{expected:pre?21:53,skipped:pre?32:0,unexpected:0,flaky:0,duration:1234},errors:[],suites:[{specs}]};
+ const titles=[
+  "live initial warning survives native selection, common-data filter and swap",
+  "live MF 5S.125 and TYM option rows carry separate source-based transmission cautions",
+  ...locales.filter(lang=>lang!=="tr").map(lang=>"live "+lang+" comparison preserves localized source cautions across real interactions"),
+  ...locales.map(lang=>"live farm tools "+lang+" calculation and local shortlist")
+ ];
+ const specs=titles.map(title=>spec(title));
+ for(const lang of locales)for(const title of [
+  "live "+lang+" language switch retains dynamically selected pair",
+  "live "+lang+" research sidebar filters published tractors and preserves SEO",
+  "live "+lang+" shared technical view remains active after language change",
+  family(lang)
+ ])specs.push(spec(title,pre));
+ specs.push(spec("live mobile comparison announces loading, recovers from a failed request and preserves citations",pre),spec("live different-entry view and empty catalogue reset survive real user interactions",pre));
+ return {stats:{expected:pre?21:63,skipped:pre?42:0,unexpected:0,flaky:0,duration:1234},errors:[],suites:[{specs}]};
 };
 test("complete per-browser production and explicit baseline evidence accepted",()=>{
- assert.equal(verifyLiveBrowserReport(report(),project).passed,53);
- assert.equal(verifyLiveBrowserReport(report(true),project,true).skipped,32);
+ assert.equal(verifyLiveBrowserReport(report(),project).passed,63);
+ assert.equal(verifyLiveBrowserReport(report(true),project,true).skipped,42);
 });
 test("production skip, flaky, missing, wrong browser and retried tests fail closed",()=>{
  assert.throws(()=>verifyLiveBrowserReport(report(true),project),/skipped/);
@@ -24,6 +33,17 @@ test("production skip, flaky, missing, wrong browser and retried tests fail clos
   const r=report();mutate(r);assert.throws(()=>verifyLiveBrowserReport(r,project));
  }
  const r=report(true);r.suites[0].specs[21].title="unapproved skip";assert.throws(()=>verifyLiveBrowserReport(r,project,true),/Unexpected skipped/);
+});
+test("IMPULS family cannot disappear or be replaced with another passing test",()=>{
+ for(const pre of [false,true]){
+  const r=report(pre),entry=r.suites[0].specs.find(x=>x.title===family("ja"));
+  entry.title="unrelated passing test";
+  assert.throws(()=>verifyLiveBrowserReport(r,project,pre),/Missing named|Unexpected skipped/);
+ }
+ const r=report(true),entry=r.suites[0].specs.find(x=>x.title===family("ja"));
+ entry.tests[0].results=[];assert.throws(()=>verifyLiveBrowserReport(r,project,true),/Missing explicit skipped evidence/);
+ const source=readFileSync(new URL("../e2e/tractorvs-live-compare.spec.mjs",import.meta.url),"utf8");
+ assert.match(source,/test\("live reviewed IMPULS family "\+lang\+" source table and pair navigation",async\(\{page\}\)=>\{\s*test.skip\(process.env.COMPARE_QA_PREDEPLOY==="true"/);
 });
 test("live workflow has bounded parallelism, all four projects, common gate, evidence and stable aggregate",()=>{
  const w=readFileSync(new URL("../../.github/workflows/tractorvs-compare-live-browser-qa.yml",import.meta.url),"utf8");

@@ -12,6 +12,7 @@ import {inspectLocaleAnnotations,PUBLIC_LOCALE_TAGS} from "./verify-published-si
 import {extractCanonicalAnchors,summarizeCanonicalGraph} from "./production-internal-link-graph.mjs";
 import {inspectModelSearchGraph,modelIdentityRegistry} from "./model-search-graph.mjs";
 import {inspectEditorialSearchGraph} from "./editorial-search-graph.mjs";
+import {inspectReviewedImpulsBuiltPage,inspectReviewedImpulsInventory} from "./reviewed-impuls-built-evidence.mjs";
 const ORIGIN="https://tractorvs.com";
 const fail=msg=>{throw Error("[TractorVS SITEMAP HTML BLOCKED] "+msg)};
 export function inspectSitemapHtml(html,url,pages,parsed){
@@ -106,6 +107,8 @@ export function verifyBuiltSitemapHtml(dist){
  const children=new Map(readdirSync(dist).filter(n=>/^(?:sitemap-\d+|forum-sitemap|image-sitemap)\.xml$/.test(n))
   .map(n=>[ORIGIN+"/"+n,readFileSync(join(dist,n),"utf8")]));
  const inventory=parseProductionSitemapInventory({indexXml,children});
+ const familyInventoryErrors=inspectReviewedImpulsInventory(inventory.pages);
+ if(familyInventoryErrors.length)fail(familyInventoryErrors.join(", "));
  const guidePath=join(dist,"llms.txt");
  if(existsSync(guidePath)){
   const guideErrors=inspectCrawlerGuideLinks(readFileSync(guidePath,"utf8"),inventory,children.keys());
@@ -126,7 +129,7 @@ export function verifyBuiltSitemapHtml(dist){
   catch{fail("sitemap destination has no generated HTML: "+url)}
   // Reuse one structural scan for canonical, robots and graph checks.
   const parsed=scanHeadTags(html,{document:true});
-  const errors=inspectSitemapHtml(html,url,inventory.pages,parsed);
+  const errors=[...inspectSitemapHtml(html,url,inventory.pages,parsed),...inspectReviewedImpulsBuiltPage(html,url)];
   if(errors.length)fail(url+" "+errors.join(", "));
   const editorialErrors=inspectEditorialSearchGraph(html,url,inventory.pages,parsed);
   if(editorialErrors.length)fail(url+" "+editorialErrors.join(", "));

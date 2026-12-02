@@ -512,6 +512,7 @@ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
 // No analytics opt-in, external navigation, or remote data mutation.
 for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
  test("live reviewed IMPULS family "+lang+" source table and pair navigation",async({page})=>{
+  test.skip(process.env.COMPARE_QA_PREDEPLOY==="true","New family requires candidate build evidence and verified production release; the PR job checks the currently deployed baseline.");
   const prefix=lang==="en"?"":"/"+lang;
   const route=prefix+"/tractors/steyr-6200-impuls-15383bd8/";
   const left="15383bd8-8678-489f-b752-67070dc9756d";

@@ -20,8 +20,9 @@ import {readOpeningTagAttribute as attribute,googleIndexingBlockedByMeta} from "
  * echo into HTML, or mutate any source content; skip comments and rawtext
  * nodes in place, respecting quoted attributes and their embedded '>' signs.
  */
-export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMainText=false,includeMainRange=false,includeAnchors=false}={}){
+export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMainText=false,includeMainRange=false,includeAnchors=false,includeElementTags=false}={}){
   const links=[],metas=[],titles=[],headLinks=[],headMetas=[],htmlTags=[],headTitles=[],headJsonLd=[],mainAnchors=[],mainTextChunks=[],h1Contents=[],anchors=[];
+  const elementTags=[];
   let mainStart=null,mainEnd=null,h1Start=null;
   let inHead=false,inMain=false,headCount=0,mainCount=0;
   let templateDepth=0;
@@ -67,6 +68,7 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
     cursor=end+1;
     const name=match[2].toLowerCase();
     if(match[1]){
+      if(document&&includeElementTags&&!templateDepth)elementTags.push({name,closing:true,tag:head.slice(start,cursor)});
       if(name==="template"&&templateDepth)templateDepth--;
       if(document&&!templateDepth&&name==="head")inHead=false;
       if(document&&!templateDepth&&name==="h1"&&h1Start!==null){
@@ -81,6 +83,7 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
     if(name==="template"){templateDepth++;continue;}
     const tag=head.slice(start,cursor);
     if(!templateDepth){
+      if(document&&includeElementTags)elementTags.push({name,closing:false,tag});
       if(document&&name==="html")htmlTags.push(tag);
       if(document&&name==="head"){headCount++;inHead=true;}
       if(document&&name==="body")inHead=false;
@@ -108,7 +111,7 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
       cursor=closing.lastIndex;
     }
   }
-  return document?{links,metas,titles,headLinks,headMetas,htmlTags,headTitles,h1Contents,headCount,mainCount,headJsonLd,mainAnchors,...(includeAnchors?{anchors}:{}),...(includeMainText?{mainTextChunks}:{}),...(includeMainRange?{mainRange:mainCount===1&&mainStart!==null&&mainEnd!==null&&mainEnd>=mainStart?[mainStart,mainEnd]:null}:{})}:
+  return document?{links,metas,titles,headLinks,headMetas,htmlTags,headTitles,h1Contents,headCount,mainCount,headJsonLd,mainAnchors,...(includeAnchors?{anchors}:{}),...(includeElementTags?{elementTags}:{}),...(includeMainText?{mainTextChunks}:{}),...(includeMainRange?{mainRange:mainCount===1&&mainStart!==null&&mainEnd!==null&&mainEnd>=mainStart?[mainStart,mainEnd]:null}:{})}:
     includeJsonLd?{links,metas,titles,headJsonLd}:{links,metas,titles};
 }
 /** Reuse an already parsed full document only for the same immutable HTML
