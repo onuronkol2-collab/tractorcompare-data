@@ -52,7 +52,18 @@
     "forumGuide": "Make your reply useful",
     "forumGuideNote": "Identify the exact model and work conditions. Distinguish what you personally observed from what you read; include a source when possible. Do not encourage unsafe testing or share private details.",
     "memberGuide": "Contribution counts reflect participation, not qualifications or verified technical expertise.",
-    "photoGuide": "These are community-submitted images. A caption or photo alone does not establish a technical specification, authenticity or safe condition."
+    "photoGuide": "These are community-submitted images. A caption or photo alone does not establish a technical specification, authenticity or safe condition.",
+    "fullLoan": "Full loan term",
+    "principal": "Financed principal",
+    "totalInstallments": "Total instalments",
+    "purchaseWithInterest": "Purchase including loan interest",
+    "financeNote": "Nominal fixed-rate calculation before fees and taxes; actual lender schedules may round instalments differently.",
+    "rentalCrossing": "Equal-cost annual hours for this horizon",
+    "crossingNote": "Assumes the same annual work, entered resale, fixed and hourly costs and equivalent rental terms. Only a positive crossing within 8,760 hours/year is shown. A dash means none established, not a recommendation.",
+    "localRecords": "Records on this device",
+    "backupRecords": "Records in selected backup",
+    "backupSummary": "Backup contents",
+    "backupCountsNote": "Counts do not mean records can be merged. Only the selected section is checked for conflicts before applying."
   },
   "tr": {
     "scenarioTitle": "İkinci senaryoyu karşılaştır",
@@ -107,7 +118,18 @@
     "forumGuide": "Yanıtınızı faydalı hale getirin",
     "forumGuideNote": "Tam modeli ve çalışma koşullarını belirtin. Bizzat gözlemlediklerinizi okuduklarınızdan ayırın; mümkünse kaynak ekleyin. Güvensiz denemeleri teşvik etmeyin ve özel bilgileri paylaşmayın.",
     "memberGuide": "Katkı sayıları katılımı gösterir; yeterlilik veya doğrulanmış teknik uzmanlık göstergesi değildir.",
-    "photoGuide": "Bunlar topluluk tarafından paylaşılan görsellerdir. Fotoğraf veya açıklama tek başına teknik özelliği, özgünlüğü veya güvenli durumu kanıtlamaz."
+    "photoGuide": "Bunlar topluluk tarafından paylaşılan görsellerdir. Fotoğraf veya açıklama tek başına teknik özelliği, özgünlüğü veya güvenli durumu kanıtlamaz.",
+    "fullLoan": "Kredinin tüm vadesi",
+    "principal": "Finanse edilen anapara",
+    "totalInstallments": "Toplam taksit tutarı",
+    "purchaseWithInterest": "Kredi faizi dahil satın alma",
+    "financeNote": "Masraf ve vergi öncesi nominal sabit faiz hesabıdır; kredi kuruluşunun taksit yuvarlaması farklı olabilir.",
+    "rentalCrossing": "Bu süre için eşit maliyet sağlayan yıllık saat",
+    "crossingNote": "Aynı yıllık iş, girilen satış değeri, sabit ve saatlik giderler ile eşdeğer kiralama şartları varsayılır. Yalnızca yılda 8.760 saat içinde kalan pozitif eşik gösterilir. Çizgi, belirlenmiş eşik olmadığı anlamına gelir; tavsiye değildir.",
+    "localRecords": "Bu cihazdaki kayıtlar",
+    "backupRecords": "Seçilen yedekteki kayıtlar",
+    "backupSummary": "Yedek içeriği",
+    "backupCountsNote": "Kayıt sayıları birleştirilebilir olduklarını göstermez. Uygulamadan önce yalnızca seçilen bölüm çakışmalar için kontrol edilir."
   },
   "zh": {
     "scenarioTitle": "比较第二种情景",
@@ -162,7 +184,18 @@
     "forumGuide": "让回复更有帮助",
     "forumGuideNote": "说明确切型号和工作条件。区分亲自观察与阅读所得，尽可能注明来源。不要鼓励不安全的测试，也不要分享私人信息。",
     "memberGuide": "贡献数量反映参与度，不代表资质或经核实的技术专长。",
-    "photoGuide": "这些图片由社区提交。照片或说明本身不能证明技术规格、真实性或安全状态。"
+    "photoGuide": "这些图片由社区提交。照片或说明本身不能证明技术规格、真实性或安全状态。",
+    "fullLoan": "完整贷款期限",
+    "principal": "贷款本金",
+    "totalInstallments": "分期付款总额",
+    "purchaseWithInterest": "含贷款利息的购置成本",
+    "financeNote": "不含费用和税费的名义固定利率计算；实际贷款机构的分期金额舍入方式可能不同。",
+    "rentalCrossing": "此期限内成本相同的年工时",
+    "crossingNote": "假设年作业相同、使用输入的转售价、固定及小时成本和等效租赁条件。仅显示每年8,760小时内的正交点。横线表示未确定交点，并非建议。",
+    "localRecords": "本设备记录数",
+    "backupRecords": "所选备份记录数",
+    "backupSummary": "备份内容",
+    "backupCountsNote": "记录数不代表可以合并。应用之前仅检查所选部分是否存在冲突。"
   },
   "hi": {
     "scenarioTitle": "दूसरे परिदृश्य की तुलना करें",
@@ -217,7 +250,18 @@
     "forumGuide": "अपना उत्तर उपयोगी बनाएँ",
     "forumGuideNote": "सटीक मॉडल और काम की परिस्थितियाँ बताएँ। अपने अवलोकन और पढ़ी हुई जानकारी में अंतर रखें; संभव हो तो स्रोत दें। असुरक्षित परीक्षण को बढ़ावा न दें और निजी जानकारी न बाँटें।",
     "memberGuide": "योगदान की संख्या भागीदारी बताती है, योग्यता या सत्यापित तकनीकी विशेषज्ञता नहीं।",
-    "photoGuide": "ये समुदाय द्वारा भेजी गई तस्वीरें हैं। सिर्फ़ तस्वीर या विवरण से तकनीकी विनिर्देश, प्रामाणिकता या सुरक्षित स्थिति प्रमाणित नहीं होती।"
+    "photoGuide": "ये समुदाय द्वारा भेजी गई तस्वीरें हैं। सिर्फ़ तस्वीर या विवरण से तकनीकी विनिर्देश, प्रामाणिकता या सुरक्षित स्थिति प्रमाणित नहीं होती।",
+    "fullLoan": "पूरी ऋण अवधि",
+    "principal": "वित्तपोषित मूलधन",
+    "totalInstallments": "कुल किस्तें",
+    "purchaseWithInterest": "ऋण ब्याज सहित खरीद",
+    "financeNote": "शुल्क और कर से पहले नाममात्र स्थिर दर की गणना; ऋणदाता किस्तों को अलग ढंग से गोल कर सकता है।",
+    "rentalCrossing": "इस अवधि में समान लागत वाले वार्षिक घंटे",
+    "crossingNote": "समान वार्षिक काम, दर्ज पुनर्विक्रय मूल्य, स्थिर और प्रति घंटा लागत तथा समान किराये की शर्तें मानी गई हैं। केवल 8,760 घंटे/वर्ष के भीतर सकारात्मक बिंदु दिखता है। डैश का अर्थ बिंदु स्थापित नहीं है, सिफारिश नहीं।",
+    "localRecords": "इस डिवाइस पर रिकॉर्ड",
+    "backupRecords": "चुने बैकअप में रिकॉर्ड",
+    "backupSummary": "बैकअप की सामग्री",
+    "backupCountsNote": "संख्या से रिकॉर्ड का विलय संभव होना सिद्ध नहीं होता। लागू करने से पहले केवल चुने खंड में टकराव की जाँच होती है।"
   },
   "pt-br": {
     "scenarioTitle": "Comparar um segundo cenário",
@@ -272,7 +316,18 @@
     "forumGuide": "Torne sua resposta útil",
     "forumGuideNote": "Identifique o modelo exato e as condições de trabalho. Separe o que observou pessoalmente do que leu; inclua uma fonte se possível. Não incentive testes inseguros nem compartilhe dados privados.",
     "memberGuide": "Contagens de contribuições refletem participação, não qualificações ou conhecimento técnico verificado.",
-    "photoGuide": "Estas imagens foram enviadas pela comunidade. Uma foto ou legenda não comprova por si só especificações, autenticidade ou condição segura."
+    "photoGuide": "Estas imagens foram enviadas pela comunidade. Uma foto ou legenda não comprova por si só especificações, autenticidade ou condição segura.",
+    "fullLoan": "Prazo total do empréstimo",
+    "principal": "Principal financiado",
+    "totalInstallments": "Total das parcelas",
+    "purchaseWithInterest": "Compra incluindo juros do empréstimo",
+    "financeNote": "Cálculo nominal com taxa fixa, sem tarifas e impostos; o credor pode arredondar parcelas de outra forma.",
+    "rentalCrossing": "Horas anuais de custo igual neste horizonte",
+    "crossingNote": "Pressupõe o mesmo trabalho anual, revenda informada, custos fixos e horários e aluguel equivalente. Só mostra um ponto positivo dentro de 8.760 horas/ano. Um traço indica ponto não estabelecido, não recomendação.",
+    "localRecords": "Registros neste dispositivo",
+    "backupRecords": "Registros no backup selecionado",
+    "backupSummary": "Conteúdo do backup",
+    "backupCountsNote": "As contagens não garantem que os registros possam ser mesclados. Apenas a seção selecionada é verificada quanto a conflitos antes de aplicar."
   },
   "fr": {
     "scenarioTitle": "Comparer un deuxième scénario",
@@ -327,7 +382,18 @@
     "forumGuide": "Rendez votre réponse utile",
     "forumGuideNote": "Indiquez le modèle exact et les conditions de travail. Distinguez vos observations personnelles de vos lectures ; citez une source si possible. N’encouragez pas d’essais dangereux et ne partagez pas d’informations privées.",
     "memberGuide": "Le nombre de contributions reflète la participation, non les qualifications ou une expertise technique vérifiée.",
-    "photoGuide": "Ces images sont fournies par la communauté. Une photo ou une légende ne prouve pas à elle seule une spécification, l’authenticité ou un état sûr."
+    "photoGuide": "Ces images sont fournies par la communauté. Une photo ou une légende ne prouve pas à elle seule une spécification, l’authenticité ou un état sûr.",
+    "fullLoan": "Durée totale du prêt",
+    "principal": "Capital financé",
+    "totalInstallments": "Total des mensualités",
+    "purchaseWithInterest": "Achat intérêts du prêt inclus",
+    "financeNote": "Calcul nominal à taux fixe hors frais et taxes ; les mensualités réelles peuvent être arrondies différemment.",
+    "rentalCrossing": "Heures annuelles à coût égal sur cet horizon",
+    "crossingNote": "Suppose un travail annuel identique, la revente saisie, les coûts fixes et horaires et une location équivalente. Seul un point positif dans la limite de 8 760 h/an apparaît. Un tiret indique un point non établi, pas une recommandation.",
+    "localRecords": "Enregistrements sur cet appareil",
+    "backupRecords": "Enregistrements dans la sauvegarde choisie",
+    "backupSummary": "Contenu de la sauvegarde",
+    "backupCountsNote": "Les nombres ne garantissent pas la possibilité de fusion. Seule la section sélectionnée est vérifiée pour les conflits avant application."
   },
   "de": {
     "scenarioTitle": "Ein zweites Szenario vergleichen",
@@ -382,7 +448,18 @@
     "forumGuide": "Machen Sie Ihre Antwort hilfreich",
     "forumGuideNote": "Nennen Sie das genaue Modell und die Arbeitsbedingungen. Trennen Sie eigene Beobachtungen von Gelesenem; nennen Sie möglichst eine Quelle. Keine unsicheren Tests empfehlen oder private Daten teilen.",
     "memberGuide": "Beitragszahlen zeigen Teilnahme, keine Qualifikation oder bestätigte technische Fachkenntnis.",
-    "photoGuide": "Diese Bilder stammen aus der Community. Foto oder Bildunterschrift allein belegen keine technischen Daten, Echtheit oder sicheren Zustand."
+    "photoGuide": "Diese Bilder stammen aus der Community. Foto oder Bildunterschrift allein belegen keine technischen Daten, Echtheit oder sicheren Zustand.",
+    "fullLoan": "Gesamte Kreditlaufzeit",
+    "principal": "Finanzierter Kapitalbetrag",
+    "totalInstallments": "Summe der Raten",
+    "purchaseWithInterest": "Kauf einschließlich Kreditzinsen",
+    "financeNote": "Nominale Festzinsrechnung ohne Gebühren und Steuern; tatsächliche Kreditraten können anders gerundet sein.",
+    "rentalCrossing": "Jahresstunden bei gleichen Kosten für diesen Zeitraum",
+    "crossingNote": "Gleiche Jahresarbeit, eingegebener Restwert, feste und stündliche Kosten sowie gleichwertige Miete werden angenommen. Nur ein positiver Schnittpunkt innerhalb von 8.760 h/Jahr wird gezeigt. Ein Strich bedeutet kein ermittelter Punkt, keine Empfehlung.",
+    "localRecords": "Einträge auf diesem Gerät",
+    "backupRecords": "Einträge in der gewählten Sicherung",
+    "backupSummary": "Sicherungsinhalt",
+    "backupCountsNote": "Die Anzahl garantiert keine Zusammenführbarkeit. Vor dem Anwenden wird nur der ausgewählte Abschnitt auf Konflikte geprüft."
   },
   "ru": {
     "scenarioTitle": "Сравнить второй сценарий",
@@ -437,7 +514,18 @@
     "forumGuide": "Сделайте ответ полезным",
     "forumGuideNote": "Укажите точную модель и условия работы. Отделите личные наблюдения от прочитанного; по возможности укажите источник. Не поощряйте опасные испытания и не раскрывайте личные данные.",
     "memberGuide": "Число вкладов отражает участие, а не квалификацию или подтверждённую техническую компетентность.",
-    "photoGuide": "Изображения предоставлены сообществом. Фото или подпись сами по себе не доказывают технические характеристики, подлинность или безопасное состояние."
+    "photoGuide": "Изображения предоставлены сообществом. Фото или подпись сами по себе не доказывают технические характеристики, подлинность или безопасное состояние.",
+    "fullLoan": "Полный срок кредита",
+    "principal": "Финансируемая основная сумма",
+    "totalInstallments": "Сумма платежей",
+    "purchaseWithInterest": "Покупка с процентами по кредиту",
+    "financeNote": "Номинальный расчёт по фиксированной ставке без сборов и налогов; кредитор может иначе округлять платежи.",
+    "rentalCrossing": "Годовые часы равных затрат для этого срока",
+    "crossingNote": "Предполагаются одинаковая годовая работа, введённая цена продажи, постоянные и почасовые расходы и эквивалентная аренда. Показана только положительная точка в пределах 8 760 ч/год. Прочерк означает, что точка не установлена, а не рекомендацию.",
+    "localRecords": "Записи на устройстве",
+    "backupRecords": "Записи в выбранной резервной копии",
+    "backupSummary": "Содержимое резервной копии",
+    "backupCountsNote": "Количество не гарантирует возможность объединения. Перед применением проверяется на конфликты только выбранный раздел."
   },
   "ja": {
     "scenarioTitle": "別のシナリオと比較する",
@@ -492,7 +580,18 @@
     "forumGuide": "役立つ返信を書く",
     "forumGuideNote": "正確な型式と作業条件を示してください。自身の観察と読んだ情報を区別し、可能なら出典を添えてください。危険な試験を勧めたり個人情報を共有したりしないでください。",
     "memberGuide": "投稿数は参加状況を示すもので、資格や確認済み技術専門性を示すものではありません。",
-    "photoGuide": "コミュニティから提供された画像です。写真や説明だけでは技術仕様、真正性、安全な状態を証明できません。"
+    "photoGuide": "コミュニティから提供された画像です。写真や説明だけでは技術仕様、真正性、安全な状態を証明できません。",
+    "fullLoan": "ローン全期間",
+    "principal": "借入元本",
+    "totalInstallments": "分割支払額の合計",
+    "purchaseWithInterest": "ローン利息込みの購入費用",
+    "financeNote": "手数料と税金を除いた名目固定金利の計算です。実際の金融機関の端数処理は異なる場合があります。",
+    "rentalCrossing": "この期間で費用が等しくなる年間時間",
+    "crossingNote": "同じ年間作業、入力した売却額、固定費・時間費用、同等のレンタル条件を仮定します。年8,760時間以内の正の交点のみ表示します。ダッシュは交点未確定を示し、推奨ではありません。",
+    "localRecords": "この端末の記録数",
+    "backupRecords": "選択したバックアップの記録数",
+    "backupSummary": "バックアップの内容",
+    "backupCountsNote": "件数は結合可能であることを保証しません。適用前に選択した区分のみ競合を確認します。"
   },
   "es": {
     "scenarioTitle": "Comparar un segundo escenario",
@@ -547,6 +646,17 @@
     "forumGuide": "Haz que tu respuesta sea útil",
     "forumGuideNote": "Identifica modelo exacto y condiciones de trabajo. Distingue tus observaciones de lo que has leído; cita una fuente si puedes. No fomentes pruebas inseguras ni compartas datos privados.",
     "memberGuide": "El número de contribuciones refleja participación, no cualificaciones ni experiencia técnica verificada.",
-    "photoGuide": "Estas imágenes las aporta la comunidad. Una foto o su descripción no demuestra por sí sola una especificación, autenticidad o condición segura."
+    "photoGuide": "Estas imágenes las aporta la comunidad. Una foto o su descripción no demuestra por sí sola una especificación, autenticidad o condición segura.",
+    "fullLoan": "Plazo completo del préstamo",
+    "principal": "Capital financiado",
+    "totalInstallments": "Total de cuotas",
+    "purchaseWithInterest": "Compra incluidos intereses del préstamo",
+    "financeNote": "Cálculo nominal a tipo fijo sin comisiones ni impuestos; la entidad puede redondear las cuotas de otro modo.",
+    "rentalCrossing": "Horas anuales de coste igual para este horizonte",
+    "crossingNote": "Supone igual trabajo anual, reventa introducida, costes fijos y por hora y alquiler equivalente. Solo muestra un cruce positivo dentro de 8.760 h/año. Un guion indica que no se estableció un punto, no una recomendación.",
+    "localRecords": "Registros en este dispositivo",
+    "backupRecords": "Registros en la copia seleccionada",
+    "backupSummary": "Contenido de la copia",
+    "backupCountsNote": "Los recuentos no garantizan que los registros puedan combinarse. Antes de aplicar, solo se comprueba si hay conflictos en la sección seleccionada."
   }
 }
