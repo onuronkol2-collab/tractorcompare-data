@@ -168,7 +168,8 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
      if(area instanceof HTMLInputElement&&unit instanceof HTMLSelectElement){const bounds=()=>{const {min,max}=farmAreaInputBounds(unit.value);area.min=String(min);area.max=String(max);};unit.addEventListener("change",bounds);syncBounds.push(bounds);bounds();}
     }
     count.addEventListener("change",syncSlots);
-    form.addEventListener("reset",()=>queueMicrotask(()=>{syncSlots();syncBounds.forEach(sync=>sync());}));
+    // The reset event precedes the native default action; a microtask can still run before it.
+    form.addEventListener("reset",()=>setTimeout(()=>{syncSlots();syncBounds.forEach(sync=>sync());},0));
     syncSlots();
    }
    controls.disabled=false;

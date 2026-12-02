@@ -28,7 +28,7 @@ test("model review direct fragment preselects exact catalog entry and report con
  const options=await select.locator("option").evaluateAll(nodes=>nodes.filter(n=>n.value).map(n=>({slug:n.value,name:n.textContent.trim()})));
  // Inert offline builds intentionally contain no published catalog. Verify
  // the real empty state; the populated path is mandatory in live research QA.
- if(!options.length){await expect(root.locator("[data-review-controls]")).toBeDisabled();await expect(root.locator("[data-review-report]")).toBeDisabled();await expect(root.locator("[data-review-questions]")).toBeHidden();return}
+ if(!options.length){await expect(root.locator("[data-review-controls]")).toHaveAttribute("disabled","");await expect(root.locator("[data-review-check]").first()).toBeDisabled();await expect(root.locator("[data-review-report]")).toBeDisabled();await expect(root.locator("[data-review-questions]")).toBeHidden();return}
  await page.goto("/tr/guides/farm-cost-calculator/#farm-equipment--"+options[0].slug);
  await expect(select).toHaveValue(options[0].slug);
  await expect(root.locator("[data-review-model]")).toHaveText(options[0].name);
@@ -69,7 +69,9 @@ test("cash reserve and entered date checks remain optional and use the same writ
  await expect(result.locator('[data-quote-date-state="b"]')).toHaveText("Son geçerlilik tarihi girilmedi");
  await form.locator("[name=reserve]").fill("");await expect(result).toBeHidden();
  await form.locator('button[type="submit"]').click();await expect(result).toBeHidden();
- await form.locator("[name=budget]").fill("");await form.locator("[name=checkDate]").fill("");
+ await root.locator("[data-quote-clear-planning]").click();
+ await expect(form.locator("[name=budget]")).toHaveValue("");await expect(form.locator("[name=reserve]")).toHaveValue("");await expect(form.locator("[name=checkDate]")).toHaveValue("");
+ await expect(form.locator("[name=a-price]")).toHaveValue("90000");
  await form.locator('button[type="submit"]').click();await expect(result).toBeVisible();await expect(result.locator('[data-quote-cash-row]').first()).toBeHidden();await expect(result.locator("[data-quote-date-status]")).toBeHidden();
 });
 
@@ -78,7 +80,7 @@ test("selected exact model threshold and independent coverage expose numeric sho
  const select=page.locator("[data-equipment-model]"),root=page.locator("#purchase-review");
  await expect(select).toBeEnabled();
  const model=await select.locator("option").evaluateAll(nodes=>nodes.map(n=>({slug:n.value,facts:JSON.parse(n.dataset.reviewFacts||"[]")})).find(m=>m.slug&&m.facts.some(f=>f.value>0&&f.value<999999999)));
- if(!model){await expect(root.locator("[data-screen-controls]")).toBeDisabled();await expect(root.locator("[data-selected-screen]")).toBeHidden();await expect(root.locator("[data-screen-coverage]")).toBeHidden();return}
+ if(!model){await expect(root.locator("[data-screen-controls]")).toHaveAttribute("disabled","");await expect(root.locator("[data-screen-run]")).toBeDisabled();await expect(root.locator("[data-selected-screen]")).toBeHidden();await expect(root.locator("[data-screen-coverage]")).toBeHidden();return}
  await select.selectOption(model.slug);
  const index=model.facts.findIndex(f=>f.value>0&&f.value<999999999);
  await root.locator("[data-screen-fact]").selectOption(String(index));

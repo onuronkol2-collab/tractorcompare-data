@@ -206,7 +206,8 @@ const localizedGuide=guideTranslation(lang);
 const copy=localizedGuide ?? baseCopy;
 const buyer=buyerCopy[lang],costPath=localizedPath(lang,"/guides/farm-cost-calculator/");
 const buyerSteps=[{text:buyer.needs,href:localizedPath(lang,"/farm-advisor/")},{text:buyer.technical,href:localizedPath(lang,"/compare/")},{text:buyer.cost,href:costPath+"#farm-ownership-plan"},{text:buyer.quote,href:costPath+"#purchase-quote-comparison"},{text:buyer.inspect,href:costPath+"#farm-used"},{text:buyer.decide,href:costPath+"#purchase-review"}];
-const reviewedOn="2026-12-02";
+// Navigation was extended, not a new independent editorial review of the guide.
+const reviewedOn="2026-11-27";
 const pageDate=new Intl.DateTimeFormat(lang==="zh"?"zh-CN":lang==="pt-br"?"pt-BR":lang,{
   day:"numeric",month:"long",year:"numeric",timeZone:"UTC"
 }).format(new Date(reviewedOn+"T00:00:00Z"));

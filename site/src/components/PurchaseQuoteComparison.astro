@@ -24,6 +24,7 @@ const c=labels[lang],p=project[lang];
   </fieldset>)}</div>
   <fieldset class="quote-offer"><legend>{c.cashHeading}</legend><p>{c.cashNote}</p><div class="quote-grid"><label>{c.cashBudget}<input name="budget" type="number" min="0" max={QUOTE_MAX} step=".01" inputmode="decimal"/></label><label>{c.reserve}<input name="reserve" type="number" min="0" max={QUOTE_MAX} step=".01" inputmode="decimal"/></label></div></fieldset>
   <label>{c.checkDate}<input name="checkDate" type="date" min="1900-01-01" max="2100-12-31"/></label><p>{c.dateNote}</p>
+  <button type="button" data-quote-clear-planning>{p.filters} · {c.cashHeading}</button>
   <div data-project-actions><button type="submit">{c.compare}</button><button type="reset" data-project-input-reset>{p.inputs}</button></div>
  </fieldset></form>
  <p role="status" data-quote-status></p>

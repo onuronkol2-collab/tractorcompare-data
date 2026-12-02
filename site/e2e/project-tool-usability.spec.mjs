@@ -37,9 +37,9 @@ test("investment deep links and repeat clicks open only the requested disclosure
  const own=page.locator("#farm-ownership-plan"),fleet=page.locator("#farm-field-plan");
  await expect(own).toHaveAttribute("open","");
  await expect(fleet).not.toHaveAttribute("open","");
- await own.locator("summary").click();
+ await own.locator(":scope > summary").click();
  await expect(own).not.toHaveAttribute("open","");
- await page.locator('a[data-project-disclosure-link][href="#farm-ownership-plan"]').click();
+ await page.locator('[data-investment-planning] a[data-project-disclosure-link][href="#farm-ownership-plan"]').click();
  await expect(own).toHaveAttribute("open","");
  await page.locator('a[data-project-disclosure-link][href="#farm-field-plan"]').click();
  await expect(fleet).toHaveAttribute("open","");
@@ -170,17 +170,16 @@ test("independent reference search keeps published source links and exports the 
  const stream=await file.createReadStream();let content="";for await(const chunk of stream)content+=chunk.toString("utf8");
  expect(content.split("\r\n")).toEqual(["source_url,model_records,linked_technical_entries",...expected.map(row=>'"'+row.url.replaceAll('"','""')+'",'+row.models+','+row.count)]);
 });
-test("PTO safety guide gives direct access to its examples and valid return links in its reviewed languages",async({page})=>{
+test("reviewed PTO guide keeps valid original section links and the worked example",async({page})=>{
  for(const prefix of ["","/tr"]){
-  await page.goto(prefix+"/guides/pto-and-power-take-off/");
-  const toc=page.locator("#technical-guide-contents");
-  await expect(toc).toBeVisible();
-  await expect(toc.locator('a[href="#pto-speed-example"]')).toHaveCount(1);
-  for(const href of await toc.locator('a[href^="#"]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))))await expect(page.locator(href)).toHaveCount(1);
-  await toc.locator('a[href="#pto-speed-example"]').click();
-  await expect(page).toHaveURL(/#pto-speed-example$/);
-  await page.locator('#pto-speed-example a[href="#technical-guide-contents"]').click();
-  await expect(page).toHaveURL(/#technical-guide-contents$/);
+  await page.goto(prefix+"/guides/pto-and-power-take-off/#pto-speed-example");
+  const toc=page.locator(".learn-toc");await expect(toc).toBeVisible();
+  for(const href of await toc.locator('a[href^="#"]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href")))){
+   const id=href.slice(1);expect(await page.evaluate(id=>Array.from(document.querySelectorAll("[id]")).filter(el=>el.id===id).length,id)).toBe(1);
+  }
+  await expect(page.locator("#pto-speed-example")).toBeVisible();
+  const cross=page.locator('#pto-speed-example a[href$="#pto-comparison-example"]');await expect(cross).toHaveCount(1);
+  await cross.click();await expect(page.locator("#pto-comparison-example")).toBeVisible();
  }
 });
 

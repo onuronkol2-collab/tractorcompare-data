@@ -27,5 +27,6 @@ export function mountPurchaseQuotes(root){
   }catch{clear();status.textContent=c.invalid}
  });
  download.onclick=()=>{if(!current()){clear();return}try{downloadLocalText("tractorvs-purchase-quotes.txt",report)}catch{status.textContent=p.downloadFailed;preview.reveal()}};
+ q("[data-quote-clear-planning]").onclick=()=>{for(const name of ["budget","reserve","checkDate"]){const el=get(name);el.value="";el.setCustomValidity("")}clear();get("budget").focus()};
  q("[data-quote-controls]").disabled=false;
 }
