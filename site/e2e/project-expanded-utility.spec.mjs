@@ -91,3 +91,29 @@ test("expanded machine, brand and budget controls fit narrow screens in represen
   await fits(budget.locator("input,button:visible,[data-budget-targets] dl > div"));
  }
 });
+
+/** Keep the deployed #924 finder layout and all four new additive destinations
+ * usable through the same directory and locale-state policy. No model fixtures
+ * or private-record values are required for this navigation acceptance. */
+test("new project targets integrate into the existing finder without replacing its three sections",async({page})=>{
+ test.setTimeout(180000);
+ await page.setViewportSize({width:360,height:800});
+ for(const prefix of ["","/tr","/zh","/hi","/pt-br","/fr","/de","/ru","/ja","/es"]){
+  await page.goto(prefix+"/explore/");
+  await expect(page.locator(".finder-group:visible")).toHaveCount(3);
+  const query=page.locator("#finder-query");
+  await expect(query).toBeVisible();
+  const existing=page.locator('.finder-group a[href="'+prefix+'/guides/farm-cost-calculator/#farm-cost-form"]');
+  await expect(existing).toHaveCount(1);
+  const targets=[["/articles/#atlas-brands","#atlas-brands"],["/field-lab/#machine-context","#machine-context"],["/guides/farm-cost-calculator/#purchase-quote-comparison","#purchase-quote-comparison"],["/guides/choosing-a-tractor/#guide-buyer-journey","#guide-buyer-journey"]];
+  for(const [path] of targets)await expect(page.locator('.finder-group a[href="'+prefix+path+'"]')).toHaveCount(1);
+  const link=page.locator('.finder-group a[href="'+prefix+targets[1][0]+'"]');
+  await query.fill((await link.innerText()).trim());
+  await expect(link).toBeVisible();
+  const fit=await page.evaluate(()=>{const x=document.querySelector(".wayfinding-find"),a=x?.querySelector("strong"),b=x?.querySelector("span");if(!a||!b)return false;const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();const overlap=ra.width>0&&rb.width>0&&ra.left<rb.right-.5&&rb.left<ra.right-.5&&ra.top<rb.bottom-.5&&rb.top<ra.bottom-.5;return !overlap&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1});
+  expect(fit).toBe(true);
+  await link.click();
+  await expect(page.locator(targets[1][1])).toBeVisible();
+  await expect(page).toHaveURL(new RegExp("#machine-context$"));
+ }
+});
