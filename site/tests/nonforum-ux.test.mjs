@@ -44,7 +44,7 @@ test("technical shortcuts are progressive enhancement; SSR manufacturer specific
   assert.match(detail,/link\.textContent=heading/);
   assert.doesNotMatch(detail,/groups\.length>1&&<nav class="model-spec-toc"/,
     "No bulk SSR model-body modification merely to add a navigation shortcut");
-  assert.match(detail,/groups\.length>0\?<div class="model-spec-groups">\{groups\.map\(\(group\)=>/);
+  assert.match(detail,/groups\.length>0\?<div class="model-spec-groups" id="model-technical-values" tabindex="-1">\{groups\.map\(\(group\)=>/);
   assert.match(detail,/<section class="model-spec-group"><h3>\{group\.label\}<\/h3>/);
   assert.match(detail,/<ModelSourceIndex tractor=/);
   assert.match(stylesheet,/\.model-spec-toc a:focus-visible/);

@@ -10,6 +10,8 @@ import TractorResearchTools from "./TractorResearchTools.astro";
 import { exactVariants, passport, evidenceDifferences } from "../lib/tractor-intelligence.ts";
 import "../styles/model-research-toc.css";
 import TractorMarketPrice from "./TractorMarketPrice.astro";
+import {modelSourceIndex, MODEL_SOURCE_COPY} from "../lib/model-source-index.ts";
+import {discoveryText} from "../lib/site-discovery-copy.ts";
 import ModelSourceIndex from "./ModelSourceIndex.astro";
 import TractorPhoto from "./TractorPhoto.astro";
 import {primaryTractorPhoto,preferredTractorPreviewUrl,tractorPhotoAlt} from "../lib/tractor-photos";
@@ -36,6 +38,8 @@ import {modelForumTopics} from "../lib/forum.ts";
 import {editorialHubTranslation} from "../lib/editorial-hub-i18n.ts";
 interface Props { lang: Locale; tractor: TractorRecord; preparedMoreModels?: readonly TractorRecord[]; }
 const { lang, tractor, preparedMoreModels } = Astro.props;
+const documentIndex = modelSourceIndex(tractor);
+const modelJumps = discoveryText(lang);
 const modelDiscussions=await modelForumTopics(lang,tractor.tractor_id);
 const discussionTitle:Record<Locale,string>={en:"Discussions about this tractor",tr:"Bu traktör hakkındaki forum konuları",zh:"关于这款拖拉机的讨论",hi:"इस ट्रैक्टर पर चर्चाएँ","pt-br":"Discussões sobre este trator",fr:"Discussions sur ce tracteur",de:"Diskussionen zu diesem Traktor",ru:"Обсуждения этого трактора",ja:"このトラクターに関する話題",es:"Debates sobre este tractor"};
 // Same read-only, published-only catalogue already used by getStaticPaths.
@@ -116,6 +120,11 @@ const summaryItems = [
       <span class="model-compare-copy"><strong>{cx(lang,"cta")}</strong><small>{cx(lang,"ctaHint")}</small></span>
       <span class="model-compare-arrow" aria-hidden="true">↗</span>
     </a>
+    {(groups.length > 0 || documentIndex.documents.length > 0 || modelDiscussions.length > 0) && <nav class="task-jumps" aria-label={modelJumps.onPage}>
+      {groups.length > 0 && <a href="#model-technical-values">{t(lang,"technicalSpecs")}</a>}
+      {documentIndex.documents.length > 0 && <a href="#model-source-index-title">{MODEL_SOURCE_COPY[lang].title}</a>}
+      {modelDiscussions.length > 0 && <a href="#model-forum-heading">{forumCopy(lang,"name")}</a>}
+    </nav>}
     <TractorPhoto tractor={tractor} lang={lang} mode="hero" />
     {summaryItems.length>0&&<>
       <div class="model-summary-grid">{summaryItems.map((item)=>
@@ -178,7 +187,7 @@ const summaryItems = [
     {(lang==="en"||lang==="tr")
       ? <a class="model-spec-glossary-banner" href={localizedPath(lang,"/guides/tractor-technical-terms/")}><strong>{lang==="tr"?"Teknik terimler size ne anlatıyor?":"What do these technical terms mean?"}</strong><span>{lang==="tr"?"Teknik terimleri örneklerle öğrenin; özellik adlarının yanındaki ? bağlantısından doğrudan açıklamaya gidin.":"Understand technical terms with examples; the ? by each linked specification opens its definition."} ↗</span></a>
       : translatedSelection && <a class="model-spec-glossary-banner" href={selectionGuideUrl}><strong>{translatedSelection[0]}</strong><span>{translatedSelection[1]} ↗</span></a>}
-    {groups.length>0?<div class="model-spec-groups">{groups.map((group)=>
+    {groups.length>0?<div class="model-spec-groups" id="model-technical-values" tabindex="-1">{groups.map((group)=>
       <section class="model-spec-group"><h3>{group.label}</h3><div class="model-spec-grid">
         {group.specifications.map((spec)=><article class="model-spec-card" data-spec-id={spec.spec_id} id={rawRecordAnchors.get(spec.spec_id)} tabindex={rawRecordAnchors.has(spec.spec_id)?"-1":undefined}>
           <div class="model-spec-top"><h4>{specLabel(spec,lang)}</h4>{(lang==="tr"||lang==="en")&&glossaryAnchorForKey(spec.canonical_key)&&<a class="model-spec-glossary-link" href={localizedPath(lang,"/guides/tractor-technical-terms/")+"#"+glossaryAnchorForKey(spec.canonical_key)} title={lang==="tr"?"Bu teknik terim ne işe yarar?":"What does this technical term mean?"} aria-label={lang==="tr"?specLabel(spec,lang)+" açıklaması": "Learn about "+specLabel(spec,lang)}>?</a>}{spec.rated_rpm!=null&&<span>{spec.rated_rpm} rpm</span>}</div>
@@ -193,7 +202,7 @@ const summaryItems = [
         </article>)}
       </div></section>)}</div>
     : <div class="catalog-empty"><h2>{t(lang,"noModelSpecs")}</h2></div>}
-    <ModelSourceIndex tractor={tractor} lang={lang} />
+    <ModelSourceIndex tractor={tractor} lang={lang} sources={documentIndex} />
     {preparedFamily && <ReviewedFamilyComparison lang={lang} tractor={tractor} tractors={intelligenceCatalog} prepared={preparedFamily} />}
     {preparedFamily && intelligenceEvidence.length > 0 && <TractorIntelligencePanel lang={lang} tractor={tractor} tractors={intelligenceCatalog} prepared={{evidence:intelligenceEvidence,variants:intelligenceVariants,differences:intelligenceDifferences}} />}
     {intelligenceVariants.length > 0 && <TractorResearchTools mode="thresholds" lang={lang} tractors={[tractor,...intelligenceVariants]} />}

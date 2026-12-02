@@ -3,9 +3,9 @@ import type { Locale } from "../lib/locales.ts";
 import type { TractorRecord } from "../lib/catalog.ts";
 import { modelSourceIndex, MODEL_SOURCE_COPY } from "../lib/model-source-index.ts";
 
-interface Props { tractor: TractorRecord; lang: Locale; }
+interface Props { tractor: TractorRecord; lang: Locale; sources?: ReturnType<typeof modelSourceIndex>; }
 const { tractor, lang } = Astro.props;
-const sources = modelSourceIndex(tractor);
+const sources = Astro.props.sources ?? modelSourceIndex(tractor);
 const copy = MODEL_SOURCE_COPY[lang];
 ---
 {sources.documents.length > 0 && (
