@@ -140,3 +140,40 @@ test("garage edit mode is explicit and successful save returns to add mode",asyn
  await expect(list).toContainText("25 h");
  await expect(root.locator("[data-project-record-count]")).toHaveText("1 kaydın 1 tanesi gösteriliyor");
 });
+
+test("independent reference search keeps published source links and exports the matching documents",async({page})=>{
+ await page.goto("/tr/articles/#test-references");
+ const root=page.locator("#test-references"),rows=root.locator("[data-project-search-row]"),input=root.locator("[data-project-query]");
+ const total=await rows.count();
+ if(!total){await expect(input).toHaveCount(0);await expect(root.locator("[data-test-reference-filtered-export]")).toHaveCount(0);return}
+ await expect(input).toBeEnabled();
+ const links=await rows.evaluateAll(nodes=>nodes.map(row=>row.dataset.referenceUrl));
+ await input.fill("unlikely-nonexistent-tractorvs-984123");
+ await expect(root.locator("[data-project-search-row]:visible")).toHaveCount(0);
+ await expect(root.locator("[data-test-reference-filtered-export]")).toBeDisabled();
+ await expect(root.locator("[data-test-reference-export]")).toBeEnabled();
+ await root.locator("[data-project-query-clear]").click();
+ await expect(root.locator("[data-project-search-row]:visible")).toHaveCount(total);
+ await expect(input).toBeFocused();
+ expect(await rows.evaluateAll(nodes=>nodes.map(row=>row.dataset.referenceUrl))).toEqual(links);
+ const hostname=new URL(links[0]).hostname;await input.fill(hostname);
+ const visible=root.locator("[data-project-search-row]:visible");
+ const expected=await visible.evaluateAll(nodes=>nodes.map(row=>({url:row.dataset.referenceUrl,models:row.querySelectorAll("td details a").length,count:Number(row.dataset.referenceCount)})));
+ expect(expected.length).toBeGreaterThan(0);
+ const pending=page.waitForEvent("download");await root.locator("[data-test-reference-filtered-export]").click();const file=await pending;
+ const stream=await file.createReadStream();let content="";for await(const chunk of stream)content+=chunk.toString("utf8");
+ expect(content.split("\r\n")).toEqual(["source_url,model_records,linked_technical_entries",...expected.map(row=>'"'+row.url.replaceAll('"','""')+'",'+row.models+','+row.count)]);
+});
+test("PTO safety guide gives direct access to its examples and valid return links in its reviewed languages",async({page})=>{
+ for(const prefix of ["","/tr"]){
+  await page.goto(prefix+"/guides/pto-and-power-take-off/");
+  const toc=page.locator("#technical-guide-contents");
+  await expect(toc).toBeVisible();
+  await expect(toc.locator('a[href="#pto-speed-example"]')).toHaveCount(1);
+  for(const href of await toc.locator('a[href^="#"]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))))await expect(page.locator(href)).toHaveCount(1);
+  await toc.locator('a[href="#pto-speed-example"]').click();
+  await expect(page).toHaveURL(/#pto-speed-example$/);
+  await page.locator('#pto-speed-example a[href="#technical-guide-contents"]').click();
+  await expect(page).toHaveURL(/#technical-guide-contents$/);
+ }
+});

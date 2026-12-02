@@ -1,4 +1,5 @@
 ---
+import {BACK_TO_CONTENTS} from "../lib/reading-navigation-i18n.ts";
 import "../styles/project-tool-usability.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {guidePhotos} from "../lib/editorial-photos.ts";
@@ -128,10 +129,15 @@ const structuredData={
  </header>
  <div class="container learn-content" id="icerik">
    <div class="learn-grid">
-    <nav class="learn-toc" aria-label={tr?"İçindekiler":"On this page"}>
+    <nav class="learn-toc" id="technical-guide-contents" aria-label={tr?"İçindekiler":"On this page"}>
      <strong>{tr?"BU REHBERDE":"IN THIS GUIDE"}</strong>
      {guide.sections.map((section,i)=><a href={"#"+section.anchor}><span>{String(i+1).padStart(2,"0")}</span>{section.title[lang]}</a>)}
-     <a class="learn-toc-index" href={hub}>{tr?"96 terimli ana sözlük":"96-term main glossary"} ↗</a>
+     {powerCase&&<a href="#learn-source-case-heading">{tr?"Kaynaklı gerçek model örneği":"Source-based model example"}</a>}
+     {hasPowerStandards&&<a href="#pto-comparison-example">{tr?"Motor ve PTO gücü örneği":"Engine and PTO power example"}</a>}
+     {hasPtoSafety&&<a href="#pto-speed-example">{tr?"PTO devri ve güvenlik örneği":"PTO speed and safety example"}</a>}
+     <a href="#learn-terms-heading">{tr?"İlgili terimler":"Related terms"}</a>
+     <a href="#learn-further-heading">{tr?"Kaynak doğrulama":"Source verification"}</a>
+     <a class="learn-toc-index" href={hub}>{tr?"Ana teknik sözlük":"Technical glossary"} ↗</a>
     </nav>
     <div class="learn-body">
      <aside class="learn-keypoint">
@@ -142,6 +148,7 @@ const structuredData={
        <p class="learn-chapter-index">{String(i+1).padStart(2,"0")} / {String(guide.sections.length).padStart(2,"0")}</p>
        <h2>{section.title[lang]}</h2>
        {section.paragraphs[lang].map(paragraph=><p>{paragraph}</p>)}
+       <p class="learn-contents-return"><a href="#technical-guide-contents">{BACK_TO_CONTENTS[lang]} <span aria-hidden="true">↑</span></a></p>
      </section>)}
      {powerCase && <section class="learn-chapter learn-source-case" aria-labelledby="learn-source-case-heading">
        <p class="learn-chapter-index">{tr?"KAYNAKLI GERÇEK MODEL ÖRNEĞİ":"SOURCE-BASED REAL MODEL EXAMPLE"}</p>
@@ -173,6 +180,7 @@ const structuredData={
            ?"DEUTZ-FAHR Türkiye orijinal teknik tablo (PDF)"
            :"DEUTZ-FAHR Türkiye original specification table (PDF)"} ↗</a>
        </div>
+       <p class="learn-contents-return"><a href="#technical-guide-contents">{BACK_TO_CONTENTS[lang]} <span aria-hidden="true">↑</span></a></p>
      </section>}
      {hasPowerStandards && <section class="learn-chapter" id="pto-comparison-example">
       <p class="learn-chapter-index">{tr?"UYGULAMALI KARŞILAŞTIRMA":"WORKED COMPARISON"}</p>
@@ -181,6 +189,7 @@ const structuredData={
       <p>{tr?"Aynı gerekli PTO devrinde ve geçerli çalışma koşullarında belgelenmiş 62 kW PTO çıkış gücü olsaydı, 62 − 60 = 2 kW nominal fark hesaplanabilirdi. Bu fark güvenli çalışma onayı değildir; yük değişimleri, ekipman özellikleri, traktör kılavuzu ve üreticinin uyum şartları ayrıca değerlendirilmelidir.":"If documented PTO output were 62 kW at the required PTO speed and applicable operating conditions, 62 − 60 = 2 kW would be the nominal difference. This is not safety approval or a compatibility certificate: changing loads, implement requirements, the tractor manual and manufacturer limits still matter."}</p>
       <p>{tr?"Bu sayılar yalnızca hesaplama örneğidir; hiçbir gerçek traktörün testi, performans iddiası veya uyumluluk garantisi değildir.":"These are illustrative numbers only, not test results for any real tractor, a performance claim, or a compatibility guarantee."}</p>
       <p><a href={localizedPath(lang,hasPowerStandards?"/guides/pto-and-power-take-off/":"/guides/tractor-engine-power-and-torque/")}>{tr?"İlgili ölçüm yöntemini inceleyin":"Explore the related measurement method"} ↗</a> · <a href={localizedPath(lang,"/farm-advisor/")}>{tr?"Belgelenmiş verilere göre traktör ön elemesi":"Screen tractors using documented information"} ↗</a></p>
+      <p class="learn-contents-return"><a href="#technical-guide-contents">{BACK_TO_CONTENTS[lang]} <span aria-hidden="true">↑</span></a></p>
      </section>}
      {hasPtoSafety && <section class="learn-chapter" id="pto-speed-example">
       <p class="learn-chapter-index">{tr?"UYGULAMALI KARŞILAŞTIRMA":"WORKED COMPARISON"}</p>
@@ -189,6 +198,7 @@ const structuredData={
       <p>{tr?"Ekipmanın tam modelini, şaft bağlantısını, üreticinin izin verdiği PTO devrini ve o devirde belgelenmiş gücü birlikte kontrol edin. 540, 540E ve 1.000 rpm etiketlerini yalnızca sayısal güç farkıyla birbirinin yerine kullanmayın. Ayar ve güvenlik işlemleri için her iki üreticinin kılavuzuna uyun.":"Check the exact implement, shaft connection, permitted PTO speed and documented output at that speed together. Do not substitute 540, 540E or 1,000 rpm settings on the basis of a numerical power comparison. Follow both manufacturers' manuals for settings and safety procedures."}</p>
       <p>{tr?"Bu bir varsayımsal belge okuma örneğidir; bir makinenin denenmiş performansı veya çalışma izni değildir.":"This is a hypothetical example of reading documents, not measured machine performance or operating approval."}</p>
       <p><a href={localizedPath(lang,"/guides/tractor-engine-power-and-torque/")+"#pto-comparison-example"}>{tr?"Motor ve PTO gücü arasındaki sayısal fark örneği":"Worked example of the difference between engine and PTO power"} ↗</a></p>
+      <p class="learn-contents-return"><a href="#technical-guide-contents">{BACK_TO_CONTENTS[lang]} <span aria-hidden="true">↑</span></a></p>
      </section>}
      <section class="learn-related-terms" aria-labelledby="learn-terms-heading">
       <p class="learn-eyebrow">{tr?"DERİNE İNİN":"GO DEEPER"}</p>
@@ -288,4 +298,5 @@ const structuredData={
  .learn-more-grid b{margin-top:auto}
  @media(max-width:860px){.learn-hero-inner,.learn-grid{grid-template-columns:1fr}.learn-toc{position:static}.learn-cover{max-width:630px}}
  @media(max-width:620px){.learn-hero{padding:28px 0 40px}.learn-content{padding-block:36px 54px}.learn-next{flex-direction:column;align-items:stretch;padding:25px}.learn-more-grid{grid-template-columns:1fr}.learn-article .learn-chapter p:not(.learn-chapter-index){font-size:15px}}
+ .learn-contents-return a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
 </style>

@@ -19,7 +19,9 @@ test("opted-in tools import scoped styles",()=>{
  const css=readFileSync(new URL("../src/styles/project-tool-usability.css",import.meta.url),"utf8");
  assert.match(css,/\[data-project-tool-usability\].*:focus-visible/);
  assert.match(css,/min-block-size:\s*44px/);
- assert.doesNotMatch(css,/display:\s*none|overflow:\s*hidden/);
+ const explicitHidden="[data-project-tool-usability] :is([data-project-search-row],[data-project-search-panel])[hidden]{display:none!important}";
+ assert.ok(css.includes(explicitHidden));
+ assert.doesNotMatch(css.replace(explicitHidden,""),/display:\s*none|overflow:\s*hidden/);
 });
 
 test("filter reset is scoped, synchronizes committed search once and preserves disabled gates",async()=>{
@@ -56,4 +58,27 @@ test("record feedback and backup action labels are complete in every locale",asy
   const result=formatResultCount(item.records,0,2,lang);
   assert.doesNotMatch(result,/\{(?:visible|total)\}/);
  }
+});
+
+test("public source search is bounded, literal and preserves meaningful non-Latin characters",async()=>{
+ const {publicSearchMatches}=await import("../src/lib/project-public-search.mjs");
+ const {normalizeModelSearch}=await import("../src/lib/farm-model-search.mjs");
+ const key=normalizeModelSearch("İş makinesi ÖLÇÜM — 5100 GS ガイド — https://example.org/document.pdf");
+ for(const query of ["is makinesi","ölçüm 5100","ガイド","document.pdf",""])assert.equal(publicSearchMatches(key,query),true,query);
+ for(const query of ["ガイト","5200","[.*]","a".repeat(161),null])assert.equal(publicSearchMatches(key,query),false,String(query));
+});
+test("public source search updates only the scoped rows, retains committed query and clear restores rows",async()=>{
+ const {mountProjectPublicSearch}=await import("../src/lib/project-public-search.mjs");
+ const control=(extras={})=>{const listeners={};return {value:"",hidden:false,disabled:false,textContent:"",addEventListener(name,fn){(listeners[name]??=[]).push(fn)},emit(name,event={}){for(const fn of listeners[name]||[])fn(event)},focus(){this.focused=true},...extras}};
+ const input=control(),clear=control(),panel=control({hidden:true}),status=control(),outside=control({textContent:"not a source"});
+ const rows=["5090 GS","5100 GS"].map(textContent=>control({textContent,querySelectorAll(){return []}}));
+ const nodes={"[data-project-query]":input,"[data-project-query-clear]":clear,"[data-project-search-panel]":panel,"[data-project-search-status]":status};
+ const root={dataset:{projectSearchCopy:JSON.stringify({records:"{visible}/{total}",noMatches:"None"}),projectSearchLang:"en"},querySelector:k=>nodes[k],querySelectorAll:()=>rows,dispatchEvent(){}};
+ const api=mountProjectPublicSearch(root);
+ assert.equal(mountProjectPublicSearch(root),api);
+ assert.equal(panel.hidden,false);assert.equal(status.textContent,"2/2");
+ input.value="5100";input.emit("input");assert.deepEqual(api.visibleRows(),[rows[1]]);assert.equal(rows[0].hidden,true);
+ input.emit("compositionstart");input.value="missing";input.emit("input",{isComposing:true});assert.equal(status.textContent,"1/2");
+ input.emit("compositionend");assert.equal(status.textContent,"None");assert.equal(api.visibleRows().length,0);
+ clear.emit("click");assert.equal(status.textContent,"2/2");assert.deepEqual(api.visibleRows(),rows);assert.equal(input.focused,true);assert.equal(outside.hidden,false);
 });

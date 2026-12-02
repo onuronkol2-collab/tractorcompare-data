@@ -86,3 +86,21 @@ test("thread tools retain drafts, search replies, share exact links and include 
  await expect(page.locator("[data-static-reply-id]").nth(1)).toBeVisible();
  expect(pageErrors).toEqual([]);
 });
+
+test("a late rejected copy does not overwrite the feedback or fallback of a newer reply copy",async({page})=>{
+ await page.setContent(`<main data-thread-tools-lang="tr" data-thread-canonical="https://tractorvs.com/tr/forum/test-topic-12345/">
+ <div class="forum-public-tools"><button data-thread-action="copy-topic">Copy</button></div>
+ <div class="forum-thread-feedback" data-thread-js hidden><p data-thread-tools-status></p><input data-thread-copy-fallback hidden readonly></div>
+ <article id="${id}" data-static-reply-id="1"><div data-thread-reply-body><p>Test reply</p></div><div class="forum-reply-tools"><button data-thread-action="copy-reply">Copy reply</button></div></article></main>`);
+ await page.evaluate(()=>{window.copyRequests=[];Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:value=>new Promise((resolve,reject)=>window.copyRequests.push({value,resolve,reject}))}})});
+ await page.addScriptTag({content:client});
+ await page.locator('[data-thread-action="copy-topic"]').click();
+ await page.locator('[data-thread-action="copy-reply"]').click();
+ await expect.poll(()=>page.evaluate(()=>window.copyRequests.length)).toBe(2);
+ await page.evaluate(()=>window.copyRequests[1].resolve());
+ await expect(page.locator(".forum-reply-tools [data-thread-tools-status]")).not.toHaveText("");
+ const feedback=await page.locator("[data-thread-tools-status]").textContent();
+ await page.evaluate(async()=>{window.copyRequests[0].reject(Error("older request"));await Promise.resolve();await Promise.resolve()});
+ await expect(page.locator("[data-thread-tools-status]")).toHaveText(feedback);
+ await expect(page.locator("[data-thread-copy-fallback]")).toBeHidden();
+});
