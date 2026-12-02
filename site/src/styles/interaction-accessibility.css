@@ -36,8 +36,9 @@
 }
 /* Do not squeeze complex scripts with Latin-specific heading tracking. */
 html:is(:lang(hi), :lang(ja), :lang(zh)) #main :is(h1,h2,h3,h4) {
-  letter-spacing: normal;
-  line-height: 1.4;
+  /* Script-specific legibility takes priority over component heading styles. */
+  letter-spacing: normal !important;
+  line-height: 1.4 !important;
 }
 @media (forced-colors: active) {
   :where(.site-header, .site-footer, #main)

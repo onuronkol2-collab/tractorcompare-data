@@ -23,7 +23,7 @@ const forumAnchors=new Set(["#forum-compose","#forum-register-heading","#forum-s
 // personal search history, authentication or serialized field scenarios.
 const articlesAnchors=new Set(["#rehberler","#incelemeler","#editorial-guide-title","#editorial-review-title","#editorial-intent-heading","#editorial-practical-heading","#editorial-trust-heading","#knowledge-path","#learning-path","#catalog-atlas","#atlas-market","#atlas-year","#atlas-engine","#model-citation-heading","#technical-source-network","#service-notes","#test-references","#farm-request"]);
 const fieldLabAnchors=new Set(["#field-tools","#field-log","#machinery","#farm-planner","#farm-overview","#farm-calendar","#farm-accounts","#farm-backup","#passport"]);
-const modelAnchors=new Set(["#model-technical-values","#model-answers-heading","#model-source-index-title","#model-forum-heading"]);
+const modelAnchors=new Set(["#model-answers-heading","#model-source-index-title","#model-forum-heading"]);
 const calculatorAnchors=new Set(["#farm-cost-form","#farm-scenarios","#farm-service","#farm-finance","#farm-ownership-plan","#farm-ownership-alternatives","#farm-field-plan","#farm-units","#farm-equipment","#farm-used","#farm-journal",
  "#farm-estimates","#price-observations","#farm-partial-budget","#field-capacity-reference",
  "#equipment-reference","#purchase-review","#estimate-irrigation","#estimate-pricing","#estimate-energy","#estimate-emissions"]);

@@ -1,7 +1,7 @@
 import { findTractorSuggestions, normalizeTractorQuery, type TractorSuggestion } from "./search.ts";
 
 import { cleanPublicSearchQuery, singleQueryValue, isPublicQueryText } from "./public-query-state.mjs";
-import { isLocale } from "./locales.ts";
+import { isLocale, localizedPath } from "./locales.ts";
 import { marketDisplayName } from "./market-display.ts";
 
 export function mountSiteFinder(host: HTMLElement) {
@@ -14,9 +14,14 @@ export function mountSiteFinder(host: HTMLElement) {
   const status = host.querySelector<HTMLElement>("[data-finder-status]")!;
   const empty = host.querySelector<HTMLElement>("[data-finder-empty]")!;
   const catalog = host.querySelector<HTMLAnchorElement>("[data-finder-catalog]")!;
-  const models: TractorSuggestion[] = JSON.parse(host.querySelector("[data-finder-models]")!.textContent || "[]");
   const code = host.dataset.locale || "en";
   const locale = isLocale(code) ? code : "en";
+  const catalogPath = localizedPath(locale, "/tractors/");
+  type FinderRecord = Omit<TractorSuggestion, "url"> & {slug: string};
+  const records: FinderRecord[] = JSON.parse(host.querySelector("[data-finder-models]")!.textContent || "[]");
+  const models: TractorSuggestion[] = records
+    .filter(record => typeof record.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.slug))
+    .map(record => ({...record, url: catalogPath + encodeURIComponent(record.slug) + "/"}));
   const number = new Intl.NumberFormat(locale);
   const groups = Array.from(host.querySelectorAll<HTMLElement>(".finder-group"), section => ({
     section,
@@ -25,7 +30,6 @@ export function mountSiteFinder(host: HTMLElement) {
     }))
   }));
   const sectionLinks = host.querySelector<HTMLElement>(".finder-sections")!;
-  const catalogPath = catalog.getAttribute("href")!;
   const render = () => {
     const query = cleanPublicSearchQuery(input.value);
     const words = normalizeTractorQuery(query).split(/\s+/).filter(Boolean);

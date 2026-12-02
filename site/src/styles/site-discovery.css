@@ -141,3 +141,13 @@
 .finder-sections a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; text-decoration: underline; text-underline-offset: .2em; }
 @media(min-width:961px) { .finder-sections { display: none; } }
 #main .field-tools { padding-block: 1.2rem; }
+
+.model-page-jumps {
+  display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; padding-block: .35rem;
+}
+.model-page-jumps a {
+  display: inline-flex; align-items: center; min-block-size: 44px; min-inline-size: 0;
+  color: #244c37; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere;
+  text-decoration: underline; text-underline-offset: .2em;
+}
+.model-page-jumps a:focus-visible { outline: 3px solid #246d4a; outline-offset: 2px; }

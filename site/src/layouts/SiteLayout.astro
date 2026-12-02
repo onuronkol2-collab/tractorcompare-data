@@ -276,6 +276,7 @@ const openGraphLocale: Record<Locale, string> = {
     </header>
 
     <SiteWayfinding lang={lang} path={plainPath} />
+    <slot name="model-navigation" />
     <main id="main" tabindex="-1">
       {lang==="en" && Astro.url.pathname==="/" && <LocaleSuggestion />}
       <slot />

@@ -17,7 +17,7 @@ const catalogue = localizedPath(lang, "/tractors/");
 const {tractors} = await getPublicCatalog();
 const models = tractors.map(row => ({
   brand: row.brand_name, model: row.model_name, variant: row.variant,
-  market: row.market, engine: row.engine, url: catalogue + row.slug + "/",
+  market: row.market, engine: row.engine, slug: row.slug,
   year: row.model_year, horsepower: row.horsepower, specs: row.specifications.length
 }));
 ---
