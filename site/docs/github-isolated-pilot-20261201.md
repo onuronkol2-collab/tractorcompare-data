@@ -31,3 +31,6 @@ Original head 2ff7eb479276aa45051d6e2907185c8840d44f57: nine successful check ru
 
 ## Regression repair 2 December
 Exact head 4ab64d2d28f19449b87acd1eb4e57f826bc007ab passed all browser shards and provider preview but three jobs failed because new test omitted its local fs import, and sitemap's exact ordered allowlist contract was not extended with the new PR-only paths. Fixed both tests without removing existing assertions or changing any release gate. Fresh exact-head CI is required.
+
+## Post-release sitemap reconciliation 2 December
+Run 46806421580, job 143206372239 returned candidate_reconciliation_required. Open App candidate #915 is on ancestor 79f431893dded168692c7003aec09d9a6fbf72b7, two allowlisted ledger files, no reviews/labels/assignees, and a single authenticated Cloudflare App v2 receipt (comment 7322938048). Existing receipt parser accepts only legacy heading format. Add bounded exact v2 metadata/visible-link validation, with negative fixtures. Keep age, exact candidate bytes, ancestry, main/ref, and human intervention guards. This receipt is never release evidence. Regenerate fresh sitemap only after safe reconciliation; do not transplant old data.
