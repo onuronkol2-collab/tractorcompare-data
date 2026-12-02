@@ -10,6 +10,8 @@ import TractorResearchTools from "./TractorResearchTools.astro";
 import { exactVariants, passport, evidenceDifferences } from "../lib/tractor-intelligence.ts";
 import "../styles/model-research-toc.css";
 import TractorMarketPrice from "./TractorMarketPrice.astro";
+import {modelSourceIndex, MODEL_SOURCE_COPY} from "../lib/model-source-index.ts";
+import {discoveryText} from "../lib/site-discovery-copy.ts";
 import ModelSourceIndex from "./ModelSourceIndex.astro";
 import TractorPhoto from "./TractorPhoto.astro";
 import {primaryTractorPhoto,preferredTractorPreviewUrl,tractorPhotoAlt} from "../lib/tractor-photos";
@@ -36,6 +38,8 @@ import {modelForumTopics} from "../lib/forum.ts";
 import {editorialHubTranslation} from "../lib/editorial-hub-i18n.ts";
 interface Props { lang: Locale; tractor: TractorRecord; preparedMoreModels?: readonly TractorRecord[]; }
 const { lang, tractor, preparedMoreModels } = Astro.props;
+const documentIndex = modelSourceIndex(tractor);
+const modelJumps = discoveryText(lang);
 const modelDiscussions=await modelForumTopics(lang,tractor.tractor_id);
 const discussionTitle:Record<Locale,string>={en:"Discussions about this tractor",tr:"Bu traktör hakkındaki forum konuları",zh:"关于这款拖拉机的讨论",hi:"इस ट्रैक्टर पर चर्चाएँ","pt-br":"Discussões sobre este trator",fr:"Discussions sur ce tracteur",de:"Diskussionen zu diesem Traktor",ru:"Обсуждения этого трактора",ja:"このトラクターに関する話題",es:"Debates sobre este tractor"};
 // Same read-only, published-only catalogue already used by getStaticPaths.
@@ -69,6 +73,7 @@ const answerCopy=MODEL_ANSWER_UI[lang];
 const recordCopy=ANSWER_RECORD_COPY[lang];
 const rawRecordAnchors=linkedSpecificationAnchors(tractor.specifications,
  groups.flatMap(group=>group.specifications),answerItems.map(item=>item.record));
+const firstSpecAnchor = rawRecordAnchors.values().next().value;
 const recordDateFormat=new Intl.DateTimeFormat(LOCALE_TAGS[lang],{dateStyle:"medium",timeZone:"UTC"});
 const answerMethodLocale=modelAnswerMethodLocale(lang);
 const cover=primaryTractorPhoto(tractor);
@@ -90,6 +95,14 @@ const summaryItems = [
 ].filter((item)=>item.value);
 ---
 <SiteLayout lang={lang} title={title} description={searchDescription} structuredData={structuredData} ogImage={socialPreviewImage && Astro.site ? new URL(socialPreviewImage,Astro.site).toString() : null} ogImageAlt={socialPreviewImage && cover ? tractorPhotoAlt(tractor,lang,cover) : null}>
+  <Fragment slot="model-navigation">
+    {(firstSpecAnchor || answerItems.length || documentIndex.documents.length || modelDiscussions.length) ? <nav class="container model-page-jumps" aria-label={modelJumps.onPage}>
+      {firstSpecAnchor && <a href={"#"+firstSpecAnchor}>{t(lang,"technicalSpecs")}</a>}
+      {answerItems.length > 0 && <a href="#model-answers-heading">{answerCopy.heading}</a>}
+      {documentIndex.documents.length > 0 && <a href="#model-source-index-title">{MODEL_SOURCE_COPY[lang].title}</a>}
+      {modelDiscussions.length > 0 && <a href="#model-forum-heading">{forumCopy(lang,"name")}</a>}
+    </nav> : null}
+  </Fragment>
   <section class="model-hero"><div class="container">
     <a class="catalog-breadcrumb" href={listingUrl}>← {t(lang,"allTractors")}</a>
     <p class="eyebrow"><span class="eyebrow-mark"></span>{t(lang,"modelEyebrow")}</p>
@@ -193,7 +206,7 @@ const summaryItems = [
         </article>)}
       </div></section>)}</div>
     : <div class="catalog-empty"><h2>{t(lang,"noModelSpecs")}</h2></div>}
-    <ModelSourceIndex tractor={tractor} lang={lang} />
+    <ModelSourceIndex tractor={tractor} lang={lang} sources={documentIndex} />
     {preparedFamily && <ReviewedFamilyComparison lang={lang} tractor={tractor} tractors={intelligenceCatalog} prepared={preparedFamily} />}
     {preparedFamily && intelligenceEvidence.length > 0 && <TractorIntelligencePanel lang={lang} tractor={tractor} tractors={intelligenceCatalog} prepared={{evidence:intelligenceEvidence,variants:intelligenceVariants,differences:intelligenceDifferences}} />}
     {intelligenceVariants.length > 0 && <TractorResearchTools mode="thresholds" lang={lang} tractors={[tractor,...intelligenceVariants]} />}

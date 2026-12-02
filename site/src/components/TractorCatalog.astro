@@ -1,4 +1,5 @@
 ---
+import {discoveryText} from "../lib/site-discovery-copy.ts";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import ResearchWorkspace from "./ResearchWorkspace.astro";
 import TractorPhoto from "./TractorPhoto.astro";
@@ -62,20 +63,6 @@ const pricePayload = JSON.stringify({
   </div></section>
   <section class="catalog-section"><div class="container">
     {catalog.configured && catalog.tractors.length > 0 ? <>
-      {catalog.tractors.length > 1 && <p style="margin:0 0 24px;"><a class="button button-primary" href={localizedPath(lang,"/compare/")}>{t(lang,"comparePublished")} ↗</a></p>}
-      <div class="catalog-price-filter">
-        <label for="catalog-price-country">{tx(lang,"country")}</label>
-        <select id="catalog-price-country">
-          {MARKET_COUNTRIES.map((country)=>
-            <option selected={country===initialCountry} value={country}>{localizedCountryName(country,lang)}</option>
-          )}
-        </select>
-        <a href={localizedPath(lang,"/farm-advisor/")}>{tx(lang,"nav")} ↗</a>
-        <a href={localizedPath(lang,"/guides/farm-cost-calculator/")}>{farmCostText(lang).nav} ↗</a>
-      </div>
-      <nav class="catalog-editorial-links" aria-label={editorial.label}>
-        {editorial.links.map(link=><a href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}
-      </nav>
       <div class="catalog-toolbar">
         <label for="tractor-search">{t(lang,"findTractor")}</label>
         <input id="tractor-search" type="search" placeholder={t(lang,"searchPlaceholder")}
@@ -89,6 +76,22 @@ const pricePayload = JSON.stringify({
           <button id="catalog-search-clear" type="button" hidden>{filterCopy.clear}</button>
         </div>
       </div>
+      <div class="catalog-price-filter">
+        <label for="catalog-price-country">{tx(lang,"country")}</label>
+        <select id="catalog-price-country">
+          {MARKET_COUNTRIES.map((country)=>
+            <option selected={country===initialCountry} value={country}>{localizedCountryName(country,lang)}</option>
+          )}
+        </select>
+        <a href={localizedPath(lang,"/farm-advisor/")}>{tx(lang,"nav")} ↗</a>
+        <a href={localizedPath(lang,"/guides/farm-cost-calculator/")}>{farmCostText(lang).nav} ↗</a>
+      </div>
+      <details class="task-contents"><summary>{discoveryText(lang).other}</summary>
+      {catalog.tractors.length > 1 && <p style="margin:0 0 24px;"><a class="button button-primary" href={localizedPath(lang,"/compare/")}>{t(lang,"comparePublished")} ↗</a></p>}
+      <nav class="catalog-editorial-links" aria-label={editorial.label}>
+        {editorial.links.map(link=><a href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}
+      </nav>
+      </details>
       <div class="catalog-discovery-layout">
       <aside class="catalog-facet-panel" id="catalog-facet-panel" hidden aria-label={facetsCopy.filters} data-research-facets="published">
         <div class="catalog-facet-heading">

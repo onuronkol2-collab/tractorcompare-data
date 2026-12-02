@@ -47,6 +47,40 @@ for(const lang of LANGUAGES){
     expect((await first.textContent())||"").not.toMatch(/Buy now|Satın al|Checkout|Teklif al/i);
     const modelHref=await modelLink.getAttribute("href");
     expect(modelHref).toContain("/tractors/");
+    const searchTerm = (await modelLink.locator(".home-featured-brand").innerText())+" "+(await modelLink.locator("h3").innerText());
+    const finderLink=page.locator(".wayfinding-find");
+    await expect(finderLink).toHaveAttribute("href",root+"explore/");
+    await finderLink.click();
+    await assertRelease();
+    await expect(page.locator("html")).toHaveAttribute("lang",lang.html);
+    await expect(page.locator(".finder-group:visible")).toHaveCount(3);
+    await expect(page.locator("#finder-query")).toBeVisible();
+    if(lang.code==="tr"){
+      const input=page.locator("#finder-query");
+      await input.fill("mazot");
+      const cost=page.locator('.finder-group a[href="/tr/guides/farm-cost-calculator/#farm-cost-form"]');
+      await cost.click();
+      await assertRelease();
+      await expect(page.locator("#farm-cost-form")).toBeInViewport();
+      await page.locator(".wayfinding-find").click();
+      await input.fill(searchTerm);
+      const hit=page.locator("[data-model-hits] li a").first();
+      const name=(await hit.locator("strong").innerText()).trim();
+      await expect(hit).toHaveAttribute("href",/^\/tr\/tractors\/[a-z0-9-]+\/$/);
+      await hit.click();
+      await assertRelease();
+      await expect(page.locator("main h1")).toHaveText(name);
+    }
+    if((page.viewportSize()?.width??0)<=480){
+      const find=page.locator(".wayfinding-find");
+      const bounds=await find.evaluate(el=>{
+        const label=el.querySelector("strong").getBoundingClientRect();
+        const hint=el.querySelector("span").getBoundingClientRect();
+        return {bottom:label.bottom,top:hint.top,overflows:document.documentElement.scrollWidth>innerWidth+1};
+      });
+      expect(bounds.bottom).toBeLessThanOrEqual(bounds.top+1);
+      expect(bounds.overflows).toBe(false);
+    }
     const opened=await page.goto(modelHref,{waitUntil:"domcontentloaded"});
     expect(opened?.status(),"published model detail").toBe(200);
     await assertRelease();

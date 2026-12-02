@@ -1,0 +1,88 @@
+import {expect,test} from "@playwright/test";
+
+for (const [prefix,term] of [["/tr","mazot"],["","diesel"],["/de","Kraftstoff"],["/ja","軽油"],["/hi","डीजल"]]) {
+  test("site search reaches a real cost tool and restores the query " + (prefix || "en"),async ({page}) => {
+    await page.setViewportSize({width:360,height:800});
+    await page.goto(prefix+"/forum/");
+    const entry=page.locator(".wayfinding-find");
+    await expect(entry).toBeVisible();
+    await entry.click();
+    const query=page.locator("#finder-query");
+    await query.fill(term);
+    const cost=page.locator('.finder-group li:visible a[href$="/guides/farm-cost-calculator/#farm-cost-form"]');
+    await expect(cost).toBeVisible();
+    await page.reload();
+    await expect(query).toHaveValue(term);
+    await cost.click();
+    await expect(page.locator("#farm-cost-form")).toBeInViewport();
+    await page.goBack();
+    await expect(query).toHaveValue(term);
+    await page.locator("[data-finder-reset]").click();
+    await expect(query).toBeFocused();
+    await expect(page.locator(".finder-group:visible")).toHaveCount(3);
+  });
+}
+
+test("unmatched search offers correction and catalogue fallback",async ({page}) => {
+  await page.goto("/tr/explore/?q=zzq999xx");
+  await expect(page.locator("[data-finder-empty]")).toBeVisible();
+  await expect(page.locator("[data-finder-catalog]")).toHaveAttribute("href","/tr/tractors/?q=zzq999xx");
+  await page.locator("[data-finder-reset]").click();
+  await expect(page.locator("[data-finder-empty]")).toBeHidden();
+  await expect(page.locator("[data-finder-catalog]")).toHaveAttribute("href","/tr/tractors/");
+});
+
+test.describe("static browsing", () => {
+  test.use({javaScriptEnabled:false});
+  test("directory groups and catalogue search remain available",async ({page}) => {
+    await page.goto("/tr/explore/");
+    await expect(page.locator(".finder-group:visible")).toHaveCount(3);
+    await expect(page.locator(".finder-group a").first()).toHaveAttribute("href","/tr/tractors/");
+    await expect(page.locator(".finder-form")).toHaveAttribute("action","/tr/tractors/");
+  });
+});
+
+for (const [locale, width, textScale] of [["tr",320,1],["de",768,2],["fr",1281,1],["hi",390,1],["pt-br",1440,1]]) {
+  test(`translated cards and navigation have separate text regions at ${width}px in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({width,height:850});
+    await page.goto("/"+locale+"/");
+    if (textScale > 1) await page.addStyleTag({content:"html {font-size:200% !important}"});
+    const issues = await page.evaluate(() => {
+      const issues = [];
+      const boxes = element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return Array.from(range.getClientRects()).filter(r => r.width && r.height);
+      };
+      const overlaps = (a,b) => a.left < b.right-.5 && b.left < a.right-.5 &&
+        a.top < b.bottom-.5 && b.top < a.bottom-.5;
+      const check = (elements,label) => {
+        const groups = elements.map(boxes);
+        groups.forEach((group,i) => {
+          for (const r of group) {
+            if (r.left < -1 || r.right > document.documentElement.clientWidth+1) issues.push(label+" overflow");
+            if (groups.slice(i+1).some(rest => rest.some(other => overlaps(r,other)))) issues.push(label+" overlap");
+          }
+        });
+      };
+      for (const card of document.querySelectorAll(".home-editorial-card"))
+        check([...card.children],"editorial card");
+      check([...document.querySelectorAll(".wayfinding-find > strong,.wayfinding-find > span")],"search");
+      check([...document.querySelectorAll(".desktop-nav > a")],"desktop navigation");
+      return issues;
+    });
+    await expect(page.locator(".home-editorial-card")).toHaveCount(2);
+    expect(issues).toEqual([]);
+  });
+}
+
+test("the updated directory reaches the farm calendar and preserves its section after navigation", async ({page}) => {
+  await page.goto("/tr/explore/?q=bir&q=iki");
+  await expect(page.locator("#finder-query")).toHaveValue("");
+  const link = page.locator('.finder-group a[href$="/field-lab/#farm-calendar"]');
+  const label = await link.innerText();
+  await page.locator("#finder-query").fill(label.trim());
+  await link.click();
+  await expect(page.locator("#farm-calendar")).toHaveText(label.trim());
+  await expect(page.locator("#farm-calendar")).toBeInViewport();
+});
