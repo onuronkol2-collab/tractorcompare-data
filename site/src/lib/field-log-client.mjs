@@ -2,7 +2,7 @@ import {captureProjectDraft,restoreProjectDraft} from "./project-record-draft.mj
 import {formatResultCount} from "./committed-search.mjs";
 import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {commitLocalRows,retainFilterValues} from "./local-record-write.mjs";
-import {MAX_JOBS,JOB_TYPES,validJob,readJobsStrict,totals,csv,seasonYears,filterJobs,operationTotals,estimatedFuelCost,machineOperationTotals,filterOperation,jobSnapshotMatches,updateFieldJob} from "./field-log.mjs";
+import {MAX_JOBS,JOB_TYPES,validJob,readJobsStrict,totals,csv,seasonYears,filterJobs,operationTotals,estimatedFuelCost,machineOperationTotals,filterOperation,jobSnapshotMatches,updateFieldJob,monthlyFieldSummary,monthlyFieldCsv} from "./field-log.mjs";
 import {GARAGE_KEY,readMachines} from "./machinery.mjs";
 import {farmAreaInHectares,AREA_SQM} from "./farm-cost.mjs";
 export function mountFieldLog(root){
@@ -14,7 +14,7 @@ export function mountFieldLog(root){
  const clearCount=()=>{if(recordCount)recordCount.textContent=""};
  let jobs=[],editing=null,raw=null,draft=null;
  const year=q("[data-log-year]"),operations=q("[data-log-operations]"),price=q("[data-log-price]");
- const breakdown=q("[data-log-machine-breakdown]");
+ const breakdown=q("[data-log-machine-breakdown]"),monthly=q("[data-field-monthly]"),monthlyBody=q("[data-field-monthly-body]"),monthlyExport=q("[data-field-monthly-export]");
  const controls=q("[data-log-ready]"),costControls=q("[data-log-cost-controls]"),machineFilter=q("[data-log-machine-filter]"),machineSelect=fields.namedItem("machine");
  let machines=[];
  const operation=q("[data-log-operation-filter]"),editCopy=JSON.parse(root.dataset.editCopy),cancel=q("[data-log-cancel]"),submit=form.querySelector('button[type="submit"]'),editNotice=q("[data-log-edit-notice]");
@@ -44,7 +44,7 @@ export function mountFieldLog(root){
   for(const id of ids)machineFilter.add(new Option(machineName(id),"id:"+id));
   machineFilter.value=[...machineFilter.options].some(o=>o.value===filter)?filter:"";
  }
- const fail=()=>{jobs=[];clearCount();status.textContent=c[13];controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=operation.disabled=download.disabled=true;filterReset.sync();list.replaceChildren();summary.replaceChildren();operations.replaceChildren();breakdown.replaceChildren();renderCost()};
+ const fail=()=>{jobs=[];clearCount();status.textContent=c[13];controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=operation.disabled=download.disabled=true;filterReset.sync();list.replaceChildren();summary.replaceChildren();operations.replaceChildren();breakdown.replaceChildren();renderMonthly([]);renderCost()};
  const load=()=>{try{raw=localStorage.getItem(key);jobs=readJobsStrict(raw);controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=operation.disabled=false;filterReset.sync();return true}catch{fail();return false}};
  const format=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
  const fmt=(n,u)=>n===null?"—":format.format(n)+" "+u;
@@ -55,13 +55,24 @@ export function mountFieldLog(root){
   q("[data-log-cost-total]").textContent=result?format.format(result.total):"—";
   q("[data-log-cost-area]").textContent=result?format.format(result.perHa):"—";
  }
+ function renderMonthly(visible){
+  if(!monthly)return;
+  const rows=monthlyFieldSummary(visible),monthFmt=new Intl.DateTimeFormat(lang,{year:"numeric",month:"long",timeZone:"UTC",calendar:"gregory"});
+  monthlyBody.replaceChildren();monthly.hidden=!rows.length;monthlyExport.disabled=!rows.length;
+  if(!rows.length){monthly.open=false;return}
+  for(const row of rows){
+   const tr=document.createElement("tr"),name=document.createElement("th");name.scope="row";name.textContent=monthFmt.format(new Date(row.month+"-01T00:00:00Z"));tr.append(name);
+   for(const key of ["count","area","fuel","hours","rate","capacity","perHour"]){const td=document.createElement("td");td.textContent=format.format(row[key]);tr.append(td)}monthlyBody.append(tr);
+  }
+ }
+ if(monthlyExport)monthlyExport.addEventListener("click",()=>{if(!load())return;render();const visible=visibleJobs();if(!visible.length)return;const href=URL.createObjectURL(new Blob(["\uFEFF"+monthlyFieldCsv(visible)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");try{a.href=href;a.download="tractorvs-field-monthly.csv";a.click()}finally{setTimeout(()=>URL.revokeObjectURL(href),1000)}});
  function render(){
   refreshMachines();
   const selected=year.value,years=retainFilterValues(seasonYears(jobs),/^\d{4}$/.test(selected)&&Number(selected)>=1900&&Number(selected)<=2100?selected:"").sort().reverse();
   year.replaceChildren(new Option(c[25],""));
   for(const y of years)year.add(new Option(y,y));
   year.value=years.includes(selected)?selected:"";
-  const visible=visibleJobs();showCount(visible.length,jobs.length);
+  const visible=visibleJobs();showCount(visible.length,jobs.length);renderMonthly(visible);
   const t=totals(visible);summary.replaceChildren();
   operations.replaceChildren();
   for(const op of operationTotals(visible)){

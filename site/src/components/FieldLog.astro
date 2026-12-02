@@ -1,4 +1,5 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
 import projectToolCopy from "../lib/project-tool-copy.json";
 import overviewLabels from "../lib/farm-overview-copy.json";
 import "../styles/project-tool-usability.css";
@@ -8,7 +9,7 @@ import editLabels from "../lib/field-log-edit-copy.json";
 import improvements from "../lib/farm-season-copy.json";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang];
+const c=labels[lang],p=contentCopy[lang];
 ---
 <section data-project-tool-usability data-project-copy={JSON.stringify(projectToolCopy[lang])} id="field-log" class="field-log" data-field-log data-lang={lang} data-copy={JSON.stringify(c)} data-edit-copy={JSON.stringify(editLabels[lang])} data-clarity-mask="true" aria-labelledby="field-log-heading">
  <h2 id="field-log-heading">{c[0]}</h2>
@@ -38,6 +39,10 @@ const c=labels[lang];
  <fieldset id="field-log-fuel-cost" data-log-cost-controls disabled><legend>{c[27]}</legend>
  <p>{c[31]}</p><label>{c[28]}<input data-log-price autocomplete="off" type="number" min="0" max="1000000000" step="any" inputmode="decimal" /></label>
  <dl aria-live="polite"><div><dt>{c[29]}</dt><dd><output data-log-cost-total>—</output></dd></div><div><dt>{c[30]}</dt><dd><output data-log-cost-area>—</output></dd></div></dl></fieldset>
+ <details data-field-monthly hidden><summary>{p.monthlyFieldTitle}</summary><p>{p.monthlyFieldNote}</p>
+  <div class="project-comparison-scroll" tabindex="0" role="region" aria-label={p.monthlyFieldTitle}><table><caption>{p.monthlyFieldTitle}</caption><thead><tr>{[p.month,c[8],c[20]+" (ha)",c[21]+" (L)",c[22]+" (h)",c[9]+" (L/ha)",c[10]+" (ha/h)",p.fuelPerHour].map(label=><th scope="col">{label}</th>)}</tr></thead><tbody data-field-monthly-body></tbody></table></div>
+  <button type="button" data-field-monthly-export disabled>{p.monthlyFieldDownload}</button>
+ </details>
  <h3>{c[26]}</h3><ul data-log-operations></ul>
  <h3>{improvements[lang][0]}</h3><p>{improvements[lang][1]}</p><ul data-log-machine-breakdown></ul>
  <button type="button" data-log-export disabled>{c[14]}</button>

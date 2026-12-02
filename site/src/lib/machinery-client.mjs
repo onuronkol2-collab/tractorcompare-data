@@ -1,3 +1,5 @@
+import {machineWorkContext,machineServiceScenario} from "./machine-work-context.mjs";
+import {SECTIONS} from "./farm-backup.mjs";
 import {captureProjectDraft,restoreProjectDraft} from "./project-record-draft.mjs";
 import {formatResultCount} from "./committed-search.mjs";
 import {commitLocalRows} from "./local-record-write.mjs";
@@ -10,13 +12,39 @@ export function mountMachinery(root){
  const project=JSON.parse(root.dataset.projectCopy||"{}"),recordCount=q("[data-project-record-count]");
  const showCount=(visible,total)=>{if(recordCount)recordCount.textContent=project.records?formatResultCount(project.records,visible,total,root.dataset.lang):""};
  const clearCount=()=>{if(recordCount)recordCount.textContent=""};
+ const contextSelect=q("[data-machine-context-select]"),contextControls=q("[data-machine-context-controls]"),contextResult=q("[data-machine-context-result]"),planHours=q("[data-machine-plan-hours]"),planStatus=q("[data-machine-plan-status]"),ctxCopy=JSON.parse(root.dataset.machineContextCopy||"{}");
+ const contextValues=Object.fromEntries([...root.querySelectorAll("[data-machine-context-value]")].map(el=>[el.dataset.machineContextValue,el]));
+ const readSection=id=>{try{const s=SECTIONS[id];return s.read(localStorage.getItem(s.key))}catch{return null}};
  let rows=[],editing=null,raw=null,draft=null;
- function fail(){rows=[];clearCount();status.textContent=c[14];controls.disabled=true;list.replaceChildren()}
+ function renderContext(){
+  if(!contextResult)return;
+  const selected=rows.find(m=>m.id===contextSelect.value);
+  contextResult.hidden=!selected;planHours.disabled=!selected;planStatus.textContent="";
+  for(const el of Object.values(contextValues))el.textContent="—";
+  if(!selected)return;
+  const value=machineWorkContext(selected,readSection("field"),readSection("planner")),show=n=>fmt.format(n);
+  for(const key of ["count","hours","fuel","area"])contextValues[key].textContent=value.work===null?ctxCopy.machineUnavailable:show(value.work[key]);
+  contextValues.maintenance.textContent=value.maintenance===null?ctxCopy.machineUnavailable:show(value.maintenance.count);
+  contextValues.next.textContent=value.maintenance===null?ctxCopy.machineUnavailable:value.maintenance.next?value.maintenance.next.due+" · "+value.maintenance.next.title:ctxCopy.machineNoTask;
+  if(planHours.value!==""||planHours.validity.badInput){
+   try{if(!planHours.validity.valid)throw Error("invalid");const scenario=machineServiceScenario(selected,planHours.valueAsNumber);contextValues.projectedMeter.textContent=show(scenario.projectedMeter);contextValues.remainingAfter.textContent=scenario.remainingAfter===null?"—":show(scenario.remainingAfter)}catch{planStatus.textContent=ctxCopy.machinePlanInvalid}
+  }
+ }
+ function syncContext(){
+  if(!contextSelect)return;
+  const previous=contextSelect.value;contextSelect.replaceChildren(new Option("—",""));
+  for(const m of rows)contextSelect.add(new Option(m.name,m.id));
+  contextSelect.value=rows.some(m=>m.id===previous)?previous:"";
+  if(contextSelect.value!==previous)planHours.value="";
+  contextControls.disabled=!rows.length;renderContext();
+ }
+ if(contextSelect){contextSelect.addEventListener("change",()=>{planHours.value="";renderContext()});planHours.addEventListener("input",renderContext);planHours.addEventListener("change",renderContext)}
+ function fail(){rows=[];clearCount();status.textContent=c[14];controls.disabled=true;list.replaceChildren();syncContext()}
  function load(){try{raw=localStorage.getItem(GARAGE_KEY);rows=readMachines(raw);controls.disabled=false;return true}catch{fail();return false}}
  function reset(){editing=null;if(!restoreProjectDraft(form,draft))form.reset();draft=null;cancel.hidden=true;if(load())render();nameInput.focus()}
  function save(next){try{const saved=commitLocalRows(localStorage,GARAGE_KEY,raw,next,readMachines);if(!saved){if(load()){render();status.textContent=c[14]}return false}rows=saved.rows;raw=saved.raw;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-machinery-changed"));window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}}
  function render(){
-  list.replaceChildren();showCount(rows.length,rows.length);
+  list.replaceChildren();showCount(rows.length,rows.length);syncContext();
   submit.textContent=editing?(project.saveChanges||c[6]):c[5];
   if(editNotice)editNotice.textContent=editing?(project.editing||c[6])+": "+editing.name:"";
   if(!rows.length){const li=document.createElement("li");li.textContent=c[11];list.append(li);return}
@@ -48,7 +76,8 @@ export function mountMachinery(root){
   if(save(replaceMachine(rows,m))){reset();if(!controls.disabled)status.textContent=project.saved||"";}
  });
  function refresh(){if(load()){render();status.textContent=editing&&!machineSnapshotMatches(rows,editing)?c[14]:""}}
- window.addEventListener("storage",e=>{if(e.key===GARAGE_KEY||e.key===null)refresh()});
+ window.addEventListener("storage",e=>{if(e.key===GARAGE_KEY||e.key===null)refresh();else if([SECTIONS.field.key,SECTIONS.planner.key].includes(e.key))renderContext()});
+ window.addEventListener("tractorvs-farm-records-changed",renderContext);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
  if(load())render();
 }
