@@ -57,7 +57,8 @@ const c=copy[lang],p=contentCopy[lang];
  }
 </script>
 <style>
- section{margin-block:2rem;padding:clamp(.8rem,2.5vw,1.6rem);border:1px solid #708478;border-radius:.8rem;scroll-margin-top:6rem;overflow-wrap:anywhere}
+ [data-partial-budget]{margin-block:2rem;padding:clamp(.8rem,2.5vw,1.6rem);border:1px solid #708478;border-radius:.8rem;scroll-margin-top:6rem;overflow-wrap:anywhere;min-width:0;box-sizing:border-box}
+ [data-budget-targets]{margin-block:1rem;min-width:0;overflow-wrap:anywhere}
  fieldset{border:0;padding:0;min-inline-size:0;display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
  label{display:grid;gap:.4rem;min-width:0}input,button{min-height:44px;min-width:0;font:inherit}input{width:100%;box-sizing:border-box}button{align-self:end}dd{margin:0;font-weight:700}dl:not([hidden]){display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
  [hidden]{display:none!important}:is(a,input,button):focus-visible{outline:3px solid #317448;outline-offset:3px}

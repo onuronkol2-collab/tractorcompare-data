@@ -68,3 +68,26 @@ test("numeric equipment coverage filtered export and aggregate counts reconcile"
  }
  const csv=await download(page,scope.locator("[data-coverage-filtered-export]"));expect(csv).toContain("numeric_pto,numeric_flow,numeric_lift,all_three_categories");
 });
+
+test("expanded machine, brand and budget controls fit narrow screens in representative locales",async({page})=>{
+ test.setTimeout(180000);await page.setViewportSize({width:320,height:800});
+ await page.addInitScript(()=>{if(localStorage.getItem("tractorvs-machinery-v1")===null)localStorage.setItem("tractorvs-machinery-v1",JSON.stringify([{id:"mobile-qa",name:"QA machine",meter:100,target:150}]))});
+ const fits=async(locator)=>{
+  const failed=await locator.evaluateAll(nodes=>nodes.filter(el=>{const b=el.getBoundingClientRect();return b.width>0&&b.height>0&&(b.left<-1||b.right>document.documentElement.clientWidth+1)}).map(el=>el.tagName+" "+(el.id||el.getAttribute("name")||"")));
+  expect(failed).toEqual([]);
+ };
+ for(const lang of ["tr","de","ja"]){
+  await page.goto("/"+lang+"/field-lab/#machine-context");
+  const machine=page.locator("#machine-context");await machine.locator("[data-machine-context-select]").selectOption("mobile-qa");await machine.locator("[data-machine-plan-hours]").fill("60");
+  await expect(machine.locator("[data-machine-context-result]")).toBeVisible();
+  await fits(machine.locator("select,input,dl > div,a"));
+  await page.goto("/"+lang+"/articles/#atlas-brands");
+  const atlas=page.locator("#atlas-brands");await expect(atlas).toHaveJSProperty("open",true);
+  await fits(atlas.locator("summary,input,button,.atlas-scroll"));
+  await page.goto("/"+lang+"/guides/farm-cost-calculator/#farm-partial-budget");
+  const budget=page.locator("#farm-partial-budget");
+  for(const [key,value] of Object.entries({addedReturns:2000,reducedCosts:3000,addedCosts:4000,reducedReturns:500}))await budget.locator('[name="'+key+'"]').fill(String(value));
+  await budget.locator('button[type="submit"]').click();await expect(budget.locator("[data-budget-targets]")).toBeVisible();
+  await fits(budget.locator("input,button:visible,[data-budget-targets] dl > div"));
+ }
+});
