@@ -1,10 +1,13 @@
 ---
+import buyerCopy from "../lib/purchase-journey-copy.json";
+import quoteCopy from "../lib/purchase-quote-copy.json";
+import {equipmentModelFragment} from "../lib/farm-model-fragment.mjs";
 import "../styles/project-tool-usability.css";
 import type { TractorRecord } from "../lib/catalog";
 import { advisorText as t } from "../lib/advisor-i18n";
 import { COUNTRIES_BY_LOCALE } from "../lib/farm-advisor";
 import { MARKET_COUNTRIES, matchingPrice, formatMarketPriceRange } from "../lib/market-prices";
-import type { Locale } from "../lib/locales";
+import { localizedPath,type Locale } from "../lib/locales";
 import { localizedCountryName } from "../lib/country-display";
 interface Props {tractor:TractorRecord;lang:Locale}
 const {tractor,lang} = Astro.props;
@@ -40,6 +43,7 @@ const payload=JSON.stringify({
       {price?t(lang,"source")+": "+price.sourceName+" ↗":""}
     </a></p>
     <p class="model-market-price-note">{t(lang,"priceNote")}</p>
+    <nav data-project-tool-nav aria-label={buyerCopy[lang].heading}><a href={localizedPath(lang,"/guides/farm-cost-calculator/")+equipmentModelFragment(tractor.slug)}>{buyerCopy[lang].reviewModel}</a><a href={localizedPath(lang,"/guides/farm-cost-calculator/")+"#purchase-quote-comparison"}>{quoteCopy[lang].title}</a><a href={localizedPath(lang,"/guides/choosing-a-tractor/")+"#guide-buyer-journey"}>{buyerCopy[lang].heading}</a></nav>
     <script type="application/json" data-price-model-payload set:html={payload}></script>
   </div>
 </section>

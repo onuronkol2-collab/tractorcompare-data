@@ -1,19 +1,27 @@
 ---
+import buyerCopy from "../lib/purchase-journey-copy.json";
+import quoteCopy from "../lib/purchase-quote-copy.json";
+import projectCopy from "../lib/project-tool-copy.json";
+import {localizedPath} from "../lib/locales";
+import "../styles/project-tool-usability.css";
 import PurchaseQuoteComparison from "./PurchaseQuoteComparison.astro";
 import labels from "../lib/decision-workbench-copy.json";
 import {farmDecisionText} from "../lib/farm-decision-i18n";
 import {INSPECTION_KEYS} from "../lib/decision-workbench.mjs";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang],d=farmDecisionText(lang);
+const c=labels[lang],d=farmDecisionText(lang),p=buyerCopy[lang],u=projectCopy[lang];
 ---
-<section data-decision-workbench data-copy={JSON.stringify(c)} data-lang={lang} data-measure-labels={JSON.stringify([d.pto.replace(/\s*\([^)]*\)\s*$/,""),d.flow,d.lift])} data-clarity-mask="true" id="purchase-review" aria-labelledby="purchase-review-title">
+<section data-project-tool-usability data-buyer-copy={JSON.stringify({checked:p.checked,compareExact:p.compareExact,margin:p.margin,report:p.report,reportNote:p.reportNote,notChecked:p.notChecked,checkedByUser:p.checkedByUser,downloadFailed:u.downloadFailed})} data-decision-workbench data-copy={JSON.stringify(c)} data-lang={lang} data-measure-labels={JSON.stringify([d.pto.replace(/\s*\([^)]*\)\s*$/,""),d.flow,d.lift])} data-clarity-mask="true" id="purchase-review" aria-labelledby="purchase-review-title">
  <h3 id="purchase-review-title">{c[0]}</h3><p>{c[1]}</p><p data-review-model>—</p>
+ <nav data-project-tool-nav aria-label={p.heading}><a href="#purchase-quote-comparison">{quoteCopy[lang].title}</a><a href="#farm-ownership-plan" data-project-disclosure-link>{p.cost}</a><a href={localizedPath(lang,"/guides/choosing-a-tractor/")+"#guide-buyer-journey"}>{p.heading}</a></nav>
  <ul data-review-facts></ul>
  <fieldset data-review-controls disabled><legend>{d.used}</legend>
   {INSPECTION_KEYS.map(key=><label class="review-check"><input type="checkbox" value={key} data-review-check />{d[key as "identity"|"history"|"safety"|"engine"|"drive"|"hydraulic"|"tyres"|"mechanic"]}</label>)}
+  <p data-review-progress role="status"></p>
   <button type="button" data-review-save>{c[2]}</button>
  </fieldset>
+ <button type="button" data-review-report disabled>{p.report}</button><p role="status" data-review-report-status></p><details data-review-report-preview hidden><summary>{u.viewReport}</summary><label>{u.reportText}<textarea data-review-report-text rows="12" readonly></textarea></label></details>
  <h4>{c[3]}</h4><p>{c[4]}</p>
  <fieldset data-screen-controls disabled><legend>{c[5]}</legend>
   <label>{c[6]}<select data-screen-fact></select></label>

@@ -1,4 +1,5 @@
 ---
+import buyerCopy from "../lib/purchase-journey-copy.json";
 import "../styles/project-tool-usability.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {practicalGuideLinks,ADVISOR_DISCOVERY_NOTE} from "../lib/practical-guide-links.ts";
@@ -203,7 +204,9 @@ const baseCopy=tr ? {
 };
 const localizedGuide=guideTranslation(lang);
 const copy=localizedGuide ?? baseCopy;
-const reviewedOn="2026-11-27";
+const buyer=buyerCopy[lang],costPath=localizedPath(lang,"/guides/farm-cost-calculator/");
+const buyerSteps=[{text:buyer.needs,href:localizedPath(lang,"/farm-advisor/")},{text:buyer.technical,href:localizedPath(lang,"/compare/")},{text:buyer.cost,href:costPath+"#farm-ownership-plan"},{text:buyer.quote,href:costPath+"#purchase-quote-comparison"},{text:buyer.inspect,href:costPath+"#farm-used"},{text:buyer.decide,href:costPath+"#purchase-review"}];
+const reviewedOn="2026-12-02";
 const pageDate=new Intl.DateTimeFormat(lang==="zh"?"zh-CN":lang==="pt-br"?"pt-BR":lang,{
   day:"numeric",month:"long",year:"numeric",timeZone:"UTC"
 }).format(new Date(reviewedOn+"T00:00:00Z"));
@@ -256,6 +259,7 @@ const schema={
         {id:"guide-dimensions-heading",label:GUIDE_DIMENSION_COPY[lang][0]},
         {id:"power-converter-heading",label:POWER_UNIT_COPY[lang].heading},
         {id:"guide-practical-heading",label:practicalGuideLinks(lang).heading},
+        {id:"guide-buyer-journey",label:buyer.heading},
         {id:"guide-checklist-heading",label:copy.worksheetTitle},
         {id:"guide-sources-heading",label:copy.sourceTitle}
       ]}/>
@@ -287,6 +291,10 @@ const schema={
         {relatedTechnicalGuides.length>0&&<><h3>{tr?"Teknik rehberler":"Technical guides"}</h3><ul>{relatedTechnicalGuides.map(link=><li><a href={link.href}>{link.label}</a></li>)}</ul></>}
         <p>{ADVISOR_DISCOVERY_NOTE[lang]}</p>
         <a href={practicalGuideLinks(lang).advisor.href}>{practicalGuideLinks(lang).advisor.label}</a>
+      </section>
+      <section class="guide-practical" aria-labelledby="guide-buyer-journey">
+        <h2 id="guide-buyer-journey" tabindex="-1">{buyer.heading}</h2><p>{buyer.intro}</p>
+        <ol>{buyerSteps.map(step=><li><a href={step.href}>{step.text}</a></li>)}</ol>
       </section>
       <section class="guide-checklist" aria-labelledby="guide-checklist-heading">
         <h2 id="guide-checklist-heading" tabindex="-1">{copy.worksheetTitle}</h2>
