@@ -8,7 +8,7 @@ const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang],p=contentCopy[lang];
 const links=["field-log","machinery","farm-planner","farm-accounts","farm-backup"];
 ---
-<section data-project-tool-usability id="farm-overview" data-farm-overview data-content-copy={JSON.stringify(p)} data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} data-invalid-month={projectToolCopy[lang].invalidMonth} class="farm-overview" data-clarity-mask="true" aria-labelledby="farm-overview-heading">
+<section data-project-tool-usability id="farm-overview" data-farm-overview data-content-copy={JSON.stringify({noDue:p.noDue,showing:p.showing,pastTarget:p.pastTarget})} data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} data-invalid-month={projectToolCopy[lang].invalidMonth} class="farm-overview" data-clarity-mask="true" aria-labelledby="farm-overview-heading">
  <h2 id="farm-overview-heading">{c[0]}</h2><p>{c[1]}</p><p data-overview-date></p>
  <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-calendar">{c[11]}</a>{links.map((id,i)=><a href={"#"+id}>{c[15+i]}</a>)}</nav>
  <dl>{c.slice(2,11).map((label,i)=><div><dt>{label}</dt><dd data-overview-metric={i}>—</dd></div>)}</dl>

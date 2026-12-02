@@ -21,7 +21,9 @@ test("opted-in tools import scoped styles",()=>{
  assert.match(css,/min-block-size:\s*44px/);
  const explicitHidden="[data-project-tool-usability] :is([data-project-search-row],[data-project-search-panel])[hidden]{display:none!important}";
  assert.ok(css.includes(explicitHidden));
- assert.doesNotMatch(css.replace(explicitHidden,""),/display:\s*none|overflow:\s*hidden/);
+ const scenarioHidden="[data-project-tool-usability] .project-comparison-scroll[hidden]{display:none!important}";
+ assert.ok(css.includes(scenarioHidden));
+ assert.doesNotMatch(css.replace(explicitHidden,"").replace(scenarioHidden,""),/display:\s*none|overflow:\s*hidden/);
 });
 
 test("filter reset is scoped, synchronizes committed search once and preserves disabled gates",async()=>{

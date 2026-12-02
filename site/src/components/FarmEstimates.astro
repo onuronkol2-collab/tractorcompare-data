@@ -8,7 +8,7 @@ import {LOCALE_TAGS,type Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang],p=contentCopy[lang],fmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDigits:8});
 ---
-<section data-project-tool-usability id="farm-estimates" class="farm-estimates" data-farm-estimates data-content-copy={JSON.stringify(p)} data-locale={LOCALE_TAGS[lang]} data-invalid={c[3]} data-copy={JSON.stringify(c)} aria-labelledby="farm-estimates-heading">
+<section data-project-tool-usability id="farm-estimates" class="farm-estimates" data-farm-estimates data-content-copy={JSON.stringify({baseline:p.baseline,alternative:p.alternative,difference:p.difference,scenarioNote:p.scenarioNote,reportUnavailable:p.reportUnavailable})} data-locale={LOCALE_TAGS[lang]} data-invalid={c[3]} data-copy={JSON.stringify(c)} aria-labelledby="farm-estimates-heading">
  <h2 id="farm-estimates-heading">{c[0]}</h2><p>{c[1]}</p>
  <nav data-project-tool-nav aria-label={c[0]}>{Object.entries(ESTIMATE_TOOLS).map(([kind,t])=><a href={"#estimate-"+kind}>{c[t.title]}</a>)}</nav>
  {Object.entries(ESTIMATE_TOOLS).map(([kind,t])=>{

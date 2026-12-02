@@ -41,8 +41,8 @@ export function mountBackup(root){
   try{
    const incoming=parseBackup(await chosen.text());
    if(ticket!==revision||file.files?.[0]!==chosen||section.value!==id)return;
-   renderCounts(incoming);
    const s=SECTIONS[id],raw=localStorage.getItem(s.key),plan=planMerge(id,s.read(raw),incoming[id]);
+   renderCounts(incoming);
    prepared={id,raw,plan,chosen,incoming};status.textContent=c[11]+": "+plan.added+" · "+c[12]+": "+plan.identical;apply.disabled=!plan.added;
   }catch{if(ticket===revision)status.textContent=c[13]}
   finally{if(ticket===revision){pending=false;sync()}}

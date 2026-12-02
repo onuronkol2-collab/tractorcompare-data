@@ -15,7 +15,7 @@ const rows=sourceNetwork([...catalog.tractors].sort((a,b)=>a.slug.localeCompare(
  documents:modelSourceIndex(t,Number.MAX_SAFE_INTEGER).documents
 })));
 ---
-<section data-project-tool-usability class="source-network" id="technical-source-network" data-source-network data-content-copy={JSON.stringify(p)} data-copy={JSON.stringify(c)} data-csv={networkCsv(rows)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="source-network-title">
+<section data-project-tool-usability class="source-network" id="technical-source-network" data-source-network data-content-copy={JSON.stringify({frequency:p.frequency,recentWork:p.recentWork,meter:p.meter})} data-copy={JSON.stringify(c)} data-csv={networkCsv(rows)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="source-network-title">
  <h2 id="source-network-title">{c[0]}</h2><p>{c[1]}</p><p>{c[31]}</p>
  <nav data-project-tool-nav aria-label={c[0]}><a href="#service-notes">{c[10]}</a></nav>
  {rows.length?<><div class="network-filters"><label>{c[33]}<input type="search" data-network-query maxlength="160" autocomplete="off" disabled/></label><label>{c[34]}<select data-network-kind disabled><option value="">{c[35]}</option><option value="manufacturer">{c[5]}</option><option value="independent">{c[6]}</option><option value="both">{c[36]}</option></select></label><label>{c[37]}<select data-network-sort disabled><option value="models">{c[3]}</option><option value="linked">{c[4]}</option><option value="domain">{c[2]}</option></select></label></div><button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button><p data-network-status role="status"></p><div class="source-table" role="region" tabindex="0" aria-label={c[0]}>

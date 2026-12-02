@@ -67,8 +67,8 @@ export function investmentDecisionDetails(input){
   if(s.saleProceeds===null||input.rentalPerHour===null)return {years:s.years,hours:null};
   const fixed=(input.price+s.interestPaid-s.saleProceeds)/s.years+input.annualFixed;
   const spread=input.rentalPerHour-variable;
-  // The conventional crossing requires positive capital/fixed cost and positive hourly saving.
-  const hours=fixed>0&&spread>0?fixed/spread:null;
+  // A positive equality point can have either sign of cost spread; no purchase/rent ranking is inferred.
+  const hours=spread!==0?fixed/spread:null;
   return {years:s.years,hours:hours!==null&&Number.isFinite(hours)&&hours>0&&hours<=8760?hours:null};
  });
  return {principal,installments,interest,purchaseWithInterest:input.price+interest,crossings};
