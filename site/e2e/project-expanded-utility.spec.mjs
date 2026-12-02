@@ -1,0 +1,70 @@
+import {test,expect} from "@playwright/test";
+import {readFile} from "node:fs/promises";
+test.beforeEach(async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem("tractorvs_analytics_choice_v3","rejected"));
+ await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+});
+const download=async(page,button)=>{const pending=page.waitForEvent("download");await button.click();return readFile(await (await pending).path(),"utf8")};
+test("linked machine context, planned hours, monthly field analysis and task export preserve local records",async({page})=>{
+ const data={"tractorvs-machinery-v1":[{id:"machine-a",name:"QA machine A",meter:100,target:150},{id:"machine-b",name:"QA machine B",meter:200,target:null}],"tractorvs-field-log-v1":[{id:"job-a",date:"2026-11-01",kind:"plough",area:2,fuel:12,hours:3,machineId:"machine-a"},{id:"job-b",date:"2026-11-02",kind:"plough",area:4,fuel:8,hours:1,machineId:"machine-a"},{id:"job-c",date:"2026-12-01",kind:"seed",area:1,fuel:1,hours:1,machineId:"machine-b"}],"tractorvs-farm-planner-v1":[{id:"task-a",kind:"maintenance",title:"QA service A",due:"2026-12-10",done:false,machineId:"machine-a"},{id:"task-b",kind:"maintenance",title:"QA service B",due:"2026-12-11",done:false,machineId:"machine-b"},{id:"task-c",kind:"task",title:"QA completed",due:"2026-12-01",done:true,machineId:"machine-a"}]};
+ await page.addInitScript(data=>{for(const [key,rows] of Object.entries(data))if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify(rows))},data);
+ await page.goto("/tr/field-lab/#machine-context");
+ const context=page.locator("#machine-context"),select=context.locator("[data-machine-context-select]"),hours=context.locator("[data-machine-plan-hours]");
+ await select.selectOption("machine-a");
+ const value=key=>context.locator('[data-machine-context-value="'+key+'"]');
+ await expect(value("count")).toHaveText("2");await expect(value("hours")).toHaveText("4");await expect(value("maintenance")).toHaveText("1");await expect(value("next")).toContainText("QA service A");
+ await hours.fill("60");await expect(value("projectedMeter")).toHaveText("160");await expect(value("remainingAfter")).toHaveText("-10");
+ await select.selectOption("machine-b");await expect(hours).toHaveValue("");await hours.fill("10");await expect(value("remainingAfter")).toHaveText("—");
+ const field=page.locator("#field-log"),monthly=field.locator("[data-field-monthly]");
+ await field.locator("[data-log-machine-filter]").selectOption("id:machine-a");
+ await monthly.locator("summary").click();await expect(monthly.locator("tbody tr")).toHaveCount(1);
+ const csv=await download(page,monthly.locator("[data-field-monthly-export]"));expect(csv).toContain("2026-11");expect(csv).not.toContain("2026-12");
+ const planner=page.locator("#farm-planner");await planner.locator("[data-planner-machine]").selectOption("id:machine-a");await planner.locator("[data-planner-state]").selectOption("open");
+ const tasks=await download(page,planner.locator("[data-planner-export]"));expect(tasks).toContain("QA service A");expect(tasks).not.toContain("QA service B");expect(tasks).not.toContain("QA completed");expect(tasks).not.toContain("machine-a");
+ const stored=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,JSON.parse(localStorage.getItem(k))])),Object.keys(data));expect(stored).toEqual(data);
+ await page.evaluate(()=>{localStorage.setItem("tractorvs-farm-planner-v1","{");window.dispatchEvent(new StorageEvent("storage",{key:"tractorvs-farm-planner-v1"}))});
+ await expect(value("maintenance")).toHaveText("Kayıtlara erişilemiyor");await expect(value("count")).toHaveText("1");await expect(planner.locator("[data-planner-export]")).toBeDisabled();
+});
+test("brand coverage disclosure, filter and export reconcile with visible catalogue group",async({page})=>{
+ await page.goto("/tr/articles/#atlas-brands");
+ const panel=page.locator("#atlas-brands"),query=panel.locator("[data-atlas-brand-query]");
+ await expect(panel).toHaveJSProperty("open",true);await expect(query).toBeEnabled();
+ const rows=panel.locator("[data-atlas-brand]"),brand=await rows.evaluateAll(nodes=>nodes.find(el=>el.dataset.atlasBrand)?.dataset.atlasBrand);
+ expect(brand).toBeTruthy();await query.fill(brand);
+ const visible=panel.locator("[data-atlas-brand]:visible");expect(await visible.count()).toBeGreaterThan(0);
+ const csv=await download(page,panel.locator("[data-atlas-brand-export]"));expect(csv).toContain("unambiguous_engine_label");
+ await query.fill("zzzz-nonexistent-qa");await expect(visible).toHaveCount(0);await expect(panel.locator("[data-atlas-brand-export]")).toBeDisabled();
+ await panel.locator("[data-atlas-brand-clear]").click();await expect(query).toHaveValue("");expect(await visible.count()).toBeGreaterThan(0);
+});
+test("source filter uses only indexed answer evidence and learning next focuses a real guide",async({page})=>{
+ await page.goto("/tr/articles/#knowledge-path");
+ const root=page.locator("#knowledge-path"),source=root.locator("[data-knowledge-source]"),query=root.locator("[data-knowledge-query]");
+ await expect(source).toBeEnabled();
+ const index=JSON.parse(await root.getAttribute("data-models"));const independent=index.filter(r=>r.sources?.independent>0);
+ await source.selectOption("independent");const links=root.locator("[data-knowledge-results] a");
+ await expect(links).toHaveCount(Math.min(20,independent.length));
+ for(const href of await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href"))))expect(independent.some(row=>href.endsWith("/"+row.slug+"/#model-answers-heading"))).toBeTruthy();
+ await root.locator("[data-project-filter-reset]").click();await expect(query).toHaveValue("");await expect(source).toHaveValue("");
+ const lessons=root.locator("[data-learning-read]");if(await lessons.count()){await root.locator("[data-learning-next]").click();await expect(lessons.first().locator("xpath=ancestor::li[1]").locator("h4 a")).toBeFocused();for(const item of await lessons.all())await item.check();await expect(root.locator("[data-learning-next]")).toBeDisabled()}
+});
+test("partial budget targets reconcile and reset with the report",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#farm-partial-budget");
+ const root=page.locator("#farm-partial-budget"),form=root.locator("form");
+ for(const [key,value] of Object.entries({addedReturns:2000,reducedCosts:3000,addedCosts:4000,reducedReturns:500}))await form.locator('[name="'+key+'"]').fill(String(value));
+ await form.locator('button[type="submit"]').click();await expect(root.locator('[data-budget-target="minAddedReturns"]')).toHaveText("1.500");
+ await expect(root.locator('[data-budget-target="minReducedCosts"]')).toHaveText("2.500");await expect(root.locator('[data-budget-target="maxAddedCosts"]')).toHaveText("4.500");
+ const report=await download(page,root.locator("[data-budget-download]"));expect(report).toContain("4.500");
+ await form.locator('[name="addedCosts"]').fill("5000");await expect(root.locator("[data-budget-targets]")).toBeHidden();await expect(root.locator("[data-budget-download]")).toBeDisabled();
+});
+test("numeric equipment coverage filtered export and aggregate counts reconcile",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#equipment-reference");
+ const root=page.locator("#equipment-reference"),scope=root.locator("[data-coverage-search]"),query=scope.locator("[data-project-query]");
+ await expect(query).toBeEnabled();
+ const brand=await scope.locator("[data-coverage-brand]").first().getAttribute("data-coverage-brand");expect(brand).toBeTruthy();
+ await query.fill(brand);const visible=scope.locator("[data-coverage-brand]:visible");expect(await visible.count()).toBeGreaterThan(0);
+ for(const [key,attribute] of [["pto","data-coverage-pto"],["flow","data-coverage-flow"],["lift","data-coverage-lift"],["allThree","data-coverage-all-three"]]){
+  const sum=await visible.evaluateAll((nodes,attribute)=>nodes.reduce((n,el)=>n+Number(el.getAttribute(attribute)),0),attribute);
+  await expect(scope.locator('[data-numeric-total="'+key+'"]')).toHaveText(new Intl.NumberFormat("tr").format(sum));
+ }
+ const csv=await download(page,scope.locator("[data-coverage-filtered-export]"));expect(csv).toContain("numeric_pto,numeric_flow,numeric_lift,all_three_categories");
+});

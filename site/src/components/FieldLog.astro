@@ -39,7 +39,7 @@ const c=labels[lang],p=contentCopy[lang];
  <fieldset id="field-log-fuel-cost" data-log-cost-controls disabled><legend>{c[27]}</legend>
  <p>{c[31]}</p><label>{c[28]}<input data-log-price autocomplete="off" type="number" min="0" max="1000000000" step="any" inputmode="decimal" /></label>
  <dl aria-live="polite"><div><dt>{c[29]}</dt><dd><output data-log-cost-total>—</output></dd></div><div><dt>{c[30]}</dt><dd><output data-log-cost-area>—</output></dd></div></dl></fieldset>
- <details data-field-monthly hidden><summary>{p.monthlyFieldTitle}</summary><p>{p.monthlyFieldNote}</p>
+ <details id="field-monthly" data-field-monthly hidden><summary>{p.monthlyFieldTitle}</summary><p>{p.monthlyFieldNote}</p>
   <div class="project-comparison-scroll" tabindex="0" role="region" aria-label={p.monthlyFieldTitle}><table><caption>{p.monthlyFieldTitle}</caption><thead><tr>{[p.month,c[8],c[20]+" (ha)",c[21]+" (L)",c[22]+" (h)",c[9]+" (L/ha)",c[10]+" (ha/h)",p.fuelPerHour].map(label=><th scope="col">{label}</th>)}</tr></thead><tbody data-field-monthly-body></tbody></table></div>
   <button type="button" data-field-monthly-export disabled>{p.monthlyFieldDownload}</button>
  </details>

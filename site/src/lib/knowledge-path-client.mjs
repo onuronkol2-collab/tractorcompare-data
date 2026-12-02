@@ -20,7 +20,7 @@ export function mountKnowledgePath(root){
  if(nextLesson)nextLesson.onclick=()=>{const item=checks.find(el=>!el.checked)?.closest("li"),link=item?.querySelector("h4 a");if(link){link.focus();link.scrollIntoView({block:"center"})}};
  window.addEventListener("pageshow",updateProgress);
  const binding=bindCommittedSearch(input,value=>{query=value;page=1;render()});input.disabled=source.disabled=false;source.addEventListener("change",()=>{page=1;render()});
- const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[source,input],()=>{query=binding.value();page=1;render()},{binding});
+ const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[input,source],()=>{query=binding.value();page=1;render()},{binding});
  prev.onclick=()=>{page--;render();if(prev.disabled&&!next.disabled)next.focus()};
  next.onclick=()=>{page++;render();if(next.disabled&&!prev.disabled)prev.focus()};
  for(const check of checks){check.disabled=false;check.addEventListener("change",updateProgress)}

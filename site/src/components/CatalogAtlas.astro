@@ -31,8 +31,8 @@ const coverage=atlasCoverage(atlas),percentFmt=new Intl.NumberFormat(LOCALE_TAGS
  </details>)}
  <button type="button" data-atlas-export disabled>{c[8]}</button><button type="button" data-atlas-filtered-export disabled>{c[20]}</button></>:<p>{c[10]}</p>}
  {brands.length>0&&<details data-project-disclosure id="atlas-brands"><summary>{p.atlasBrandTitle}</summary><p>{p.atlasBrandNote}</p>
- <label>{p.atlasBrandSearch}<input type="search" data-atlas-brand-query maxlength="160" autocomplete="off" disabled/></label>
- <button type="button" data-atlas-brand-clear disabled>{projectToolCopy[lang].filters}</button><p role="status" data-atlas-brand-status></p>
+ <label class="atlas-brand-search">{p.atlasBrandSearch}<input type="search" data-atlas-brand-query maxlength="160" autocomplete="off" disabled/></label>
+ <button type="button" data-atlas-brand-clear data-project-input-reset disabled>{projectToolCopy[lang].filters}</button><p role="status" data-atlas-brand-status></p>
  <div class="atlas-scroll" tabindex="0" role="region" aria-label={p.atlasBrandTitle}><table><caption>{p.atlasBrandTitle}</caption><thead><tr>{[p.brand,c[6],p.atlasKnownMarket,p.atlasKnownYear,p.atlasKnownEngine].map(label=><th scope="col">{label}</th>)}</tr></thead><tbody>
  {brands.map(row=><tr data-atlas-brand={row.brand??""} data-atlas-brand-total={row.total} data-atlas-brand-market={row.market} data-atlas-brand-year={row.year} data-atlas-brand-engine={row.engine}><th scope="row">{row.brand??p.atlasUnknownBrand}</th><td>{fmt.format(row.total)}</td>{ATLAS_GROUPS.map(key=><td>{fmt.format(row[key])} / {fmt.format(row.total)}</td>)}</tr>)}
  </tbody></table></div><button type="button" data-atlas-brand-export disabled>{p.atlasBrandExport}</button></details>}
@@ -51,6 +51,7 @@ const coverage=atlasCoverage(atlas),percentFmt=new Intl.NumberFormat(LOCALE_TAGS
  .atlas-coverage,.atlas-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem}
  .atlas-coverage div{border:1px solid currentColor;border-radius:.5rem;padding:.6rem;min-width:0}
  .atlas-coverage dt{font-weight:700}.atlas-coverage dd{margin:.3rem 0}
+ .atlas-brand-search{display:grid;gap:.4rem;max-width:40rem;min-width:0}.atlas-brand-search input{font:inherit;min-height:44px;padding:.5rem;width:100%;box-sizing:border-box}
  .atlas-filters label{display:grid;gap:.4rem;min-width:0}.atlas-filters :is(input,select){font:inherit;min-height:44px;padding:.5rem;width:100%}
 </style>
 <script>

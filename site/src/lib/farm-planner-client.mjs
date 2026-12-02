@@ -1,3 +1,4 @@
+import {calendarCSV} from "./farm-overview.mjs";
 import {captureProjectDraft,restoreProjectDraft} from "./project-record-draft.mjs";
 import {formatResultCount} from "./committed-search.mjs";
 import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
@@ -9,7 +10,7 @@ export function mountPlanner(root){
  root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),form=q("[data-planner-form]"),fields=form.elements,fieldset=q("fieldset"),list=q("[data-planner-list]"),status=q("[data-planner-status]");
  const labels={today:7,overdue:8,upcoming:9,completed:10};
- const year=q("[data-planner-year]"),kind=q("[data-planner-kind]"),summary=q("[data-planner-summary]");
+ const year=q("[data-planner-year]"),kind=q("[data-planner-kind]"),summary=q("[data-planner-summary]"),download=q("[data-planner-export]");
  const allYears=year.options[0].text,machine=q("[data-planner-machine]"),machineSelect=fields.namedItem("machine"),mc=JSON.parse(root.dataset.machineCopy),machineStatus=q("[data-planner-machine-status]");
  let machines=[];
  function machineName(id){return machines.find(m=>m.id===id)?.name||mc[4]+" ("+id+")"}
@@ -41,7 +42,7 @@ export function mountPlanner(root){
   if(plannerSnapshotMatches(rows,snapshot))return false;
   render();status.textContent=c[25];return true;
  }
- const fail=()=>{rows=[];clearCount();status.textContent=c[17];fieldset.disabled=true;year.disabled=kind.disabled=machine.disabled=stateFilter.disabled=true;filterReset.sync();list.replaceChildren();summary.replaceChildren();};
+ const fail=()=>{rows=[];clearCount();status.textContent=c[17];fieldset.disabled=true;year.disabled=kind.disabled=machine.disabled=stateFilter.disabled=true;filterReset.sync();list.replaceChildren();summary.replaceChildren();if(download)download.disabled=true;};
  const load=()=>{try{raw=localStorage.getItem(PLANNER_KEY);rows=readEntries(raw);fieldset.disabled=false;year.disabled=kind.disabled=machine.disabled=stateFilter.disabled=false;filterReset.sync();return true}catch{fail();return false}};
  const save=next=>{try{const saved=commitLocalRows(localStorage,PLANNER_KEY,raw,next,readEntries);if(!saved){if(load()){render();status.textContent=c[25]}return false}rows=saved.rows;raw=saved.raw;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}};
  fields.due.value=localDate();
@@ -55,7 +56,7 @@ export function mountPlanner(root){
   summary.replaceChildren();
   const fmt=new Intl.NumberFormat(root.dataset.lang);
   for(const key of ["overdue","today","upcoming","completed"]){const li=document.createElement("li");li.textContent=c[labels[key]]+": "+fmt.format(counts[key]);summary.append(li)}
-  const filtered=filterPlanStatus(visible,today,stateFilter.value);showCount(filtered.length,rows.length);
+  const filtered=filterPlanStatus(visible,today,stateFilter.value);showCount(filtered.length,rows.length);if(download)download.disabled=!filtered.length;
   if(!filtered.length){const li=document.createElement("li");li.textContent=rows.length&&project.noMatches?project.noMatches:c[14];list.append(li);return}
   for(const e of orderedEntries(filtered,today)){
    const li=document.createElement("li"),label=document.createElement("span"),complete=document.createElement("button"),remove=document.createElement("button"),edit=document.createElement("button");
@@ -98,6 +99,7 @@ export function mountPlanner(root){
  });
  year.addEventListener("change",render);kind.addEventListener("change",render);machine.addEventListener("change",render);stateFilter.addEventListener("change",render);
  const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[year,kind,machine,stateFilter],render);
+ if(download)download.onclick=()=>{if(!load())return;render();const today=localDate(),selected=filterPlanStatus(seasonPlan(rows,year.value,kind.value,machine.value),today,stateFilter.value);if(!selected.length)return;const href=URL.createObjectURL(new Blob(["\uFEFF"+calendarCSV(orderedEntries(selected,today))],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");try{a.href=href;a.download="tractorvs-farm-tasks.csv";a.click()}finally{setTimeout(()=>URL.revokeObjectURL(href),1000)}};
  window.addEventListener("tractorvs-machinery-changed",()=>{if(load())render()});
  function refresh(){if(load()){render();status.textContent=editing&&!plannerSnapshotMatches(rows,editing)?c[25]:""}}
  window.addEventListener("storage",e=>{if(e.key===PLANNER_KEY||e.key===GARAGE_KEY||e.key===null)refresh()});

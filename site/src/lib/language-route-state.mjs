@@ -21,8 +21,8 @@ const advisorAnchors=new Set(["#farm-advisor-form","#advisor-land-title","#advis
 const forumAnchors=new Set(["#forum-compose","#forum-register-heading","#forum-signin","#forum-members"]);
 // Fixed, public section targets only. Never transfer form values, record IDs,
 // personal search history, authentication or serialized field scenarios.
-const articlesAnchors=new Set(["#rehberler","#incelemeler","#editorial-guide-title","#editorial-review-title","#editorial-intent-heading","#editorial-practical-heading","#editorial-trust-heading","#knowledge-path","#learning-path","#catalog-atlas","#atlas-market","#atlas-year","#atlas-engine","#model-citation-heading","#technical-source-network","#service-notes","#test-references","#farm-request"]);
-const fieldLabAnchors=new Set(["#field-tools","#field-log","#machinery","#farm-planner","#farm-overview","#farm-calendar","#farm-accounts","#farm-backup","#passport"]);
+const articlesAnchors=new Set(["#rehberler","#incelemeler","#editorial-guide-title","#editorial-review-title","#editorial-intent-heading","#editorial-practical-heading","#editorial-trust-heading","#knowledge-path","#learning-path","#catalog-atlas","#atlas-market","#atlas-year","#atlas-engine","#atlas-brands","#model-citation-heading","#technical-source-network","#service-notes","#test-references","#farm-request"]);
+const fieldLabAnchors=new Set(["#field-tools","#field-log","#machinery","#machine-context","#farm-planner","#farm-overview","#farm-calendar","#farm-accounts","#farm-backup","#passport"]);
 const modelAnchors=new Set(["#model-answers-heading","#model-source-index-title","#model-forum-heading"]);
 const calculatorAnchors=new Set(["#farm-cost-form","#farm-scenarios","#farm-service","#farm-finance","#farm-ownership-plan","#farm-ownership-alternatives","#farm-field-plan","#farm-units","#farm-equipment","#farm-used","#farm-journal",
  "#farm-estimates","#price-observations","#farm-partial-budget","#field-capacity-reference",

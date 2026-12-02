@@ -11,10 +11,10 @@ test("written purchase offers distinguish gross and net with exact decimal arith
  assert.equal(out.offers[1].gross,11000000);assert.equal(out.offers[1].net,9500000);
  assert.equal(out.grossDifference,-30);assert.equal(out.netDifference,500000);
  assert.equal(quoteHundredths("0.01"),1);assert.equal(quoteHundredths(".1"),10);assert.equal(quoteHundredths("0"),0);assert.equal(quoteHundredths("999999999999.99"),99999999999999);
- for(const bad of [null,"","-1","1e5","1.001","1000000000000","NaN"," 1","1,23"])assert.throws(()=>quoteHundredths(bad));
+ for(const bad of [null,"","-1","1e5","1.001","1000000000000","NaN"," 1","1,23","1\n","1\r","1\t"])assert.throws(()=>quoteHundredths(bad));
 });
 test("quotes require comparable scope, real dates, explicit charges and bounded credit",()=>{
- for(const patch of [{sameScope:false},{currency:"TRY "},{currency:"USD/EUR"},{context:" "},{context:"a\nb"},{a:{...x.a,expiry:"2026-11-30"}},{a:{...x.a,date:"2026-02-30"}},{a:{...x.a,charges:""}},{a:{...x.a,credit:"120000"}},{a:{...x.a,price:"0"}}])assert.throws(()=>comparePurchaseQuotes({...x,...patch}));
+ for(const patch of [{sameScope:false},{currency:"TRY "},{currency:"TRY\n"},{currency:"USD/EUR"},{context:" "},{context:"a\nb"},{a:{...x.a,expiry:"2026-11-30"}},{a:{...x.a,date:"2026-02-30"}},{a:{...x.a,charges:""}},{a:{...x.a,credit:"120000"}},{a:{...x.a,price:"0"}}])assert.throws(()=>comparePurchaseQuotes({...x,...patch}));
 });
 test("ten localized purchase tools have complete messages, accurate scope and reports",()=>{
  const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];

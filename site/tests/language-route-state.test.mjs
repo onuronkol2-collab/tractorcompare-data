@@ -97,3 +97,10 @@ test("buying journey and quote comparison stay at the same section across all te
   assert.equal(languageRouteSuffix("/forum/","",anchor),"");
  }
 });
+
+test("new public section targets preserve locale navigation but never local record identifiers",()=>{
+ for(const [path,hash] of [["/articles/","#atlas-brands"],["/field-lab/","#machine-context"]]){
+  for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){const prefix=lang==="en"?"":"/"+lang;assert.equal(translatedLanguageHref(prefix+path,origin+"/tr"+path+"?machine=private&hours=60"+hash),prefix+path+hash)}
+  assert.equal(languageRouteSuffix(path,"",hash+"--private-id"),"");assert.equal(languageRouteSuffix("/forum/","",hash),"");
+ }
+});

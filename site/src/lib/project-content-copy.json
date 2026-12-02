@@ -127,7 +127,10 @@
     "budgetTargetNote": "Each target changes only its named amount. A dash for the maximum means no non-negative amount can reach break-even with the other inputs fixed. These targets are not forecasts.",
     "minAddedReturns": "Minimum additional annual revenue",
     "minReducedCosts": "Minimum annual costs avoided",
-    "maxAddedCosts": "Maximum additional annual costs at break-even"
+    "maxAddedCosts": "Maximum additional annual costs at break-even",
+    "plannerExport": "Download matching tasks (CSV)",
+    "plannerExportNote": "The file contains selected task descriptions, due dates, types and completion status. Machine IDs are not exported. Review private descriptions before sharing.",
+    "plannerCountsNote": "The summary counts use the selected year, type and machine; the list and export also apply the status filter."
   },
   "tr": {
     "scenarioTitle": "İkinci senaryoyu karşılaştır",
@@ -257,7 +260,10 @@
     "budgetTargetNote": "Her hedef yalnızca adındaki tutarı değiştirir. Azami değer için çizgi, diğer girdiler sabitken negatif olmayan hiçbir tutarın başabaş sağlayamayacağı anlamına gelir. Bunlar tahmin değildir.",
     "minAddedReturns": "Gereken asgari ek yıllık gelir",
     "minReducedCosts": "Gereken asgari yıllık gider tasarrufu",
-    "maxAddedCosts": "Başabaş için azami ek yıllık gider"
+    "maxAddedCosts": "Başabaş için azami ek yıllık gider",
+    "plannerExport": "Eşleşen görevleri indir (CSV)",
+    "plannerExportNote": "Dosyada seçili görev açıklamaları, tarihler, türler ve tamamlanma durumu yer alır. Makine kimlikleri dışa aktarılmaz. Paylaşmadan önce özel açıklamaları kontrol edin.",
+    "plannerCountsNote": "Özet sayıları seçili yıl, tür ve makineyi kullanır; liste ve dışa aktarım ayrıca durum filtresini uygular."
   },
   "zh": {
     "scenarioTitle": "比较第二种情景",
@@ -387,7 +393,10 @@
     "budgetTargetNote": "每个目标仅改变对应金额。最大值为横线表示其他输入固定时，任何非负金额均无法实现盈亏平衡。这些目标不是预测。",
     "minAddedReturns": "最低新增年收入",
     "minReducedCosts": "最低年度节约成本",
-    "maxAddedCosts": "盈亏平衡时最高新增年成本"
+    "maxAddedCosts": "盈亏平衡时最高新增年成本",
+    "plannerExport": "下载匹配的任务（CSV）",
+    "plannerExportNote": "文件包含所选任务的描述、截止日期、类型和完成状态。不导出机器标识。分享前检查私密描述。",
+    "plannerCountsNote": "汇总按选定年份、类型和机器统计；列表及导出还应用状态筛选。"
   },
   "hi": {
     "scenarioTitle": "दूसरे परिदृश्य की तुलना करें",
@@ -517,7 +526,10 @@
     "budgetTargetNote": "हर लक्ष्य केवल नामित रकम बदलता है। अधिकतम पर डैश का मतलब है कि अन्य इनपुट स्थिर रहने पर कोई गैर-ऋणात्मक रकम बराबरी नहीं ला सकती। ये पूर्वानुमान नहीं हैं।",
     "minAddedReturns": "न्यूनतम अतिरिक्त वार्षिक आय",
     "minReducedCosts": "न्यूनतम वार्षिक बचाए खर्च",
-    "maxAddedCosts": "बराबरी पर अधिकतम अतिरिक्त वार्षिक खर्च"
+    "maxAddedCosts": "बराबरी पर अधिकतम अतिरिक्त वार्षिक खर्च",
+    "plannerExport": "मेल खाते कार्य डाउनलोड करें (CSV)",
+    "plannerExportNote": "फ़ाइल में चुने कार्यों का विवरण, तारीख, प्रकार और पूर्णता स्थिति है। मशीन पहचान निर्यात नहीं होती। साझा करने से पहले निजी विवरण जाँचें।",
+    "plannerCountsNote": "सारांश में चुना वर्ष, प्रकार और मशीन हैं; सूची और निर्यात स्थिति फ़िल्टर भी लागू करते हैं।"
   },
   "pt-br": {
     "scenarioTitle": "Comparar um segundo cenário",
@@ -647,7 +659,10 @@
     "budgetTargetNote": "Cada meta altera apenas o valor indicado. Um traço no máximo significa que nenhum valor não negativo atinge o equilíbrio com as demais entradas fixas. Não são previsões.",
     "minAddedReturns": "Receita anual adicional mínima",
     "minReducedCosts": "Economia anual mínima de custos",
-    "maxAddedCosts": "Custos anuais adicionais máximos no equilíbrio"
+    "maxAddedCosts": "Custos anuais adicionais máximos no equilíbrio",
+    "plannerExport": "Baixar tarefas correspondentes (CSV)",
+    "plannerExportNote": "O arquivo contém descrições, prazos, tipos e status de conclusão das tarefas selecionadas. IDs das máquinas não são exportados. Revise descrições privadas antes de compartilhar.",
+    "plannerCountsNote": "O resumo usa ano, tipo e máquina selecionados; a lista e a exportação também aplicam o filtro de status."
   },
   "fr": {
     "scenarioTitle": "Comparer un deuxième scénario",
@@ -777,7 +792,10 @@
     "budgetTargetNote": "Chaque objectif ne modifie que le montant indiqué. Un tiret pour le maximum signifie qu’aucun montant non négatif n’atteint l’équilibre à autres entrées fixes. Ce ne sont pas des prévisions.",
     "minAddedReturns": "Recette annuelle supplémentaire minimale",
     "minReducedCosts": "Coûts annuels évités minimaux",
-    "maxAddedCosts": "Coûts annuels supplémentaires maximaux à l’équilibre"
+    "maxAddedCosts": "Coûts annuels supplémentaires maximaux à l’équilibre",
+    "plannerExport": "Télécharger les tâches correspondantes (CSV)",
+    "plannerExportNote": "Le fichier contient les descriptions, échéances, types et états d’achèvement sélectionnés. Les identifiants machine ne sont pas exportés. Vérifiez les descriptions privées avant partage.",
+    "plannerCountsNote": "Le résumé utilise l’année, le type et la machine sélectionnés ; la liste et l’export appliquent aussi le filtre d’état."
   },
   "de": {
     "scenarioTitle": "Ein zweites Szenario vergleichen",
@@ -907,7 +925,10 @@
     "budgetTargetNote": "Jedes Ziel ändert nur den benannten Betrag. Ein Strich beim Maximum bedeutet, dass kein nichtnegativer Betrag bei festen übrigen Eingaben Kostendeckung erreicht. Keine Prognosen.",
     "minAddedReturns": "Mindestens zusätzlicher Jahresertrag",
     "minReducedCosts": "Mindestens vermiedene Jahreskosten",
-    "maxAddedCosts": "Maximal zusätzliche Jahreskosten bei Kostendeckung"
+    "maxAddedCosts": "Maximal zusätzliche Jahreskosten bei Kostendeckung",
+    "plannerExport": "Passende Aufgaben herunterladen (CSV)",
+    "plannerExportNote": "Die Datei enthält Beschreibungen, Fristen, Typen und Abschlussstatus der ausgewählten Aufgaben. Maschinen-IDs werden nicht exportiert. Prüfen Sie private Beschreibungen vor dem Teilen.",
+    "plannerCountsNote": "Die Übersicht nutzt das gewählte Jahr, den Typ und die Maschine; Liste und Export wenden zusätzlich den Statusfilter an."
   },
   "ru": {
     "scenarioTitle": "Сравнить второй сценарий",
@@ -1037,7 +1058,10 @@
     "budgetTargetNote": "Каждая цель изменяет только названную сумму. Прочерк для максимума означает, что при фиксированных остальных вводных никакая неотрицательная сумма не обеспечит безубыточность. Это не прогнозы.",
     "minAddedReturns": "Минимальная дополнительная годовая выручка",
     "minReducedCosts": "Минимальные годовые предотвращённые затраты",
-    "maxAddedCosts": "Максимальные дополнительные годовые затраты при безубыточности"
+    "maxAddedCosts": "Максимальные дополнительные годовые затраты при безубыточности",
+    "plannerExport": "Скачать подходящие задачи (CSV)",
+    "plannerExportNote": "В файле описания, сроки, типы и статус выполнения выбранных задач. Идентификаторы машин не экспортируются. Проверьте личные описания перед отправкой.",
+    "plannerCountsNote": "Сводка учитывает выбранные год, тип и машину; список и экспорт дополнительно учитывают фильтр статуса."
   },
   "ja": {
     "scenarioTitle": "別のシナリオと比較する",
@@ -1167,7 +1191,10 @@
     "budgetTargetNote": "各目標では指定の金額だけを変えます。最大値がダッシュの場合、他の入力を固定すると非負の金額では損益分岐に達しません。予測ではありません。",
     "minAddedReturns": "必要な最低年間追加収入",
     "minReducedCosts": "必要な最低年間削減費用",
-    "maxAddedCosts": "損益分岐での最大年間追加費用"
+    "maxAddedCosts": "損益分岐での最大年間追加費用",
+    "plannerExport": "該当タスクをダウンロード（CSV）",
+    "plannerExportNote": "選択したタスクの説明、期日、種類、完了状態がファイルに含まれます。機械IDは出力しません。共有前に個人的な説明を確認してください。",
+    "plannerCountsNote": "集計には選択した年、種類、機械を使い、一覧と出力には状態フィルターも適用します。"
   },
   "es": {
     "scenarioTitle": "Comparar un segundo escenario",
@@ -1297,6 +1324,9 @@
     "budgetTargetNote": "Cada objetivo cambia solo el importe indicado. Un guion para el máximo significa que ningún importe no negativo alcanza el equilibrio manteniendo las demás entradas fijas. No son previsiones.",
     "minAddedReturns": "Ingresos anuales adicionales mínimos",
     "minReducedCosts": "Costes anuales evitados mínimos",
-    "maxAddedCosts": "Costes anuales adicionales máximos en equilibrio"
+    "maxAddedCosts": "Costes anuales adicionales máximos en equilibrio",
+    "plannerExport": "Descargar tareas coincidentes (CSV)",
+    "plannerExportNote": "El archivo contiene descripciones, fechas, tipos y estado de finalización de las tareas seleccionadas. No exporta identificadores de máquinas. Revisa las descripciones privadas antes de compartir.",
+    "plannerCountsNote": "El resumen usa año, tipo y máquina seleccionados; la lista y la exportación aplican además el filtro de estado."
   }
 }

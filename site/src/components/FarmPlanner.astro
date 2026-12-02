@@ -1,4 +1,5 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
 import projectToolCopy from "../lib/project-tool-copy.json";
 import overviewLabels from "../lib/farm-overview-copy.json";
 import "../styles/project-tool-usability.css";
@@ -7,7 +8,7 @@ import fieldLabels from "../lib/field-log-copy.json";
 import improvements from "../lib/farm-season-copy.json";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang];
+const c=labels[lang],p=contentCopy[lang];
 ---
 <section data-project-tool-usability data-project-copy={JSON.stringify(projectToolCopy[lang])} id="farm-planner" class="farm-planner" data-farm-planner data-lang={lang} data-machine-copy={JSON.stringify(fieldLabels[lang].slice(33,39))} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-planner-heading">
  <h2 id="farm-planner-heading">{c[0]}</h2>
@@ -33,7 +34,8 @@ const c=labels[lang];
  </div>
  <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <p data-project-record-count role="status"></p>
- <ul data-planner-summary aria-live="polite"></ul>
+ <p>{p.plannerCountsNote}</p><ul data-planner-summary aria-live="polite"></ul>
+ <button type="button" data-planner-export disabled>{p.plannerExport}</button><p>{p.plannerExportNote}</p>
  <h3 id="farm-planner-records">{c[20]}</h3><ul data-planner-list></ul>
 </section>
 <style>

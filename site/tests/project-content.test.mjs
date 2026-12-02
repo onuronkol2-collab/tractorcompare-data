@@ -17,6 +17,7 @@ test("every locale has complete content keys and exact count placeholders",()=>{
   assert.deepEqual(Object.keys(labels).sort(),Object.keys(copy.en).sort(),locale);
   for(const [key,value] of Object.entries(labels))assert.ok(typeof value==="string"&&value.trim(),locale+":"+key);
   assert.equal(labels.showing.split("{visible}").length,2);assert.equal(labels.showing.split("{total}").length,2);
+  assert.equal(labels.atlasVisibleBrandCount.split("{visible}").length,2);assert.equal(labels.atlasVisibleBrandCount.split("{total}").length,2);
   for(const key of REQUEST_TYPES)assert.ok(labels[REQUEST_GUIDES[key]]);
  }
 });
