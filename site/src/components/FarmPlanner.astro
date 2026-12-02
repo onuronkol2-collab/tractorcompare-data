@@ -1,13 +1,18 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
+import projectToolCopy from "../lib/project-tool-copy.json";
+import overviewLabels from "../lib/farm-overview-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-planner-copy.json";
 import fieldLabels from "../lib/field-log-copy.json";
 import improvements from "../lib/farm-season-copy.json";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang];
+const c=labels[lang],p=contentCopy[lang];
 ---
-<section id="farm-planner" class="farm-planner" data-farm-planner data-lang={lang} data-machine-copy={JSON.stringify(fieldLabels[lang].slice(33,39))} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-planner-heading">
+<section data-project-tool-usability data-project-copy={JSON.stringify(projectToolCopy[lang])} id="farm-planner" class="farm-planner" data-farm-planner data-lang={lang} data-machine-copy={JSON.stringify(fieldLabels[lang].slice(33,39))} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-planner-heading">
  <h2 id="farm-planner-heading">{c[0]}</h2>
+ <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-overview">{overviewLabels[lang][0]}</a><a href="#farm-planner-filters">{improvements[lang][2]}</a><a href="#farm-planner-records">{c[20]}</a></nav>
  <p>{c[1]}</p><p>{c[15]}</p><p>{c[16]}</p>
  <form data-planner-form>
   <fieldset disabled>
@@ -20,13 +25,18 @@ const c=labels[lang];
  </form>
  <p data-planner-edit-notice aria-live="polite"></p>
  <p role="status" data-planner-status></p><p role="status" data-planner-machine-status></p>
- <h3>{improvements[lang][2]}</h3>
+ <h3 id="farm-planner-filters">{improvements[lang][2]}</h3>
+ <div data-project-filter-grid>
  <label>{fieldLabels[lang][24]}<select data-planner-year disabled><option value="">{fieldLabels[lang][25]}</option></select></label>
  <label>{c[2]} / {c[3]}<select data-planner-kind disabled><option value="">{improvements[lang][3]}</option><option value="task">{c[2]}</option><option value="maintenance">{c[3]}</option></select></label>
  <label>{fieldLabels[lang][36]}<select data-planner-machine disabled><option value="">{fieldLabels[lang][35]}</option><option value="unassigned">{fieldLabels[lang][34]}</option></select></label>
  <label>{c[26]}<select data-planner-state disabled><option value="">{c[27]}</option><option value="open">{c[28]}</option><option value="overdue">{c[8]}</option><option value="today">{c[7]}</option><option value="upcoming">{c[9]}</option><option value="completed">{c[10]}</option></select></label>
- <ul data-planner-summary aria-live="polite"></ul>
- <h3>{c[20]}</h3><ul data-planner-list></ul>
+ </div>
+ <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
+ <p data-project-record-count role="status"></p>
+ <p>{p.plannerCountsNote}</p><ul data-planner-summary aria-live="polite"></ul>
+ <button type="button" data-planner-export disabled>{p.plannerExport}</button><p>{p.plannerExportNote}</p>
+ <h3 id="farm-planner-records">{c[20]}</h3><ul data-planner-list></ul>
 </section>
 <style>
  .farm-planner{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}

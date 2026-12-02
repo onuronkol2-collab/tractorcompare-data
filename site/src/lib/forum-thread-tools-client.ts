@@ -22,24 +22,28 @@ export function initForumThreadTools(root:HTMLElement){
  const all=()=>[...root.querySelectorAll<HTMLElement>("[data-static-reply-id],.forum-live-reply")];
  const permalink=(reply:HTMLElement)=>discussionLink(canonical,reply.id);
  let initialReplyHash=location.hash.startsWith("#reply-")?location.hash.slice(1):"";
- async function copy(url:string){
+ let feedbackRevision=0;
+ async function copy(url:string,revision:number){
+  if(revision!==feedbackRevision)return;
   try{
    if(!navigator.clipboard?.writeText)throw Error();
    await navigator.clipboard.writeText(url);
+   if(revision!==feedbackRevision)return;
    if(fallback)fallback.hidden=true;
    say(labels.copied);
   }catch{
+   if(revision!==feedbackRevision)return;
    if(fallback){fallback.hidden=false;fallback.value=url;fallback.focus();fallback.select()}
    say(labels.copyFailed);
   }
  }
- async function share(){
+ async function share(revision:number){
   const url=discussionLink(canonical);
   if(typeof navigator.share==="function"){
    try{await navigator.share({url});return}
-   catch(error){if(error instanceof Error&&error.name==="AbortError")return}
+   catch(error){if(revision!==feedbackRevision||(error instanceof Error&&error.name==="AbortError"))return}
   }
-  await copy(url);
+  await copy(url,revision);
  }
  function quote(reply:HTMLElement){
   const body=reply.querySelector<HTMLElement>("[data-thread-reply-body]");
@@ -89,7 +93,7 @@ export function initForumThreadTools(root:HTMLElement){
    const matches=replyMatches(replyText(body),term,lang);
    if(reply.hidden!==!matches)reply.hidden=!matches;if(matches)shown++;
   }
-  if(filterStatus)filterStatus.textContent=term.trim()?(shown?labels.shown+": "+shown+"/"+replies.length:labels.noResults):"";
+  if(filterStatus){const fmt=new Intl.NumberFormat(lang);filterStatus.textContent=term.trim()?(shown?labels.shown+": "+fmt.format(shown)+"/"+fmt.format(replies.length):labels.noResults):"";}
  }
  function revealAnchor(){
   const id=location.hash.slice(1);
@@ -104,18 +108,19 @@ export function initForumThreadTools(root:HTMLElement){
   const button=event.target.closest<HTMLButtonElement>("button[data-thread-action]");
   if(!button||!root.contains(button))return;
   const action=button.dataset.threadAction;
+  const revision=action==="clear"?feedbackRevision:++feedbackRevision;
   if(action!=="clear"&&feedback){
    const group=button.closest(".forum-public-tools,.forum-reply-tools");
    if(group&&feedback.parentElement!==group)group.append(feedback);
    if(fallback)fallback.hidden=true;say("");
   }
-  if(action==="share")void share();
-  else if(action==="copy-topic")void copy(discussionLink(canonical));
+  if(action==="share")void share(revision);
+  else if(action==="copy-topic")void copy(discussionLink(canonical),revision);
   else if(action==="print")window.print();
   else if(action==="clear"&&filter){filter.value="";searchBinding?.reset();filterReplies();filter.focus()}
   else if(action==="copy-reply"||action==="quote"){
    const reply=button.closest<HTMLElement>("[data-static-reply-id],.forum-live-reply");
-   if(reply){try{if(action==="copy-reply")void copy(permalink(reply));else quote(reply)}catch{}}
+   if(reply){try{if(action==="copy-reply")void copy(permalink(reply),revision);else quote(reply)}catch{}}
   }
  });
  // IME users retain the last committed query while selecting characters.

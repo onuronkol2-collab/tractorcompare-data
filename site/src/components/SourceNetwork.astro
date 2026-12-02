@@ -1,20 +1,24 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
+import projectToolCopy from "../lib/project-tool-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/source-network-copy.json";
-import {sourceNetwork,networkCsv,SYMPTOMS} from "../lib/source-network.mjs";
+import {sourceNetwork,networkCsv,SYMPTOMS,SERVICE_EXTRA_FIELDS} from "../lib/source-network.mjs";
 import {modelSourceIndex} from "../lib/model-source-index.ts";
 import {getPublicCatalog} from "../lib/catalog.ts";
 import {localizedPath,LOCALE_TAGS,type Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang],fmt=new Intl.NumberFormat(LOCALE_TAGS[lang]);
+const c=labels[lang],p=contentCopy[lang],fmt=new Intl.NumberFormat(LOCALE_TAGS[lang]);
 const catalog=await getPublicCatalog();
 const rows=sourceNetwork([...catalog.tractors].sort((a,b)=>a.slug.localeCompare(b.slug)).map(t=>({
  id:t.tractor_id,slug:t.slug,name:[t.brand_name,t.model_name,t.variant,t.market,t.model_year].filter(Boolean).join(" · "),
  documents:modelSourceIndex(t,Number.MAX_SAFE_INTEGER).documents
 })));
 ---
-<section class="source-network" id="technical-source-network" data-source-network data-copy={JSON.stringify(c)} data-csv={networkCsv(rows)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="source-network-title">
+<section data-project-tool-usability class="source-network" id="technical-source-network" data-source-network data-content-copy={JSON.stringify({frequency:p.frequency,recentWork:p.recentWork,meter:p.meter})} data-copy={JSON.stringify(c)} data-csv={networkCsv(rows)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="source-network-title">
  <h2 id="source-network-title">{c[0]}</h2><p>{c[1]}</p><p>{c[31]}</p>
- {rows.length?<><div class="network-filters"><label>{c[33]}<input type="search" data-network-query maxlength="160" autocomplete="off" disabled/></label><label>{c[34]}<select data-network-kind disabled><option value="">{c[35]}</option><option value="manufacturer">{c[5]}</option><option value="independent">{c[6]}</option><option value="both">{c[36]}</option></select></label><label>{c[37]}<select data-network-sort disabled><option value="models">{c[3]}</option><option value="linked">{c[4]}</option><option value="domain">{c[2]}</option></select></label></div><p data-network-status role="status"></p><div class="source-table" role="region" tabindex="0" aria-label={c[0]}>
+ <nav data-project-tool-nav aria-label={c[0]}><a href="#service-notes">{c[10]}</a></nav>
+ {rows.length?<><div class="network-filters"><label>{c[33]}<input type="search" data-network-query maxlength="160" autocomplete="off" disabled/></label><label>{c[34]}<select data-network-kind disabled><option value="">{c[35]}</option><option value="manufacturer">{c[5]}</option><option value="independent">{c[6]}</option><option value="both">{c[36]}</option></select></label><label>{c[37]}<select data-network-sort disabled><option value="models">{c[3]}</option><option value="linked">{c[4]}</option><option value="domain">{c[2]}</option></select></label></div><button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button><p data-network-status role="status"></p><div class="source-table" role="region" tabindex="0" aria-label={c[0]}>
  <table><thead><tr>{[2,3,4,5,6,7].map(i=><th scope="col">{c[i]}</th>)}</tr></thead>
  <tbody data-network-body>{rows.map(r=><tr data-network-domain={r.domain} data-models={r.models} data-linked={r.linked} data-manufacturer={r.manufacturer} data-independent={r.independent}><th scope="row">{r.domain}</th><td>{fmt.format(r.models)}</td><td>{fmt.format(r.linked)}</td><td>{fmt.format(r.manufacturer)}</td><td>{fmt.format(r.independent)}</td><td>{r.examples.map(e=><a href={localizedPath(lang,"/tractors/"+e.slug+"/")+"#model-source-index-title"}>{e.name}</a>)}</td></tr>)}</tbody></table>
  </div><button type="button" data-network-export disabled>{c[9]}</button><button type="button" data-network-filtered-export disabled>{c[40]}</button></>:<p>{c[8]}</p>}
@@ -26,7 +30,10 @@ const rows=sourceNetwork([...catalog.tractors].sort((a,b)=>a.slug.localeCompare(
    <label>{c[20]}<input name="when" maxlength="240" required /></label>
    <label>{c[21]}<input name="warning" maxlength="120" /></label>
    <label>{c[22]}<textarea name="observation" maxlength="1200" rows="4" required></textarea></label>
-   <button type="submit">{c[23]}</button>
+   <div class="project-content-note"><p>{p.observationsGuide}</p></div>
+   {SERVICE_EXTRA_FIELDS.map(([key,max])=><label>{p[key as keyof typeof p]} ({p.optional})<textarea name={String(key)} maxlength={Number(max)} rows="2"></textarea></label>)}
+   <label>{p.meter} ({p.optional})<input name="meter" type="number" min="0" max="1000000" step="any" inputmode="decimal"/></label>
+   <div data-project-actions><button type="submit">{c[23]}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
   </fieldset></form>
   <label data-service-output-wrap hidden>{c[30]}<textarea data-service-output readonly rows="9"></textarea></label>
   <button type="button" data-service-copy disabled>{c[24]}</button><button type="button" data-service-download disabled>{c[41]}</button><p data-service-status role="status"></p>

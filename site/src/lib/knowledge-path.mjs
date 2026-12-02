@@ -18,18 +18,21 @@ export function knowledgeIndex(rows){
  for(const r of rows){
   if(!r||!safeSlug(r.slug)||used.has(r.slug)||!safeText(r.label,500)||!Number.isInteger(r.count)||r.count<1||r.count>100)continue;
   const brand=safeText(r.brand,160),model=safeText(r.model,160),marketSearch=safeText(r.marketSearch,1200);
-  used.add(r.slug);out.push({slug:r.slug,label:r.label.trim(),count:r.count,...(brand&&model?{brand,model}:{}),...(marketSearch?{marketSearch}:{})});
+  const sources=r.sources,validSources=sources&&Number.isSafeInteger(sources.manufacturer)&&sources.manufacturer>=0&&Number.isSafeInteger(sources.independent)&&sources.independent>=0&&sources.manufacturer+sources.independent===r.count;
+  used.add(r.slug);out.push({slug:r.slug,label:r.label.trim(),count:r.count,...(brand&&model?{brand,model}:{}),...(marketSearch?{marketSearch}:{}),...(validSources?{sources:{manufacturer:sources.manufacturer,independent:sources.independent}}:{})});
  }
  return out.sort((a,b)=>a.label.localeCompare(b.label,"en")||a.slug.localeCompare(b.slug));
 }
 /** Search-only model-code and reviewed market aliases never alter public identity.
  * Only rows with actual reviewed answers enter the index; no result is generated. */
-export function findKnowledge(rows,query,page=1){
+export function findKnowledge(rows,query,page=1,source=""){
  const empty=state=>({state,count:0,rows:[],page:1,pages:0});
- if(typeof query!=="string"||query.length>160)return empty("minimum");
- const q=normalize(query);if(Array.from(q).length<2)return empty("minimum");
+ if(typeof query!=="string"||query.length>160||!["","manufacturer","independent"].includes(source))return empty("minimum");
+ const q=normalize(query),browse=source!==""&&query.trim()==="";if(!browse&&Array.from(q).length<2)return empty("minimum");
  const terms=q.split(" "),codeQuery=normalizeModelSearch(query),hits=[];
  for(const r of rows){
+  if(source&&!(r.sources?.[source]>0))continue;
+  if(browse){hits.push({r,rank:0});continue}
   const k=searchKeys(r),literal=terms.every(t=>k.target.includes(t)||k.slug.includes(t));
   const code=matchesModelCode(codeQuery,k.brand,k.modelCode);
   const native=!literal&&!code?hindiBrandQuery(codeQuery,k.brand):null;

@@ -1,14 +1,28 @@
+import {downloadLocalText} from "./local-text-download.mjs";
 import {commitLocalRows} from "./local-record-write.mjs";
-import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches} from "./decision-workbench.mjs";
+import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches,decisionComparisonHref,decisionReviewText,unresolvedInspectionQuestions,reviewRequirementAssessment} from "./decision-workbench.mjs";
 export function mountDecisionWorkbench(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const host=root.closest("[data-model-context]"),select=host?.querySelector("[data-equipment-model]");if(!select)return;
  const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),fmt=new Intl.NumberFormat(root.dataset.lang,{maximumFractionDigits:3});
- const models=[...select.options].slice(1).flatMap(o=>{try{return [{slug:o.value,name:o.textContent.trim(),href:o.dataset.modelLink,facts:reviewFacts(JSON.parse(o.dataset.reviewFacts||"[]"))}]}catch{return []}}),bySlug=new Map(models.map(m=>[m.slug,m]));
+ const models=[...select.options].slice(1).flatMap(o=>{try{return [{slug:o.value,name:o.textContent.trim(),id:o.dataset.modelId,href:o.dataset.modelLink,facts:reviewFacts(JSON.parse(o.dataset.reviewFacts||"[]"))}]}catch{return []}}),bySlug=new Map(models.map(m=>[m.slug,m]));
  const check=[...root.querySelectorAll("[data-review-check]")],controls=q("[data-review-controls]"),screen=q("[data-screen-controls]"),fact=q("[data-screen-fact]"),minimum=q("[data-screen-min]"),history=q("[data-review-history]"),status=q("[data-review-status]"),results=q("[data-screen-results]"),screenStatus=q("[data-screen-status]"),file=q("[data-review-import]"),exp=q("[data-review-export]");
  const extraFacts=[...root.querySelectorAll("[data-screen-extra-fact]")],extraMinimums=[...root.querySelectorAll("[data-screen-extra-min]")],screenDetails=q("[data-screen-details]");
+ const buyer=JSON.parse(root.dataset.buyerCopy||"{}"),progress=q("[data-review-progress]"),reviewReport=q("[data-review-report]"),reportStatus=q("[data-review-report-status]"),reportPreview=q("[data-review-report-preview]"),reportText=q("[data-review-report-text]");
  let selected="",current=null,rows=[],revision=0,storageRaw=null;
- const clearScreen=()=>{results.replaceChildren();screenStatus.textContent="";screenDetails.textContent=""};
+ function clearReport(){if(reportPreview){reportPreview.hidden=true;reportPreview.open=false}if(reportText)reportText.value="";if(reportStatus)reportStatus.textContent=""}
+ function refreshReview(){
+  const marked=check.filter(el=>el.checked).map(el=>el.value);
+  if(progress)progress.textContent=buyer.checked.replace("{done}",fmt.format(marked.length)).replace("{total}",fmt.format(check.length));
+  if(reviewReport)reviewReport.disabled=!current||controls.disabled;
+  const questionPanel=q("[data-review-questions]");
+  if(questionPanel){questionPanel.hidden=!current;const pending=new Set(unresolvedInspectionQuestions(marked,buyer.questions).map(item=>item.key));for(const li of questionPanel.querySelectorAll("[data-review-question]"))li.hidden=!pending.has(li.dataset.reviewQuestion);const all=questionPanel.querySelector("[data-review-all-marked]");if(all)all.hidden=pending.size!==0}
+  clearReport();
+ }
+ for(const el of check)el.addEventListener("change",refreshReview);
+ const compareHref=(left,right)=>decisionComparisonHref(host.dataset.comparePath||"",left?.id,right?.id);
+ const selectedPanel=q("[data-selected-screen]"),coveragePanel=q("[data-screen-coverage]"),selectedRows=q("[data-selected-screen-rows]"),selectedState=q("[data-selected-screen-state]"),coverageRows=q("[data-screen-coverage-rows]");
+ const clearScreen=()=>{results.replaceChildren();screenStatus.textContent="";screenDetails.textContent="";if(selectedPanel)selectedPanel.hidden=true;if(coveragePanel)coveragePanel.hidden=true;selectedRows?.replaceChildren();coverageRows?.replaceChildren();if(selectedState)selectedState.textContent=""};
  function syncExtraMinimums(){for(let i=0;i<extraFacts.length;i++)extraMinimums[i].disabled=!extraFacts[i].value}
  function populateFacts(model,changed){
   const facts=model?.facts||[];
@@ -65,7 +79,7 @@ export function mountDecisionWorkbench(root){
     select.value=row.slug;select.dispatchEvent(new Event("change",{bubbles:true}));
     if(controls.disabled||current?.slug!==row.slug){status.textContent=c[14];return}
     for(const el of check)el.checked=row.checked.includes(el.value);
-    status.textContent=c[37];check[0]?.focus();
+    refreshReview();status.textContent=c[37];check[0]?.focus();
    };
    remove.onclick=()=>{if(window.confirm(c[22])&&freshSnapshot(row))save(rows.filter(d=>d.id!==row.id))};
    li.append(b,restore,remove,detail);history.append(li);
@@ -74,12 +88,21 @@ export function mountDecisionWorkbench(root){
 
  function render(){const m=bySlug.get(select.value),changed=selected!==(m?.slug||"");if(changed){selected=m?.slug||"";for(const el of check)el.checked=false;for(const el of [minimum,...extraMinimums])el.value="";clearScreen()}
   current=m||null;controls.disabled=!m||!load();q("[data-review-model]").textContent=m?.name||"—";const list=q("[data-review-facts]");list.replaceChildren();for(const f of m?.facts||[])addFact(list,f);if(m&&!m.facts.length){const li=document.createElement("li");li.textContent=c[23];list.append(li)}
-  populateFacts(m,changed);screen.disabled=!m?.facts.length;
+  populateFacts(m,changed);screen.disabled=!m?.facts.length;refreshReview();
  }
  q("[data-review-save]").onclick=()=>{if(!current||!load())return;if(rows.length>=MAX_DECISIONS){status.textContent=c[24];return}save([...rows,{id:crypto.randomUUID(),slug:current.slug,recordedAt:new Date().toISOString(),facts:current.facts,checked:check.filter(x=>x.checked).map(x=>x.value)}])};
+ if(reviewReport)reviewReport.onclick=()=>{
+  if(!current||controls.disabled||select.value!==current.slug){render();return}clearReport();
+  try{
+   const report=decisionReviewText(current,check.filter(el=>el.checked).map(el=>el.value),Object.fromEntries(check.map(el=>[el.value,el.parentElement.textContent.trim()])),{...buyer,noFacts:c[23]},factText);
+   reportText.value=report;reportPreview.hidden=false;
+   try{downloadLocalText("tractorvs-purchase-review.txt",report)}catch{reportPreview.open=true;reportStatus.textContent=buyer.downloadFailed}
+  }catch{reportStatus.textContent=c[14]}
+ };
  q("[data-screen-run]").onclick=()=>{
   clearScreen();
   try{
+   if(!current||select.value!==current.slug){render();return}
    const requirements=[];
    for(const [i,el] of [fact,...extraFacts].entries()){
     if(i&&!el.value)continue;
@@ -87,17 +110,34 @@ export function mountDecisionWorkbench(root){
     if(el.value===""||!input.validity.valid||!Number.isFinite(n)||!reference)throw Error("invalid");
     requirements.push({reference,minimum:n});
    }
-   const result=screenModelRequirements(models,requirements,current?.slug);
+   const result=screenModelRequirements(models,requirements,current.slug),selectedResult=reviewRequirementAssessment(current.facts,requirements);
+   if(selectedPanel&&selectedRows&&selectedState){
+    selectedState.textContent=buyer.states[selectedResult.state];
+    for(const row of selectedResult.rows){
+     const li=document.createElement("li");li.textContent=[factText(row.reference),buyer.criterionLimit+": "+fmt.format(row.minimum)+" "+row.reference.unit,buyer.criterionObserved+": "+(row.fact?fmt.format(row.fact.value)+" "+row.fact.unit:"—"),buyer.signedMargin+": "+(row.margin===null?"—":fmt.format(row.margin)+" "+row.reference.unit),buyer.states[row.state]].join(" · ");
+     if(row.fact){const link=document.createElement("a");link.href=row.fact.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=c[13];li.append(document.createTextNode(" · "),link)}
+     selectedRows.append(li);
+    }
+    selectedPanel.hidden=false;
+   }
+   if(coveragePanel&&coverageRows){
+    for(const [i,count] of result.coverage.entries()){
+     const row=document.createElement("tr"),label=document.createElement("th");label.scope="row";label.textContent=factText(requirements[i].reference)+" · "+buyer.criterionLimit+": "+fmt.format(requirements[i].minimum)+" "+requirements[i].reference.unit;row.append(label);
+     for(const key of ["matched","insufficient","unknown"]){const cell=document.createElement("td");cell.dataset.coverageState=key;cell.textContent=fmt.format(count[key]);row.append(cell)}
+     coverageRows.append(row);
+    }
+    coveragePanel.hidden=false;
+   }
    screenStatus.textContent=c[25]+": "+fmt.format(result.matches.length);
-   screenDetails.textContent=c[30]+": "+fmt.format(result.missing)+" · "+c[31]+": "+fmt.format(result.insufficient);
+   screenDetails.textContent=[c[30]+": "+fmt.format(result.missing),c[31]+": "+fmt.format(result.insufficient),...requirements.map(({reference,minimum})=>factText(reference)+" · "+c[7]+": "+fmt.format(minimum)+" "+reference.unit)].join(" · ");
    for(const m of result.matches.slice(0,50)){
     const li=document.createElement("li");modelLink(li,bySlug.get(m.slug));const list=document.createElement("ul");
-    for(const f of m.facts)addFact(list,f);
-    li.append(list);results.append(li);
+    for(const [i,f] of m.facts.entries()){addFact(list,f);const margin=document.createElement("span");margin.textContent=" · "+buyer.margin+": "+fmt.format(m.margins[i])+" "+f.unit;list.lastElementChild.append(margin)}
+    li.append(list);const href=compareHref(current,bySlug.get(m.slug));if(href){const a=document.createElement("a");a.href=href;a.textContent=buyer.compareExact;li.append(a)}results.append(li);
    }
-  }catch{screenStatus.textContent=c[14]}
+  }catch{clearScreen();screenStatus.textContent=c[14]}
  };
- for(const el of [fact,minimum,...extraFacts,...extraMinimums])el.addEventListener("input",()=>{syncExtraMinimums();clearScreen()});
+ for(const el of [fact,minimum,...extraFacts,...extraMinimums])for(const event of ["input","change"])el.addEventListener(event,()=>{syncExtraMinimums();clearScreen()});
  exp.onclick=()=>{if(!load())return;try{const url=URL.createObjectURL(new Blob([decisionExport(rows)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="tractorvs-purchase-decisions.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{status.textContent=c[14]}};
  file.onchange=async()=>{
   const ticket=++revision,f=file.files?.[0];if(!f)return;

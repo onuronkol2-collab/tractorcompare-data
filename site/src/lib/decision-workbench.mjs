@@ -25,27 +25,46 @@ export function screenModels(models,reference,minimum,excluded=""){
 /** Intersect up to three independently documented requirements. Never sum
  * margins measured in different units. Order by the first requirement's
  * excess above the user-entered minimum, then stable model identity. */
-export function screenModelRequirements(models,requirements,excluded=""){
- if(!Array.isArray(models)||!Array.isArray(requirements)||requirements.length<1||requirements.length>3)throw Error("invalid requirements");
+function validatedRequirements(requirements){
+ if(!Array.isArray(requirements)||requirements.length<1||requirements.length>3)throw Error("invalid requirements");
  const req=Array.from(requirements);
  if(req.some(r=>!r||!validFact(r.reference)||!num(r.minimum,0,1e9))||
     req.some((r,i)=>req.slice(0,i).some(s=>sameMeasure(r.reference,s.reference))))throw Error("invalid requirements");
+ return req;
+}
+function assessRequirements(facts,req){
+ const available=reviewFacts(facts);
+ return req.map(({reference,minimum})=>{
+  const fact=available.find(f=>sameMeasure(f,reference))??null,margin=fact===null?null:fact.value-minimum;
+  return {reference,minimum,fact,margin,state:margin===null?"unknown":margin<0?"insufficient":"matched"};
+ });
+}
+/** Evaluate an exact model, preserving unknown or conflicting evidence. */
+export function reviewRequirementAssessment(facts,requirements){
+ const rows=assessRequirements(facts,validatedRequirements(requirements));
+ return {rows,state:rows.some(r=>r.state==="insufficient")?"insufficient":rows.some(r=>r.state==="unknown")?"unknown":"matched"};
+}
+export function screenModelRequirements(models,requirements,excluded=""){
+ if(!Array.isArray(models))throw Error("invalid requirements");
+ const req=validatedRequirements(requirements);
  const counts=new Map();
  for(const m of models)if(slug(m?.slug))counts.set(m.slug,(counts.get(m.slug)||0)+1);
- const matches=[];let missing=0,insufficient=0;
+ const matches=[],coverage=req.map(()=>({matched:0,insufficient:0,unknown:0}));let missing=0,insufficient=0;
  for(const m of models){
   if(!slug(m?.slug)||!str(m.name,400)||m.slug===excluded)continue;
   // Ambiguous catalogue identities are never alternatives.
   if(counts.get(m.slug)!==1)continue;
-  const available=reviewFacts(m.facts);
-  const facts=req.map(r=>available.find(f=>sameMeasure(f,r.reference)));
-  if(facts.some(f=>!f)){missing++;continue}
-  const margins=facts.map((f,i)=>f.value-req[i].minimum);
-  if(margins.some(n=>n<0)){insufficient++;continue}
+  const assessed=assessRequirements(m.facts,req);
+  assessed.forEach((row,i)=>coverage[i][row.state]++);
+  // Preserve the existing exclusive aggregate counts. Per-criterion coverage
+  // exposes known failures even when a different criterion is unknown.
+  if(assessed.some(r=>r.state==="unknown")){missing++;continue}
+  if(assessed.some(r=>r.state==="insufficient")){insufficient++;continue}
+  const facts=assessed.map(r=>r.fact),margins=assessed.map(r=>r.margin);
   matches.push({slug:m.slug,name:m.name,facts,margins});
  }
  matches.sort((a,b)=>a.margins[0]-b.margins[0]||a.slug.localeCompare(b.slug));
- return {matches,missing,insufficient};
+ return {matches,missing,insufficient,coverage};
 }
 const checkKeys=["identity","history","safety","engine","drive","hydraulic","tyres","mechanic"];
 export const INSPECTION_KEYS=Object.freeze(checkKeys);
@@ -63,4 +82,28 @@ export function decisionSnapshotMatches(rows,snapshot){
  const found=rows.find(r=>r.id===snapshot.id);
  if(!validDecision(found))return false;
  try{return JSON.stringify(readDecisions(JSON.stringify([found])))===JSON.stringify(readDecisions(JSON.stringify([snapshot])))}catch{return false}
+}
+
+/** Local comparison navigation only; reject noncanonical paths and duplicate model IDs. */
+export function decisionComparisonHref(path,left,right){
+ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ if(typeof path!=="string"||!["/compare/",...["tr","zh","hi","pt-br","fr","de","ru","ja","es"].map(lang=>"/"+lang+"/compare/")].includes(path)||typeof left!=="string"||typeof right!=="string"||left.length!==36||right.length!==36||!uuid.test(left)||!uuid.test(right)||left.toLowerCase()===right.toLowerCase())return null;
+ return path+"?"+new URLSearchParams({left,right}).toString();
+}
+/** Questions are for independent clarification, not operational tests. */
+export function unresolvedInspectionQuestions(checked,questions){
+ if(!Array.isArray(checked)||Array.from(checked).some(k=>!checkKeys.includes(k))||new Set(checked).size!==checked.length||!questions||checkKeys.some(k=>!str(questions[k],1000)))throw Error("invalid inspection questions");
+ return checkKeys.filter(key=>!checked.includes(key)).map(key=>({key,question:questions[key]}));
+}
+/** Current in-memory review, not saved or imported history and not a certification.
+ * Keep full bounded public evidence URLs and explicitly include unchecked items. */
+export function decisionReviewText(model,checked,labels,copy,formatFact){
+ if(!model||!slug(model.slug)||!str(model.name,400)||!Array.isArray(model.facts)||model.facts.length>8||model.facts.length!==reviewFacts(model.facts).length||!Array.isArray(checked)||Array.from(checked).some(k=>!checkKeys.includes(k))||new Set(checked).size!==checked.length||typeof formatFact!=="function")throw Error("invalid review");
+ for(const key of ["report","reportNote","checkedByUser","notChecked","noFacts"])if(!str(copy?.[key],1500))throw Error("invalid copy");
+ if(checkKeys.some(k=>!str(labels?.[k],500)))throw Error("invalid labels");
+ const lines=["TractorVS — "+copy.report,model.name+" ("+model.slug+")",copy.reportNote,"",...checkKeys.map(k=>labels[k]+": "+(checked.includes(k)?copy.checkedByUser:copy.notChecked)),""];
+ for(const f of reviewFacts(model.facts)){const description=formatFact(f);if(!str(description,1000))throw Error("invalid measurement label");lines.push(description,f.url,"")}
+ if(!model.facts.length)lines.push(copy.noFacts);
+ if(copy.questions){if(!str(copy.unresolved,500)||!str(copy.allMarked,1000))throw Error("invalid question labels");const pending=unresolvedInspectionQuestions(checked,copy.questions);lines.push("",copy.unresolved,...(pending.length?pending.map(item=>labels[item.key]+" — "+item.question):[copy.allMarked]));}
+ return lines.join("\n");
 }

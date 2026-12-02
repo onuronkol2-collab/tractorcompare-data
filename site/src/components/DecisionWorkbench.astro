@@ -1,18 +1,29 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
+import buyerCopy from "../lib/purchase-journey-copy.json";
+import quoteCopy from "../lib/purchase-quote-copy.json";
+import projectCopy from "../lib/project-tool-copy.json";
+import {localizedPath} from "../lib/locales";
+import "../styles/project-tool-usability.css";
+import PurchaseQuoteComparison from "./PurchaseQuoteComparison.astro";
 import labels from "../lib/decision-workbench-copy.json";
 import {farmDecisionText} from "../lib/farm-decision-i18n";
 import {INSPECTION_KEYS} from "../lib/decision-workbench.mjs";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang],d=farmDecisionText(lang);
+const c=labels[lang],d=farmDecisionText(lang),p=buyerCopy[lang],u=projectCopy[lang],v=contentCopy[lang];
 ---
-<section data-decision-workbench data-copy={JSON.stringify(c)} data-lang={lang} data-measure-labels={JSON.stringify([d.pto.replace(/\s*\([^)]*\)\s*$/,""),d.flow,d.lift])} data-clarity-mask="true" id="purchase-review" aria-labelledby="purchase-review-title">
+<section data-project-tool-usability data-buyer-copy={JSON.stringify({checked:p.checked,compareExact:p.compareExact,margin:p.margin,report:p.report,reportNote:p.reportNote,notChecked:p.notChecked,checkedByUser:p.checkedByUser,downloadFailed:u.downloadFailed,unresolved:p.unresolved,allMarked:p.allMarked,questions:p.questions,states:{matched:d.matched,insufficient:d.insufficient,unknown:d.unknown},signedMargin:p.signedMargin,criterionLimit:v.criterionLimit,criterionObserved:v.criterionObserved})} data-decision-workbench data-copy={JSON.stringify(c)} data-lang={lang} data-measure-labels={JSON.stringify([d.pto.replace(/\s*\([^)]*\)\s*$/,""),d.flow,d.lift])} data-clarity-mask="true" id="purchase-review" aria-labelledby="purchase-review-title">
  <h3 id="purchase-review-title">{c[0]}</h3><p>{c[1]}</p><p data-review-model>—</p>
+ <nav data-project-tool-nav aria-label={p.heading}><a href="#purchase-quote-comparison">{quoteCopy[lang].title}</a><a href="#farm-ownership-plan" data-project-disclosure-link>{p.cost}</a><a href={localizedPath(lang,"/guides/choosing-a-tractor/")+"#guide-buyer-journey"}>{p.heading}</a></nav>
  <ul data-review-facts></ul>
  <fieldset data-review-controls disabled><legend>{d.used}</legend>
   {INSPECTION_KEYS.map(key=><label class="review-check"><input type="checkbox" value={key} data-review-check />{d[key as "identity"|"history"|"safety"|"engine"|"drive"|"hydraulic"|"tyres"|"mechanic"]}</label>)}
+  <p data-review-progress role="status"></p>
   <button type="button" data-review-save>{c[2]}</button>
  </fieldset>
+ <section data-review-questions hidden aria-labelledby="review-questions-heading"><h4 id="review-questions-heading">{p.unresolved}</h4><ul>{INSPECTION_KEYS.map(key=><li data-review-question={key}>{p.questions[key as keyof typeof p.questions]}</li>)}</ul><p data-review-all-marked hidden role="status">{p.allMarked}</p></section>
+ <button type="button" data-review-report disabled>{p.report}</button><p role="status" data-review-report-status></p><details data-review-report-preview hidden><summary>{u.viewReport}</summary><label>{u.reportText}<textarea data-review-report-text rows="12" readonly></textarea></label></details>
  <h4>{c[3]}</h4><p>{c[4]}</p>
  <fieldset data-screen-controls disabled><legend>{c[5]}</legend>
   <label>{c[6]}<select data-screen-fact></select></label>
@@ -25,11 +36,16 @@ const c=labels[lang],d=farmDecisionText(lang);
   <p>{c[32]}</p>
   <button type="button" data-screen-run>{c[8]}</button>
  </fieldset>
- <p role="status" data-screen-status></p><p data-screen-details aria-live="polite"></p><ul data-screen-results></ul>
+ <p role="status" data-screen-status></p><p data-screen-details aria-live="polite"></p>
+ <section data-selected-screen hidden aria-labelledby="selected-screen-heading"><h4 id="selected-screen-heading">{p.selectedScreen}</h4><p data-selected-screen-state></p><ul data-selected-screen-rows></ul><p>{d.manual}</p></section>
+ <section data-screen-coverage hidden aria-labelledby="screen-coverage-heading"><h4 id="screen-coverage-heading">{p.evidenceCoverage}</h4><p>{p.coverageNote} {p.coverageScope}</p>
+  <div class="project-comparison-scroll" tabindex="0" role="region" aria-labelledby="screen-coverage-heading"><table><thead><tr><th scope="col">{c[6]}</th><th scope="col">{d.matched}</th><th scope="col">{d.insufficient}</th><th scope="col">{d.unknown}</th></tr></thead><tbody data-screen-coverage-rows></tbody></table></div>
+ </section><ul data-screen-results></ul>
  <h4>{c[9]}</h4><p>{c[10]}</p>
  <button type="button" data-review-export disabled>{c[11]}</button>
  <label>{c[12]}<input type="file" data-review-import accept=".json,application/json" disabled /></label>
  <ul data-review-history></ul><p role="status" data-review-status></p>
+ <PurchaseQuoteComparison lang={lang}/>
 </section>
 <style>
  [data-decision-workbench]{padding:1rem;margin-block:1rem;border:1px solid currentColor;border-radius:.75rem;min-width:0;overflow-wrap:anywhere}
@@ -40,6 +56,10 @@ const c=labels[lang],d=farmDecisionText(lang);
  [data-decision-workbench] :is(select,input[type=number]){width:100%;min-width:0}
  [data-decision-workbench] .review-check{display:flex;align-items:center;gap:.5rem;min-height:44px}
  [data-decision-workbench] input[type=checkbox]{width:1.1rem;min-height:1.1rem}
+ [data-decision-workbench] [data-review-questions]{border-inline-start:3px solid currentColor;padding-inline-start:.75rem;margin-block:1rem}
+ [data-decision-workbench] [data-review-questions] li{margin-block:.5rem;line-height:1.6}
+ [data-decision-workbench] [data-selected-screen][hidden],[data-decision-workbench] [data-screen-coverage][hidden],
+ [data-decision-workbench] [data-review-questions][hidden],[data-decision-workbench] [data-review-question][hidden],[data-decision-workbench] [data-review-all-marked][hidden]{display:none!important}
 </style>
 <script>
  import {mountDecisionWorkbench} from "../lib/decision-workbench-client.mjs";

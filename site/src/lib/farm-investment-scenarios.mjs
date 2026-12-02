@@ -56,3 +56,26 @@ export function investmentScenarios(input){
  }
  return {monthlyPayment:payment,annualOperating,scenarios:results};
 }
+
+/** Additional explanation of the same validated fixed-rate, constant-use scenario.
+ * No credit eligibility or finance recommendation. Unrounded nominal amounts. */
+export function investmentDecisionDetails(input){
+ const out=investmentScenarios(input),principal=input.price-input.down;
+ const installments=out.monthlyPayment*input.termMonths,interest=Math.max(0,installments-principal);
+ const variable=input.fuelPerHour*input.fuelPrice+input.maintenancePerHour+input.otherPerHour;
+ const crossings=out.scenarios.map(s=>{
+  if(s.saleProceeds===null||input.rentalPerHour===null)return {years:s.years,hours:null};
+  const fixed=(input.price+s.interestPaid-s.saleProceeds)/s.years+input.annualFixed;
+  const spread=input.rentalPerHour-variable;
+  // A positive equality point can have either sign of cost spread; no purchase/rent ranking is inferred.
+  const hours=spread!==0?fixed/spread:null;
+  return {years:s.years,hours:hours!==null&&Number.isFinite(hours)&&hours>0&&hours<=8760?hours:null};
+ });
+ const annualFuel=input.annualHours*input.fuelPerHour*input.fuelPrice;
+ const annualMaintenance=input.annualHours*input.maintenancePerHour;
+ const annualOther=input.annualHours*input.otherPerHour;
+ const yearOnePayments=out.scenarios[0].loanPayments;
+ return {principal,installments,interest,purchaseWithInterest:input.price+interest,crossings,
+  annualFuel,annualMaintenance,annualOther,annualFixedCash:input.annualFixed,annualOperatingCash:out.annualOperating,
+  yearOnePayments,yearOneTotal:input.down+yearOnePayments+out.annualOperating,averageOperatingMonth:out.annualOperating/12};
+}

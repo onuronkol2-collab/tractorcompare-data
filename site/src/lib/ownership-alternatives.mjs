@@ -41,3 +41,22 @@ export function compareOwnershipAlternatives(input){
  else {const f=-dFixed/dVariable;if(Number.isFinite(f)&&f>0&&f>=low&&f<=high&&feasible(f)){crossing=f;crossingState="within-range";}else if(Number.isFinite(f)&&f>0){crossingState="outside-range";}}
  return {years,left,right,blocked:null,scenarios:[scenario(low),scenario(1),scenario(high)],crossing,crossingState};
 }
+
+/** Breakdown at the original equivalent workload; do not add these totals again.
+ * Reuses the validated comparison and keeps all amounts in the entered currency. */
+export function ownershipCostBreakdown(input){
+ const out=compareOwnershipAlternatives(input);
+ if(out.blocked)return null;
+ const describe=(row,result)=>({
+  annualHours:row.annualHours,
+  annualFuelLitres:row.annualHours*row.fuelPerHour,
+  annualDepreciation:(row.purchase-row.resale)/out.years,
+  annualFixedCash:row.annualFixed,
+  annualFuel:row.annualHours*row.fuelPerHour*row.fuelPrice,
+  annualOther:row.annualHours*row.otherPerHour,
+  annualTotal:result.annualCost,
+  periodTotal:result.periodCost
+ });
+ const left=describe(input.left,out.left),right=describe(input.right,out.right);
+ return {left,right,difference:Object.fromEntries(Object.keys(left).map(key=>[key,right[key]-left[key]]))};
+}

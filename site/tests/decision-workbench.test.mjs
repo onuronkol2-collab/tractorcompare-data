@@ -64,3 +64,66 @@ test("historical snapshot checks retain the exact identity, evidence and checkli
  assert.equal(decisionSnapshotMatches([{...row,facts:[{...f,value:1200}]}],row),false);
  assert.equal(decisionSnapshotMatches([],row),false);
 });
+
+test("exact comparison navigation rejects duplicate IDs and noncanonical paths",async()=>{
+ const {decisionComparisonHref}=await import("../src/lib/decision-workbench.mjs");
+ const a="a1234567-1234-1234-1234-123456789abc",b="b1234567-1234-1234-1234-123456789abc";
+ for(const p of ["/compare/","/tr/compare/","/pt-br/compare/"])assert.equal(decisionComparisonHref(p,a,b),p+"?left="+a+"&right="+b);
+ for(const p of ["//example.org/compare/","https://example.org/compare/","/tr/compare/?x=1","/tr/../compare/","/xx/compare/","/compare/#x","/compare/\n"])assert.equal(decisionComparisonHref(p,a,b),null);
+ assert.equal(decisionComparisonHref("/compare/",a,a.toUpperCase()),null);
+ assert.equal(decisionComparisonHref("/compare/","invalid",b),null);
+});
+test("current purchase review reports every check and full documented source, not a certificate",async()=>{
+ const {decisionReviewText,INSPECTION_KEYS}=await import("../src/lib/decision-workbench.mjs");
+ const c=JSON.parse(readFileSync(new URL("../src/lib/purchase-journey-copy.json",import.meta.url),"utf8"));
+ const labels=Object.fromEntries(INSPECTION_KEYS.map(k=>[k,k]));
+ const longSource="https://example.org/"+ "a".repeat(1000),model={slug:"exact-variant",name:"Model A · variant B · market C · 2025",facts:[{...f,url:longSource}]};
+ for(const p of Object.values(c)){
+  const copy={...p,noFacts:"QA no evidence"};
+  const report=decisionReviewText(model,["identity"],labels,copy,f=>String(f.value)+" "+f.unit);
+  assert.ok(report.includes(longSource));assert.ok(report.includes(model.slug));assert.ok(report.includes(p.reportNote));
+  assert.ok(report.includes("identity: "+p.checkedByUser));assert.ok(report.includes("mechanic: "+p.notChecked));
+  assert.ok(decisionReviewText({...model,facts:[]},[],labels,copy,String).includes(copy.noFacts));
+  assert.throws(()=>decisionReviewText(model,["unknown"],labels,copy,String));
+  assert.throws(()=>decisionReviewText({...model,facts:[{...f,url:"javascript:alert(1)"}]},[],labels,copy,String));
+ }
+});
+
+test("unresolved inspection questions derive only from unchecked items and stay in local text report",async()=>{
+ const {unresolvedInspectionQuestions,decisionReviewText,INSPECTION_KEYS}=await import("../src/lib/decision-workbench.mjs");
+ const all=JSON.parse(readFileSync(new URL("../src/lib/purchase-journey-copy.json",import.meta.url),"utf8"));
+ for(const p of Object.values(all)){
+  assert.deepEqual(Object.keys(p.questions),[...INSPECTION_KEYS]);
+  assert.deepEqual(unresolvedInspectionQuestions(["identity","engine"],p.questions).map(item=>item.key),INSPECTION_KEYS.filter(k=>!["identity","engine"].includes(k)));
+  assert.deepEqual(unresolvedInspectionQuestions([...INSPECTION_KEYS],p.questions),[]);
+  const labels=Object.fromEntries(INSPECTION_KEYS.map(k=>[k,k])),copy={...p,noFacts:"QA unavailable"};
+  const model={slug:"qa-model",name:"QA Model",facts:[f]};
+  const report=decisionReviewText(model,["identity"],labels,copy,f=>String(f.value)+" "+f.unit);
+  assert.ok(report.includes(p.questions.mechanic));assert.ok(!report.includes(p.questions.identity));assert.ok(!report.includes(p.allMarked));
+  assert.ok(decisionReviewText(model,[...INSPECTION_KEYS],labels,copy,String).includes(p.allMarked));
+  assert.throws(()=>unresolvedInspectionQuestions(["identity","identity"],p.questions));
+  assert.throws(()=>unresolvedInspectionQuestions([],{...p.questions,mechanic:""}));
+ }
+});
+
+test("selected model threshold assessment distinguishes a known shortfall and conflicting or absent measurement",async()=>{
+ const {reviewRequirementAssessment}=await import("../src/lib/decision-workbench.mjs");
+ const pto={...f,key:"pto_power_hp",unit:"hp",context:"Rated PTO",rpm:540,value:45};
+ const req=[{reference:f,minimum:1200},{reference:pto,minimum:40}];
+ const result=reviewRequirementAssessment([f,pto],req);
+ assert.equal(result.state,"insufficient");assert.deepEqual(result.rows.map(x=>[x.state,x.margin]),[["insufficient",-200],["matched",5]]);
+ const mixed=reviewRequirementAssessment([f,{...pto,rpm:1000}],req);
+ assert.equal(mixed.state,"insufficient");assert.deepEqual(mixed.rows.map(x=>x.state),["insufficient","unknown"]);
+ assert.equal(reviewRequirementAssessment([{...f,value:1300},pto,{...pto,value:70}],req).state,"unknown");
+ assert.equal(reviewRequirementAssessment([{...f,value:1300},pto],req).state,"matched");
+ assert.throws(()=>reviewRequirementAssessment([f],[req[0],req[0]]));
+});
+test("per-criterion evidence coverage does not overstate all-requirements matches or include duplicate identities",()=>{
+ const pto={...f,key:"pto_power_hp",unit:"hp",context:"Rated PTO",rpm:540,value:45};
+ const req=[{reference:f,minimum:1200},{reference:pto,minimum:40}];
+ const models=[{slug:"selected",name:"Selected",facts:[f,pto]},{slug:"pass",name:"Pass",facts:[{...f,value:1300},pto]},{slug:"below-missing",name:"Below and missing",facts:[f]},{slug:"missing",name:"Missing",facts:[pto]},{slug:"duplicate",name:"Duplicate",facts:[f,pto]},{slug:"duplicate",name:"Duplicate 2",facts:[{...f,value:1300},pto]}];
+ const result=screenModelRequirements(models,req,"selected");
+ assert.deepEqual(result.matches.map(m=>m.slug),["pass"]);
+ assert.equal(result.missing,2);assert.equal(result.insufficient,0);
+ assert.deepEqual(result.coverage,[{matched:1,insufficient:1,unknown:1},{matched:2,insufficient:0,unknown:1}]);
+});

@@ -21,12 +21,12 @@ const advisorAnchors=new Set(["#farm-advisor-form","#advisor-land-title","#advis
 const forumAnchors=new Set(["#forum-compose","#forum-register-heading","#forum-signin","#forum-members"]);
 // Fixed, public section targets only. Never transfer form values, record IDs,
 // personal search history, authentication or serialized field scenarios.
-const articlesAnchors=new Set(["#rehberler","#incelemeler","#editorial-guide-title","#editorial-review-title","#editorial-intent-heading","#editorial-practical-heading","#editorial-trust-heading","#knowledge-path","#learning-path","#catalog-atlas","#atlas-market","#atlas-year","#atlas-engine","#model-citation-heading","#technical-source-network","#service-notes","#test-references","#farm-request"]);
-const fieldLabAnchors=new Set(["#field-tools","#field-log","#machinery","#farm-planner","#farm-overview","#farm-calendar","#farm-accounts","#farm-backup","#passport"]);
+const articlesAnchors=new Set(["#rehberler","#incelemeler","#editorial-guide-title","#editorial-review-title","#editorial-intent-heading","#editorial-practical-heading","#editorial-trust-heading","#knowledge-path","#learning-path","#catalog-atlas","#atlas-market","#atlas-year","#atlas-engine","#atlas-brands","#model-citation-heading","#technical-source-network","#service-notes","#test-references","#farm-request"]);
+const fieldLabAnchors=new Set(["#field-tools","#field-log","#machinery","#machine-context","#farm-planner","#farm-overview","#farm-calendar","#farm-accounts","#farm-backup","#passport"]);
 const modelAnchors=new Set(["#model-answers-heading","#model-source-index-title","#model-forum-heading"]);
 const calculatorAnchors=new Set(["#farm-cost-form","#farm-scenarios","#farm-service","#farm-finance","#farm-ownership-plan","#farm-ownership-alternatives","#farm-field-plan","#farm-units","#farm-equipment","#farm-used","#farm-journal",
  "#farm-estimates","#price-observations","#farm-partial-budget","#field-capacity-reference",
- "#equipment-reference","#purchase-review","#estimate-irrigation","#estimate-pricing","#estimate-energy","#estimate-emissions"]);
+ "#equipment-reference","#purchase-review","#purchase-quote-comparison","#estimate-irrigation","#estimate-pricing","#estimate-energy","#estimate-emissions"]);
 export function languageRouteSuffix(path,search="",hash=""){
  const plain=plainLocalePath(path);
  if(plain===null)return "";
@@ -38,7 +38,7 @@ export function languageRouteSuffix(path,search="",hash=""){
   if(value)output.set(key,value);
  }
  const calculator=plain==="/guides/farm-cost-calculator/"&&(calculatorAnchors.has(hash)||/^#farm-equipment--[a-z0-9-]{1,160}$/.test(hash));
- const publicSection=(plain==="/guides/tractor-technical-terms/"&&hash==="#traktor-parcalari")||(plain==="/articles/"&&articlesAnchors.has(hash))||(plain==="/field-lab/"&&fieldLabAnchors.has(hash))||(/^\/tractors\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(plain)&&plain.length<=172&&modelAnchors.has(hash));
+ const publicSection=(plain==="/guides/choosing-a-tractor/"&&hash==="#guide-buyer-journey")||(plain==="/guides/tractor-technical-terms/"&&hash==="#traktor-parcalari")||(plain==="/articles/"&&articlesAnchors.has(hash))||(plain==="/field-lab/"&&fieldLabAnchors.has(hash))||(/^\/tractors\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(plain)&&plain.length<=172&&modelAnchors.has(hash));
  const finder=plain==="/explore/"&&["#finder-models","#finder-work","#finder-learn"].includes(hash);
  const fuel=plain==="/fuel-decision/"&&["#fuel-inputs","#fuel-result","#fuel-log"].includes(hash);
  const anchor=(finder||fuel||calculator||publicSection||hash==="#main"||(plain==="/"&&homeAnchors.has(hash))||(plain==="/forum/"&&forumAnchors.has(hash))||(plain==="/farm-advisor/"&&advisorAnchors.has(hash)))?hash:"";
