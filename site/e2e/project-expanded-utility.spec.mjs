@@ -28,7 +28,9 @@ test("linked machine context, planned hours, monthly field analysis and task exp
 test("brand coverage disclosure, filter and export reconcile with visible catalogue group",async({page})=>{
  await page.goto("/tr/articles/#atlas-brands");
  const panel=page.locator("#atlas-brands"),query=panel.locator("[data-atlas-brand-query]");
- await expect(panel).toHaveJSProperty("open",true);await expect(query).toBeEnabled();
+ await expect(panel).toHaveJSProperty("open",true);
+ if(await panel.locator("[data-atlas-brand]").count()===0){await expect(query).toHaveCount(0);await expect(panel.locator("[data-atlas-brand-export]")).toHaveCount(0);await expect(panel.locator("p").last()).toBeVisible();return}
+ await expect(query).toBeEnabled();
  const rows=panel.locator("[data-atlas-brand]"),brand=await rows.evaluateAll(nodes=>nodes.find(el=>el.dataset.atlasBrand)?.dataset.atlasBrand);
  expect(brand).toBeTruthy();await query.fill(brand);
  const visible=panel.locator("[data-atlas-brand]:visible");expect(await visible.count()).toBeGreaterThan(0);
@@ -59,6 +61,7 @@ test("partial budget targets reconcile and reset with the report",async({page})=
 test("numeric equipment coverage filtered export and aggregate counts reconcile",async({page})=>{
  await page.goto("/tr/guides/farm-cost-calculator/#equipment-reference");
  const root=page.locator("#equipment-reference"),scope=root.locator("[data-coverage-search]"),query=scope.locator("[data-project-query]");
+ if(await scope.count()===0){await expect(root.locator("[data-coverage-export]")).toHaveCount(0);await expect(root.locator("[data-equipment-example]")).toHaveCount(3);return}
  await expect(query).toBeEnabled();
  const brand=await scope.locator("[data-coverage-brand]").first().getAttribute("data-coverage-brand");expect(brand).toBeTruthy();
  await query.fill(brand);const visible=scope.locator("[data-coverage-brand]:visible");expect(await visible.count()).toBeGreaterThan(0);
