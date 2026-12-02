@@ -7,7 +7,9 @@ import {verifyRecovery} from "./tractorvs-forum-recovery-evidence.mjs";
 import {withAppToken,sitemapTimestamp} from "./tractorvs-integrated-publication-pilot.mjs";
 import {REPO,assertProtectedReleaseRule,evaluateCandidateChecks,actionRunId,INDEPENDENT_CONTEXT} from "./tractorvs-protected-candidate-policy.mjs";
 import {inspectProductionBarrier,assertProductionSettled} from "./tractorvs-production-barrier.mjs";
-const bot="tractorvs-secure-publisher[bot]",root="/repos/"+REPO;
+import {candidateKind,verifiedSitemapWake,sitemapReobservationTrigger,statusRunId,SITEMAP_REOBS_CONTEXT} from "./tractorvs-sitemap-reobservation-policy.mjs";
+export {candidateKind,verifiedSitemapWake} from "./tractorvs-sitemap-reobservation-policy.mjs";
+const root="/repos/"+REPO;
 const paths={catalog:["site/src/data/public-catalog-sync.json"],forum:["site/src/data/public-forum-sync.json"],"forum-recovery":["site/src/data/public-forum-sync.json"],sitemap:["seo/sitemap-content-history.json","site/src/data/sitemap-lastmod.json"]};
 const sha=x=>typeof x==="string"&&/^[a-f0-9]{40}$/.test(x);
 const ok=(x,m)=>{if(!x)throw Error(m);};
@@ -26,7 +28,7 @@ export function hasReleaseBudget(candidate,now,reserve){
 }
 function requireReady(candidate,head,kind,now){
  if(candidate?.state!=="ready"||candidate.head!==head||candidate.kind!==kind){
-  if(["Candidate source timestamp expired","Independent evidence expired"].includes(candidate?.reason))throw Error("RELEASE_EVIDENCE_EXPIRED");
+  if(["Candidate source timestamp expired","Independent evidence expired","Sitemap re-observation expired or invalid"].includes(candidate?.reason))throw Error("RELEASE_EVIDENCE_EXPIRED");
   throw Error("RELEASE_EXACT_EVIDENCE_UNAVAILABLE");
  }
  ok(hasReleaseBudget(candidate,now,WRITE_RESERVE_MS),"RELEASE_FRESHNESS_BUDGET_EXHAUSTED");
@@ -38,45 +40,22 @@ export function safeReleaseErrorCode(error){
  if(/^PRODUCTION_QA_PENDING: /.test(m))return "PRODUCTION_QA_PENDING";
  return "RELEASE_GATE_OR_TRANSPORT_FAILURE";
 }
-export function candidateKind(pr){
- if(pr?.state!=="open"||pr.draft||pr.user?.login!==bot||pr.base?.ref!=="main"||pr.head?.repo?.full_name!==REPO||pr.base?.repo?.full_name!==REPO||!sha(pr.head.sha))return null;
- const m=pr.head.ref?.match(/^ops\/publication-candidate\/(catalog|forum|forum-recovery|sitemap)\/[a-f0-9]{12}-[a-f0-9]{16}$/);
- return m&&pr.title==="Publication candidate: "+m[1]?m[1]:null;
-}
 const executorRef=REPO+"/.github/workflows/tractorvs-protected-release-executor.yml@refs/heads/main";
 export function assertExecutionContext(env){
  const wake=env.GITHUB_EVENT_NAME==="workflow_run"&&env.GITHUB_WORKFLOW_REF===executorRef&&/^[1-9][0-9]*$/.test(env.RELEASE_TRIGGER_RUN??"")&&env.CUTOVER_ENABLED==="true"&&env.EXECUTE_RELEASE==="true";
  ok(env.GITHUB_REPOSITORY===REPO&&env.GITHUB_REF==="refs/heads/main"&&sha(env.GITHUB_SHA)&&(["schedule","workflow_dispatch"].includes(env.GITHUB_EVENT_NAME)||wake),"Untrusted executor context");
 }
-// A completed browser workflow is only a wake-up hint. Its API-proven
-// association must identify exactly one current, same-repository sitemap PR.
-function trustedSitemapBrowserRun(run,base){
- return sha(base)&&run?.path===".github/workflows/playwright-accessibility.yml"&&run.event==="pull_request"&&run.status==="completed"&&run.conclusion==="success"&&run.repository?.full_name===REPO&&run.head_repository?.full_name===REPO&&sha(run.head_sha)&&/^ops\/publication-candidate\/sitemap\/[a-f0-9]{12}-[a-f0-9]{16}$/.test(run.head_branch??"")&&run.head_branch.split("/").at(-1).startsWith(base.slice(0,12)+"-")&&Array.isArray(run.pull_requests);
-}
-export function verifiedSitemapWake(run,base,associatedPRs){
- const repoApi="https://api.github.com/repos/"+REPO;
- if(!trustedSitemapBrowserRun(run,base))return null;
- // Some authentic GitHub Actions runs have an empty pull_requests array.
- // Only then use the independently fetched commit-to-PR association.
- // Ambiguous or mismatching associations never authorize a wake-up.
- if(run.pull_requests.length===0){
-  if(!Array.isArray(associatedPRs)||associatedPRs.length!==1)return null;
-  const p=associatedPRs[0];
-  if(!Number.isSafeInteger(p?.number)||p.number<1||p.url!==repoApi+"/pulls/"+p.number||candidateKind(p)!=="sitemap"||p.base.sha!==base||p.head.sha!==run.head_sha||p.head.ref!==run.head_branch)return null;
-  return {number:p.number,head:run.head_sha,base,kind:"sitemap"};
- }
- if(run.pull_requests.length!==1)return null;
- const p=run.pull_requests[0];
- if(!Number.isSafeInteger(p?.number)||p.number<1||p.url!==repoApi+"/pulls/"+p.number||p.head?.repo?.url!==repoApi||p.base?.repo?.url!==repoApi||p.base?.ref!=="main"||p.base?.sha!==base||p.head?.sha!==run.head_sha||p.head?.ref!==run.head_branch)return null;
- return {number:p.number,head:run.head_sha,base,kind:"sitemap"};
-}
 async function wakeSelection(api,env){
  const id=Number(env.RELEASE_TRIGGER_RUN);
  if(!Number.isSafeInteger(id)||id<1)return null;
- const run=await get(api,"/actions/runs/"+id);
- if(run?.id!==id||!trustedSitemapBrowserRun(run,env.GITHUB_SHA))return null;
- const associated=run.pull_requests.length===0?await pages(api,"/commits/"+run.head_sha+"/pulls"):undefined;
- return verifiedSitemapWake(run,env.GITHUB_SHA,associated);
+ const refresh=await get(api,"/actions/runs/"+id);
+ const trigger=sitemapReobservationTrigger(refresh,env.GITHUB_SHA);
+ if(refresh?.id!==id||!trigger)return null;
+ const run=await get(api,"/actions/runs/"+trigger);
+ if(run?.id!==trigger||!sha(run.head_sha))return null;
+ const associated=Array.isArray(run.pull_requests)&&run.pull_requests.length===0?await pages(api,"/commits/"+run.head_sha+"/pulls"):undefined;
+ const selection=verifiedSitemapWake(run,env.GITHUB_SHA,associated);
+ return selection?{...selection,reobservationRunId:id}:null;
 }
 export function assertExecutionEnabled(env){
  assertExecutionContext(env);
@@ -101,7 +80,6 @@ async function pages(api,path,key){
 }
 const get=async(api,path)=>(await api(path)).data;
 const readFile=async(api,path,ref)=>(await api("/contents/"+path+"?ref="+ref,"GET",undefined,true)).data;
-const statusRunId=s=>{const m=typeof s?.target_url==="string"&&s.target_url.match(/^https:\/\/github\.com\/onuronkol2-collab\/tractorcompare-data\/actions\/runs\/([1-9][0-9]*)$/);return m&&Number.isSafeInteger(Number(m[1]))?Number(m[1]):null;};
 async function currentMain(api){return (await get(api,"/git/ref/heads/main")).object?.sha;}
 async function inspect(api,n,base,now=Date.now()){
  const pr=await get(api,"/pulls/"+n),kind=candidateKind(pr);
@@ -114,19 +92,26 @@ async function inspect(api,n,base,now=Date.now()){
  const ids=[...new Set([...checks.map(actionRunId),...latest.map(statusRunId)].filter(v=>v!==null))];
  ok(ids.length<=50,"Unexpected run inventory");
  const runs=await Promise.all(ids.map(id=>get(api,"/actions/runs/"+id)));
- const decision=evaluateCandidateChecks({number:n,kind,sha:head,base,checks,statuses,runs,now});
+ const records=await Promise.all(paths[kind].map(async path=>JSON.parse(await readFile(api,path,base))));
+ const submitted=files.map(f=>JSON.parse(f.content));
+ const at=kind==="sitemap"?sitemapTimestamp(records[0],submitted[0],new Date(pr.created_at)):kind==="forum-recovery"?submitted[0]?.delivery_recovery?.last_attempt:submitted[0]?.generated_at;
+ let associatedPRs;
+ if(kind==="sitemap"){
+  const proof=latest.find(s=>s.context===SITEMAP_REOBS_CONTEXT),refresh=runs.find(r=>r.id===statusRunId(proof));
+  const trigger=sitemapReobservationTrigger(refresh,base);
+  if(trigger&&!runs.some(r=>r.id===trigger))runs.push(await get(api,"/actions/runs/"+trigger));
+  if(trigger&&runs.find(r=>r.id===trigger)?.pull_requests?.length===0)associatedPRs=await pages(api,"/commits/"+head+"/pulls");
+ }
+ const decision=evaluateCandidateChecks({number:n,kind,sha:head,base,checks,statuses,runs,now,sourceAt:at,associatedPRs});
  if(decision.state!=="success")return decision;
  const reviews=await pages(api,"/pulls/"+n+"/reviews");
  const reviewByUser=new Map(reviews.filter(r=>r.user?.login&&["APPROVED","CHANGES_REQUESTED","DISMISSED"].includes(r.state)).map(r=>[r.user.login,r.state]));
  if([...reviewByUser.values()].includes("CHANGES_REQUESTED")||pr.requested_reviewers?.length||pr.requested_teams?.length)return {state:"blocked",reason:"Outstanding review"};
  if(pr.mergeable!==true||!["clean","unstable","has_hooks"].includes(pr.mergeable_state))return {state:"pending",reason:"GitHub mergeability not confirmed"};
- const records=await Promise.all(paths[kind].map(async path=>JSON.parse(await readFile(api,path,base))));
- const submitted=files.map(f=>JSON.parse(f.content));
- const at=kind==="sitemap"?sitemapTimestamp(records[0],submitted[0],new Date(pr.created_at)):kind==="forum-recovery"?submitted[0]?.delivery_recovery?.last_attempt:submitted[0]?.generated_at;
  const evidence=latest.find(s=>s.context===INDEPENDENT_CONTEXT);
- const freshUntil=releaseFreshUntil(at,evidence?.updated_at??evidence?.created_at,now);
+ const freshUntil=kind==="sitemap"?decision.freshUntil:releaseFreshUntil(at,evidence?.updated_at??evidence?.created_at,now);
  if(freshUntil===null)return {state:"blocked",reason:"Candidate source timestamp expired"};
- return {state:"ready",number:n,head,base,kind,previous:records[0],submitted:submitted[0],freshUntil};
+ return {state:"ready",number:n,head,base,kind,previous:records[0],submitted:submitted[0],freshUntil,reobservationRunId:decision.reobservationRunId};
 }
 export async function mergeExact({api,writeApi,selection,check=inspect,recheckSource=async()=>{},productionBarrier=assertProductionSettled,now=Date.now(),clock=Date.now}){
  const {number,head,base,kind}=selection;
@@ -169,6 +154,7 @@ async function scan(env){
   let result;
   try{result=await inspect(api,pr.number,base);}catch{console.log("Candidate #"+pr.number+" evidence unavailable; no merge");continue;}
   if(result.state!=="ready"){console.log("Candidate #"+pr.number+": "+result.state+" — "+String(result.reason??"No reason supplied").replace(/[^a-zA-Z0-9 .,:_()/-]/g,"?").slice(0,240));continue;}
+  if(wake&&result.reobservationRunId!==wake.reobservationRunId){console.log("Exact sitemap re-observation wake no longer current; no merge");continue;}
   if(env.EXECUTE_RELEASE!=="true"||env.CUTOVER_ENABLED!=="true"){console.log("Ready candidate #"+pr.number+" (read-only preview; execution disabled)");return;}
   if(!hasReleaseBudget(result,Date.now(),SCAN_RESERVE_MS)){console.log("Candidate #"+pr.number+": RELEASE_FRESHNESS_BUDGET_EXHAUSTED; refresh via trusted candidate writer");continue;}
   assertProtectedReleaseRule(await get(api,"/rulesets/28247144"));
@@ -183,14 +169,16 @@ async function execute(env){
  assertExecutionEnabled(env);
  const selection={number:Number(env.RELEASE_PR),head:env.RELEASE_HEAD,base:env.GITHUB_SHA,kind:env.RELEASE_KIND};
  const api=client(env.GH_TOKEN);
+ let wake;
  if(env.GITHUB_EVENT_NAME==="workflow_run"){
-  const wake=await wakeSelection(api,env);
+  wake=await wakeSelection(api,env);
   ok(wake&&wake.number===selection.number&&wake.head===selection.head&&wake.base===selection.base&&wake.kind===selection.kind,"Untrusted executor context");
  }
  await assertProductionSettled(api,selection.base);
  // Fail before minting a write token if queued evidence has expired.
  const preflight=await inspect(api,selection.number,selection.base);
  requireReady(preflight,selection.head,selection.kind,Date.now());
+ if(wake)ok(preflight.reobservationRunId===wake.reobservationRunId,"RELEASE_EXACT_EVIDENCE_UNAVAILABLE");
  // The App key is consumed only in this trusted-main job; no candidate code/build.
  const result=await withAppToken({...env,PILOT_AUTOMATIC:"true",PILOT_PROTECTED_EXECUTOR:"true"},token=>mergeExact({api,writeApi:client(token),selection,recheckSource:async c=>{
   if(c.kind==="forum-recovery")await verifyRecovery({previous:c.previous,submitted:c.submitted,jwt:env.TRACTORVS_SUPABASE_ANON_JWT});
