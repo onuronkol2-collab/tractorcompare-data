@@ -1,0 +1,75 @@
+---
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { LOCALES, localizedPath, type Locale } from "../../../lib/locales.ts";
+import { discoveryText } from "../../../lib/site-discovery-copy.ts";
+import { siteDestinations } from "../../../lib/site-destinations.ts";
+import { getPublicCatalog } from "../../../lib/catalog.ts";
+import { marketDisplayName } from "../../../lib/market-display.ts";
+import { t } from "../../../lib/ui.ts";
+import { homeDiscoveryText } from "../../../lib/home-discovery-ui.ts";
+
+export function getStaticPaths() {
+  return LOCALES.map(lang => ({params: {locale: lang === "en" ? undefined : lang}, props: {lang}}));
+}
+const {lang} = Astro.props as {lang: Locale};
+const copy = discoveryText(lang);
+const groups = siteDestinations(lang);
+const catalogue = localizedPath(lang, "/tractors/");
+const {tractors} = await getPublicCatalog();
+const models = tractors.map(row => ({
+  brand: row.brand_name, model: row.model_name, variant: row.variant,
+  market: row.market, engine: row.engine, slug: row.slug,
+  year: row.model_year, horsepower: row.horsepower, specs: row.specifications.length
+}));
+---
+<SiteLayout lang={lang} title={copy.find + " | TractorVS"} description={copy.title} indexable={false}>
+  <div class="finder container" data-site-finder data-locale={lang} data-shown={copy.shown}>
+    <header class="finder-head">
+      <h1>{copy.title}</h1>
+      <form class="finder-form" action={catalogue} method="get" role="search" aria-label={copy.find}>
+        <label for="finder-query">{copy.find}</label>
+        <div class="finder-input">
+          <input id="finder-query" name="q" type="search" maxlength="100" autocomplete="off" placeholder={copy.hint}/>
+          <button type="submit">{t(lang,"navSearch")}</button>
+        </div>
+      </form>
+    </header>
+    <nav class="finder-sections" aria-label={copy.all}>
+      {groups.map(group => <a href={"#finder-"+group.id}>{group.label}</a>)}
+    </nav>
+    <div class="finder-actions" hidden>
+      <button type="button" data-finder-reset hidden>{copy.reset}</button>
+      <span role="status" data-finder-status></span>
+    </div>
+    <section class="finder-hits" data-model-hits hidden aria-labelledby="finder-matching-models">
+      <h2 id="finder-matching-models">{homeDiscoveryText(lang,"suggestionsHeading")}</h2>
+      <ul></ul>
+    </section>
+    <div class="finder-grid">
+      {groups.map(group => <section class="finder-group" aria-labelledby={"finder-"+group.id}>
+        <h2 id={"finder-"+group.id}>{group.label}</h2>
+        <ul>{group.links.map(item => <li data-terms={item.terms}>
+          <a href={item.href}>{item.label}</a>
+        </li>)}</ul>
+      </section>)}
+    </div>
+    <p data-finder-empty hidden>{copy.none}</p>
+    <a class="finder-catalog" href={catalogue} data-finder-catalog>{copy.allModels}</a>
+    <template data-finder-models>
+      {models.map(({slug, ...model}) => {
+        const context = [model.variant, marketDisplayName(model.market ?? null, lang), model.year].filter(Boolean).join(" · ");
+        return <li data-model={JSON.stringify(model)}>
+          <a href={catalogue + encodeURIComponent(slug) + "/"}>
+            <strong>{model.brand} {model.model}</strong>
+            {context && <small>{context}</small>}
+          </a>
+        </li>;
+      })}
+    </template>
+  </div>
+</SiteLayout>
+<script>
+  import { mountSiteFinder } from "../../../lib/site-finder-client.ts";
+  const host = document.querySelector<HTMLElement>("[data-site-finder]");
+  if (host) mountSiteFinder(host);
+</script>

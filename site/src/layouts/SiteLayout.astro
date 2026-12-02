@@ -3,6 +3,9 @@ import "../styles/global.css";
 import "../styles/research-layout.css";
 import "../styles/tractor-photos.css";
 import "../styles/interaction-accessibility.css";
+import "../styles/site-discovery.css";
+import SiteWayfinding from "../components/SiteWayfinding.astro";
+import {discoveryText} from "../lib/site-discovery-copy.ts";
 import PhotoLightbox from "../components/PhotoLightbox.astro";
 import LocaleSuggestion from "../components/LocaleSuggestion.astro";
 import AnalyticsConsent from "../components/AnalyticsConsent.astro";
@@ -45,6 +48,8 @@ const releaseSha = verifiedReleaseSha(import.meta.env.WORKERS_CI_COMMIT_SHA);
 const indexingEnabled =
   productionIndexingEnabled(import.meta.env.PUBLIC_INDEXING_ENABLED,Astro.site,indexable);
 const homePath = localizedPath(lang, "/");
+const discovery = discoveryText(lang);
+const explorePath = localizedPath(lang,"/explore/");
 const analyticsCopy = analyticsText(lang);
 const plainPath = unlocalizedPath(Astro.url.pathname);
 // Publish inert onboarding metadata only. No runtime ad loader is mounted.
@@ -252,6 +257,7 @@ const openGraphLocale: Record<Locale, string> = {
               <a href={forumPath} aria-current={plainPath==="/forum/"?"page":undefined}>{forumCopy(lang,"name")}</a>
               <a href={articlesPath} aria-current={plainPath==="/articles/"?"page":undefined}>{editorialLabel[lang]}</a>
               <a href={forumPath+"#forum-register-heading"}>{memberCopy(lang,"register")}</a>
+              <a href={explorePath}>{discovery.find}</a>
               <div class="mobile-nav-group-label">{t(lang,"navResources")}</div>
               <a href={guidePath}>{t(lang,"guideLink")}</a>
               <a href={brandDirectoryPath} aria-current={plainPath==="/brands/"?"page":undefined}>{brandDirectoryText(lang)[2]}</a>
@@ -269,6 +275,8 @@ const openGraphLocale: Record<Locale, string> = {
       </div>
     </header>
 
+    <SiteWayfinding lang={lang} path={plainPath} />
+    <slot name="model-navigation" />
     <main id="main" tabindex="-1">
       {lang==="en" && Astro.url.pathname==="/" && <LocaleSuggestion />}
       <slot />
@@ -300,6 +308,7 @@ const openGraphLocale: Record<Locale, string> = {
         <div class="footer-links">
           <section class="footer-group">
             <h2>{brand.name}</h2>
+            <a href={explorePath}>{discovery.find}</a>
             <a href={homePath}>{t(lang,"navHome")}</a>
             <a href={catalogPath}>{t(lang,"navCatalog")}</a>
             <a href={comparePath}>{t(lang,"navCompare")}</a>

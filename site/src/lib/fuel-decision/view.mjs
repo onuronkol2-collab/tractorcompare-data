@@ -11,13 +11,14 @@ export function fuelDecisionView(c, lang) {
   return `<article id="fuel-lab" lang="${lang}" data-clarity-mask="true">
     <header class="fuel-heading"><span>TractorVS  /  DLG PowerMix</span>
       <h1>${c.title}</h1><p>${c.intro}</p></header>
+    <nav class="task-jumps" aria-label="${c.title}"><a href="#fuel-inputs">${c.inputs}</a><a href="#fuel-result">${c.result}</a><a href="#fuel-log">${c.log}</a></nav>
     <section class="fuel-bench"><h2>${c.bench}</h2>
       <div class="fuel-pair">
         ${["a","b"].map(side=>{const v=initial[side];return `<a data-report="${side}" href="${reportBase+v.pdf}"><span>${side.toUpperCase()} · ${v.name}</span><strong>${fmt.format(v.rate)} L/ha</strong><small>DLG ${v.report} ↗</small></a>`}).join("")}
       </div></section>
     <p data-notice role="status" hidden></p>
     <div class="fuel-layout">
-    <form><h2>${c.inputs}</h2><label>${c.model}<select name="pair">${modelOptions}</select></label><p>${c.example}</p>
+    <form><h2 id="fuel-inputs" tabindex="-1">${c.inputs}</h2><label>${c.model}<select name="pair">${modelOptions}</select></label><p>${c.example}</p>
       <div class="fuel-grid">
         <label>${c.unit}<select name="unit">${["ha","da","acre","亩","反"].map(u=>`<option${u===(tr?"da":"ha")?" selected":""}>${u}</option>`).join("")}</select></label>
         <label>${c.currencyName}<select name="currency">${["TRY","USD","EUR","GBP","INR","BRL","CNY","JPY","RUB"].map(u=>`<option${u===(tr?"TRY":"USD")?" selected":""}>${u}</option>`).join("")}</select></label>
@@ -31,14 +32,14 @@ export function fuelDecisionView(c, lang) {
       <fieldset hidden disabled><legend>${c.own}</legend><div class="fuel-grid">${input("a","A · Auto Command · L/ha",0.01,300,5.7)}${input("b","B · Dynamic Command · L/ha",0.01,300,5.4)}</div></fieldset>
       <button type="submit">${c.decide}</button>
     </form>
-    <section class="fuel-result"><small>${c.result}</small><h2>${c.threshold}</h2>
+    <section class="fuel-result"><small>${c.result}</small><h2 id="fuel-result" tabindex="-1">${c.threshold}</h2>
       <output data-threshold>—</output><div class="fuel-scale" aria-hidden="true"><i></i></div>
       <p data-peer hidden></p><div data-totals aria-live="polite"></div><p data-basis></p><p>${c.scope}</p>
       <p class="fuel-next">${c.next}</p>
       <div class="fuel-actions"><button type="button" data-share>${c.share}</button><button type="button" data-card>${c.png}</button><button type="button" data-save>${c.save}</button></div>
       <output data-status aria-live="polite"></output><input data-manual readonly hidden aria-label="URL">
     </section></div>
-    <section class="fuel-bench"><h2>${c.log}</h2><p>${c.logHint}</p>
+    <section class="fuel-bench"><h2 id="fuel-log" tabindex="-1">${c.log}</h2><p>${c.logHint}</p>
       <form data-log><div class="fuel-grid">
         <label>${c.model}<select name="machine"><option value="">${c.other}</option>${machines}</select></label>
         <label>${c.job}<input name="job" maxlength="80" required></label>

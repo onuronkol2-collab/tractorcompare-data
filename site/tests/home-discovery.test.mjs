@@ -114,7 +114,9 @@ test("homepage search preserves IME entry, touch scrolling and meaningful option
 
 
 test("homepage prioritizes four real research tasks directly inside the hero",()=>{
- const panel=home.slice(home.indexOf('<section class="home-task-panel"'),home.indexOf('{spotlight ? ('));
+ const start=home.indexOf('<section class="home-task-panel"');
+ assert.ok(start>=0);
+ const panel=home.slice(start,home.indexOf("</section>",start));
  assert.match(panel,/aria-labelledby="home-choices-title"/);
  assert.equal((panel.match(/<a class="home-action-card/g)||[]).length,4);
  assert.match(panel,/href=\{catalogUrl\}/);
