@@ -13,7 +13,9 @@
     "noDue": "No matching saved records.",
     "queueNote": "Based only on saved dates and manually entered meters; not live monitoring or a safety assessment.",
     "showing": "Showing {visible} of {total}",
-    "reportUnavailable": "Report unavailable; the calculation is unchanged."
+    "reportUnavailable": "Report unavailable; the calculation is unchanged.",
+    "scenarioOptional": "Leave blank to calculate only the original scenario.",
+    "pastTarget": "past target"
   },
   "tr": {
     "scenarioTitle": "İkinci senaryoyu karşılaştır",
@@ -29,7 +31,9 @@
     "noDue": "Eşleşen kayıtlı bilgi yok.",
     "queueNote": "Yalnızca kayıtlı tarihlere ve elle girilen sayaçlara dayanır; canlı takip veya güvenlik değerlendirmesi değildir.",
     "showing": "{total} kaydın {visible} tanesi gösteriliyor",
-    "reportUnavailable": "Rapor oluşturulamadı; hesaplama sonucu değişmedi."
+    "reportUnavailable": "Rapor oluşturulamadı; hesaplama sonucu değişmedi.",
+    "scenarioOptional": "Yalnızca ilk senaryoyu hesaplamak için boş bırakın.",
+    "pastTarget": "hedefin üzerinde"
   },
   "zh": {
     "scenarioTitle": "比较第二种情景",
@@ -45,7 +49,9 @@
     "noDue": "没有符合条件的已保存记录。",
     "queueNote": "仅依据已保存日期和手动输入的计时器读数；不是实时监控或安全评估。",
     "showing": "显示 {total} 条中的 {visible} 条",
-    "reportUnavailable": "无法生成报告；计算结果不变。"
+    "reportUnavailable": "无法生成报告；计算结果不变。",
+    "scenarioOptional": "留空则仅计算原始情景。",
+    "pastTarget": "超出目标"
   },
   "hi": {
     "scenarioTitle": "दूसरे परिदृश्य की तुलना करें",
@@ -61,7 +67,9 @@
     "noDue": "कोई मेल खाता सहेजा हुआ रिकॉर्ड नहीं।",
     "queueNote": "केवल सहेजी गई तारीखों और मैन्युअल मीटर रीडिंग पर आधारित; लाइव निगरानी या सुरक्षा आकलन नहीं।",
     "showing": "{total} में से {visible} दिखाए जा रहे हैं",
-    "reportUnavailable": "रिपोर्ट उपलब्ध नहीं है; गणना का परिणाम नहीं बदला है।"
+    "reportUnavailable": "रिपोर्ट उपलब्ध नहीं है; गणना का परिणाम नहीं बदला है।",
+    "scenarioOptional": "केवल मूल परिदृश्य की गणना के लिए खाली छोड़ें।",
+    "pastTarget": "लक्ष्य से अधिक"
   },
   "pt-br": {
     "scenarioTitle": "Comparar um segundo cenário",
@@ -77,7 +85,9 @@
     "noDue": "Nenhum registro salvo correspondente.",
     "queueNote": "Baseado apenas nas datas salvas e nos horímetros informados manualmente; não é monitoramento em tempo real nem avaliação de segurança.",
     "showing": "Exibindo {visible} de {total}",
-    "reportUnavailable": "Relatório indisponível; o cálculo permanece inalterado."
+    "reportUnavailable": "Relatório indisponível; o cálculo permanece inalterado.",
+    "scenarioOptional": "Deixe em branco para calcular apenas o cenário original.",
+    "pastTarget": "acima da meta"
   },
   "fr": {
     "scenarioTitle": "Comparer un deuxième scénario",
@@ -93,7 +103,9 @@
     "noDue": "Aucun enregistrement sauvegardé correspondant.",
     "queueNote": "Uniquement d’après les dates enregistrées et compteurs saisis manuellement ; ni suivi en direct ni évaluation de sécurité.",
     "showing": "{visible} sur {total} affichés",
-    "reportUnavailable": "Rapport indisponible ; le calcul reste inchangé."
+    "reportUnavailable": "Rapport indisponible ; le calcul reste inchangé.",
+    "scenarioOptional": "Laissez vide pour calculer uniquement le scénario initial.",
+    "pastTarget": "au-delà du seuil"
   },
   "de": {
     "scenarioTitle": "Ein zweites Szenario vergleichen",
@@ -109,7 +121,9 @@
     "noDue": "Keine passenden gespeicherten Einträge.",
     "queueNote": "Nur auf Grundlage gespeicherter Termine und manuell eingegebener Zählerstände; keine Live-Überwachung oder Sicherheitsbewertung.",
     "showing": "{visible} von {total} angezeigt",
-    "reportUnavailable": "Bericht nicht verfügbar; die Berechnung bleibt unverändert."
+    "reportUnavailable": "Bericht nicht verfügbar; die Berechnung bleibt unverändert.",
+    "scenarioOptional": "Leer lassen, um nur das Ausgangsszenario zu berechnen.",
+    "pastTarget": "über dem Ziel"
   },
   "ru": {
     "scenarioTitle": "Сравнить второй сценарий",
@@ -125,7 +139,9 @@
     "noDue": "Нет подходящих сохранённых записей.",
     "queueNote": "Только по сохранённым датам и введённым вручную показаниям счётчиков; не мониторинг в реальном времени и не оценка безопасности.",
     "showing": "Показано {visible} из {total}",
-    "reportUnavailable": "Отчёт недоступен; расчёт не изменился."
+    "reportUnavailable": "Отчёт недоступен; расчёт не изменился.",
+    "scenarioOptional": "Оставьте пустым, чтобы рассчитать только исходный сценарий.",
+    "pastTarget": "сверх порога"
   },
   "ja": {
     "scenarioTitle": "別のシナリオと比較する",
@@ -141,7 +157,9 @@
     "noDue": "該当する保存済み記録はありません。",
     "queueNote": "保存済みの日付と手入力のメーター値のみに基づきます。リアルタイム監視や安全性評価ではありません。",
     "showing": "全{total}件中{visible}件を表示",
-    "reportUnavailable": "レポートを作成できません。計算結果は変更されていません。"
+    "reportUnavailable": "レポートを作成できません。計算結果は変更されていません。",
+    "scenarioOptional": "元のシナリオのみを計算する場合は空欄にしてください。",
+    "pastTarget": "目標超過"
   },
   "es": {
     "scenarioTitle": "Comparar un segundo escenario",
@@ -157,6 +175,8 @@
     "noDue": "No hay registros guardados coincidentes.",
     "queueNote": "Solo se basa en fechas guardadas y lecturas introducidas manualmente; no es monitorización en directo ni evaluación de seguridad.",
     "showing": "Se muestran {visible} de {total}",
-    "reportUnavailable": "Informe no disponible; el cálculo permanece sin cambios."
+    "reportUnavailable": "Informe no disponible; el cálculo permanece sin cambios.",
+    "scenarioOptional": "Deja en blanco para calcular solo el escenario original.",
+    "pastTarget": "por encima del objetivo"
   }
 }

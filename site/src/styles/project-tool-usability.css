@@ -41,3 +41,7 @@
 [data-project-tool-usability] .project-comparison-scroll table{border-collapse:collapse;min-inline-size:100%;font-variant-numeric:tabular-nums}
 [data-project-tool-usability] .project-comparison-scroll :is(th,td){padding:.55rem;text-align:start;border-block-end:1px solid currentColor;min-inline-size:5rem}
 [data-project-tool-usability] .project-comparison-scroll[hidden]{display:none!important}
+
+[data-project-tool-usability] .farm-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.8rem}
+[data-project-tool-usability] .farm-action-grid article{border:1px solid currentColor;border-radius:.5rem;padding:.75rem;min-width:0}
+[data-project-tool-usability] .farm-action-grid a{display:inline-flex;align-items:center;min-height:44px}

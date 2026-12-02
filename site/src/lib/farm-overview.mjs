@@ -1,7 +1,7 @@
 import {SECTIONS} from "./farm-backup.mjs";
-import {validDate,group,readEntries} from "./farm-planner.mjs";
+import {validDate,group,readEntries,orderedEntries} from "./farm-planner.mjs";
 import {spreadsheetSafeCell} from "./spreadsheet-safe-cell.mjs";
-import {serviceRemaining} from "./machinery.mjs";
+import {serviceRemaining,readMachines} from "./machinery.mjs";
 import {totals} from "./field-log.mjs";
 export function readOverview(storage){
  const rows={};for(const [id,s] of Object.entries(SECTIONS)){try{rows[id]=s.read(storage.getItem(s.key))}catch{rows[id]=null}}return rows;
@@ -35,4 +35,19 @@ export function shiftCalendarMonth(month,delta){
  const [year,m]=month.split("-").map(Number),index=year*12+m-1+delta;
  if(index<1900*12||index>2100*12+11)return null;
  return String(Math.floor(index/12)).padStart(4,"0")+"-"+String(index%12+1).padStart(2,"0");
+}
+
+/** Saved-action queues; dates are calendar dates, not a prediction or live signal.
+ * Keep a damaged section unknown without suppressing the other section. */
+export function farmActionQueue(rows,today){
+ if(!validDate(today))throw Error("invalid local date");
+ const end=new Date(today+"T00:00:00Z");end.setUTCDate(end.getUTCDate()+6);
+ const cutoff=end.toISOString().slice(0,10);
+ const planner=rows.planner===null?null:readEntries(JSON.stringify(rows.planner));
+ const machines=rows.machines===null?null:readMachines(JSON.stringify(rows.machines));
+ return {
+  overdue:planner===null?null:orderedEntries(planner.filter(e=>!e.done&&e.due<today),today),
+  upcoming:planner===null?null:orderedEntries(planner.filter(e=>!e.done&&e.due>=today&&e.due<=cutoff),today),
+  service:machines===null?null:machines.map(m=>({name:m.name,remaining:serviceRemaining(m)})).filter(m=>m.remaining!==null&&m.remaining<=0).sort((a,b)=>a.remaining-b.remaining||a.name.localeCompare(b.name))
+ };
 }
