@@ -1,4 +1,5 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
 import "../styles/project-tool-usability.css";
 import {FORUM_MEMBER_ANCHOR} from "../lib/forum-community.mjs";
 import {memberText as mt,MEMBER_TEXT} from "../lib/member-i18n.ts";
@@ -17,7 +18,7 @@ const copy=JSON.stringify(MEMBER_TEXT[lang]);
  data-member-config={publicConfig} data-member-copy={copy} data-member-lang={lang}>
  <header class="member-intro">
   <h2>{mt(lang,"memberHeading")}</h2>
-  <p>{mt(lang,"memberIntro")}</p>
+  <p>{mt(lang,"memberIntro")}</p><p>{contentCopy[lang].memberGuide}</p>
  </header>
  <div class="member-toolbar" data-member-toolbar>
   <img class="member-toolbar-avatar" data-member-toolbar-avatar

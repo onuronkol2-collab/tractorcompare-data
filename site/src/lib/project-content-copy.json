@@ -42,7 +42,17 @@
     "criteriaDetails": "Why this result?",
     "criterionNote": "Each entered limit is checked separately. An unmet limit means the overall result fails, even if other evidence is missing. A missing value is not a pass.",
     "criterionLimit": "Entered limit",
-    "criterionObserved": "Documented value"
+    "criterionObserved": "Documented value",
+    "monthlySummary": "Monthly breakdown of selected records",
+    "monthlyNote": "Only months with saved matching records are shown. Currencies remain separate; crop yield is total weight divided by recorded harvested area, not a measure of unique land or accounting profit.",
+    "monthlyDownload": "Download monthly summary (CSV)",
+    "sourceDocuments": "Distinct source documents",
+    "sourceEntries": "Reviewed technical entries",
+    "sourceNote": "Counts describe the displayed evidence, not the completeness, reliability or performance of the tractor. Compare exact variants and measurement conditions; check original documents before deciding.",
+    "forumGuide": "Make your reply useful",
+    "forumGuideNote": "Identify the exact model and work conditions. Distinguish what you personally observed from what you read; include a source when possible. Do not encourage unsafe testing or share private details.",
+    "memberGuide": "Contribution counts reflect participation, not qualifications or verified technical expertise.",
+    "photoGuide": "These are community-submitted images. A caption or photo alone does not establish a technical specification, authenticity or safe condition."
   },
   "tr": {
     "scenarioTitle": "İkinci senaryoyu karşılaştır",
@@ -87,7 +97,17 @@
     "criteriaDetails": "Bu sonuç neden çıktı?",
     "criterionNote": "Girilen her sınır ayrı değerlendirilir. Karşılanmayan bir sınır varsa diğer kanıtlar eksik olsa bile genel sonuç olumsuzdur. Eksik değer, uygunluk anlamına gelmez.",
     "criterionLimit": "Girilen sınır",
-    "criterionObserved": "Belgelenmiş değer"
+    "criterionObserved": "Belgelenmiş değer",
+    "monthlySummary": "Seçili kayıtların aylık dökümü",
+    "monthlyNote": "Yalnızca eşleşen kayıtların bulunduğu aylar gösterilir. Para birimleri ayrı tutulur; ürün verimi toplam ağırlığın kaydedilen hasat alanına bölümüdür, benzersiz arazi alanı veya muhasebe kârı değildir.",
+    "monthlyDownload": "Aylık özeti indir (CSV)",
+    "sourceDocuments": "Farklı kaynak belgeleri",
+    "sourceEntries": "İncelenmiş teknik kayıtlar",
+    "sourceNote": "Sayılar gösterilen kanıtları açıklar; traktörün veri tamlığı, güvenilirliği veya performansını kanıtlamaz. Tam varyantları ve ölçüm koşullarını karşılaştırın; karar vermeden önce asıl belgeleri kontrol edin.",
+    "forumGuide": "Yanıtınızı faydalı hale getirin",
+    "forumGuideNote": "Tam modeli ve çalışma koşullarını belirtin. Bizzat gözlemlediklerinizi okuduklarınızdan ayırın; mümkünse kaynak ekleyin. Güvensiz denemeleri teşvik etmeyin ve özel bilgileri paylaşmayın.",
+    "memberGuide": "Katkı sayıları katılımı gösterir; yeterlilik veya doğrulanmış teknik uzmanlık göstergesi değildir.",
+    "photoGuide": "Bunlar topluluk tarafından paylaşılan görsellerdir. Fotoğraf veya açıklama tek başına teknik özelliği, özgünlüğü veya güvenli durumu kanıtlamaz."
   },
   "zh": {
     "scenarioTitle": "比较第二种情景",
@@ -132,7 +152,17 @@
     "criteriaDetails": "为什么得到此结果？",
     "criterionNote": "每个输入的限值分别检查。只要有一个限值不满足，即使其他证据缺失，整体也不符合。缺失值不代表符合。",
     "criterionLimit": "输入限值",
-    "criterionObserved": "有资料依据的数值"
+    "criterionObserved": "有资料依据的数值",
+    "monthlySummary": "所选记录的月度明细",
+    "monthlyNote": "仅显示存在匹配记录的月份。不同货币分开；作物产量为总重量除以记录的收获面积，并非独立土地面积或会计利润。",
+    "monthlyDownload": "下载月度汇总 (CSV)",
+    "sourceDocuments": "不同来源文档",
+    "sourceEntries": "已审核技术条目",
+    "sourceNote": "数量描述显示的证据，不代表数据完整性、可靠性或拖拉机性能。比较确切车型与测量条件；决定前查阅原始文档。",
+    "forumGuide": "让回复更有帮助",
+    "forumGuideNote": "说明确切型号和工作条件。区分亲自观察与阅读所得，尽可能注明来源。不要鼓励不安全的测试，也不要分享私人信息。",
+    "memberGuide": "贡献数量反映参与度，不代表资质或经核实的技术专长。",
+    "photoGuide": "这些图片由社区提交。照片或说明本身不能证明技术规格、真实性或安全状态。"
   },
   "hi": {
     "scenarioTitle": "दूसरे परिदृश्य की तुलना करें",
@@ -177,7 +207,17 @@
     "criteriaDetails": "यह परिणाम क्यों आया?",
     "criterionNote": "हर दर्ज सीमा की अलग जाँच होती है। कोई सीमा पूरी न होने पर समग्र परिणाम असफल है, भले अन्य प्रमाण गायब हों। अनुपलब्ध मान को सफल नहीं माना जाता।",
     "criterionLimit": "दर्ज सीमा",
-    "criterionObserved": "दस्तावेज़ में दर्ज मान"
+    "criterionObserved": "दस्तावेज़ में दर्ज मान",
+    "monthlySummary": "चुने गए रिकॉर्ड का मासिक विवरण",
+    "monthlyNote": "केवल उन महीनों को दिखाया जाता है जिनमें मेल खाते रिकॉर्ड हैं। मुद्राएँ अलग रहती हैं; फसल उपज कुल वज़न को दर्ज कटाई क्षेत्र से भाग देकर निकलती है, यह अद्वितीय भूमि क्षेत्र या लेखा लाभ नहीं है।",
+    "monthlyDownload": "मासिक सारांश डाउनलोड करें (CSV)",
+    "sourceDocuments": "अलग स्रोत दस्तावेज़",
+    "sourceEntries": "समीक्षित तकनीकी प्रविष्टियाँ",
+    "sourceNote": "संख्याएँ प्रदर्शित प्रमाण बताती हैं, ट्रैक्टर की जानकारी की पूर्णता, विश्वसनीयता या प्रदर्शन नहीं। सटीक संस्करण और मापन की शर्तें मिलाएँ; निर्णय से पहले मूल दस्तावेज़ देखें।",
+    "forumGuide": "अपना उत्तर उपयोगी बनाएँ",
+    "forumGuideNote": "सटीक मॉडल और काम की परिस्थितियाँ बताएँ। अपने अवलोकन और पढ़ी हुई जानकारी में अंतर रखें; संभव हो तो स्रोत दें। असुरक्षित परीक्षण को बढ़ावा न दें और निजी जानकारी न बाँटें।",
+    "memberGuide": "योगदान की संख्या भागीदारी बताती है, योग्यता या सत्यापित तकनीकी विशेषज्ञता नहीं।",
+    "photoGuide": "ये समुदाय द्वारा भेजी गई तस्वीरें हैं। सिर्फ़ तस्वीर या विवरण से तकनीकी विनिर्देश, प्रामाणिकता या सुरक्षित स्थिति प्रमाणित नहीं होती।"
   },
   "pt-br": {
     "scenarioTitle": "Comparar um segundo cenário",
@@ -222,7 +262,17 @@
     "criteriaDetails": "Por que este resultado?",
     "criterionNote": "Cada limite informado é avaliado separadamente. Um limite não atendido reprova o resultado geral, mesmo se faltarem outras evidências. Um valor ausente não significa aprovação.",
     "criterionLimit": "Limite informado",
-    "criterionObserved": "Valor documentado"
+    "criterionObserved": "Valor documentado",
+    "monthlySummary": "Detalhamento mensal dos registros selecionados",
+    "monthlyNote": "Só aparecem meses com registros correspondentes. As moedas permanecem separadas; o rendimento é o peso total dividido pela área colhida registrada, não área de terra única nem lucro contábil.",
+    "monthlyDownload": "Baixar resumo mensal (CSV)",
+    "sourceDocuments": "Documentos de origem distintos",
+    "sourceEntries": "Entradas técnicas revisadas",
+    "sourceNote": "As contagens descrevem as evidências exibidas, não a completude dos dados, confiabilidade ou desempenho do trator. Compare versões e condições de medição exatas e consulte os documentos originais.",
+    "forumGuide": "Torne sua resposta útil",
+    "forumGuideNote": "Identifique o modelo exato e as condições de trabalho. Separe o que observou pessoalmente do que leu; inclua uma fonte se possível. Não incentive testes inseguros nem compartilhe dados privados.",
+    "memberGuide": "Contagens de contribuições refletem participação, não qualificações ou conhecimento técnico verificado.",
+    "photoGuide": "Estas imagens foram enviadas pela comunidade. Uma foto ou legenda não comprova por si só especificações, autenticidade ou condição segura."
   },
   "fr": {
     "scenarioTitle": "Comparer un deuxième scénario",
@@ -267,7 +317,17 @@
     "criteriaDetails": "Pourquoi ce résultat ?",
     "criterionNote": "Chaque limite saisie est évaluée séparément. Une limite non respectée rend le résultat global négatif, même si d’autres preuves manquent. Une valeur manquante ne signifie pas conformité.",
     "criterionLimit": "Limite saisie",
-    "criterionObserved": "Valeur documentée"
+    "criterionObserved": "Valeur documentée",
+    "monthlySummary": "Détail mensuel des enregistrements sélectionnés",
+    "monthlyNote": "Seuls les mois avec des enregistrements correspondants apparaissent. Les devises restent séparées ; le rendement est le poids total divisé par la surface récoltée enregistrée, non une surface unique ni un bénéfice comptable.",
+    "monthlyDownload": "Télécharger le récapitulatif mensuel (CSV)",
+    "sourceDocuments": "Documents sources distincts",
+    "sourceEntries": "Entrées techniques examinées",
+    "sourceNote": "Les nombres décrivent les preuves affichées, pas l’exhaustivité des données, la fiabilité ou les performances du tracteur. Comparez les variantes exactes et les conditions de mesure ; consultez les documents originaux.",
+    "forumGuide": "Rendez votre réponse utile",
+    "forumGuideNote": "Indiquez le modèle exact et les conditions de travail. Distinguez vos observations personnelles de vos lectures ; citez une source si possible. N’encouragez pas d’essais dangereux et ne partagez pas d’informations privées.",
+    "memberGuide": "Le nombre de contributions reflète la participation, non les qualifications ou une expertise technique vérifiée.",
+    "photoGuide": "Ces images sont fournies par la communauté. Une photo ou une légende ne prouve pas à elle seule une spécification, l’authenticité ou un état sûr."
   },
   "de": {
     "scenarioTitle": "Ein zweites Szenario vergleichen",
@@ -312,7 +372,17 @@
     "criteriaDetails": "Warum dieses Ergebnis?",
     "criterionNote": "Jeder eingegebene Grenzwert wird einzeln geprüft. Ein nicht erfüllter Grenzwert führt zum negativen Gesamtergebnis, auch bei fehlenden anderen Nachweisen. Ein fehlender Wert gilt nicht als erfüllt.",
     "criterionLimit": "Eingegebener Grenzwert",
-    "criterionObserved": "Dokumentierter Wert"
+    "criterionObserved": "Dokumentierter Wert",
+    "monthlySummary": "Monatliche Aufschlüsselung der ausgewählten Einträge",
+    "monthlyNote": "Nur Monate mit passenden Einträgen werden gezeigt. Währungen bleiben getrennt; der Ertrag ist Gesamtgewicht geteilt durch erfasste Erntefläche, keine eindeutige Landfläche oder buchhalterischer Gewinn.",
+    "monthlyDownload": "Monatsübersicht herunterladen (CSV)",
+    "sourceDocuments": "Unterschiedliche Quelldokumente",
+    "sourceEntries": "Geprüfte technische Einträge",
+    "sourceNote": "Die Zahlen beschreiben die angezeigten Nachweise, nicht Datenvollständigkeit, Zuverlässigkeit oder Leistung des Traktors. Vergleichen Sie genaue Varianten und Messbedingungen; prüfen Sie Originaldokumente.",
+    "forumGuide": "Machen Sie Ihre Antwort hilfreich",
+    "forumGuideNote": "Nennen Sie das genaue Modell und die Arbeitsbedingungen. Trennen Sie eigene Beobachtungen von Gelesenem; nennen Sie möglichst eine Quelle. Keine unsicheren Tests empfehlen oder private Daten teilen.",
+    "memberGuide": "Beitragszahlen zeigen Teilnahme, keine Qualifikation oder bestätigte technische Fachkenntnis.",
+    "photoGuide": "Diese Bilder stammen aus der Community. Foto oder Bildunterschrift allein belegen keine technischen Daten, Echtheit oder sicheren Zustand."
   },
   "ru": {
     "scenarioTitle": "Сравнить второй сценарий",
@@ -357,7 +427,17 @@
     "criteriaDetails": "Почему такой результат?",
     "criterionNote": "Каждое введённое ограничение проверяется отдельно. Несоблюдение одного ограничения означает отрицательный общий результат, даже если других данных нет. Отсутствующее значение не считается соответствием.",
     "criterionLimit": "Введённое ограничение",
-    "criterionObserved": "Документированное значение"
+    "criterionObserved": "Документированное значение",
+    "monthlySummary": "Помесячная разбивка выбранных записей",
+    "monthlyNote": "Показаны только месяцы с подходящими записями. Валюты не объединяются; урожайность — общий вес, делённый на записанную убранную площадь, а не уникальная площадь земли или бухгалтерская прибыль.",
+    "monthlyDownload": "Скачать месячную сводку (CSV)",
+    "sourceDocuments": "Различные исходные документы",
+    "sourceEntries": "Проверенные технические записи",
+    "sourceNote": "Числа описывают отображаемые доказательства, а не полноту данных, надёжность или производительность трактора. Сопоставляйте точные модификации и условия измерения; проверяйте оригиналы документов.",
+    "forumGuide": "Сделайте ответ полезным",
+    "forumGuideNote": "Укажите точную модель и условия работы. Отделите личные наблюдения от прочитанного; по возможности укажите источник. Не поощряйте опасные испытания и не раскрывайте личные данные.",
+    "memberGuide": "Число вкладов отражает участие, а не квалификацию или подтверждённую техническую компетентность.",
+    "photoGuide": "Изображения предоставлены сообществом. Фото или подпись сами по себе не доказывают технические характеристики, подлинность или безопасное состояние."
   },
   "ja": {
     "scenarioTitle": "別のシナリオと比較する",
@@ -402,7 +482,17 @@
     "criteriaDetails": "なぜこの結果になるのか？",
     "criterionNote": "入力した各基準を個別に確認します。基準を満たさない項目があれば、他の証拠が不足していても全体は不適合です。値がないことは適合を意味しません。",
     "criterionLimit": "入力した基準値",
-    "criterionObserved": "資料で確認できる値"
+    "criterionObserved": "資料で確認できる値",
+    "monthlySummary": "選択した記録の月別内訳",
+    "monthlyNote": "該当する保存記録がある月のみ表示します。通貨は別々に扱います。収量は合計重量を記録された収穫面積で割った値で、重複のない土地面積や会計上の利益ではありません。",
+    "monthlyDownload": "月別集計をダウンロード (CSV)",
+    "sourceDocuments": "異なる出典資料",
+    "sourceEntries": "確認済み技術項目",
+    "sourceNote": "件数は表示された根拠を示すもので、データの完全性、信頼性、トラクターの性能を証明するものではありません。正確な仕様と測定条件を比較し、判断前に原資料を確認してください。",
+    "forumGuide": "役立つ返信を書く",
+    "forumGuideNote": "正確な型式と作業条件を示してください。自身の観察と読んだ情報を区別し、可能なら出典を添えてください。危険な試験を勧めたり個人情報を共有したりしないでください。",
+    "memberGuide": "投稿数は参加状況を示すもので、資格や確認済み技術専門性を示すものではありません。",
+    "photoGuide": "コミュニティから提供された画像です。写真や説明だけでは技術仕様、真正性、安全な状態を証明できません。"
   },
   "es": {
     "scenarioTitle": "Comparar un segundo escenario",
@@ -447,6 +537,16 @@
     "criteriaDetails": "¿Por qué este resultado?",
     "criterionNote": "Cada límite introducido se comprueba por separado. Un límite incumplido hace que el resultado general sea negativo aunque falten otras pruebas. Un valor ausente no significa conformidad.",
     "criterionLimit": "Límite introducido",
-    "criterionObserved": "Valor documentado"
+    "criterionObserved": "Valor documentado",
+    "monthlySummary": "Desglose mensual de los registros seleccionados",
+    "monthlyNote": "Solo se muestran meses con registros coincidentes. Las monedas permanecen separadas; el rendimiento es el peso total dividido por la superficie cosechada registrada, no superficie única ni beneficio contable.",
+    "monthlyDownload": "Descargar resumen mensual (CSV)",
+    "sourceDocuments": "Documentos fuente distintos",
+    "sourceEntries": "Entradas técnicas revisadas",
+    "sourceNote": "Los recuentos describen las pruebas mostradas, no la integridad de los datos, fiabilidad ni rendimiento del tractor. Compara variantes exactas y condiciones de medición; consulta los documentos originales.",
+    "forumGuide": "Haz que tu respuesta sea útil",
+    "forumGuideNote": "Identifica modelo exacto y condiciones de trabajo. Distingue tus observaciones de lo que has leído; cita una fuente si puedes. No fomentes pruebas inseguras ni compartas datos privados.",
+    "memberGuide": "El número de contribuciones refleja participación, no cualificaciones ni experiencia técnica verificada.",
+    "photoGuide": "Estas imágenes las aporta la comunidad. Una foto o su descripción no demuestra por sí sola una especificación, autenticidad o condición segura."
   }
 }

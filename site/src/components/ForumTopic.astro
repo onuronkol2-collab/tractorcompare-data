@@ -1,4 +1,5 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
 import "../styles/project-tool-usability.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import ForumComposer from "./ForumComposer.astro";
@@ -168,6 +169,7 @@ const schema=eligible?{
     </div>
    </section>
    <ForumReporting lang={lang} config={engagementCfg} topicId={topic.topic_id}/>
+   <aside class="project-content-note"><h3>{contentCopy[lang].forumGuide}</h3><p>{contentCopy[lang].forumGuideNote}</p></aside>
    <ForumComposer lang={lang} mode="reply" topicId={topic.topic_id}/>
    {related.length>0&&<section class="forum-related" aria-labelledby="forum-related-heading">
      <h2 id="forum-related-heading">{relatedLabel[lang]}</h2>

@@ -1,4 +1,5 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
 import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import { specLabel, type TractorRecord } from '../lib/catalog.ts';
@@ -8,7 +9,7 @@ import { intelligenceCopy, intelligenceNotices } from '../lib/tractor-intelligen
 import { passport, exactVariants, evolutionCandidates, evidenceDifferences } from '../lib/tractor-intelligence.ts';
 interface Props { lang: Locale; tractor: TractorRecord; tractors: TractorRecord[]; reviewedFamilyIds?: ReadonlySet<string>; prepared?: {evidence:ReturnType<typeof passport>;variants:ReturnType<typeof exactVariants>;differences:ReturnType<typeof evidenceDifferences>}; }
 const {lang,tractor,tractors,reviewedFamilyIds,prepared}=Astro.props;
-const c=intelligenceCopy(lang), notice=intelligenceNotices(lang);
+const c=intelligenceCopy(lang), notice=intelligenceNotices(lang),p=contentCopy[lang],fmt=new Intl.NumberFormat(LOCALE_TAGS[lang]);
 const dateFormat=new Intl.DateTimeFormat(LOCALE_TAGS[lang],{dateStyle:"medium",timeZone:"UTC"});
 const evidence=prepared?.evidence??passport(tractor);
 const specs=new Map(tractor.specifications.map(s=>[s.spec_id,s]));
@@ -21,6 +22,7 @@ const label=(id:string)=>{const spec=specs.get(id);return spec?specLabel(spec,la
 <section data-project-tool-usability class="tractor-intelligence-panel">
   <h2>{c.passport}</h2>
   <p>{notice.original}</p>
+  {evidence.length>0&&<><dl class="project-evidence-summary"><div><dt>{p.sourceEntries}</dt><dd>{fmt.format(evidence.length)}</dd></div><div><dt>{p.sourceDocuments}</dt><dd>{fmt.format(new Set(evidence.map(e=>e.url)).size)}</dd></div></dl><p class="project-content-note">{p.sourceNote}</p></>}
   {evidence.length ? <details data-project-passport data-project-search-copy={JSON.stringify(projectToolCopy[lang])} data-project-search-lang={lang}><summary>{c.passport} ({evidence.length})</summary>
     <div data-project-search-panel hidden class="project-public-search-controls">
   <label>{projectToolCopy[lang].searchEvidence}<input type="search" data-project-query maxlength="160" autocomplete="off" disabled/></label>

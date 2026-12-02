@@ -1,4 +1,5 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
 import projectToolCopy from "../lib/project-tool-copy.json";
 import overviewLabels from "../lib/farm-overview-copy.json";
 import "../styles/project-tool-usability.css";
@@ -6,7 +7,7 @@ import labels from "../lib/farm-accounts-copy.json";
 import {CURRENCIES} from "../lib/farm-accounts.mjs";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang];
+const c=labels[lang],p=contentCopy[lang];
 const defaultCurrency=({tr:"TRY",zh:"CNY",hi:"INR","pt-br":"BRL",ru:"RUB",ja:"JPY",fr:"EUR",de:"EUR",es:"EUR",en:"USD"})[lang];
 ---
 <section data-project-tool-usability data-project-copy={JSON.stringify(projectToolCopy[lang])} id="farm-accounts" class="farm-accounts" data-farm-accounts data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-accounts-heading">
@@ -35,7 +36,11 @@ const defaultCurrency=({tr:"TRY",zh:"CNY",hi:"INR","pt-br":"BRL",ru:"RUB",ja:"JP
  </div>
  <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <p data-project-record-count role="status"></p>
- <div data-account-summary aria-live="polite"></div><ul data-account-list></ul>
+ <div data-account-summary aria-live="polite"></div>
+ <details data-account-monthly hidden><summary>{p.monthlySummary}</summary><p>{p.monthlyNote}</p>
+ <div class="project-comparison-scroll" data-monthly-cash hidden tabindex="0" role="region" aria-label={c[2]}><table><caption>{c[2]}</caption><thead><tr>{[35,6,15,16,17].map(i=><th scope="col">{c[i]}</th>)}</tr></thead><tbody data-monthly-cash-body></tbody></table></div>
+ <div class="project-comparison-scroll" data-monthly-harvest hidden tabindex="0" role="region" aria-label={c[10]}><table><caption>{c[10]}</caption><thead><tr>{[35,11,19,18,20].map(i=><th scope="col">{c[i]}</th>)}</tr></thead><tbody data-monthly-harvest-body></tbody></table></div>
+ <button type="button" data-account-monthly-export disabled>{p.monthlyDownload}</button></details><ul data-account-list></ul>
  <button type="button" data-account-export disabled>{c[30]}</button>
  <button type="button" data-account-csv disabled>{c[39]}</button>
 </section>

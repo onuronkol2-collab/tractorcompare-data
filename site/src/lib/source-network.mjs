@@ -41,7 +41,7 @@ export function serviceReport(input,labels,p={}){
  if(!SYMPTOMS.includes(input?.kind))throw Error("invalid symptom");
  const fields=[clean(input.model,120),labels[14+SYMPTOMS.indexOf(input.kind)],clean(input.when,240),clean(input.warning,120,false),clean(input.observation,1200)];
  const extras=SERVICE_EXTRA_FIELDS.flatMap(([key,max])=>{const value=clean(input[key]??"",max,false);if(!value)return [];if(typeof p[key]!=="string"||!p[key].trim())throw Error("missing field label");return [p[key]+": "+value]});
- const meter=input.meter??"";if(typeof meter!=="string"||meter!==""&&(!/^\\d+(?:\\.\\d+)?$/.test(meter)||!Number.isFinite(Number(meter))||Number(meter)<0||Number(meter)>1000000))throw Error("invalid meter");
+ const meter=input.meter??"";if(typeof meter!=="string"||meter!==""&&(meter.length>40||!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(meter)||!Number.isFinite(Number(meter))||Number(meter)<0||Number(meter)>1000000))throw Error("invalid meter");
  if(meter!==""){if(typeof p.meter!=="string"||!p.meter.trim())throw Error("missing meter label");extras.push(p.meter+": "+meter)}
  return [labels[10],labels[11],...fields.map((v,i)=>[labels[[12,13,20,21,22][i]],v].join(": ")),...extras,labels[27]].join("\n");
 }
