@@ -1,4 +1,6 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
+import "../styles/project-tool-usability.css";
 import type {Locale} from "../lib/locales.ts";
 import {POWER_UNIT_COPY} from "../lib/power-unit-copy.ts";
 import {convertPower,POWER_SOURCE} from "../lib/power-unit-converter.mjs";
@@ -10,7 +12,7 @@ const example=convertPower(100,"kw")!;
 const formatter=new Intl.NumberFormat(locale,{maximumFractionDigits:4});
 const units=[{key:"kw",label:"kW"},{key:"hp",label:copy.mechanical},{key:"ps",label:copy.metric}] as const;
 ---
-<section class="power-converter" aria-labelledby="power-converter-heading" data-power-converter data-locale={locale} data-invalid={copy.invalid}>
+<section data-project-tool-usability class="power-converter" aria-labelledby="power-converter-heading" data-power-converter data-locale={locale} data-invalid={copy.invalid}>
   <h2 id="power-converter-heading" tabindex="-1">{copy.heading}</h2>
   <p>{copy.intro}</p>
   <fieldset data-power-controls disabled>
@@ -18,6 +20,7 @@ const units=[{key:"kw",label:"kW"},{key:"hp",label:copy.mechanical},{key:"ps",la
       <label for="power-amount">{copy.amount}<input id="power-amount" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="100" data-power-amount /></label>
       <label for="power-unit">{copy.unit}<select id="power-unit" data-power-unit>{units.map(unit=><option value={unit.key}>{unit.label}</option>)}</select></label>
     </div>
+    <button type="button" data-power-reset data-project-input-reset>{projectToolCopy[lang].inputs}</button>
   </fieldset>
   <noscript><p>{copy.enable}</p></noscript>
   <p class="power-error" data-power-error role="status" hidden></p>
@@ -44,7 +47,7 @@ const units=[{key:"kw",label:"kW"},{key:"hp",label:copy.mechanical},{key:"ps",la
       error.hidden=Boolean(converted);
       error.textContent=converted?"":root.dataset.invalid||"";
       results.hidden=!converted;
-      if(!converted)return;
+      if(!converted){for(const key of POWER_UNITS){const output=root.querySelector(`[data-power-value="${key}"]`);if(output)output.textContent="—"}return;}
       for(const key of POWER_UNITS){
         const output=root.querySelector<HTMLElement>(`[data-power-value="${key}"]`);
         if(output)output.textContent=format.format(converted[key]);
@@ -52,6 +55,7 @@ const units=[{key:"kw",label:"kW"},{key:"hp",label:copy.mechanical},{key:"ps",la
     };
     input.addEventListener("input",update);
     unit.addEventListener("change",update);
+    root.querySelector<HTMLButtonElement>("[data-power-reset]")?.addEventListener("click",()=>{input.value=input.defaultValue;unit.value="kw";update();input.focus()});
     controls.disabled=false;
     update();
   }

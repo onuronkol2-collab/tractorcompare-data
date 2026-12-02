@@ -25,3 +25,6 @@
 [data-project-tool-usability] .project-public-search-controls input{width:100%;box-sizing:border-box;padding:.55rem;border:1px solid currentColor;border-radius:.4rem;font:inherit}
 [data-project-tool-usability] .project-public-search-controls p{flex-basis:100%;margin:0;font-variant-numeric:tabular-nums}
 [data-project-tool-usability] :is([data-project-search-row],[data-project-search-panel])[hidden]{display:none!important}
+
+[data-project-tool-usability] :is([data-project-query-clear],[data-threshold-reset],[data-research-investment-reset],[data-power-reset]){border:1px solid currentColor;background:transparent;color:inherit;padding:.5rem .8rem;border-radius:.4rem;font:inherit;font-weight:600;cursor:pointer}
+[data-project-tool-usability] [data-power-reset]{margin-block-start:.65rem}

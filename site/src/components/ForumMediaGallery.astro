@@ -8,10 +8,10 @@ interface Props {photos:ForumMedia[];contentLanguage?:string;lang:Locale}
 const {photos,contentLanguage,lang}=Astro.props;
 const photoLabel=FORUM_EDITOR_COPY[lang].photos;
 ---
-{photos.length>0&&<div data-project-tool-usability class="forum-photos" aria-label={photoLabel}>
+{photos.length>0&&<div data-project-tool-usability class="forum-photos" role="group" aria-label={photoLabel}>
  {photos.map(photo=><figure class="forum-photo">
    <a href={forumMediaImageUrl(photo.id)} target="_blank" rel="noopener noreferrer"
-      aria-label={photo.alt_text}>
+      aria-label={photo.alt_text} lang={contentLanguage}>
     <img src={forumMediaImageUrl(photo.id)} alt={photo.alt_text} lang={contentLanguage}
      width="1200" height="900" loading="lazy" decoding="async"/>
    </a>

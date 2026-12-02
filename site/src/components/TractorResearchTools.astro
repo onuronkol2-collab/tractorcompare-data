@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import type { TractorRecord } from '../lib/catalog.ts';
 import { localizedPath, LOCALE_TAGS, type Locale } from '../lib/locales.ts';
@@ -26,6 +27,7 @@ const numberFormat=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDi
   {rows.length===0?<p>{c.noResult}</p>:<><fieldset data-thresholds disabled>
     <legend>{c.thresholds}</legend>
     <div class="inputs">{keys.map(k=><label>{c[k]}<input data-threshold={k} type="number" min="0.01" step="any" inputmode="decimal" /></label>)}</div>
+    <button type="button" data-threshold-reset data-project-input-reset>{projectToolCopy[lang].inputs}</button>
   </fieldset>
   <p data-summary aria-live="polite"></p>
   <div class="table-scroll" tabindex="0" role="region" aria-label={c.thresholds}>
@@ -41,6 +43,7 @@ const numberFormat=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDi
     <legend>{c.investment}</legend>
     <div class="inputs">{[1,2].map(n=><fieldset><legend>{c.area} {n}</legend><label>{c.area}<input name={`area${n}`} type="number" min="0" max="10000000" step="any" required={n===1}/></label><label>{c.litres}<input name={`litres${n}`} type="number" min="-10000" max="10000" step="any" required={n===1}/></label></fieldset>)}</div>
     <div class="inputs"><label>{c.fuelPrice}<input name="price" type="number" min="0" max="1000000000" step="any" required/></label><label>{c.netInvestment}<input name="investment" type="number" min="0" max="1000000000000000" step="any" required/></label><label>{c.otherSavings}<input name="other" type="number" min="-1000000000000000" max="1000000000000000" step="any" required/></label></div>
+    <button type="button" data-research-investment-reset data-project-input-reset>{projectToolCopy[lang].inputs}</button>
     <p data-investment-error role="status" hidden>{common.invalid}</p><dl aria-live="polite" aria-atomic="true" data-clarity-mask="true"><dt>{notice.annualLitres}</dt><dd data-result="annualLitres">—</dd><dt>{c.annualSavings}</dt><dd data-result="annualSavings">—</dd><dt>{c.payback}</dt><dd data-result="payback">—</dd><dt>{c.fiveYear}</dt><dd data-result="fiveYear">—</dd></dl>
   </fieldset></>}
 </section>
@@ -70,6 +73,9 @@ const numberFormat=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDi
         if(summary)summary.textContent=invalid?(root.dataset.invalid||labels.unknownEvidence):active?`${labels.pass}: ${fmt.format(counts.pass)} · ${labels.unknownEvidence}: ${fmt.format(counts.unknownEvidence)} · ${labels.fail}: ${fmt.format(counts.fail)}`:'';
       };
       inputs.forEach(i=>i.addEventListener('input',refresh));
+      root.querySelector<HTMLButtonElement>('[data-threshold-reset]')?.addEventListener('click',()=>{
+        inputs.forEach(i=>i.value='');refresh();inputs[0]?.focus();
+      });
       const form=root.querySelector<HTMLFieldSetElement>('[data-investment]');
       const thresholdControls=root.querySelector<HTMLFieldSetElement>('[data-thresholds]');
       if(thresholdControls)thresholdControls.disabled=false;
@@ -89,6 +95,10 @@ const numberFormat=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDi
         for(const k of ['annualLitres','annualSavings','payback','fiveYear'] as const){const out=form.querySelector(`[data-result="${k}"]`);if(out)out.textContent=!result?'—':result[k]===null?(root.dataset.noPayback||'—'):fmt.format(result[k]!);}
       };
       form?.addEventListener('input',calculate);
+      form?.querySelector<HTMLButtonElement>('[data-research-investment-reset]')?.addEventListener('click',()=>{
+        const fields=[...form.querySelectorAll<HTMLInputElement>('input')];
+        fields.forEach(i=>i.value='');calculate();fields[0]?.focus();
+      });
       refresh();calculate();
     }
   }
