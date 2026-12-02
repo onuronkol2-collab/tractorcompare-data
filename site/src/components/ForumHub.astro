@@ -93,6 +93,7 @@ const schema=indexable?{
     <h1>{ft(lang,"heading")}</h1>
     <p>{ft(lang,"intro")}</p>
     <div class="community-hero-links">
+      <a class="compose-link community-link-alt" href="#forum-dashboard-tabs">{ft(lang,"all")}</a>
       <a class="compose-link" href="#forum-compose">{ft(lang,"compose")}</a>
       <a class="compose-link community-link-alt" href="#forum-register-heading">{mt(lang,"register")}</a>
       <a class="compose-link community-link-alt" data-forum-leaderboard-link href="#forum-members">{mt(lang,"leaderboard")}</a>
@@ -101,7 +102,6 @@ const schema=indexable?{
     <div class="community-hero-panel">
       <img class="community-hero-tractor" src="/images/forum-tractor-scene.svg" width="1000" height="350" alt={dashboard.heroAlt} decoding="async"/>
       <div class="community-panel-head">
-        <span class="community-panel-mark" aria-hidden="true">T/V</span>
         <span>{ft(lang,"name")}</span>
       </div>
       <span class="community-panel-label">{ft(lang,"category")}</span>

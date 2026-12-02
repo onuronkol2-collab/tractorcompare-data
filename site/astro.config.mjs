@@ -37,6 +37,7 @@ export default defineConfig({
     filter: (page) => {
       const pathname = new URL(page).pathname;
       return !/^\/404(?:\.html|\/|$)/.test(pathname) && !pathname.startsWith('/language/')
+        && !/^\/(?:tr\/|zh\/|hi\/|pt-br\/|fr\/|de\/|ru\/|ja\/|es\/)?explore(?:\/|$)/.test(pathname)
         && !/^\/(?:tr\/|zh\/|hi\/|pt-br\/|fr\/|de\/|ru\/|ja\/|es\/)?forum(?:\/|$)/.test(pathname);
       // UGC is intentionally excluded from XML sitemaps until real moderated
       // topics and independent content-quality reviews justify indexing.

@@ -1,4 +1,6 @@
 ---
+import {discoveryText} from "../../../lib/site-discovery-copy.ts";
+import {siteDestinations} from "../../../lib/site-destinations.ts";
 import FarmOverview from "../../../components/FarmOverview.astro";
 import FarmBackup from "../../../components/FarmBackup.astro";
 import FarmAccounts from "../../../components/FarmAccounts.astro";
@@ -18,10 +20,17 @@ export function getStaticPaths() {
 }
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
+const copy=discoveryText(lang);
+const fieldPath=localizedPath(lang,"/field-lab/");
+const farmLinks=siteDestinations(lang).flatMap(group=>group.links).filter(item=>item.href.startsWith(fieldPath+"#") && ![fieldPath+"#farm",fieldPath+"#passport"].includes(item.href));
 ---
 <SiteLayout lang={lang} title={c.title} description={c.intro+" "+c.pIntro}>
   <noscript><p class="container">{farmDecisionText(lang).enableJs}</p></noscript>
-  <div data-field-lab data-lang={lang} data-labels={JSON.stringify(c)} data-farm={JSON.stringify(farmLabels[lang])} data-cost={localizedPath(lang,"/fuel-decision/")} set:html={labView(c,farmLabels[lang],lang)} />
+  <div data-field-lab data-lang={lang} data-labels={JSON.stringify(c)} data-farm={JSON.stringify(farmLabels[lang])} data-cost={localizedPath(lang,"/fuel-decision/")} set:html={labView(c,farmLabels[lang],lang,copy.other)} />
+  <section class="container field-tools" aria-labelledby="field-tools">
+    <h2 id="field-tools" tabindex="-1">{copy.work}</h2>
+    <nav class="task-jumps" aria-label={copy.work}>{farmLinks.map(item=><a href={item.href}>{item.label}</a>)}</nav>
+  </section>
   <FarmOverview lang={lang} />
   <FieldLog lang={lang} />
   <Machinery lang={lang} />

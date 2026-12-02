@@ -1,4 +1,7 @@
 ---
+import {APPROVED_TRACTOR_PHOTOS,photoText} from "../lib/tractor-photos.ts";
+import {approvedMobilePhotoFormats} from "../lib/approved-mobile-photo-assets.mjs";
+import {discoveryText} from "../lib/site-discovery-copy.ts";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import requestLabels from "../lib/farm-request-copy.json";
 import overviewLabels from "../lib/farm-overview-copy.json";
@@ -83,7 +86,9 @@ const featured = sorted.filter((tractor) => {
   alreadyShown.add(tractor.brand_name);
   return true;
 }).slice(0,3);
-const spotlight = featured[0];
+const heroPhoto = APPROVED_TRACTOR_PHOTOS.find(photo => photo.fileId === "belarus-80-1-nikolai-bulykin-kosmos-2026");
+const mobileHero = heroPhoto && approvedMobilePhotoFormats(heroPhoto.fileId);
+const discovery = discoveryText(lang);
 const count = catalogue.tractors.length;
 const homeNumber = new Intl.NumberFormat(LOCALE_TAGS[lang]);
 const homeUrl=new URL(localizedPath(lang,"/"),Astro.site||"https://tractorvs.com").toString();
@@ -114,7 +119,7 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
   <section class="home-hero" id="platform" aria-labelledby="home-heading">
     <div class="container home-hero-inner">
       <div class="home-intro">
-        <p class="home-kicker"><span class="home-live-dot" aria-hidden="true"></span>{h(lang,"eyebrow")}</p>
+        {count > 0 && <p class="home-catalog-size">{homeNumber.format(count)} {t(lang,"publishedModels")} <span aria-hidden="true">·</span> {homeNumber.format(brandCounts.size)} {d(lang,"brandsCount")}</p>}
         <h1 id="home-heading">{h(lang,"heroLead")} <em>{h(lang,"heroHighlight")}</em></h1>
         <p class="home-intro-lede">{h(lang,"heroBody")}</p>
         <form class="home-find" action={catalogUrl} method="get" role="search">
@@ -130,7 +135,7 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
                 role="combobox" aria-autocomplete="list" aria-expanded="false"
                 aria-controls="home-search-results" aria-describedby="home-search-hint"
                 placeholder={d(lang,"searchPlaceholder")} maxlength="100" />
-              <button type="submit">{d(lang,"searchButton")} <span aria-hidden="true">→</span></button>
+              <button type="submit">{d(lang,"searchButton")}</button>
             </div>
             <div class="home-search-results" id="home-search-results" role="listbox"
               aria-label={d(lang,"suggestionsHeading")} hidden></div>
@@ -145,105 +150,42 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           <a href={articlesUrl}>{editorialPreview.browse} <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
-      <div class="home-preview" aria-label="TractorVS">
-        <div class="home-preview-head">
-          <span class="home-kicker"><span class="home-live-dot" aria-hidden="true"></span>TractorVS</span>
-          <span class="home-preview-label">{t(lang,"publishedOnly")}</span>
-        </div>
+      <div class="home-task-shelf">
         <section class="home-task-panel" aria-labelledby="home-choices-title">
           <h2 id="home-choices-title">{d(lang,"startHeading")}</h2>
-          <p class="home-task-intro">{d(lang,"startIntro")}</p>
           <div class="home-action-grid">
             <a class="home-action-card" href={catalogUrl}>
               <span class="home-action-symbol" aria-hidden="true">⌕</span>
               <div><h3>{d(lang,"taskFind")}</h3><p>{d(lang,"catalogCardBody")}</p></div>
-              <span class="home-task-arrow" aria-hidden="true">↗</span>
             </a>
             <a class="home-action-card home-action-card--accent" href={compareUrl}>
               <span class="home-action-symbol" aria-hidden="true">⇄</span>
               <div><h3>{d(lang,"taskCompare")}</h3><p>{d(lang,"compareCardBody")}</p></div>
-              <span class="home-task-arrow" aria-hidden="true">↗</span>
             </a>
             <a class="home-action-card" href={advisorUrl}>
               <span class="home-action-symbol" aria-hidden="true">✳</span>
               <div><h3>{d(lang,"taskWork")}</h3><p>{d(lang,"advisorCardBody")}</p></div>
-              <span class="home-task-arrow" aria-hidden="true">↗</span>
             </a>
             <a class="home-action-card" href={localizedPath(lang,"/guides/farm-cost-calculator/")}>
               <span class="home-action-symbol" aria-hidden="true">∑</span>
               <div><h3>{d(lang,"taskCost")}</h3><p>{d(lang,"costCardBody")}</p></div>
-              <span class="home-task-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
           <div class="home-task-guide"><p>{d(lang,"taskUnsure")}</p><a href={selectionGuideUrl}>{d(lang,"taskGuide")} <span aria-hidden="true">→</span></a></div>
         </section>
-        {spotlight ? (
-          <a class="home-spotlight" href={detailBase + spotlight.slug + "/"}>
-            <div>
-              <span>{spotlight.brand_name}</span>
-              <strong>{spotlight.model_name}</strong>
-              <small>{homeNumber.format(spotlight.specifications.length)} {t(lang,"specifications")}</small>
-            </div>
-            <span class="home-spotlight-arrow" aria-hidden="true">↗</span>
-          </a>
-        ) : (
-          <a class="home-spotlight" href={catalogUrl}>{h(lang,"heroCta")} <span aria-hidden="true">↗</span></a>
-        )}
-        <div class="home-preview-stats">
-          <div><strong>{homeNumber.format(count)}</strong><span>{t(lang,"publishedModels")}</span></div>
-          <div><strong>{homeNumber.format(brandCounts.size)}</strong><span>{d(lang,"brandsCount")}</span></div>
-        </div>
       </div>
-    </div>
-  </section>
-
-  <section class="home-field-lab" aria-labelledby="home-field-lab-title">
-    <div class="container">
-      <div class="home-section-heading">
-        <h2 id="home-field-lab-title">{labLabels[lang].title}</h2>
-      </div>
-      <div class="home-action-grid">
-        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#experiment"}>
-          <span class="home-action-symbol" aria-hidden="true">≈</span>
-          <div><h3>{labLabels[lang].challenge}</h3><p>{labLabels[lang].intro}</p></div>
-          <span class="home-task-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#farm-overview"}>
-          <span class="home-action-symbol" aria-hidden="true">▦</span>
-          <div><h3>{overviewLabels[lang][0]}</h3><p>{overviewLabels[lang][1]}</p></div>
-          <span class="home-task-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-action-card" href={localizedPath(lang,"/articles/")+"#farm-request"}>
-          <span class="home-action-symbol" aria-hidden="true">≡</span>
-          <div><h3>{requestLabels[lang].title}</h3><p>{requestLabels[lang].intro}</p></div>
-          <span class="home-task-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#field-log"}>
-          <span class="home-action-symbol" aria-hidden="true">▤</span>
-          <div><h3>{fieldLogLabels[lang][0]}</h3><p>{fieldLogLabels[lang][1]}</p></div>
-          <span class="home-task-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#machinery"}>
-          <span class="home-action-symbol" aria-hidden="true">⚙</span>
-          <div><h3>{machineryLabels[lang][0]}</h3><p>{machineryLabels[lang][1]}</p></div>
-          <span class="home-task-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#farm-planner"}>
-          <span class="home-action-symbol" aria-hidden="true">✓</span>
-          <div><h3>{plannerLabels[lang][0]}</h3><p>{plannerLabels[lang][1]}</p></div>
-          <span class="home-task-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#farm-accounts"}>
-          <span class="home-action-symbol" aria-hidden="true">▥</span>
-          <div><h3>{accountsLabels[lang][0]}</h3><p>{accountsLabels[lang][1]}</p></div>
-          <span class="home-task-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#passport"}>
-          <span class="home-action-symbol" aria-hidden="true">↔</span>
-          <div><h3>{labLabels[lang].passport}</h3><p>{labLabels[lang].pIntro}</p></div>
-          <span class="home-task-arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
+      {heroPhoto && <figure class="home-field-photo">
+        <picture>
+          {mobileHero && <source type="image/webp" srcset={mobileHero.webpUrl} />}
+          <img src={mobileHero?.jpegUrl ?? heroPhoto.thumbUrl}
+            width={heroPhoto.width} height={heroPhoto.height} fetchpriority="high" decoding="async"
+            alt={photoText(lang,"image")+" "+heroPhoto.brand+" "+heroPhoto.model} />
+        </picture>
+        <figcaption>
+          <strong>{heroPhoto.brand} {heroPhoto.model}</strong>
+          <span><a href={heroPhoto.sourcePage}>{heroPhoto.photographer}</a> · <a href={heroPhoto.licenseUrl}>{heroPhoto.licenseName}</a></span>
+        </figcaption>
+      </figure>}
     </div>
   </section>
 
@@ -316,6 +258,57 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
             <a class="home-featured-compare" href={compareUrl+"?left="+encodeURIComponent(tractor.tractor_id)} rel="nofollow"><span>{d(lang,"compareThisModel")}<span class="home-visually-hidden">: {tractor.brand_name} {tractor.model_name}{tractor.variant ? " · "+tractor.variant : ""}</span></span><span aria-hidden="true">⇄</span></a>
           </article>
         ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-field-lab" aria-labelledby="home-field-lab-title">
+    <div class="container">
+      <div class="home-section-heading home-section-heading--split">
+        <h2 id="home-field-lab-title">{labLabels[lang].title}</h2>
+        <a class="home-outline-link" href={localizedPath(lang,"/explore/")+"#finder-work"}>{discovery.other}</a>
+      </div>
+      <div class="home-action-grid">
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#experiment"}>
+          <span class="home-action-symbol" aria-hidden="true">≈</span>
+          <div><h3>{labLabels[lang].challenge}</h3><p>{labLabels[lang].intro}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#farm-overview"}>
+          <span class="home-action-symbol" aria-hidden="true">▦</span>
+          <div><h3>{overviewLabels[lang][0]}</h3><p>{overviewLabels[lang][1]}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-action-card" href={localizedPath(lang,"/articles/")+"#farm-request"}>
+          <span class="home-action-symbol" aria-hidden="true">≡</span>
+          <div><h3>{requestLabels[lang].title}</h3><p>{requestLabels[lang].intro}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#field-log"}>
+          <span class="home-action-symbol" aria-hidden="true">▤</span>
+          <div><h3>{fieldLogLabels[lang][0]}</h3><p>{fieldLogLabels[lang][1]}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#machinery"}>
+          <span class="home-action-symbol" aria-hidden="true">⚙</span>
+          <div><h3>{machineryLabels[lang][0]}</h3><p>{machineryLabels[lang][1]}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#farm-planner"}>
+          <span class="home-action-symbol" aria-hidden="true">✓</span>
+          <div><h3>{plannerLabels[lang][0]}</h3><p>{plannerLabels[lang][1]}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#farm-accounts"}>
+          <span class="home-action-symbol" aria-hidden="true">▥</span>
+          <div><h3>{accountsLabels[lang][0]}</h3><p>{accountsLabels[lang][1]}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#passport"}>
+          <span class="home-action-symbol" aria-hidden="true">↔</span>
+          <div><h3>{labLabels[lang].passport}</h3><p>{labLabels[lang].pIntro}</p></div>
+          <span class="home-task-arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   </section>
