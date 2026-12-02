@@ -40,7 +40,7 @@ jobs:
       - name: Install isolated CPU dependencies
         run: |
           python -m pip download --disable-pip-version-check --no-deps --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu --dest "$RUNNER_TEMP/tractorvs-torch" torch==2.15.0
-          python -m pip install --disable-pip-version-check --only-binary=:all: --index-url https://pypi.org/simple "$RUNNER_TEMP"/tractorvs-torch/torch-*.whl transformers==5.24.1 sentencepiece==0.2.3
+          python -m pip install --disable-pip-version-check --only-binary=:all: --index-url https://pypi.org/simple "$RUNNER_TEMP"/tractorvs-torch/torch-*.whl transformers==5.25.0 sentencepiece==0.2.3
           python -m pip check
       - name: Run synthetic fixture for all nine targets
         run: |
@@ -59,7 +59,7 @@ jobs:
       - name: Install current CPU M2M100 dependencies
         run: |
           python -m pip download --disable-pip-version-check --no-deps --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu --dest "$RUNNER_TEMP/tractorvs-torch" torch==2.15.0
-          python -m pip install --disable-pip-version-check --only-binary=:all: --index-url https://pypi.org/simple "$RUNNER_TEMP"/tractorvs-torch/torch-*.whl transformers==5.24.1 sentencepiece==0.2.3
+          python -m pip install --disable-pip-version-check --only-binary=:all: --index-url https://pypi.org/simple "$RUNNER_TEMP"/tractorvs-torch/torch-*.whl transformers==5.25.0 sentencepiece==0.2.3
           python -m pip check
       - name: Verify current M2M100 API compatibility
         run: |
@@ -67,7 +67,7 @@ jobs:
           import torch, transformers, sentencepiece
           from transformers import M2M100ForConditionalGeneration, M2M100Tokenizer
           assert torch.__version__.startswith("2.15.0"), torch.__version__
-          assert transformers.__version__ == "5.24.1", transformers.__version__
+          assert transformers.__version__ == "5.25.0", transformers.__version__
           assert sentencepiece.__version__ == "0.2.3", sentencepiece.__version__
           assert M2M100ForConditionalGeneration and M2M100Tokenizer
           print("Latest compatible CPU M2M100 stack:", torch.__version__, transformers.__version__, sentencepiece.__version__)

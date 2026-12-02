@@ -15,7 +15,7 @@ PR içindeki dosyalar:
 
 İlk aşamada axe-core **critical** bulguları başarısız kabul edilir; serious/moderate/minor bulgular test çıktısında kayıtlıdır ve sonraki kalite PR'larıyla çözülmelidir. Bu durum tüm WCAG uygunluğunun onaylandığı anlamına gelmez.
 
-Test bağımlılıkları CI içinde `@playwright/test@1.65.1` ve `@axe-core/playwright@4.14.0` olarak sabit sürümle, yalnızca iş akışında kurulur; sitenin üretim JS paketine dahil edilmez. Projede kalıcı devDependency kullanımı için gelecekte `package-lock.json` da birlikte güncellenmelidir.
+Test bağımlılıkları CI içinde `@playwright/test@1.65.2` ve `@axe-core/playwright@4.14.0` olarak sabit sürümle, yalnızca iş akışında kurulur; sitenin üretim JS paketine dahil edilmez. Projede kalıcı devDependency kullanımı için gelecekte `package-lock.json` da birlikte güncellenmelidir.
 
 ## 2. CodeQL (GitHub hesabından)
 
