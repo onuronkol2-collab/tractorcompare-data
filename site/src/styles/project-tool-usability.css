@@ -34,3 +34,10 @@
 [data-project-tool-usability] [data-project-report-preview] textarea{display:block;width:100%;max-width:100%;font:inherit;line-height:1.5;resize:vertical;padding:.6rem;box-sizing:border-box}
 
 [data-project-tool-usability] [data-citation-open]:not([hidden]){display:inline-flex;align-items:center;min-block-size:44px;text-decoration:underline;text-underline-offset:.2em;margin-block:.4rem}
+
+[data-project-tool-usability] :is(.project-example,.project-scenario){border:1px solid currentColor;border-radius:.6rem;padding:.8rem;margin-block:.8rem;min-inline-size:0;grid-column:1/-1}
+[data-project-tool-usability] .project-scenario{display:block}
+[data-project-tool-usability] .project-comparison-scroll{overflow-x:auto;max-inline-size:100%;margin-block:.8rem}
+[data-project-tool-usability] .project-comparison-scroll table{border-collapse:collapse;min-inline-size:100%;font-variant-numeric:tabular-nums}
+[data-project-tool-usability] .project-comparison-scroll :is(th,td){padding:.55rem;text-align:start;border-block-end:1px solid currentColor;min-inline-size:5rem}
+[data-project-tool-usability] .project-comparison-scroll[hidden]{display:none!important}
