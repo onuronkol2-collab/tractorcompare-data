@@ -8,6 +8,14 @@ import {hasReleaseSha} from "../src/lib/release-provenance.mjs";
 const repo="onuronkol2-collab/tractorcompare-data";
 export const pilotName="tractorvs-github-isolated-pilot";
 export const productionAccount="42935faed946fdb2a2171156eaa7c221";
+// Evidence-based pilot resource limits, independent of provider authentication.
+// 2026-12-02 main shadow 46917685276: 551701711 static bytes; 10997 files.
+// Keep the unpacked and compressed archive budgets aligned with the extractor.
+export const pilotBudget=Object.freeze({
+ staticFiles:20000,staticBytes:640*1024*1024,staticFileBytes:25*1024*1024,
+ workerFiles:128,workerBytes:16*1024*1024,workerFileBytes:10*1024*1024,
+ manifestBytes:16*1024*1024,archiveBytes:256*1024*1024,extractedBytes:680*1024*1024
+});
 const validSha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
 const validDigest=s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s);
 const require=(ok,msg)=>{if(!ok)throw Error("[isolated pilot] "+msg);};
@@ -29,20 +37,34 @@ function validateEntries(entries,maxFiles,maxBytes,maxFile){
  for(const e of entries){
   require(e&&typeof e.path==="string"&&e.path>prev&&e.path.split("/").every(p=>p&&p!=="."&&p!=="..")&&!/[\\\\\u0000-\u001f\u007f]/u.test(e.path)&&!e.path.includes(":"),"unsafe or duplicate path");
   require(validDigest(e.sha256)&&Number.isSafeInteger(e.bytes)&&e.bytes>=0&&e.bytes<=maxFile,"invalid file digest/size");
-  total+=e.bytes;require(total<=maxBytes,"pilot byte budget exceeded");prev=e.path;
+  total+=e.bytes;prev=e.path;
  }
+ require(total<=maxBytes,"pilot byte budget exceeded: observed="+total+" limit="+maxBytes);
  return total;
+}
+export function verifyPilotInventory(m){
+ const staticBytes=validateEntries(m.staticFiles,pilotBudget.staticFiles,pilotBudget.staticBytes,pilotBudget.staticFileBytes);
+ const bundleBytes=validateEntries(m.workerFiles,pilotBudget.workerFiles,pilotBudget.workerBytes,pilotBudget.workerFileBytes);
+ return {staticBytes,bundleBytes};
+}
+export function verifyPilotBundleLayout(entries){
+ require(entries.some(x=>x.path==="index.js"),"review actual bundle entrypoint before pilot");
+ // Wrangler dry-run creates README.md alongside index.js and its source map.
+ // Retain the README in the authenticated inventory, but never stage it.
+ require(entries.every(x=>["index.js","index.js.map"].includes(x.path)||(x.path==="README.md"&&x.bytes<=4096)),"unreviewed bundle modules");
 }
 export async function verifyPilotDirectory({directory,commit,runId,attempt,manifestSha256}){
  const root=resolve(directory);
  require(validDigest(manifestSha256),"missing independently verified manifest digest");
  const manifestPath=join(root,"tractorvs-github-shadow.json");
  require((await lstat(manifestPath)).isFile(),"manifest is not regular");
- require((await lstat(manifestPath)).size<=16*1024*1024,"manifest too large");
+ require((await lstat(manifestPath)).size<=pilotBudget.manifestBytes,"manifest too large");
  const raw=await readFile(manifestPath);require(digest(raw)===manifestSha256,"manifest digest mismatch");
  const m=JSON.parse(raw);verifyPilotIdentity(m,{commit,runId,attempt});
- const staticBytes=validateEntries(m.staticFiles,20000,200*1024*1024,25*1024*1024);
- const bundleBytes=validateEntries(m.workerFiles,128,16*1024*1024,10*1024*1024);
+ const {staticBytes,bundleBytes}=verifyPilotInventory(m);
+ verifyPilotBundleLayout(m.workerFiles);
+ require([m.config?.bytes,m.lock?.bytes].every(n=>Number.isSafeInteger(n)&&n>0&&n<=pilotBudget.staticFileBytes),"invalid metadata size");
+ require(staticBytes+bundleBytes+raw.length+m.config.bytes+m.lock.bytes<=pilotBudget.extractedBytes,"unpacked archive exceeds pilot budget");
  for(const folder of ["dist","bundle"])require((await lstat(join(root,folder))).isDirectory(),"invalid artifact directory");
  require(equal(await inventory(join(root,"dist")),m.staticFiles),"static inventory mismatch");
  require(equal(await inventory(join(root,"bundle")),m.workerFiles),"bundle inventory mismatch");
@@ -65,8 +87,7 @@ export async function prepareIsolatedPilot(options){
  const rel=relative(root,out);require(rel===".."||rel.startsWith(".."+sep),"output must be outside source directory");
  const cfg=isolatedConfig(proof.config,options.account);
  // Fail closed if Wrangler's actual bundle layout has not been reviewed.
- require(proof.manifest.workerFiles.some(x=>x.path==="index.js"),"review actual bundle entrypoint before pilot");
- require(proof.manifest.workerFiles.every(x=>["index.js","index.js.map"].includes(x.path)),"unreviewed bundle modules");
+ verifyPilotBundleLayout(proof.manifest.workerFiles);
  // Existing verified _headers is retained byte-for-byte; wrapper overrides its response headers.
  require(!proof.manifest.staticFiles.some(x=>["_redirects","_worker.js",".assetsignore"].includes(x.path)),"special asset routing directives require review");
  await mkdir(out,{recursive:false});

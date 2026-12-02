@@ -71,10 +71,14 @@ jobs:
           import {readFileSync} from 'node:fs';
           const env=process.env;
           const manifestSha256=readFileSync(env.RUNNER_TEMP+'/tractorvs-github-shadow.sha256','utf8').split(' ')[0];
-          await verifyPilotDirectory({directory:env.RUNNER_TEMP+'/pilot-package',commit:env.GITHUB_SHA,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,manifestSha256});
+          const proof=await verifyPilotDirectory({directory:env.RUNNER_TEMP+'/pilot-package',commit:env.GITHUB_SHA,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,manifestSha256});
+          console.log("TRACTORVS_PILOT_BUDGET "+JSON.stringify({staticBytes:proof.staticBytes,bundleBytes:proof.bundleBytes,staticFiles:proof.manifest.staticFiles.length,workerFiles:proof.manifest.workerFiles.length}));
           NODE
           tar -C "$stage" -czf "$RUNNER_TEMP/tractorvs-pilot.tar.gz" dist bundle wrangler.jsonc package-lock.json tractorvs-github-shadow.json
-          test "$(stat -c %s "$RUNNER_TEMP/tractorvs-pilot.tar.gz")" -le 104857600
+          archive_limit=$(node --input-type=module -e 'import {pilotBudget} from "./site/scripts/github-isolated-pilot.mjs"; console.log(pilotBudget.archiveBytes)')
+          archive_bytes=$(stat -c %s "$RUNNER_TEMP/tractorvs-pilot.tar.gz")
+          echo "TRACTORVS_PILOT_ARCHIVE bytes=$archive_bytes limit=$archive_limit"
+          test "$archive_bytes" -le "$archive_limit"
           test "$(git ls-remote https://github.com/onuronkol2-collab/tractorcompare-data.git refs/heads/main | cut -f1)" = "$GITHUB_SHA"
       - name: Attest archive from trusted main
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -86,4 +90,5 @@ jobs:
           name: tractorvs-pilot-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tractorvs-pilot.tar.gz
           retention-days: 1
+          compression-level: 0
           if-no-files-found: error
