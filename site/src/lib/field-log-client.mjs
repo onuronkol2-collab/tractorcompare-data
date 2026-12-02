@@ -1,3 +1,4 @@
+import {captureProjectDraft,restoreProjectDraft} from "./project-record-draft.mjs";
 import {formatResultCount} from "./committed-search.mjs";
 import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {commitLocalRows,retainFilterValues} from "./local-record-write.mjs";
@@ -11,7 +12,7 @@ export function mountFieldLog(root){
  const project=JSON.parse(root.dataset.projectCopy||"{}"),recordCount=q("[data-project-record-count]");
  const showCount=(visible,total)=>{if(recordCount)recordCount.textContent=project.records?formatResultCount(project.records,visible,total,root.dataset.lang):""};
  const clearCount=()=>{if(recordCount)recordCount.textContent=""};
- let jobs=[],editing=null,raw=null;
+ let jobs=[],editing=null,raw=null,draft=null;
  const year=q("[data-log-year]"),operations=q("[data-log-operations]"),price=q("[data-log-price]");
  const breakdown=q("[data-log-machine-breakdown]");
  const controls=q("[data-log-ready]"),costControls=q("[data-log-cost-controls]"),machineFilter=q("[data-log-machine-filter]"),machineSelect=fields.namedItem("machine");
@@ -23,7 +24,7 @@ export function mountFieldLog(root){
   editNotice.textContent=editing?editCopy[3]+": "+editing.date+" · "+c[16+JOB_TYPES.indexOf(editing.kind)]:"";
  }
  function endEdit(){
-  editing=null;fields.area.value="";fields.fuel.value="";fields.hours.value="";updateEditor();
+  editing=null;if(!restoreProjectDraft(form,draft)){fields.area.value="";fields.fuel.value="";fields.hours.value=""}draft=null;syncAreaBounds();updateEditor();
  }
  cancel.onclick=()=>{endEdit();status.textContent="";if(load())render();fields.area.focus()};
  function stale(snapshot){
@@ -89,13 +90,14 @@ export function mountFieldLog(root){
    edit.disabled=!!editing;btn.disabled=editing?.id===j.id;
    edit.onclick=()=>{
     if(editing||!load()||stale(j))return;
+    const pending=captureProjectDraft(form,["date","kind","unit","machine","area","fuel","hours"]);if(!pending){status.textContent=project.draftInvalid||c[13];return}draft=pending;
     editing={...jobs.find(x=>x.id===j.id)};
     fields.date.value=editing.date;fields.kind.value=editing.kind;
     // Stored area is always hectares. Re-open it in the same base unit.
     fields.unit.value="ha";syncAreaBounds();fields.area.value=String(editing.area);
     fields.fuel.value=String(editing.fuel);fields.hours.value=String(editing.hours);
     refreshMachines();if(editing.machineId&&![...machineSelect.options].some(o=>o.value===editing.machineId))machineSelect.add(new Option(machineName(editing.machineId),editing.machineId));
-    machineSelect.value=editing.machineId||"";updateEditor();status.textContent="";render();fields.area.focus();
+    machineSelect.value=editing.machineId||"";updateEditor();render();status.textContent=project.draftKept||"";fields.area.focus();
    };
    btn.onclick=()=>{if(editing?.id===j.id||!window.confirm(project.deleteJob||c[7]))return;if(load()&&!stale(j)&&save(jobs.filter(x=>x.id!==j.id))){status.textContent=project.deleted||"";fields.area.focus()}};
    li.append(span,edit,btn);list.append(li);

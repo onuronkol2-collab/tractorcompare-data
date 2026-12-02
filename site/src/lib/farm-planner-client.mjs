@@ -1,3 +1,4 @@
+import {captureProjectDraft,restoreProjectDraft} from "./project-record-draft.mjs";
 import {formatResultCount} from "./committed-search.mjs";
 import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {commitLocalRows,retainFilterValues} from "./local-record-write.mjs";
@@ -26,14 +27,14 @@ export function mountPlanner(root){
  const project=JSON.parse(root.dataset.projectCopy||"{}"),recordCount=q("[data-project-record-count]");
  const showCount=(visible,total)=>{if(recordCount)recordCount.textContent=project.records?formatResultCount(project.records,visible,total,root.dataset.lang):""};
  const clearCount=()=>{if(recordCount)recordCount.textContent=""};
- let rows=[],editing=null,raw=null;
+ let rows=[],editing=null,raw=null,draft=null;
  const stateFilter=q("[data-planner-state]"),cancel=q("[data-planner-cancel]"),submit=form.querySelector('button[type="submit"]'),editNotice=q("[data-planner-edit-notice]");
  function updateEditor(){
   submit.textContent=editing?c[22]:c[6];cancel.hidden=!editing;
   editNotice.textContent=editing?c[24]+": "+editing.title:"";
  }
  function endEdit(){
-  editing=null;fields.title.value="";fields.due.value=localDate();fields.kind.value="task";machineSelect.value="";updateEditor();
+  editing=null;if(!restoreProjectDraft(form,draft)){fields.title.value="";fields.due.value=localDate();fields.kind.value="task";machineSelect.value=""}draft=null;updateEditor();
  }
  cancel.onclick=()=>{endEdit();status.textContent="";if(load())render();fields.title.focus()};
  function stale(snapshot){
@@ -64,9 +65,10 @@ export function mountPlanner(root){
    complete.setAttribute("aria-label",complete.textContent+" "+e.title);remove.setAttribute("aria-label",remove.textContent+" "+e.title);
    edit.onclick=()=>{
     if(editing||!load()||stale(e))return;
+    const pending=captureProjectDraft(form,["kind","title","machine","due"]);if(!pending){status.textContent=project.draftInvalid||c[17];return}draft=pending;
     editing={...rows.find(r=>r.id===e.id)};fields.kind.value=editing.kind;fields.title.value=editing.title;fields.due.value=editing.due;
     refreshMachines();if(editing.machineId&&![...machineSelect.options].some(o=>o.value===editing.machineId))machineSelect.add(new Option(machineName(editing.machineId),editing.machineId));
-    machineSelect.value=editing.machineId||"";updateEditor();status.textContent="";render();fields.title.focus();
+    machineSelect.value=editing.machineId||"";updateEditor();render();status.textContent=project.draftKept||"";fields.title.focus();
    };
    complete.onclick=()=>{
     if(!load()||stale(e))return;
