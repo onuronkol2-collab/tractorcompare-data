@@ -16,7 +16,10 @@
     "searchEvidence": "Search technical specifications or sources",
     "downloadMatches": "Download matching references (CSV)",
     "draftKept": "Your unfinished new record is kept while you edit. It will return when you finish or cancel.",
-    "draftInvalid": "Complete or clear the invalid field before editing another record."
+    "draftInvalid": "Complete or clear the invalid field before editing another record.",
+    "viewReport": "View or manually copy report",
+    "reportText": "Report text",
+    "enteredValues": "Entered values"
   },
   "tr": {
     "filters": "Filtreleri temizle",
@@ -35,7 +38,10 @@
     "searchEvidence": "Teknik özelliklerde veya kaynaklarda ara",
     "downloadMatches": "Eşleşen kaynakları indir (CSV)",
     "draftKept": "Yeni kayıt taslağınız düzenleme sırasında korunur. Kaydedince veya iptal edince geri gelir.",
-    "draftInvalid": "Başka bir kaydı düzenlemeden önce geçersiz alanı düzeltin veya temizleyin."
+    "draftInvalid": "Başka bir kaydı düzenlemeden önce geçersiz alanı düzeltin veya temizleyin.",
+    "viewReport": "Raporu görüntüle veya elle kopyala",
+    "reportText": "Rapor metni",
+    "enteredValues": "Girilen değerler"
   },
   "zh": {
     "filters": "清除筛选条件",
@@ -54,7 +60,10 @@
     "searchEvidence": "搜索技术规格或来源",
     "downloadMatches": "下载匹配的参考文献 (CSV)",
     "draftKept": "编辑期间会保留未完成的新记录。保存或取消编辑后将恢复。",
-    "draftInvalid": "请先修正或清除无效字段，再编辑其他记录。"
+    "draftInvalid": "请先修正或清除无效字段，再编辑其他记录。",
+    "viewReport": "查看或手动复制报告",
+    "reportText": "报告文本",
+    "enteredValues": "输入值"
   },
   "hi": {
     "filters": "फ़िल्टर हटाएँ",
@@ -73,7 +82,10 @@
     "searchEvidence": "तकनीकी विनिर्देश या स्रोत खोजें",
     "downloadMatches": "मेल खाने वाले संदर्भ डाउनलोड करें (CSV)",
     "draftKept": "संपादन के दौरान आपका अधूरा नया रिकॉर्ड सुरक्षित रहेगा। सहेजने या रद्द करने पर वह वापस आएगा।",
-    "draftInvalid": "दूसरे रिकॉर्ड का संपादन करने से पहले अमान्य फ़ील्ड ठीक करें या खाली करें।"
+    "draftInvalid": "दूसरे रिकॉर्ड का संपादन करने से पहले अमान्य फ़ील्ड ठीक करें या खाली करें।",
+    "viewReport": "रिपोर्ट देखें या मैन्युअल रूप से कॉपी करें",
+    "reportText": "रिपोर्ट का पाठ",
+    "enteredValues": "दर्ज किए गए मान"
   },
   "pt-br": {
     "filters": "Limpar filtros",
@@ -92,7 +104,10 @@
     "searchEvidence": "Pesquisar especificações técnicas ou fontes",
     "downloadMatches": "Baixar referências correspondentes (CSV)",
     "draftKept": "Seu novo registro incompleto é preservado durante a edição. Ele volta ao salvar ou cancelar.",
-    "draftInvalid": "Corrija ou limpe o campo inválido antes de editar outro registro."
+    "draftInvalid": "Corrija ou limpe o campo inválido antes de editar outro registro.",
+    "viewReport": "Ver ou copiar manualmente o relatório",
+    "reportText": "Texto do relatório",
+    "enteredValues": "Valores informados"
   },
   "fr": {
     "filters": "Effacer les filtres",
@@ -111,7 +126,10 @@
     "searchEvidence": "Rechercher des caractéristiques techniques ou des sources",
     "downloadMatches": "Télécharger les références correspondantes (CSV)",
     "draftKept": "Votre nouvelle saisie inachevée est conservée pendant la modification. Elle revient après l’enregistrement ou l’annulation.",
-    "draftInvalid": "Corrigez ou effacez le champ invalide avant de modifier un autre enregistrement."
+    "draftInvalid": "Corrigez ou effacez le champ invalide avant de modifier un autre enregistrement.",
+    "viewReport": "Afficher ou copier manuellement le rapport",
+    "reportText": "Texte du rapport",
+    "enteredValues": "Valeurs saisies"
   },
   "de": {
     "filters": "Filter zurücksetzen",
@@ -130,7 +148,10 @@
     "searchEvidence": "Technische Daten oder Quellen suchen",
     "downloadMatches": "Passende Quellenangaben herunterladen (CSV)",
     "draftKept": "Ihr unvollständiger neuer Eintrag bleibt beim Bearbeiten erhalten. Nach dem Speichern oder Abbrechen erscheint er wieder.",
-    "draftInvalid": "Korrigieren oder leeren Sie das ungültige Feld, bevor Sie einen anderen Eintrag bearbeiten."
+    "draftInvalid": "Korrigieren oder leeren Sie das ungültige Feld, bevor Sie einen anderen Eintrag bearbeiten.",
+    "viewReport": "Bericht ansehen oder manuell kopieren",
+    "reportText": "Berichtstext",
+    "enteredValues": "Eingegebene Werte"
   },
   "ru": {
     "filters": "Сбросить фильтры",
@@ -149,7 +170,10 @@
     "searchEvidence": "Поиск технических характеристик или источников",
     "downloadMatches": "Скачать найденные ссылки (CSV)",
     "draftKept": "Незавершённая новая запись сохраняется на время редактирования. Она вернётся после сохранения или отмены.",
-    "draftInvalid": "Исправьте или очистите недопустимое поле перед редактированием другой записи."
+    "draftInvalid": "Исправьте или очистите недопустимое поле перед редактированием другой записи.",
+    "viewReport": "Просмотреть или скопировать отчёт вручную",
+    "reportText": "Текст отчёта",
+    "enteredValues": "Введённые значения"
   },
   "ja": {
     "filters": "絞り込みを解除",
@@ -168,7 +192,10 @@
     "searchEvidence": "技術仕様または出典を検索",
     "downloadMatches": "該当する資料一覧をダウンロード (CSV)",
     "draftKept": "編集中は未完成の新規記録が保持され、保存またはキャンセルすると戻ります。",
-    "draftInvalid": "別の記録を編集する前に、無効な入力欄を修正するか消去してください。"
+    "draftInvalid": "別の記録を編集する前に、無効な入力欄を修正するか消去してください。",
+    "viewReport": "レポートを表示または手動でコピー",
+    "reportText": "レポート本文",
+    "enteredValues": "入力値"
   },
   "es": {
     "filters": "Borrar filtros",
@@ -187,6 +214,9 @@
     "searchEvidence": "Buscar especificaciones técnicas o fuentes",
     "downloadMatches": "Descargar referencias coincidentes (CSV)",
     "draftKept": "Tu nuevo registro sin terminar se conserva durante la edición. Volverá al guardar o cancelar.",
-    "draftInvalid": "Corrige o borra el campo no válido antes de editar otro registro."
+    "draftInvalid": "Corrige o borra el campo no válido antes de editar otro registro.",
+    "viewReport": "Ver o copiar manualmente el informe",
+    "reportText": "Texto del informe",
+    "enteredValues": "Valores introducidos"
   }
 }

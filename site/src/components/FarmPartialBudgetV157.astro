@@ -19,7 +19,7 @@ const c=copy[lang];
  </fieldset><noscript><p>{c[14]}</p></noscript></form>
  <p data-budget-error role="alert" hidden></p>
  <dl data-budget-results hidden aria-live="polite" aria-atomic="true">{[["benefits",7],["costs",8],["net",9],["adverse",16],["favorable",17],["breakEvenAdversePercent",18]].map(([key,i])=><div><dt>{c[Number(i)]}</dt><dd><output data-budget-result={key}>—</output></dd></div>)}</dl>
- <div data-budget-actions hidden><button data-budget-download disabled type="button">{c[21]}</button><p>{c[22]}</p></div>
+ <div data-budget-actions hidden><button data-budget-download disabled type="button">{c[21]}</button><p>{c[22]}</p><details data-project-report-preview hidden><summary>{projectToolCopy[lang].viewReport}</summary><label>{projectToolCopy[lang].reportText}<textarea rows="10" readonly data-project-report-text></textarea></label></details></div>
  <p id="budget-stress-note">{c[19]}</p><p>{c[11]}</p>
  <h3>{c[13]}</h3><ul>{BUDGET_REPORT_SOURCES.map((url,i)=><li><a href={url} lang="en" hreflang="en">{i===0?"Penn State Extension — Partial Budgeting for Agricultural Businesses":"Oklahoma State University Extension — Machinery Ownership versus Custom Harvest"}</a></li>)}</ul>
 </section>
@@ -27,25 +27,29 @@ const c=copy[lang];
  import {BUDGET_KEYS,parseBudgetAmount} from "../lib/partial-budget-v124.mjs";
  import {partialBudgetSensitivity} from "../lib/partial-budget-sensitivity-v125.mjs";
  import {buildPartialBudgetReport} from "../lib/partial-budget-report-v126.mjs";
+ import {mountProjectReportPreview} from "../lib/project-report-preview.mjs";
+ import {downloadLocalText} from "../lib/local-text-download.mjs";
  for(const root of document.querySelectorAll<HTMLElement>("[data-partial-budget]")){
   const form=root.querySelector<HTMLFormElement>("form"),controls=root.querySelector<HTMLFieldSetElement>("[data-budget-controls]"),error=root.querySelector<HTMLElement>("[data-budget-error]"),results=root.querySelector<HTMLElement>("[data-budget-results]"),actions=root.querySelector<HTMLElement>("[data-budget-actions]"),download=root.querySelector<HTMLButtonElement>("[data-budget-download]");
   if(!form||!controls||!error||!results||!actions||!download)continue;
   const labels=JSON.parse(root.dataset.labels||"[]") as string[];
   const outputs=Array.from(root.querySelectorAll<HTMLOutputElement>("[data-budget-result]"));
-  let snapshot:string|null=null;
-  const clear=()=>{snapshot=null;results.hidden=true;actions.hidden=true;download.disabled=true;error.hidden=true;error.textContent="";for(const output of outputs)output.textContent="—";};
+  let snapshot:string|null=null,report="";
+  const current=()=>{try{return !!report&&form.checkValidity()&&JSON.stringify(read())===snapshot}catch{return false}};
+  const preview=mountProjectReportPreview(root,()=>{if(current())return true;clear();return false});
+  const clear=()=>{snapshot=null;report="";preview.clear();results.hidden=true;actions.hidden=true;download.disabled=true;error.hidden=true;error.textContent="";for(const output of outputs)output.textContent="—";};
   const read=()=>{const data=new FormData(form);return {input:Object.fromEntries(BUDGET_KEYS.map(k=>[k,parseBudgetAmount(String(data.get(k)??""))])),percent:parseBudgetAmount(String(data.get("stress")??""))};};
-  form.addEventListener("input",clear);form.addEventListener("reset",clear);form.addEventListener("invalid",clear,true);
+  form.addEventListener("input",clear);form.addEventListener("change",clear);form.addEventListener("reset",clear);form.addEventListener("invalid",clear,true);
   form.addEventListener("submit",event=>{event.preventDefault();clear();try{
    const current=read();const result=partialBudgetSensitivity(current.input,current.percent);const fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:10});
    for(const out of outputs){const k=out.dataset.budgetResult as keyof typeof result;const value=result[k];out.textContent=value===null?labels[20]:fmt.format(value)+(k==="breakEvenAdversePercent"?" %":"");}
-   snapshot=JSON.stringify(current);results.hidden=false;actions.hidden=false;download.disabled=false;
-  }catch{error.textContent=labels[10];error.hidden=false;}});
-  download.addEventListener("click",()=>{if(!snapshot||download.disabled)return;let url:string|null=null,link:HTMLAnchorElement|null=null;
-   try{const current=read();if(JSON.stringify(current)!==snapshot){clear();return;}
-    const report=buildPartialBudgetReport(current.input,current.percent,labels,root.dataset.locale);
-    url=URL.createObjectURL(new Blob([report],{type:"text/plain;charset=utf-8"}));link=document.createElement("a");link.href=url;link.download="tractorvs-annual-budget.txt";link.hidden=true;document.body.append(link);link.click();
-   }catch{clear();error.textContent=labels[10];error.hidden=false;}finally{link?.remove();if(url){const release=url;window.setTimeout(()=>URL.revokeObjectURL(release),1000);}}
+   report=buildPartialBudgetReport(current.input,current.percent,labels,root.dataset.locale);
+   snapshot=JSON.stringify(current);results.hidden=false;actions.hidden=false;download.disabled=false;preview.show(report);
+  }catch{clear();error.textContent=labels[10];error.hidden=false;}});
+  download.addEventListener("click",()=>{
+   if(!current()){clear();return}
+   try{downloadLocalText("tractorvs-annual-budget.txt",report)}
+   catch{error.textContent=root.dataset.downloadFailed||labels[10];error.hidden=false;preview.reveal()}
   });controls.disabled=false;
  }
 </script>

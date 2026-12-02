@@ -24,7 +24,7 @@ const metrics=[["total",c.total],["loanBalance",c.balance],["interestPaid",c.int
 const taskMetrics=[["workedAreaHa",c.workedArea],["hours",f.time],["litres",c.fleetFuel],["operatingCost",c.operating]] as const;
 const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],["width",f.width,.01,100],["speed",f.speed,.01,100],["efficiency",f.efficiency,.01,100],["fuel",f.fuel,0,10000],["price",f.price,0,1e9],["other",f.other,0,1e12]] as const;
 ---
-<section data-project-tool-usability id="farm-investment-planning" class="planning" data-investment-planning data-locale={LOCALE_TAGS[lang]} data-unknown={c.unknown} data-copied={d.copied} data-copy-failed={d.copyFailed} data-export-failed={c.exportFailed}>
+<section data-project-tool-usability id="farm-investment-planning" class="planning" data-investment-planning data-locale={LOCALE_TAGS[lang]} data-unknown={c.unknown} data-copied={d.copied} data-copy-failed={d.copyFailed} data-export-failed={c.exportFailed} data-entered-values={projectToolCopy[lang].enteredValues}>
  <h2>{c.title}</h2>
  <nav data-project-tool-nav aria-label={c.title}><a data-project-disclosure-link href="#farm-ownership-plan">{c.ownership}</a><a data-project-disclosure-link href="#farm-field-plan">{c.fleet}</a></nav>
  <noscript><p>{d.enableJs}</p></noscript>
@@ -41,7 +41,7 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
      <p><span data-report-label>{d.payment}</span>: <output data-payment>—</output></p><p>{c.differenceNote}</p><p>{sensitivity.note}</p>
      <div class="planning-grid">{years.map(year=><section class="result-card" data-year={year}><h3>{d.years}: {year}</h3><dl>{metrics.map(([key,label])=><div><dt>{label}</dt><dd data-metric={key}>—</dd></div>)}</dl></section>)}</div>
     </div>
-    <div data-report-actions hidden class="report-actions"><p>{c.reportPrivacy}</p><button type="button" data-report-copy>{d.copyResult}</button><button type="button" data-report-download>{c.downloadReport}</button><p data-report-status role="status"></p></div>
+    <div data-report-actions hidden class="report-actions"><p>{c.reportPrivacy}</p><button type="button" data-report-copy>{d.copyResult}</button><button type="button" data-report-download>{c.downloadReport}</button><p data-report-status role="status"></p><details data-project-report-preview hidden><summary>{projectToolCopy[lang].viewReport}</summary><label>{projectToolCopy[lang].reportText}<textarea rows="10" readonly data-project-report-text></textarea></label></details></div>
    </fieldset>
   </form>
   <p><a lang="en" href="https://www.ontario.ca/page/budgeting-farm-machinery-costs">Ontario — Budgeting farm machinery costs</a> · <a lang="en" href="https://ahdb.org.uk/knowledge-library/machinery-costing-calculator">AHDB — Machinery costing calculator</a></p>
@@ -56,7 +56,7 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
     <div data-project-actions><button type="submit">{f.calculate}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
     <p data-planning-error role="alert" hidden>{f.invalid}</p>
     <div data-planning-results hidden aria-live="polite" aria-atomic="true"><h3>{c.fleetTotal}</h3><p><span data-report-label>{c.dayEstimate}</span>: <output data-workdays>—</output></p><p>{fieldWindow.note}</p><dl class="planning-grid">{[["requiredDailyHours",fieldWindow.required],["availableHours",fieldWindow.available],["remainingHours",fieldWindow.remaining]].map(([key,label])=><div><dt>{label}</dt><dd data-window={key}>—</dd></div>)}</dl><dl class="planning-grid">{taskMetrics.map(([key,label])=><div><dt>{label}</dt><dd data-total={key}>—</dd></div>)}</dl><div class="planning-grid">{operationSlots.map(i=><section class="result-card" data-task-result={i} hidden={i>2}><h4>{c.operation} {i}</h4><dl>{taskMetrics.map(([key,label])=><div><dt>{label}</dt><dd data-task-metric={key}>—</dd></div>)}</dl></section>)}</div></div>
-    <div data-report-actions hidden class="report-actions"><p>{c.reportPrivacy}</p><button type="button" data-report-copy>{d.copyResult}</button><button type="button" data-report-download>{c.downloadReport}</button><p data-report-status role="status"></p></div>
+    <div data-report-actions hidden class="report-actions"><p>{c.reportPrivacy}</p><button type="button" data-report-copy>{d.copyResult}</button><button type="button" data-report-download>{c.downloadReport}</button><p data-report-status role="status"></p><details data-project-report-preview hidden><summary>{projectToolCopy[lang].viewReport}</summary><label>{projectToolCopy[lang].reportText}<textarea rows="10" readonly data-project-report-text></textarea></label></details></div>
    </fieldset>
   </form>
  </details>
@@ -68,6 +68,8 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
  import {planSequentialFieldWork,estimateFieldWindow} from "../lib/farm-fleet-planning.mjs";
  import {farmAreaInputBounds} from "../lib/farm-area-input.mjs";
  import {buildPlanningReport} from "../lib/farm-planning-report.mjs";
+ import {mountProjectReportPreview,projectFormSnapshot,projectInputReportBlocks} from "../lib/project-report-preview.mjs";
+ import {downloadLocalText} from "../lib/local-text-download.mjs";
  import {FARM_TOOL_DONE_EVENT} from "../lib/analytics-product-actions";
  for(const root of document.querySelectorAll<HTMLElement>("[data-investment-planning]")){
   const format=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:7});
@@ -79,12 +81,13 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
    const actions=form.querySelector<HTMLElement>("[data-report-actions]");
    const status=form.querySelector<HTMLElement>("[data-report-status]");
    if(!result||!error||!controls||!actions||!status)continue;
-   let revision=0;
-   const clear=()=>{revision++;actions.hidden=true;status.textContent="";result.hidden=true;error.hidden=true;for(const node of result.querySelectorAll("[data-payment],[data-metric],[data-total],[data-task-metric],[data-workdays],[data-window]"))node.textContent="—";};
+   let revision=0,snapshot:string|null=null,reportText="";
+   const currentReport=()=>{try{return !!reportText&&form.checkValidity()&&projectFormSnapshot(form)===snapshot&&!result.hidden&&!actions.hidden}catch{return false}};
+   const preview=mountProjectReportPreview(form,()=>{if(currentReport())return true;clear();return false});
+   const clear=()=>{revision++;snapshot=null;reportText="";preview.clear();actions.hidden=true;status.textContent="";result.hidden=true;error.hidden=true;for(const node of result.querySelectorAll("[data-payment],[data-metric],[data-total],[data-task-metric],[data-workdays],[data-window]"))node.textContent="—";};
    form.addEventListener("input",clear);form.addEventListener("change",clear);form.addEventListener("reset",clear);form.addEventListener("invalid",()=>{clear();error.hidden=false;},true);
-   const report=()=>{
-    if(result.hidden||actions.hidden)return null;
-    const blocks:{title:string,entries:[string,string][]}[]=[];
+   const buildReport=()=>{
+    const blocks=projectInputReportBlocks(form,root.dataset.enteredValues||"");
     const directEntries=(scope:HTMLElement)=>{
      const entries:[string,string][]=[];
      for(const output of scope.querySelectorAll<HTMLElement>("[data-payment],[data-workdays],[data-total],[data-metric],[data-task-metric],[data-window]")){
@@ -103,20 +106,16 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
     return buildPlanningReport(form.dataset.reportTitle||"",form.dataset.reportNote||"",blocks);
    };
    form.querySelector<HTMLButtonElement>("[data-report-copy]")?.addEventListener("click",async()=>{
+    if(!currentReport()){clear();return}
     const current=++revision;
-    try{const content=report();if(content===null)return;await navigator.clipboard.writeText(content);if(current===revision)status.textContent=root.dataset.copied||"";}
-    catch{if(current===revision)status.textContent=root.dataset.copyFailed||"";}
+    try{await navigator.clipboard.writeText(reportText);if(current===revision&&currentReport())status.textContent=root.dataset.copied||"";}
+    catch{if(current===revision&&currentReport()){status.textContent=root.dataset.copyFailed||"";preview.reveal();}}
    });
    form.querySelector<HTMLButtonElement>("[data-report-download]")?.addEventListener("click",()=>{
+    if(!currentReport()){clear();return}
     revision++;status.textContent="";
-    let url:string|undefined;
-    try{
-     const content=report();if(content===null)return;
-     url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));
-     const link=document.createElement("a");link.href=url;link.download=form.dataset.planning==="fleet"?"tractorvs-field-plan.txt":"tractorvs-ownership-plan.txt";
-     document.body.append(link);try{link.click();}finally{link.remove();}
-    }catch{status.textContent=root.dataset.exportFailed||"";}
-    finally{if(url){const objectUrl=url;setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);}}
+    try{downloadLocalText(form.dataset.planning==="fleet"?"tractorvs-field-plan.txt":"tractorvs-ownership-plan.txt",reportText)}
+    catch{status.textContent=root.dataset.exportFailed||"";preview.reveal()}
    });
    form.addEventListener("submit",event=>{
     event.preventDefault();clear();
@@ -146,7 +145,7 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
        for(const el of card.querySelectorAll<HTMLElement>("[data-task-metric]"))el.textContent=render(row[el.dataset.taskMetric as keyof typeof row]);
       }
      }
-     result.hidden=false;actions.hidden=false;window.dispatchEvent(new Event(FARM_TOOL_DONE_EVENT));
+     result.hidden=false;actions.hidden=false;reportText=buildReport();snapshot=projectFormSnapshot(form);preview.show(reportText);window.dispatchEvent(new Event(FARM_TOOL_DONE_EVENT));
     }catch{clear();error.hidden=false;}
    });
    if(form.dataset.planning==="fleet"){

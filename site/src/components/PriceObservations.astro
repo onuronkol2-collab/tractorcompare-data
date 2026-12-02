@@ -16,7 +16,7 @@ const c=labels[lang];
    <label>{c[15]}<input name={prefix+"Reference"} maxlength="240"/></label>
   </fieldset>)}
   <div data-project-actions><button type="submit">{c[10]}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
- </fieldset><dl aria-live="polite"><div><dt>{c[11]}</dt><dd><output data-price-difference>—</output></dd></div><div><dt>{c[12]}</dt><dd><output data-price-percent>—</output></dd></div></dl><button type="button" data-price-download disabled>{c[16]}</button><p data-price-status role="status"></p></form>
+ </fieldset><dl aria-live="polite"><div><dt>{c[11]}</dt><dd><output data-price-difference>—</output></dd></div><div><dt>{c[12]}</dt><dd><output data-price-percent>—</output></dd></div></dl><button type="button" data-price-download disabled>{c[16]}</button><p data-price-status role="status"></p><details data-project-report-preview hidden><summary>{projectToolCopy[lang].viewReport}</summary><label>{projectToolCopy[lang].reportText}<textarea rows="10" readonly data-project-report-text></textarea></label></details></form>
 </section>
 <style>
  .price-observations{margin:2rem 0;padding:1rem;border:1px solid #708478;border-radius:.8rem}
@@ -29,22 +29,25 @@ const c=labels[lang];
 <script>
  import {comparePriceObservations,priceObservationReport} from "../lib/price-observation.mjs";
  import {downloadLocalText} from "../lib/local-text-download.mjs";
+ import {mountProjectReportPreview} from "../lib/project-report-preview.mjs";
  for(const root of document.querySelectorAll<HTMLElement>("[data-price-observations]")){
   const form=root.querySelector<HTMLFormElement>("form")!,diff=root.querySelector("[data-price-difference]")!,pct=root.querySelector("[data-price-percent]")!,status=root.querySelector("[data-price-status]")!,download=root.querySelector<HTMLButtonElement>("[data-price-download]")!;
   const c=JSON.parse(root.dataset.copy||"[]"),fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:8});
   let snapshot:string|null=null,report="";
   const values=()=>({...Object.fromEntries(new FormData(form)),firstPrice:(form.elements.namedItem("firstPrice") as HTMLInputElement).valueAsNumber,lastPrice:(form.elements.namedItem("lastPrice") as HTMLInputElement).valueAsNumber});
-  const clear=()=>{snapshot=null;report="";download.disabled=true;diff.textContent=pct.textContent="—";status.textContent=""};
+  const current=()=>!!report&&form.checkValidity()&&JSON.stringify(values())===snapshot;
+  const preview=mountProjectReportPreview(form,()=>{if(current())return true;clear();return false});
+  const clear=()=>{snapshot=null;report="";preview.clear();download.disabled=true;diff.textContent=pct.textContent="—";status.textContent=""};
   for(const event of ["input","change","reset"])form.addEventListener(event,clear);
   form.addEventListener("invalid",clear,true);
   form.addEventListener("submit",e=>{
    e.preventDefault();clear();if(!form.reportValidity())return;
    try{
     const x=values(),result=comparePriceObservations(x);report=priceObservationReport(x,c,(v:number)=>fmt.format(v));snapshot=JSON.stringify(x);
-    diff.textContent=fmt.format(result.difference);pct.textContent=fmt.format(result.percent)+"%";download.disabled=false;
+    diff.textContent=fmt.format(result.difference);pct.textContent=fmt.format(result.percent)+"%";download.disabled=false;preview.show(report);
    }catch{clear();status.textContent=root.dataset.invalid||""}
   });
-  download.onclick=()=>{if(!report||!form.checkValidity()||JSON.stringify(values())!==snapshot){clear();return}try{downloadLocalText("tractorvs-price-observations.txt",report)}catch{status.textContent=c[18]}};
+  download.onclick=()=>{if(!current()){clear();return}try{downloadLocalText("tractorvs-price-observations.txt",report)}catch{status.textContent=c[18];preview.reveal()}};
   form.querySelector("fieldset")!.disabled=false;
  }
 </script>

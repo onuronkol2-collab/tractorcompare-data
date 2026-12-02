@@ -28,3 +28,7 @@
 
 [data-project-tool-usability] :is([data-project-query-clear],[data-threshold-reset],[data-research-investment-reset],[data-power-reset]){border:1px solid currentColor;background:transparent;color:inherit;padding:.5rem .8rem;border-radius:.4rem;font:inherit;font-weight:600;cursor:pointer}
 [data-project-tool-usability] [data-power-reset]{margin-block-start:.65rem}
+
+[data-project-tool-usability] [data-project-report-preview]{flex-basis:100%;grid-column:1/-1;margin-block:.75rem;border:1px solid currentColor;border-radius:.5rem;padding:.6rem;min-width:0}
+[data-project-tool-usability] [data-project-report-preview] label{display:grid;gap:.4rem}
+[data-project-tool-usability] [data-project-report-preview] textarea{display:block;width:100%;max-width:100%;font:inherit;line-height:1.5;resize:vertical;padding:.6rem;box-sizing:border-box}

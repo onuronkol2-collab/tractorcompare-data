@@ -15,7 +15,7 @@ const c=labels[lang];
   <form data-estimate={kind} data-clarity-mask="true" autocomplete="off"><fieldset disabled>
    {t.fields.map(([key,label,min,max])=><label>{c[Number(label)]}<input name={String(key)} type="number" inputmode="decimal" min={Number(min)} max={Number(max)} step="any" required /></label>)}
    <div data-project-actions><button type="submit">{c[2]}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
-  </fieldset><dl aria-live="polite">{t.outputs.map((label,i)=><div><dt>{c[label]}</dt><dd><output data-estimate-result={i}>—</output></dd></div>)}</dl><button type="button" data-estimate-download disabled>{c[33]}</button><p data-estimate-error role="status"></p></form>
+  </fieldset><dl aria-live="polite">{t.outputs.map((label,i)=><div><dt>{c[label]}</dt><dd><output data-estimate-result={i}>—</output></dd></div>)}</dl><button type="button" data-estimate-download disabled>{c[33]}</button><p data-estimate-error role="status"></p><details data-project-report-preview hidden><summary>{projectToolCopy[lang].viewReport}</summary><label>{projectToolCopy[lang].reportText}<textarea rows="10" readonly data-project-report-text></textarea></label></details></form>
  </section>)}
 </section>
 <style>
