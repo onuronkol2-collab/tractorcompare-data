@@ -1,6 +1,7 @@
 import {test,expect} from "@playwright/test";
 import {readFile} from "node:fs/promises";
 test.beforeEach(async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem("tractorvs_analytics_choice_v3","rejected"));
  await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
 test("four estimate examples and user scenarios retain original calculations, reset and export",async({page})=>{
