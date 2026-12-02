@@ -50,3 +50,20 @@ test("all ten selection guides link their actual buying journey and quote tool",
   await expect(page.locator("#purchase-quote-comparison [data-quote-controls]")).toBeEnabled();
  }
 });
+
+test("cash reserve and entered date checks remain optional and use the same written quotes",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#purchase-quote-comparison");
+ const root=page.locator("#purchase-quote-comparison"),form=root.locator("form"),result=root.locator("[data-quote-results]");
+ await expect(form.locator("[data-quote-controls]")).toBeEnabled();
+ for(const [name,value] of Object.entries({context:"QA cash budget",currency:"TRY","a-date":"2026-12-01","a-expiry":"2026-12-10","a-price":"90000","a-charges":"0","a-credit":"0","b-date":"2026-12-02","b-price":"95000","b-charges":"0","b-credit":"0",budget:"100000",reserve:"7000",checkDate:"2026-12-11"}))await form.locator('[name="'+name+'"]').fill(value);
+ await form.locator("[name=sameScope]").check();await form.locator('button[type="submit"]').click();
+ await expect(result.locator("[data-quote-cash-available]")).toHaveText("93.000,00 TRY");
+ await expect(result.locator('[data-quote-cash-margin="a"]')).toHaveText("3.000,00 TRY");
+ await expect(result.locator('[data-quote-cash-margin="b"]')).toHaveText("-2.000,00 TRY");
+ await expect(result.locator('[data-quote-date-state="a"]')).toHaveText("Girilen geçerlilik süresi geçmiş");
+ await expect(result.locator('[data-quote-date-state="b"]')).toHaveText("Son geçerlilik tarihi girilmedi");
+ await form.locator("[name=reserve]").fill("");await expect(result).toBeHidden();
+ await form.locator('button[type="submit"]').click();await expect(result).toBeHidden();
+ await form.locator("[name=budget]").fill("");await form.locator("[name=checkDate]").fill("");
+ await form.locator('button[type="submit"]').click();await expect(result).toBeVisible();await expect(result.locator('[data-quote-cash-row]').first()).toBeHidden();await expect(result.locator("[data-quote-date-status]")).toBeHidden();
+});

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {comparePurchaseQuotes,quoteHundredths,purchaseQuoteReport} from "../src/lib/purchase-quote.mjs";
+import {comparePurchaseQuotes,quoteHundredths,purchaseQuoteReport,purchaseQuotePlanning} from "../src/lib/purchase-quote.mjs";
 const copy=JSON.parse(readFileSync(new URL("../src/lib/purchase-quote-copy.json",import.meta.url),"utf8"));
 const buyer=JSON.parse(readFileSync(new URL("../src/lib/purchase-journey-copy.json",import.meta.url),"utf8"));
 const x={context:"Synthetic equivalent offers",currency:"TRY",sameScope:true,a:{date:"2026-12-01",expiry:"2026-12-10",price:"100000.10",charges:"10000.20",credit:"20000.30"},b:{date:"2026-12-02",expiry:"",price:"105000.00",charges:"5000.00",credit:"15000.00"}};
@@ -23,5 +23,26 @@ test("ten localized purchase tools have complete messages, accurate scope and re
   const report=purchaseQuoteReport(x,copy[lang],n=>n.toFixed(2));
   assert.ok(report.includes(copy[lang].note));assert.ok(report.includes(copy[lang].checkTerms));assert.ok(report.includes("90000.00 TRY"));assert.ok(report.includes("95000.00 TRY"));assert.ok(report.includes("2026-12-10"));
   assert.equal(buyer[lang].checked.split("{done}").length,2);assert.equal(buyer[lang].checked.split("{total}").length,2);
+ }
+});
+
+test("cash reserve is separated from purchase cost and exposes signed shortfalls without financing assumptions",()=>{
+ const r=purchaseQuotePlanning({...x,budget:"100000",reserve:"7000"});
+ assert.deepEqual(r.cash,{budget:10000000,reserve:700000,available:9300000,remaining:[300000,-200000]});
+ assert.equal(r.netDifference,500000);
+ assert.equal(purchaseQuotePlanning(x).cash,null);
+ assert.deepEqual(purchaseQuotePlanning({...x,budget:"0",reserve:"0"}).cash.remaining,[-9000000,-9500000]);
+ assert.deepEqual(purchaseQuotePlanning({...x,budget:"10",reserve:"20"}).cash.remaining,[-9001000,-9501000]);
+ for(const extra of [{budget:"1"},{reserve:"1"},{budget:"",reserve:"0"},{budget:"-1",reserve:"0"},{budget:"0",reserve:"Infinity"}])assert.throws(()=>purchaseQuotePlanning({...x,...extra}));
+});
+test("written quote date status is based only on entered dates, inclusive on expiry",()=>{
+ assert.equal(purchaseQuotePlanning(x).dates,null);
+ assert.deepEqual(purchaseQuotePlanning({...x,checkDate:"2026-11-30"}).dates,["notStarted","notStarted"]);
+ assert.deepEqual(purchaseQuotePlanning({...x,checkDate:"2026-12-10"}).dates,["withinDates","expiryUnknown"]);
+ assert.deepEqual(purchaseQuotePlanning({...x,checkDate:"2026-12-11"}).dates,["expired","expiryUnknown"]);
+ assert.throws(()=>purchaseQuotePlanning({...x,checkDate:"2026-02-30"}));
+ for(const c of Object.values(copy)){
+  const report=purchaseQuoteReport({...x,budget:"100000",reserve:"7000",checkDate:"2026-12-11"},c,n=>n.toFixed(2));
+  assert.ok(report.includes(c.cashNote));assert.ok(report.includes(c.dateNote));assert.ok(report.includes(c.expired));assert.ok(report.includes(c.expiryUnknown));assert.ok(report.includes("-2000.00 TRY"));
  }
 });
