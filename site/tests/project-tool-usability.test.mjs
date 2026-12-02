@@ -11,10 +11,10 @@ test("exact visible disclosure opens; unrelated and hidden disclosures stay clos
  assert.equal(target.open,true);assert.equal(other.open,false);
 });
 test("opted-in tools import scoped styles",()=>{
- for(const name of ["FarmEstimates","FarmInvestmentPlanning","FarmPartialBudgetV157","FarmOwnershipAlternatives","EquipmentReference","FarmRequest","CatalogAtlas","FarmAccounts","FarmPlanner","FarmOverview","FieldLog","Machinery","FarmBackup","ModelCitation","SourceNetwork","KnowledgePath"]){
+ for(const name of ["FarmEstimates","FarmInvestmentPlanning","FarmPartialBudgetV157","FarmOwnershipAlternatives","EquipmentReference","FarmRequest","CatalogAtlas","FarmAccounts","FarmPlanner","FarmOverview","FieldLog","Machinery","FarmBackup","ModelCitation","SourceNetwork","KnowledgePath","TractorParts","PriceObservations","TractorMarketPrice","TractorIntelligencePanel","ReviewedFamilyComparison","ForumTopic","ForumMediaGallery","ForumMemberPanel","TestReferences","TractorResearchTools","TractorTechnicalDeepDive","WorkCard","TractorSelectionGuide","BrandDirectory"]){
   const source=readFileSync(new URL("../src/components/"+name+".astro",import.meta.url),"utf8");
   assert.match(source,/import "\.\.\/styles\/project-tool-usability\.css";/);
-  assert.match(source,/<section data-project-tool-usability\b/);
+  assert.match(source,/<(?:section|article|div) data-project-tool-usability\b/);
  }
  const css=readFileSync(new URL("../src/styles/project-tool-usability.css",import.meta.url),"utf8");
  assert.match(css,/\[data-project-tool-usability\].*:focus-visible/);

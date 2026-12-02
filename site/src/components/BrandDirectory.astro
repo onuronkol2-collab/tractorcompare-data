@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {getPublicCatalog} from "../lib/catalog";
 import {localizedPath,LOCALE_TAGS,BREADCRUMB_LABELS,type Locale} from "../lib/locales";
@@ -33,7 +34,7 @@ const canonical=new URL(localizedPath(lang,"/brands/"),origin).href;
 const schema={"@context":"https://schema.org","@type":"CollectionPage",name:c[0],description:c[1],url:canonical,inLanguage:LOCALE_TAGS[lang]};
 ---
 <SiteLayout lang={lang} title={c[0]+" | TractorVS"} description={c[1]} indexable={indexable} structuredData={indexable?schema:null}>
- <section class="container brand-directory" aria-labelledby="directory-heading">
+ <section data-project-tool-usability class="container brand-directory" aria-labelledby="directory-heading">
   <nav aria-label={BREADCRUMB_LABELS[lang]} class="directory-crumb"><a href={localizedPath(lang,"/")}>TractorVS</a><span aria-hidden="true">/</span><span aria-current="page">{c[0]}</span></nav>
   <header><h1 id="directory-heading">{c[0]}</h1><p>{c[1]}</p></header>
   {indexable&&<>

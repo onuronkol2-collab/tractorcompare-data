@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import type { TractorRecord } from '../lib/catalog.ts';
 import { localizedPath, LOCALE_TAGS, type Locale } from '../lib/locales.ts';
 import { marketDisplayName } from '../lib/market-display';
@@ -18,7 +19,7 @@ const scopeOk=tractors.length>0&&tractors.length<=80&&new Set(tractors.map(t=>t.
 const rows=mode==='thresholds'&&scopeOk?researchRows(tractors):[];
 const numberFormat=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDigits:15});
 ---
-<section class="tractor-research-tools" data-research-root data-pass={c.pass} data-fail={c.fail} data-unknown={c.unknownEvidence} data-no-payback={c.noPayback} data-locale={LOCALE_TAGS[lang]} data-invalid={common.invalid}>
+<section data-project-tool-usability class="tractor-research-tools" data-research-root data-pass={c.pass} data-fail={c.fail} data-unknown={c.unknownEvidence} data-no-payback={c.noPayback} data-locale={LOCALE_TAGS[lang]} data-invalid={common.invalid}>
   <noscript><p>{d.enableJs}</p></noscript>
   {mode==='thresholds' && <><h2>{c.thresholds}</h2>
   <p>{c.researchNotice}</p><p>{notice.original}</p>

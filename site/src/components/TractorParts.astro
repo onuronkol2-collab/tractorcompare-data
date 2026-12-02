@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import {TRACTOR_PART_SECTIONS,TRACTOR_PARTS} from "../lib/tractor-parts.ts";
 interface Props {lang:"tr"|"en"}
 const {lang}=Astro.props;
@@ -16,7 +17,7 @@ const flows=tr?[
  {title:"How is an implement lifted?",steps:["Hydraulic pump","Control valve","Hydraulic cylinder","Linkage"],desc:"The pump moves oil and the cylinder provides a lifting force."}
 ];
 ---
-<section class="parts-education" id="traktor-parcalari" aria-labelledby="tractor-parts-heading">
+<section data-project-tool-usability class="parts-education" id="traktor-parcalari" aria-labelledby="tractor-parts-heading">
   <header class="parts-heading">
     <p class="parts-kicker">{tr?"ÖNCE PARÇAYI TANI":"START WITH THE PARTS"}</p>
     <h2 id="tractor-parts-heading">{tr?"Traktörün parçaları ne işe yarar?":"What do tractor parts actually do?"}</h2>
@@ -42,7 +43,7 @@ const flows=tr?[
     </div>
   </section>
 
-  <nav class="parts-jump" aria-label={tr?"Parça gruplarına git":"Jump to parts by system"}>
+  <nav class="parts-jump" data-project-tool-nav aria-label={tr?"Parça gruplarına git":"Jump to parts by system"}>
     {groups.map(group=><a href={"#parca-grubu-"+group.id}>{group.label[0]}</a>)}
   </nav>
 

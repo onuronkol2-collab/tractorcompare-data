@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import { specLabel, type TractorRecord } from '../lib/catalog.ts';
 import { marketDisplayName } from '../lib/market-display';
 import { localizedPath, LOCALE_TAGS, type Locale } from '../lib/locales.ts';
@@ -16,7 +17,7 @@ const differences=prepared?.differences??evidenceDifferences(evidence);
 const href=(t:TractorRecord)=>localizedPath(lang,`/tractors/${t.slug}/`);
 const label=(id:string)=>{const spec=specs.get(id);return spec?specLabel(spec,lang):c.unknown;};
 ---
-<section class="tractor-intelligence-panel">
+<section data-project-tool-usability class="tractor-intelligence-panel">
   <h2>{c.passport}</h2>
   <p>{notice.original}</p>
   {evidence.length ? <details><summary>{c.passport} ({evidence.length})</summary>

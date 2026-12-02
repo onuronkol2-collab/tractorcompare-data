@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {practicalGuideLinks,ADVISOR_DISCOVERY_NOTE} from "../lib/practical-guide-links.ts";
 import EditorialContents from "./EditorialContents.astro";
@@ -235,7 +236,7 @@ const schema={
 ---
 <SiteLayout lang={lang} title={copy.title} description={copy.meta}
   availableLocales={LOCALES} structuredData={schema} ogType="article">
-  <article class="tractor-guide">
+  <article data-project-tool-usability class="tractor-guide">
     <div class="container guide-body">
       <nav class="guide-crumb" aria-label={BREADCRUMB_LABELS[lang]}>
         <a href={localizedPath(lang,"/")}>TractorVS</a><span aria-hidden="true">/</span>

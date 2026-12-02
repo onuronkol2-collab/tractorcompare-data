@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/work-card-copy.json";
 import field from "../lib/field-log-copy.json";
 import {JOB_TYPES} from "../lib/field-log.mjs";
@@ -6,7 +7,7 @@ import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang],f=field[lang];
 ---
-<section data-work-card data-copy={JSON.stringify(c)} data-field-copy={JSON.stringify(f)} data-lang={lang} data-clarity-mask="true" aria-labelledby="work-card-title">
+<section data-project-tool-usability data-work-card data-copy={JSON.stringify(c)} data-field-copy={JSON.stringify(f)} data-lang={lang} data-clarity-mask="true" aria-labelledby="work-card-title">
  <h3 id="work-card-title">{c[0]}</h3><p>{c[1]}</p><p>{c[2]}</p><p>{c[11]}</p>
  <label>{f[15]}<select data-card-kind disabled>{JOB_TYPES.map((kind,i)=><option value={kind}>{f[16+i]}</option>)}</select></label>
  <p data-card-own></p>
@@ -16,7 +17,7 @@ const c=labels[lang],f=field[lang];
  <p data-card-other></p>
  <div data-card-comparison hidden>
   <p>{c[6]}. {c[19]}</p>
-  <div class="card-table-wrap" tabindex="0" aria-label={c[6]}>
+  <div class="card-table-wrap" role="region" tabindex="0" aria-label={c[6]}>
    <table><thead><tr><th scope="col">{c[12]}</th><th scope="col">{c[13]}</th><th scope="col">{c[14]}</th><th scope="col">{c[15]}</th><th scope="col">{c[16]}</th></tr></thead><tbody data-card-metrics></tbody></table>
   </div>
  </div>

@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {guidePhotos} from "../lib/editorial-photos.ts";
 import {TECHNICAL_DEEP_DIVES,getTechnicalDeepDive,type TechnicalDeepDiveSlug} from "../lib/tractor-technical-deep-dives.ts";
@@ -89,7 +90,7 @@ const structuredData={
 ---
 <SiteLayout lang={lang} title={searchTitle} description={description}
   availableLocales={["en","tr"]} ogType="article" ogImage={image} structuredData={structuredData}>
-<article class="learn-article">
+<article data-project-tool-usability class="learn-article">
  <header class="learn-hero">
   <div class="container learn-hero-inner">
    <div class="learn-hero-text">

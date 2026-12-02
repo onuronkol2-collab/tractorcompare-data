@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/test-reference-copy.json";
 import {testReferences,testReferenceCsv} from "../lib/test-reference.mjs";
 import {getPublicCatalog,reviewedIndependentSourceUrl} from "../lib/catalog.ts";
@@ -14,7 +15,7 @@ const rows=testReferences([...catalog.tractors].sort((a,b)=>a.slug.localeCompare
  })
 })));
 ---
-<section id="test-references" class="test-references" data-test-references data-csv={testReferenceCsv(rows)} aria-labelledby="test-references-heading">
+<section data-project-tool-usability id="test-references" class="test-references" data-test-references data-csv={testReferenceCsv(rows)} aria-labelledby="test-references-heading">
  <h2 id="test-references-heading">{c.title}</h2><p>{c.intro}</p>
  {rows.length?<><div class="reference-scroll" role="region" tabindex="0" aria-label={c.title}>
   <table><thead><tr><th scope="col">{c.document}</th><th scope="col">{c.models}</th><th scope="col">{c.entries}</th></tr></thead>

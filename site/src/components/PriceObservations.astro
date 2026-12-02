@@ -1,10 +1,11 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/price-observation-copy.json";
 import {LOCALE_TAGS,type Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 ---
-<section id="price-observations" class="price-observations" data-price-observations data-locale={LOCALE_TAGS[lang]} data-invalid={c[13]} data-copy={JSON.stringify(c)} aria-labelledby="price-observations-title">
+<section data-project-tool-usability id="price-observations" class="price-observations" data-price-observations data-locale={LOCALE_TAGS[lang]} data-invalid={c[13]} data-copy={JSON.stringify(c)} aria-labelledby="price-observations-title">
  <h2 id="price-observations-title">{c[0]}</h2><p>{c[1]}</p><p>{c[14]}</p>
  <form data-clarity-mask="true" autocomplete="off"><fieldset disabled>
   {([["item",2],["market",3],["currency",4],["unit",5]] as const).map(([name,i])=><label>{c[i]}<input name={name} required maxlength="120"/></label>)}

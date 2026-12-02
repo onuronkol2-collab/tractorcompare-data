@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import type {ForumMedia} from "../lib/forum.ts";
 import type {Locale} from "../lib/locales.ts";
 import {FORUM_EDITOR_COPY} from "../lib/forum-editor-i18n.ts";
@@ -7,7 +8,7 @@ interface Props {photos:ForumMedia[];contentLanguage?:string;lang:Locale}
 const {photos,contentLanguage,lang}=Astro.props;
 const photoLabel=FORUM_EDITOR_COPY[lang].photos;
 ---
-{photos.length>0&&<div class="forum-photos" aria-label={photoLabel}>
+{photos.length>0&&<div data-project-tool-usability class="forum-photos" aria-label={photoLabel}>
  {photos.map(photo=><figure class="forum-photo">
    <a href={forumMediaImageUrl(photo.id)} target="_blank" rel="noopener noreferrer"
       aria-label={photo.alt_text}>
@@ -24,5 +25,6 @@ const photoLabel=FORUM_EDITOR_COPY[lang].photos;
  .forum-photo img{display:block;width:100%;height:auto;max-height:360px;aspect-ratio:4/3;object-fit:contain;background:#eaf0e8}
  .forum-photo figcaption{font-size:13px;line-height:1.5;color:#365e44;padding:9px 12px;overflow-wrap:anywhere}
  .forum-photo a:focus-visible{outline:3px solid #397b4d;outline-offset:-3px}
+ .forum-photo:focus-within{box-shadow:0 0 0 2px currentColor}
  @media(prefers-reduced-motion:reduce){.forum-photo *{scroll-behavior:auto}}
 </style>
