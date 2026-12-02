@@ -177,3 +177,13 @@ test("PTO safety guide gives direct access to its examples and valid return link
   await expect(page).toHaveURL(/#technical-guide-contents$/);
  }
 });
+
+test("power conversion reset restores the documented default after invalid input",async({page})=>{
+ await page.goto("/tr/guides/choosing-a-tractor/#power-converter-heading");
+ const root=page.locator("[data-power-converter]"),amount=root.locator("[data-power-amount]"),unit=root.locator("[data-power-unit]"),output=root.locator('[data-power-value="kw"]');
+ await expect(amount).toBeEnabled();await unit.selectOption("hp");await amount.fill("250");
+ await expect(output).not.toHaveText("100");
+ await amount.fill("-1");await expect(root.locator("[data-power-results]")).toBeHidden();await expect(output).toHaveText("—");
+ await root.locator("[data-power-reset]").click();await expect(amount).toHaveValue("100");await expect(unit).toHaveValue("kw");await expect(output).toHaveText("100");
+ await expect(root.locator("[data-power-error]")).toBeHidden();await expect(amount).toBeFocused();
+});
