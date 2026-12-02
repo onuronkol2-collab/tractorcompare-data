@@ -100,7 +100,17 @@
     "monthlyFieldNote": "Grouped by recorded month and current filters. Area and fuel rates use total recorded work; repeated passes are not unique land. A monthly total is not a model performance rating.",
     "monthlyFieldDownload": "Download monthly field summary (CSV)",
     "month": "Month",
-    "fuelPerHour": "Fuel per hour (L/h)"
+    "fuelPerHour": "Fuel per hour (L/h)",
+    "atlasBrandTitle": "Documentation coverage by brand",
+    "atlasBrandNote": "Counts refer to distinct published catalogue records. Each column counts records with a documented value, not tractor sales, quality, reliability or market availability. Blank or conflicting engine labels are not counted as documented.",
+    "brand": "Brand",
+    "atlasKnownMarket": "Recorded market",
+    "atlasKnownYear": "Recorded model year",
+    "atlasKnownEngine": "Unambiguous engine label",
+    "atlasBrandExport": "Download matching brand coverage (CSV)",
+    "atlasVisibleBrandCount": "Showing {visible} of {total} brands or unlabelled groups",
+    "atlasUnknownBrand": "Brand not recorded",
+    "atlasBrandSearch": "Search brand names"
   },
   "tr": {
     "scenarioTitle": "İkinci senaryoyu karşılaştır",
@@ -203,7 +213,17 @@
     "monthlyFieldNote": "Kayıt ayı ve mevcut filtrelere göre gruplanır. Alan ve yakıt oranları toplam kayıtlı iş üzerinden hesaplanır; tekrar geçişler benzersiz arazi değildir. Aylık toplam, modelin performans derecesi değildir.",
     "monthlyFieldDownload": "Aylık tarla özetini indir (CSV)",
     "month": "Ay",
-    "fuelPerHour": "Saat başına yakıt (L/sa)"
+    "fuelPerHour": "Saat başına yakıt (L/sa)",
+    "atlasBrandTitle": "Markalara göre veri kapsamı",
+    "atlasBrandNote": "Sayılar farklı yayımlanmış katalog kayıtlarına aittir. Her sütun belgeli değeri bulunan kayıtları sayar; satış, kalite, güvenilirlik veya piyasa bulunabilirliği değildir. Boş veya çelişkili motor etiketleri belgeli sayılmaz.",
+    "brand": "Marka",
+    "atlasKnownMarket": "Kayıtlı pazar",
+    "atlasKnownYear": "Kayıtlı model yılı",
+    "atlasKnownEngine": "Çelişkisiz motor etiketi",
+    "atlasBrandExport": "Eşleşen marka kapsamını indir (CSV)",
+    "atlasVisibleBrandCount": "{total} marka veya etiketsiz gruptan {visible} tanesi gösteriliyor",
+    "atlasUnknownBrand": "Marka kayıtlı değil",
+    "atlasBrandSearch": "Marka adlarını ara"
   },
   "zh": {
     "scenarioTitle": "比较第二种情景",
@@ -306,7 +326,17 @@
     "monthlyFieldNote": "按记录月份和当前筛选条件分组。面积及燃油比率基于记录的总作业；重复作业不代表独立土地。月度合计不是机型性能评级。",
     "monthlyFieldDownload": "下载月度田间作业汇总（CSV）",
     "month": "月份",
-    "fuelPerHour": "每小时燃油（L/h）"
+    "fuelPerHour": "每小时燃油（L/h）",
+    "atlasBrandTitle": "按品牌查看资料覆盖",
+    "atlasBrandNote": "计数针对不同的已发布目录记录。每列统计具有资料依据值的记录，并非销量、质量、可靠性或市场供应情况。空白或冲突的发动机标签不计入有资料依据的记录。",
+    "brand": "品牌",
+    "atlasKnownMarket": "已记录市场",
+    "atlasKnownYear": "已记录型号年份",
+    "atlasKnownEngine": "无歧义的发动机标签",
+    "atlasBrandExport": "下载匹配的品牌覆盖（CSV）",
+    "atlasVisibleBrandCount": "显示 {visible} 个，共 {total} 个品牌或无标签组",
+    "atlasUnknownBrand": "未记录品牌",
+    "atlasBrandSearch": "搜索品牌名称"
   },
   "hi": {
     "scenarioTitle": "दूसरे परिदृश्य की तुलना करें",
@@ -409,7 +439,17 @@
     "monthlyFieldNote": "दर्ज महीने और वर्तमान फ़िल्टर से समूहित। क्षेत्र और ईंधन दरें कुल दर्ज काम से निकलती हैं; बार-बार पास अलग ज़मीन नहीं हैं। मासिक योग मॉडल की प्रदर्शन रेटिंग नहीं है।",
     "monthlyFieldDownload": "मासिक खेत सारांश डाउनलोड करें (CSV)",
     "month": "महीना",
-    "fuelPerHour": "प्रति घंटे ईंधन (L/h)"
+    "fuelPerHour": "प्रति घंटे ईंधन (L/h)",
+    "atlasBrandTitle": "ब्रांड के अनुसार दस्तावेज़ी कवरेज",
+    "atlasBrandNote": "गिनती अलग प्रकाशित कैटलॉग रिकॉर्ड की है। हर स्तंभ दस्तावेज़ी मान वाले रिकॉर्ड गिनता है, बिक्री, गुणवत्ता, विश्वसनीयता या बाज़ार उपलब्धता नहीं। खाली या विरोधी इंजन लेबल दस्तावेज़ी नहीं गिने जाते।",
+    "brand": "ब्रांड",
+    "atlasKnownMarket": "दर्ज बाज़ार",
+    "atlasKnownYear": "दर्ज मॉडल वर्ष",
+    "atlasKnownEngine": "स्पष्ट इंजन लेबल",
+    "atlasBrandExport": "मेल खाते ब्रांड कवरेज डाउनलोड करें (CSV)",
+    "atlasVisibleBrandCount": "{total} ब्रांड या बिना लेबल समूहों में {visible} दिखाए गए",
+    "atlasUnknownBrand": "ब्रांड दर्ज नहीं",
+    "atlasBrandSearch": "ब्रांड नाम खोजें"
   },
   "pt-br": {
     "scenarioTitle": "Comparar um segundo cenário",
@@ -512,7 +552,17 @@
     "monthlyFieldNote": "Agrupado pelo mês registrado e filtros atuais. Área e taxas de combustível usam o total registrado; passadas repetidas não são área única. O total mensal não é avaliação de desempenho do modelo.",
     "monthlyFieldDownload": "Baixar resumo mensal de campo (CSV)",
     "month": "Mês",
-    "fuelPerHour": "Combustível por hora (L/h)"
+    "fuelPerHour": "Combustível por hora (L/h)",
+    "atlasBrandTitle": "Cobertura de documentação por marca",
+    "atlasBrandNote": "Contagens de registros distintos publicados. Cada coluna conta registros com valor documentado, não vendas, qualidade, confiabilidade ou disponibilidade. Rótulos de motor vazios ou conflitantes não contam como documentados.",
+    "brand": "Marca",
+    "atlasKnownMarket": "Mercado registrado",
+    "atlasKnownYear": "Ano-modelo registrado",
+    "atlasKnownEngine": "Rótulo de motor sem ambiguidade",
+    "atlasBrandExport": "Baixar cobertura de marcas correspondentes (CSV)",
+    "atlasVisibleBrandCount": "Exibindo {visible} de {total} marcas ou grupos sem rótulo",
+    "atlasUnknownBrand": "Marca não registrada",
+    "atlasBrandSearch": "Buscar nomes de marcas"
   },
   "fr": {
     "scenarioTitle": "Comparer un deuxième scénario",
@@ -615,7 +665,17 @@
     "monthlyFieldNote": "Groupement par mois enregistré et filtres actuels. Surface et taux de carburant reposent sur le travail total enregistré ; les passages répétés ne sont pas des terres distinctes. Le total mensuel ne note pas la performance du modèle.",
     "monthlyFieldDownload": "Télécharger le récapitulatif mensuel (CSV)",
     "month": "Mois",
-    "fuelPerHour": "Carburant par heure (L/h)"
+    "fuelPerHour": "Carburant par heure (L/h)",
+    "atlasBrandTitle": "Couverture documentaire par marque",
+    "atlasBrandNote": "Les nombres concernent des fiches distinctes publiées. Chaque colonne compte les fiches avec une valeur documentée, pas les ventes, la qualité, la fiabilité ou la disponibilité. Les libellés moteur absents ou contradictoires ne sont pas comptés.",
+    "brand": "Marque",
+    "atlasKnownMarket": "Marché enregistré",
+    "atlasKnownYear": "Année-modèle enregistrée",
+    "atlasKnownEngine": "Libellé moteur sans ambiguïté",
+    "atlasBrandExport": "Télécharger la couverture des marques correspondantes (CSV)",
+    "atlasVisibleBrandCount": "{visible} sur {total} marques ou groupes sans libellé",
+    "atlasUnknownBrand": "Marque non renseignée",
+    "atlasBrandSearch": "Rechercher des marques"
   },
   "de": {
     "scenarioTitle": "Ein zweites Szenario vergleichen",
@@ -718,7 +778,17 @@
     "monthlyFieldNote": "Gruppierung nach erfasstem Monat und aktuellen Filtern. Fläche und Kraftstoffraten basieren auf erfasster Gesamtarbeit; wiederholte Durchgänge sind keine einmalige Landfläche. Monatssummen sind keine Modellleistungsbewertung.",
     "monthlyFieldDownload": "Monatsübersicht Feldarbeit herunterladen (CSV)",
     "month": "Monat",
-    "fuelPerHour": "Kraftstoff pro Stunde (L/h)"
+    "fuelPerHour": "Kraftstoff pro Stunde (L/h)",
+    "atlasBrandTitle": "Dokumentationsabdeckung nach Marke",
+    "atlasBrandNote": "Die Zahlen betreffen unterschiedliche veröffentlichte Katalogeinträge. Jede Spalte zählt Einträge mit dokumentiertem Wert, nicht Verkäufe, Qualität, Zuverlässigkeit oder Verfügbarkeit. Leere oder widersprüchliche Motorbezeichnungen zählen nicht als dokumentiert.",
+    "brand": "Marke",
+    "atlasKnownMarket": "Erfasster Markt",
+    "atlasKnownYear": "Erfasstes Modelljahr",
+    "atlasKnownEngine": "Eindeutige Motorbezeichnung",
+    "atlasBrandExport": "Passende Markenabdeckung herunterladen (CSV)",
+    "atlasVisibleBrandCount": "{visible} von {total} Marken oder unbenannten Gruppen angezeigt",
+    "atlasUnknownBrand": "Marke nicht erfasst",
+    "atlasBrandSearch": "Markennamen suchen"
   },
   "ru": {
     "scenarioTitle": "Сравнить второй сценарий",
@@ -821,7 +891,17 @@
     "monthlyFieldNote": "Группировка по месяцу записи и текущим фильтрам. Площадь и расход рассчитаны по общей записанной работе; повторные проходы не являются уникальной площадью. Месячный итог не оценивает производительность модели.",
     "monthlyFieldDownload": "Скачать месячную сводку полевых работ (CSV)",
     "month": "Месяц",
-    "fuelPerHour": "Топливо за час (л/ч)"
+    "fuelPerHour": "Топливо за час (л/ч)",
+    "atlasBrandTitle": "Полнота документации по маркам",
+    "atlasBrandNote": "Подсчитаны отдельные опубликованные записи каталога. Каждый столбец показывает записи с документированным значением, а не продажи, качество, надёжность или наличие на рынке. Пустые или противоречивые обозначения двигателя не считаются документированными.",
+    "brand": "Марка",
+    "atlasKnownMarket": "Записанный рынок",
+    "atlasKnownYear": "Записанный модельный год",
+    "atlasKnownEngine": "Однозначное обозначение двигателя",
+    "atlasBrandExport": "Скачать данные по подходящим маркам (CSV)",
+    "atlasVisibleBrandCount": "Показано {visible} из {total} марок или групп без названия",
+    "atlasUnknownBrand": "Марка не записана",
+    "atlasBrandSearch": "Поиск по названиям марок"
   },
   "ja": {
     "scenarioTitle": "別のシナリオと比較する",
@@ -924,7 +1004,17 @@
     "monthlyFieldNote": "記録された月と現在のフィルターで集計します。面積と燃料率は記録された総作業量に基づき、繰り返し作業は重複のない農地面積ではありません。月別合計は機種性能評価ではありません。",
     "monthlyFieldDownload": "月別圃場作業集計をダウンロード（CSV）",
     "month": "月",
-    "fuelPerHour": "時間当たり燃料（L/h）"
+    "fuelPerHour": "時間当たり燃料（L/h）",
+    "atlasBrandTitle": "ブランド別の資料記録状況",
+    "atlasBrandNote": "公開済みの異なるカタログ記録を数えます。各列は資料に値が記録された件数で、販売台数、品質、信頼性、市場在庫ではありません。空欄や矛盾のあるエンジン名称は資料ありと数えません。",
+    "brand": "ブランド",
+    "atlasKnownMarket": "記録された市場",
+    "atlasKnownYear": "記録されたモデル年",
+    "atlasKnownEngine": "矛盾のないエンジン名称",
+    "atlasBrandExport": "一致するブランドの記録状況をダウンロード（CSV）",
+    "atlasVisibleBrandCount": "{total} ブランドまたは未記録グループ中 {visible} 件を表示",
+    "atlasUnknownBrand": "ブランド未記録",
+    "atlasBrandSearch": "ブランド名を検索"
   },
   "es": {
     "scenarioTitle": "Comparar un segundo escenario",
@@ -1027,6 +1117,16 @@
     "monthlyFieldNote": "Agrupado por mes registrado y filtros actuales. Superficie y tasas de combustible usan el trabajo total registrado; pasadas repetidas no son terreno único. El total mensual no califica el rendimiento del modelo.",
     "monthlyFieldDownload": "Descargar resumen mensual de campo (CSV)",
     "month": "Mes",
-    "fuelPerHour": "Combustible por hora (L/h)"
+    "fuelPerHour": "Combustible por hora (L/h)",
+    "atlasBrandTitle": "Cobertura documental por marca",
+    "atlasBrandNote": "Las cifras cuentan registros publicados distintos. Cada columna cuenta registros con valor documentado, no ventas, calidad, fiabilidad ni disponibilidad. No se cuentan etiquetas de motor vacías o contradictorias como documentadas.",
+    "brand": "Marca",
+    "atlasKnownMarket": "Mercado registrado",
+    "atlasKnownYear": "Año-modelo registrado",
+    "atlasKnownEngine": "Etiqueta de motor sin ambigüedad",
+    "atlasBrandExport": "Descargar cobertura de marcas coincidentes (CSV)",
+    "atlasVisibleBrandCount": "Mostrando {visible} de {total} marcas o grupos sin etiqueta",
+    "atlasUnknownBrand": "Marca no registrada",
+    "atlasBrandSearch": "Buscar nombres de marcas"
   }
 }
