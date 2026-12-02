@@ -19,7 +19,15 @@
     "draftInvalid": "Complete or clear the invalid field before editing another record.",
     "viewReport": "View or manually copy report",
     "reportText": "Report text",
-    "enteredValues": "Entered values"
+    "enteredValues": "Entered values",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "invalidMonth": "Enter a month from 1900 to 2100.",
+    "resetReading": "Reset reading progress",
+    "openModel": "Open selected model",
+    "searchBrands": "Search brands",
+    "downloadBrands": "Download matching brands (CSV)",
+    "downloadFailed": "Download failed. You can copy the report manually."
   },
   "tr": {
     "filters": "Filtreleri temizle",
@@ -41,7 +49,15 @@
     "draftInvalid": "Başka bir kaydı düzenlemeden önce geçersiz alanı düzeltin veya temizleyin.",
     "viewReport": "Raporu görüntüle veya elle kopyala",
     "reportText": "Rapor metni",
-    "enteredValues": "Girilen değerler"
+    "enteredValues": "Girilen değerler",
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "invalidMonth": "1900 ile 2100 arasında bir ay girin.",
+    "resetReading": "Okuma ilerlemesini sıfırla",
+    "openModel": "Seçilen modeli aç",
+    "searchBrands": "Markalarda ara",
+    "downloadBrands": "Eşleşen markaları indir (CSV)",
+    "downloadFailed": "İndirme başarısız oldu. Raporu elle kopyalayabilirsiniz."
   },
   "zh": {
     "filters": "清除筛选条件",
@@ -63,7 +79,15 @@
     "draftInvalid": "请先修正或清除无效字段，再编辑其他记录。",
     "viewReport": "查看或手动复制报告",
     "reportText": "报告文本",
-    "enteredValues": "输入值"
+    "enteredValues": "输入值",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "invalidMonth": "请输入1900年至2100年之间的月份。",
+    "resetReading": "重置阅读进度",
+    "openModel": "打开所选型号",
+    "searchBrands": "搜索品牌",
+    "downloadBrands": "下载匹配品牌 (CSV)",
+    "downloadFailed": "下载失败。您可以手动复制报告。"
   },
   "hi": {
     "filters": "फ़िल्टर हटाएँ",
@@ -85,7 +109,15 @@
     "draftInvalid": "दूसरे रिकॉर्ड का संपादन करने से पहले अमान्य फ़ील्ड ठीक करें या खाली करें।",
     "viewReport": "रिपोर्ट देखें या मैन्युअल रूप से कॉपी करें",
     "reportText": "रिपोर्ट का पाठ",
-    "enteredValues": "दर्ज किए गए मान"
+    "enteredValues": "दर्ज किए गए मान",
+    "previousMonth": "पिछला महीना",
+    "nextMonth": "अगला महीना",
+    "invalidMonth": "1900 से 2100 के बीच का महीना दर्ज करें।",
+    "resetReading": "पढ़ने की प्रगति रीसेट करें",
+    "openModel": "चुना गया मॉडल खोलें",
+    "searchBrands": "ब्रांड खोजें",
+    "downloadBrands": "मेल खाने वाले ब्रांड डाउनलोड करें (CSV)",
+    "downloadFailed": "डाउनलोड नहीं हुआ। आप रिपोर्ट को मैन्युअल रूप से कॉपी कर सकते हैं।"
   },
   "pt-br": {
     "filters": "Limpar filtros",
@@ -107,7 +139,15 @@
     "draftInvalid": "Corrija ou limpe o campo inválido antes de editar outro registro.",
     "viewReport": "Ver ou copiar manualmente o relatório",
     "reportText": "Texto do relatório",
-    "enteredValues": "Valores informados"
+    "enteredValues": "Valores informados",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "invalidMonth": "Informe um mês entre 1900 e 2100.",
+    "resetReading": "Reiniciar progresso de leitura",
+    "openModel": "Abrir modelo selecionado",
+    "searchBrands": "Pesquisar marcas",
+    "downloadBrands": "Baixar marcas correspondentes (CSV)",
+    "downloadFailed": "Falha no download. Você pode copiar o relatório manualmente."
   },
   "fr": {
     "filters": "Effacer les filtres",
@@ -129,7 +169,15 @@
     "draftInvalid": "Corrigez ou effacez le champ invalide avant de modifier un autre enregistrement.",
     "viewReport": "Afficher ou copier manuellement le rapport",
     "reportText": "Texte du rapport",
-    "enteredValues": "Valeurs saisies"
+    "enteredValues": "Valeurs saisies",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "invalidMonth": "Saisissez un mois entre 1900 et 2100.",
+    "resetReading": "Réinitialiser la progression de lecture",
+    "openModel": "Ouvrir le modèle sélectionné",
+    "searchBrands": "Rechercher des marques",
+    "downloadBrands": "Télécharger les marques correspondantes (CSV)",
+    "downloadFailed": "Échec du téléchargement. Vous pouvez copier le rapport manuellement."
   },
   "de": {
     "filters": "Filter zurücksetzen",
@@ -151,7 +199,15 @@
     "draftInvalid": "Korrigieren oder leeren Sie das ungültige Feld, bevor Sie einen anderen Eintrag bearbeiten.",
     "viewReport": "Bericht ansehen oder manuell kopieren",
     "reportText": "Berichtstext",
-    "enteredValues": "Eingegebene Werte"
+    "enteredValues": "Eingegebene Werte",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "invalidMonth": "Geben Sie einen Monat zwischen 1900 und 2100 ein.",
+    "resetReading": "Lesefortschritt zurücksetzen",
+    "openModel": "Ausgewähltes Modell öffnen",
+    "searchBrands": "Marken suchen",
+    "downloadBrands": "Passende Marken herunterladen (CSV)",
+    "downloadFailed": "Download fehlgeschlagen. Sie können den Bericht manuell kopieren."
   },
   "ru": {
     "filters": "Сбросить фильтры",
@@ -173,7 +229,15 @@
     "draftInvalid": "Исправьте или очистите недопустимое поле перед редактированием другой записи.",
     "viewReport": "Просмотреть или скопировать отчёт вручную",
     "reportText": "Текст отчёта",
-    "enteredValues": "Введённые значения"
+    "enteredValues": "Введённые значения",
+    "previousMonth": "Предыдущий месяц",
+    "nextMonth": "Следующий месяц",
+    "invalidMonth": "Введите месяц с 1900 по 2100 год.",
+    "resetReading": "Сбросить прогресс чтения",
+    "openModel": "Открыть выбранную модель",
+    "searchBrands": "Поиск марок",
+    "downloadBrands": "Скачать найденные марки (CSV)",
+    "downloadFailed": "Не удалось скачать. Вы можете скопировать отчёт вручную."
   },
   "ja": {
     "filters": "絞り込みを解除",
@@ -195,7 +259,15 @@
     "draftInvalid": "別の記録を編集する前に、無効な入力欄を修正するか消去してください。",
     "viewReport": "レポートを表示または手動でコピー",
     "reportText": "レポート本文",
-    "enteredValues": "入力値"
+    "enteredValues": "入力値",
+    "previousMonth": "前の月",
+    "nextMonth": "次の月",
+    "invalidMonth": "1900年から2100年までの月を入力してください。",
+    "resetReading": "読書進捗をリセット",
+    "openModel": "選択したモデルを開く",
+    "searchBrands": "ブランドを検索",
+    "downloadBrands": "該当ブランドをダウンロード (CSV)",
+    "downloadFailed": "ダウンロードできませんでした。レポートを手動でコピーできます。"
   },
   "es": {
     "filters": "Borrar filtros",
@@ -217,6 +289,14 @@
     "draftInvalid": "Corrige o borra el campo no válido antes de editar otro registro.",
     "viewReport": "Ver o copiar manualmente el informe",
     "reportText": "Texto del informe",
-    "enteredValues": "Valores introducidos"
+    "enteredValues": "Valores introducidos",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "invalidMonth": "Introduce un mes entre 1900 y 2100.",
+    "resetReading": "Restablecer progreso de lectura",
+    "openModel": "Abrir el modelo seleccionado",
+    "searchBrands": "Buscar marcas",
+    "downloadBrands": "Descargar marcas coincidentes (CSV)",
+    "downloadFailed": "La descarga falló. Puedes copiar el informe manualmente."
   }
 }

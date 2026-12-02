@@ -1,4 +1,5 @@
-import {EQUIPMENT_EXAMPLES,EQUIPMENT_KEYS,EQUIPMENT_UNITS,validReportPairs} from "./equipment-reference.mjs";
+import {mountProjectPublicSearch} from "./project-public-search.mjs";
+import {EQUIPMENT_EXAMPLES,EQUIPMENT_KEYS,EQUIPMENT_UNITS,validReportPairs,coverageCsv} from "./equipment-reference.mjs";
 import {implementScreenDetails} from "./farm-decision.mjs";
 export function mountEquipmentReference(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
@@ -35,6 +36,11 @@ export function mountEquipmentReference(root){
   const ticket=++reportRevision;
   void copyText(lines.join("\n"),reportWrap,reportValue,reportStatus,c[18],c[19],()=>ticket===reportRevision);
  };
+ const coverageScope=q("[data-coverage-search]"),filtered=q("[data-coverage-filtered-export]"),search=coverageScope?mountProjectPublicSearch(coverageScope):null;
+ if(search&&filtered){
+  const sync=()=>{filtered.disabled=!search.visibleRows().length};coverageScope.addEventListener("project-public-search-change",sync);sync();
+  filtered.onclick=()=>{const rows=search.visibleRows().map(el=>({brand:el.dataset.coverageBrand,total:Number(el.dataset.coverageTotal),covered:Number(el.dataset.coverageCovered)}));if(rows.length){const href=URL.createObjectURL(new Blob([coverageCsv(rows)],{type:"text/csv;charset=utf-8"}));try{const a=document.createElement("a");a.href=href;a.download="tractorvs-equipment-evidence-coverage-filtered.csv";a.click()}finally{setTimeout(()=>URL.revokeObjectURL(href),1000)}}};
+ }
  const exportButton=q("[data-coverage-export]");
  if(exportButton){exportButton.disabled=false;exportButton.onclick=()=>{
   const blob=new Blob([root.dataset.coverageCsv||""],{type:"text/csv;charset=utf-8"}),href=URL.createObjectURL(blob),a=document.createElement("a");

@@ -28,7 +28,8 @@ const index=knowledgeIndex(catalog.tractors.map(t=>({
  <p role="status" data-learning-progress>{c.progress}: 0 / {lessons.length}</p>
  <ol>{lessons.map((lesson)=><li><h4><a href={lesson.href} hreflang={LOCALE_TAGS[lesson.language]}>{lesson.title}</a></h4><p>{lesson.summary}</p>
  {lesson.language!==lang&&<p>{c.english}</p>}
- <label class="learning-check"><input data-learning-read type="checkbox" disabled/> {c.read}</label></li>)}</ol>
+ <label class="learning-check"><input data-learning-read type="checkbox" autocomplete="off" disabled/> {c.read}</label></li>)}</ol>
+ <button type="button" data-learning-reset disabled>{projectToolCopy[lang].resetReading}</button>
 </section>
 <style>
  .knowledge-path{margin:2rem 0;padding:1rem;border:1px solid #708478;border-radius:.8rem;min-width:0}

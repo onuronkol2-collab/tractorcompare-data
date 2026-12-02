@@ -13,7 +13,10 @@ export function mountKnowledgePath(root){
   nav.hidden=result.pages<=1;prev.disabled=page<=1;next.disabled=page>=result.pages;
   for(const r of result.rows){const li=document.createElement("li"),a=document.createElement("a");a.href=prefix+r.slug+"/#model-answers-heading";a.textContent=r.label+" · "+c.open;li.append(a);list.append(li)}
  };
- const updateProgress=()=>progress.textContent=c.progress+": "+fmt.format(checks.filter(x=>x.checked).length)+" / "+fmt.format(checks.length);
+ const resetLearning=q("[data-learning-reset]");
+ const updateProgress=()=>{const done=checks.filter(x=>x.checked).length;progress.textContent=c.progress+": "+fmt.format(done)+" / "+fmt.format(checks.length);if(resetLearning)resetLearning.disabled=!done};
+ if(resetLearning)resetLearning.onclick=()=>{checks.forEach(check=>check.checked=false);updateProgress();checks[0]?.focus()};
+ window.addEventListener("pageshow",updateProgress);
  const binding=bindCommittedSearch(input,value=>{query=value;page=1;render()});input.disabled=false;
  const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[input],()=>{query=binding.value();page=1;render()},{binding});
  prev.onclick=()=>{page--;render();if(prev.disabled&&!next.disabled)next.focus()};

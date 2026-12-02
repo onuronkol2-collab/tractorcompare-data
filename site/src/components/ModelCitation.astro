@@ -15,6 +15,7 @@ const options=catalog.tractors.flatMap(t=>{try{const label=[t.brand_name,t.model
  <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <p data-citation-count role="status"></p>
  <label>{c[10]}<select data-citation-select disabled><option value="">{c[10]}</option>{options.map(o=><option value={o.path} data-brand={o.brand} data-model={o.model} data-market={o.market??""}>{o.label}</option>)}</select></label>
+ <a data-citation-open hidden>{projectToolCopy[lang].openModel}</a>
  {!options.length&&<p data-citation-empty>{c[11]}</p>}
  <button type="button" data-citation-kind="text" disabled>{c[1]}</button>
  <button type="button" data-citation-kind="html" disabled>{c[2]}</button>

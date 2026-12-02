@@ -7,8 +7,10 @@ export function mountCitation(root){
  const c=JSON.parse(root.dataset.copy),out=root.querySelector("[data-citation-value]"),wrap=root.querySelector("[data-citation-wrap]"),status=root.querySelector("[data-citation-status]");
  let revision=0;
  const card=root.querySelector("[data-citation-card]"),select=root.querySelector("[data-citation-select]"),buttons=[...root.querySelectorAll("[data-citation-kind]")];
+ const modelLink=root.querySelector("[data-citation-open]");
  let citation=null;
- function refresh(){revision++;citation=null;out.value="";wrap.hidden=true;status.textContent="";try{if(select.value)citation=modelCitation(select.value,select.selectedOptions[0].textContent)}catch{};for(const b of [...buttons,card])b.disabled=!citation;}
+ function refresh(){revision++;citation=null;out.value="";wrap.hidden=true;status.textContent="";try{if(select.value)citation=modelCitation(select.value,select.selectedOptions[0].textContent)}catch{};for(const b of [...buttons,card].filter(Boolean))b.disabled=!citation;if(modelLink){modelLink.hidden=!citation;if(citation)modelLink.href=citation.url;else modelLink.removeAttribute("href")}}
+ const isCurrent=()=>{try{return !!citation&&modelCitation(select.value,select.selectedOptions[0].textContent).url===citation.url&&modelCitation(select.value,select.selectedOptions[0].textContent).label===citation.label}catch{return false}};
  const search=root.querySelector("[data-citation-search]"),count=root.querySelector("[data-citation-count]"),fmt=new Intl.NumberFormat(root.dataset.locale);
  const placeholder=select.options[0],choices=[...select.options].slice(1).map(option=>({option,key:catalogueSearchIndex(option.textContent+" "+option.value,option.dataset.brand||"",option.dataset.model||"",option.dataset.market||null)}));
  function filter(value){
@@ -22,7 +24,7 @@ export function mountCitation(root){
  const binding=bindCommittedSearch(search,filter);
  const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[search],()=>filter(binding.value()),{binding});
  select.addEventListener("change",refresh);if(choices.length)count.textContent=c[13]+": "+fmt.format(choices.length);
- if(card){card.onclick=async()=>{if(!citation)return;const chosen=citation;
+ if(card){card.onclick=async()=>{if(!isCurrent()){refresh();return}const chosen=citation;
   card.disabled=true;const ticket=++revision;status.textContent="";
   try{
    const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx)throw Error("canvas unavailable");
@@ -38,7 +40,7 @@ export function mountCitation(root){
    let y=150;ctx.fillStyle="#ffffff";ctx.font="bold 48px system-ui, sans-serif";for(const line of name){ctx.fillText(line,70,y,1060);y+=65}
    y+=40;ctx.fillStyle="#b6e7c7";ctx.font="26px system-ui, sans-serif";for(const line of url){ctx.fillText(line,70,y,1060);y+=38}
    y+=35;ctx.fillStyle="#d4e2da";for(const line of note){ctx.fillText(line,70,y,1060);y+=38}
-   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)throw Error("PNG unavailable");if(ticket!==revision)return;
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)throw Error("PNG unavailable");if(ticket!==revision)return;if(!isCurrent()){refresh();return}
    const href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download="tractorvs-model-source.png";a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
   }catch{if(ticket===revision)status.textContent=c[9]}finally{if(ticket===revision)card.disabled=!citation}
  };}
@@ -46,10 +48,10 @@ export function mountCitation(root){
  for(const button of root.querySelectorAll("[data-citation-kind]")){
   button.onclick=async()=>{
    const kind=button.dataset.citationKind;if(kind!=="text"&&kind!=="html")return;
-   const ticket=++revision,value=citation?.[kind];if(!value)return;
+   if(!isCurrent()){refresh();return}const ticket=++revision,value=citation?.[kind];if(!value)return;
    out.value=value;wrap.hidden=false;status.textContent="";if(card)card.disabled=!citation;
-   try{await navigator.clipboard.writeText(value);if(ticket===revision)status.textContent=c[4]}
-   catch{if(ticket===revision){out.focus();out.select();status.textContent=c[3]}}
+   try{await navigator.clipboard.writeText(value);if(ticket===revision){if(isCurrent())status.textContent=c[4];else refresh()}}
+   catch{if(ticket===revision){if(isCurrent()){out.focus();out.select();status.textContent=c[3]}else refresh()}}
   }
  }
  refresh();

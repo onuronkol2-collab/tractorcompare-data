@@ -7,7 +7,7 @@ const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 const links=["field-log","machinery","farm-planner","farm-accounts","farm-backup"];
 ---
-<section data-project-tool-usability id="farm-overview" data-farm-overview data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} class="farm-overview" data-clarity-mask="true" aria-labelledby="farm-overview-heading">
+<section data-project-tool-usability id="farm-overview" data-farm-overview data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} data-invalid-month={projectToolCopy[lang].invalidMonth} class="farm-overview" data-clarity-mask="true" aria-labelledby="farm-overview-heading">
  <h2 id="farm-overview-heading">{c[0]}</h2><p>{c[1]}</p><p data-overview-date></p>
  <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-calendar">{c[11]}</a>{links.map((id,i)=><a href={"#"+id}>{c[15+i]}</a>)}</nav>
  <dl>{c.slice(2,11).map((label,i)=><div><dt>{label}</dt><dd data-overview-metric={i}>—</dd></div>)}</dl>
@@ -15,7 +15,7 @@ const links=["field-log","machinery","farm-planner","farm-accounts","farm-backup
  <h3 id="farm-calendar">{c[11]}</h3>
  <label>{c[12]}<input data-overview-month type="month" autocomplete="off" min="1900-01" max="2100-12" disabled/></label>
  <div class="calendar-filters">
-  <button type="button" data-overview-current disabled>{c[27]}</button>
+  <div data-project-actions><button type="button" data-overview-prev disabled>{projectToolCopy[lang].previousMonth}</button><button type="button" data-overview-current disabled>{c[27]}</button><button type="button" data-overview-next disabled>{projectToolCopy[lang].nextMonth}</button></div>
   <label>{c[30]}<select data-overview-kind disabled><option value="">{c[21]}</option><option value="task">{c[22]}</option><option value="maintenance">{c[23]}</option></select></label>
   <label>{c[31]}<select data-overview-state disabled><option value="">{c[24]}</option><option value="open">{c[25]}</option><option value="completed">{c[20]}</option></select></label>
  </div>

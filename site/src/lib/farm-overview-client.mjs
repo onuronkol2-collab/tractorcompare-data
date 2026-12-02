@@ -1,12 +1,13 @@
 import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {SECTIONS} from "./farm-backup.mjs";
-import {readOverview,dailyOverview,monthTasks,calendarCSV} from "./farm-overview.mjs";
+import {readOverview,dailyOverview,monthTasks,calendarCSV,shiftCalendarMonth} from "./farm-overview.mjs";
 import {localDate,validDate} from "./farm-planner.mjs";
 export function mountFarmOverview(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),month=q("[data-overview-month]"),kind=q("[data-overview-kind]"),state=q("[data-overview-state]"),current=q("[data-overview-current]"),download=q("[data-overview-csv]"),date=q("[data-overview-date]"),count=q("[data-overview-count]"),list=q("[data-overview-calendar]"),status=q("[data-overview-status]"),metrics=[...root.querySelectorAll("[data-overview-metric]")],fmt=new Intl.NumberFormat(root.dataset.locale,{maximumFractionDigits:2});
  const dateFmt=new Intl.DateTimeFormat(root.dataset.locale,{year:"numeric",month:"short",day:"numeric",timeZone:"UTC",calendar:"gregory"});
  const displayDate=s=>dateFmt.format(new Date(s+"T00:00:00Z"));
+ const prev=q("[data-overview-prev]"),next=q("[data-overview-next]");
  let lastToday="";
  month.value=localDate().slice(0,7);
  for(const el of [month,kind,state,current])el.disabled=false;
@@ -18,6 +19,8 @@ export function mountFarmOverview(root){
   metrics.forEach((el,i)=>el.textContent=values[i]===null?"—":fmt.format(values[i]));
   status.textContent=Object.values(rows).some(x=>x===null)||!validDate(today)?c[14]:"";
   list.replaceChildren();count.textContent="";download.disabled=true;
+  if(prev)prev.disabled=shiftCalendarMonth(month.value,-1)===null;if(next)next.disabled=shiftCalendarMonth(month.value,1)===null;
+  if(!validDate(month.value+"-01")){count.textContent=root.dataset.invalidMonth||"";return}
   let entries;try{entries=monthTasks(rows.planner,month.value,kind.value,state.value)}catch{return}
   if(entries===null)return;
   count.textContent=c[28]+": "+fmt.format(entries.length);download.disabled=!entries.length;
@@ -27,6 +30,8 @@ export function mountFarmOverview(root){
  for(const el of [month,kind,state])el.addEventListener("change",render);
  const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[kind,state],render);
  current.onclick=()=>{month.value=localDate().slice(0,7);render();month.focus()};
+ const move=(delta,button)=>{const value=shiftCalendarMonth(month.value,delta);if(value===null)return;month.value=value;render();if(button.disabled)month.focus()};
+ if(prev)prev.onclick=()=>move(-1,prev);if(next)next.onclick=()=>move(1,next);
  download.onclick=()=>{
   const selected={month:month.value,kind:kind.value,state:state.value};
   let entries;try{entries=monthTasks(read().planner,selected.month,selected.kind,selected.state)}catch{render();return}

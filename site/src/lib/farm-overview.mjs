@@ -28,3 +28,11 @@ export function calendarCSV(entries){
  return [["date","type","description","completed"],...rows.map(e=>[e.due,e.kind,e.title,String(e.done)])].map(row=>row.map(spreadsheetSafeCell).join(",")).join("\r\n");
 }
 
+
+/** Move by one calendar month without a local-time or DST conversion. */
+export function shiftCalendarMonth(month,delta){
+ if(typeof month!=="string"||!/^\d{4}-\d{2}$/.test(month)||!validDate(month+"-01")||![-1,1].includes(delta))return null;
+ const [year,m]=month.split("-").map(Number),index=year*12+m-1+delta;
+ if(index<1900*12||index>2100*12+11)return null;
+ return String(Math.floor(index/12)).padStart(4,"0")+"-"+String(index%12+1).padStart(2,"0");
+}
