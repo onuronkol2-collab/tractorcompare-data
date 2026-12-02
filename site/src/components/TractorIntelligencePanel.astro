@@ -1,7 +1,4 @@
 ---
-import contentCopy from "../lib/project-content-copy.json";
-import projectToolCopy from "../lib/project-tool-copy.json";
-import "../styles/project-tool-usability.css";
 import { specLabel, type TractorRecord } from '../lib/catalog.ts';
 import { marketDisplayName } from '../lib/market-display';
 import { localizedPath, LOCALE_TAGS, type Locale } from '../lib/locales.ts';
@@ -9,7 +6,7 @@ import { intelligenceCopy, intelligenceNotices } from '../lib/tractor-intelligen
 import { passport, exactVariants, evolutionCandidates, evidenceDifferences } from '../lib/tractor-intelligence.ts';
 interface Props { lang: Locale; tractor: TractorRecord; tractors: TractorRecord[]; reviewedFamilyIds?: ReadonlySet<string>; prepared?: {evidence:ReturnType<typeof passport>;variants:ReturnType<typeof exactVariants>;differences:ReturnType<typeof evidenceDifferences>}; }
 const {lang,tractor,tractors,reviewedFamilyIds,prepared}=Astro.props;
-const c=intelligenceCopy(lang), notice=intelligenceNotices(lang),p=contentCopy[lang],fmt=new Intl.NumberFormat(LOCALE_TAGS[lang]);
+const c=intelligenceCopy(lang), notice=intelligenceNotices(lang);
 const dateFormat=new Intl.DateTimeFormat(LOCALE_TAGS[lang],{dateStyle:"medium",timeZone:"UTC"});
 const evidence=prepared?.evidence??passport(tractor);
 const specs=new Map(tractor.specifications.map(s=>[s.spec_id,s]));
@@ -19,20 +16,14 @@ const differences=prepared?.differences??evidenceDifferences(evidence);
 const href=(t:TractorRecord)=>localizedPath(lang,`/tractors/${t.slug}/`);
 const label=(id:string)=>{const spec=specs.get(id);return spec?specLabel(spec,lang):c.unknown;};
 ---
-<section data-project-tool-usability class="tractor-intelligence-panel">
+<section class="tractor-intelligence-panel">
   <h2>{c.passport}</h2>
   <p>{notice.original}</p>
-  {evidence.length>0&&<><dl class="project-evidence-summary"><div><dt>{p.sourceEntries}</dt><dd>{fmt.format(evidence.length)}</dd></div><div><dt>{p.sourceDocuments}</dt><dd>{fmt.format(new Set(evidence.map(e=>e.url)).size)}</dd></div></dl><p class="project-content-note">{p.sourceNote}</p></>}
-  {evidence.length ? <details data-project-passport data-project-search-copy={JSON.stringify(projectToolCopy[lang])} data-project-search-lang={lang}><summary>{c.passport} ({evidence.length})</summary>
-    <div data-project-search-panel hidden class="project-public-search-controls">
-  <label>{projectToolCopy[lang].searchEvidence}<input type="search" data-project-query maxlength="160" autocomplete="off" disabled/></label>
-  <button type="button" data-project-query-clear disabled>{projectToolCopy[lang].filters}</button>
-  <p role="status" data-project-search-status></p>
- </div>
+  {evidence.length ? <details><summary>{c.passport} ({evidence.length})</summary>
     <div class="table-scroll" tabindex="0" role="region" aria-label={c.passport}>
       <table>
         <thead><tr><th scope="col">{c.passport}</th><th scope="col">{c.context}</th><th scope="col">{c.source}</th><th scope="col">{c.date}</th></tr></thead>
-        <tbody>{evidence.map(e=><tr data-project-search-row><th scope="row">{label(e.id)}<br/><strong>{e.value} {e.unit}</strong></th><td>{e.context ? <span translate="no">{e.context}</span> : c.unknown}{e.rpm!==null&&` · ${e.rpm} rpm`}</td><td><a href={e.url} rel="noopener noreferrer">{c.source}</a></td><td><time datetime={e.verifiedAt}>{dateFormat.format(new Date(e.verifiedAt))}</time></td></tr>)}</tbody>
+        <tbody>{evidence.map(e=><tr><th scope="row">{label(e.id)}<br/><strong>{e.value} {e.unit}</strong></th><td>{e.context ? <span translate="no">{e.context}</span> : c.unknown}{e.rpm!==null&&` · ${e.rpm} rpm`}</td><td><a href={e.url} rel="noopener noreferrer">{c.source}</a></td><td><time datetime={e.verifiedAt}>{dateFormat.format(new Date(e.verifiedAt))}</time></td></tr>)}</tbody>
       </table>
     </div>
   </details> : <p>{c.noResult}</p>}
@@ -40,10 +31,6 @@ const label=(id:string)=>{const spec=specs.get(id);return spec?specLabel(spec,la
   {variants.length>0&&<section><h3>{c.variants}</h3><ul>{variants.map(t=><li><a href={href(t)}>{t.brand_name} {t.model_name} · <span translate="no">{t.variant}</span></a> · {marketDisplayName(t.market,lang)||c.unknown}</li>)}</ul></section>}
   {family.length>1&&<section><h3>{c.evolution}</h3><p>{c.researchNotice}</p><p>{notice.original}</p><div class="table-scroll" tabindex="0" role="region" aria-label={c.evolution}><table><thead><tr><th scope="col">{c.variants}</th><th scope="col">{c.engineCode}</th><th scope="col">{c.emissions}</th></tr></thead><tbody>{family.map(r=><tr><th scope="row"><a href={href(r.tractor)}>{r.tractor.model_name}</a></th><td>{r.code.value} · <a href={r.code.url} rel="noopener noreferrer">{c.source}</a></td><td>{r.emissions.value} · <a href={r.emissions.url} rel="noopener noreferrer">{c.source}</a></td></tr>)}</tbody></table></div></section>}
 </section>
-<script>
- import {mountProjectPublicSearch} from "../lib/project-public-search.mjs";
- for(const root of document.querySelectorAll("[data-project-passport]"))mountProjectPublicSearch(root);
-</script>
 <style>
   .tractor-intelligence-panel{margin-block:1.5rem;max-width:100%;overflow-wrap:anywhere}
   details{margin-block:.75rem}summary{cursor:pointer;font-weight:600;padding:.5rem 0}
