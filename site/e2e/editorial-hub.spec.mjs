@@ -436,3 +436,25 @@ for(const locales of [["en","tr","zh","hi","pt-br"],["fr","de","ru","ja","es"]])
   }
  }
 });
+
+
+// Shared field-edition surfaces must not leak light-header text colors into
+// the dark footer, or dark-hero text colors onto the light editorial surface.
+test("field edition header footer and editorial controls retain readable contrast in ten languages",async ({page,browserName,isMobile})=>{
+ test.skip(browserName!=="chromium"||isMobile,"targeted shared-surface contrast checked once in Chromium");
+ test.setTimeout(60_000);
+ for(const locale of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+  const prefix=locale==="en"?"":"/"+locale;
+  const response=await page.goto(prefix+"/articles/",{waitUntil:"domcontentloaded"});
+  expect(response?.status(),locale+" article hub").toBe(200);
+  // Include the contrast pairs that failed in the full axe suite and their
+  // related visible controls. The existing full-page axe tests remain intact.
+  const builder=new AxeBuilder({page}).withRules(["color-contrast"])
+   .include(".site-header .brand-lockup")
+   .include(".site-footer .footer-brand")
+   .include(".editorial-hero");
+  const report=await builder.analyze();
+  const violations=report.violations.filter(v=>["serious","critical"].includes(v.impact));
+  expect(violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),locale+" shared surface contrast").toEqual([]);
+ }
+});

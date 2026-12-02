@@ -95,10 +95,24 @@ test("expanded machine, brand and budget controls fit narrow screens in represen
   await fits(atlas.locator("summary,input,button,.atlas-scroll"),lang+" atlas controls");
   await page.goto("/"+lang+"/guides/farm-cost-calculator/#farm-partial-budget");
   const budget=page.locator("#farm-partial-budget");
+  const documentFits=async(phase)=>{
+   const geometry=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,scrollX:window.scrollX,headings:[...document.querySelectorAll(".cost-page h2,.cost-page h3")].filter(el=>el.clientWidth>0&&el.scrollWidth>el.clientWidth+1).map(el=>({text:el.textContent,client:el.clientWidth,scroll:el.scrollWidth}))}));
+   expect(geometry.scrollWidth,lang+" "+phase+" page overflow: "+JSON.stringify(geometry)).toBeLessThanOrEqual(geometry.width+1);
+   expect(Math.abs(geometry.scrollX),lang+" "+phase+" horizontal document offset").toBeLessThanOrEqual(1);
+   expect(geometry.headings,lang+" "+phase+" overflowing tool headings").toEqual([]);
+  };
+  await documentFits("before calculation");
   for(const [key,value] of Object.entries({addedReturns:2000,reducedCosts:3000,addedCosts:4000,reducedReturns:500}))await budget.locator('[name="'+key+'"]').fill(String(value));
   await budget.locator('button[type="submit"]').click();await expect(budget.locator("[data-budget-targets]")).toBeVisible();
   await fits(budget,lang+" budget section");
   await fits(budget.locator("input,button:visible,[data-budget-targets],[data-budget-actions],[data-budget-targets] dl,[data-budget-targets] dl > div"),lang+" budget controls and calculated targets");
+  await documentFits("after calculation");
+  if(lang==="de"){
+   // Real CI trace: the maintenance heading overflowed with a wide fallback font.
+   const fallback=await page.addStyleTag({content:"body{font-family:system-ui}"});
+   await documentFits("system fallback font");
+   await fallback.evaluate(el=>el.remove());
+  }
  }
 });
 
