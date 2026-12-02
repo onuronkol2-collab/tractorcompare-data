@@ -38,3 +38,49 @@ test("investment deep links and repeat clicks open only the requested disclosure
  await page.locator('a[data-project-disclosure-link][href="#farm-field-plan"]').click();
  await expect(fleet).toHaveAttribute("open","");
 });
+
+test("planner filter reset preserves pending input and saved records; broken storage remains fail-closed",async({page})=>{
+ const key="tractorvs-farm-planner-v1",rows=[{id:"reset-task",kind:"task",title:"Synthetic task",due:"2026-12-02",done:false},{id:"reset-service",kind:"maintenance",title:"Synthetic service",due:"2026-12-02",done:true}];
+ await page.addInitScript(({key,rows})=>{if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify(rows));},{key,rows});
+ await page.goto("/tr/field-lab/#farm-planner");
+ const root=page.locator("#farm-planner"),form=root.locator("[data-planner-form]"),kind=root.locator("[data-planner-kind]"),state=root.locator("[data-planner-state]"),list=root.locator("[data-planner-list]"),reset=root.locator("[data-project-filter-reset]");
+ await expect(reset).toBeEnabled();
+ await form.locator("[name=title]").fill("Pending unsaved draft");
+ await kind.selectOption("maintenance");await state.selectOption("completed");
+ await expect(list).toContainText("Synthetic service");await expect(list).not.toContainText("Synthetic task");
+ await reset.click();
+ await expect(kind).toHaveValue("");await expect(state).toHaveValue("");await expect(list).toContainText("Synthetic task");
+ await expect(form.locator("[name=title]")).toHaveValue("Pending unsaved draft");
+ expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)).toEqual(rows);
+ await page.evaluate(key=>{localStorage.setItem(key,"{");window.dispatchEvent(new StorageEvent("storage",{key}));},key);
+ await expect(reset).toBeDisabled();
+ expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe("{");
+});
+test("irrigation reset retires the calculated download and leaves neighboring estimates alone",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#estimate-irrigation");
+ const form=page.locator('form[data-estimate="irrigation"]'),energy=page.locator('form[data-estimate="energy"]');
+ await expect(form.locator("[name=area]")).toBeEnabled();
+ await energy.locator("[name=power]").fill("30");
+ for(const [name,value] of [["area","1"],["depth","10"],["efficiency","50"]])await form.locator('[name="'+name+'"]').fill(value);
+ await form.locator('button[type="submit"]').click();
+ await expect(form.locator("[data-estimate-download]")).toBeEnabled();
+ await expect(form.locator("[data-estimate-result]").first()).not.toHaveText("—");
+ await form.locator("[data-project-input-reset]").click();
+ await expect(form.locator("[name=area]")).toHaveValue("");
+ await expect(form.locator("[data-estimate-download]")).toBeDisabled();
+ await expect(form.locator("[data-estimate-result]").first()).toHaveText("—");
+ await expect(energy.locator("[name=power]")).toHaveValue("30");
+});
+test("field planning reset restores default slot visibility and bounds",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#farm-field-plan");
+ const form=page.locator('form[data-planning="fleet"]'),count=form.locator("[name=operationCount]");
+ await count.selectOption("4");
+ await expect(form.locator('[data-task-slot="4"]')).toBeVisible();
+ await form.locator('[name="4-area"]').fill("12");
+ await form.locator("[data-project-input-reset]").click();
+ await expect(count).toHaveValue("2");
+ await expect(form.locator('[data-task-slot="4"]')).toBeHidden();
+ await expect(form.locator('[data-task-slot="4"]')).toBeDisabled();
+ await expect(form.locator('[name="4-area"]')).toHaveValue("");
+ await expect(form.locator("[data-planning-results]")).toBeHidden();
+});

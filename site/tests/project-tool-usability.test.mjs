@@ -21,3 +21,27 @@ test("opted-in tools import scoped styles",()=>{
  assert.match(css,/min-block-size:\s*44px/);
  assert.doesNotMatch(css,/display:\s*none|overflow:\s*hidden/);
 });
+
+test("filter reset is scoped, synchronizes committed search once and preserves disabled gates",async()=>{
+ const {bindProjectFilterReset}=await import("../src/lib/project-tool-filter-reset.mjs");
+ const {bindCommittedSearch}=await import("../src/lib/committed-search.mjs");
+ const make=(value="",disabled=false)=>{const handlers={};return {value,disabled,focused:0,addEventListener(k,fn){(handlers[k]??=[]).push(fn)},emit(k,e={}){for(const fn of handlers[k]||[])fn(e)},focus(){this.focused++}}};
+ const button=make(),query=make("initial"),sort=make("domain"),draft=make("do not discard");
+ let commits=0,renders=0;
+ const binding=bindCommittedSearch(query,()=>commits++);
+ query.emit("compositionstart");query.value="未確定";query.emit("input",{isComposing:true});assert.equal(binding.value(),"initial");
+ const reset=bindProjectFilterReset(button,[query,sort],()=>{renders++;assert.equal(binding.value(),"")},{binding,defaults:["","models"]});
+ button.emit("click");
+ assert.equal(query.value,"");assert.equal(sort.value,"models");assert.equal(draft.value,"do not discard");
+ assert.equal(renders,1);assert.equal(commits,0);assert.equal(query.focused,1);
+ query.emit("compositionend");assert.equal(commits,0);
+ query.disabled=true;query.value="protected";reset.sync();assert.equal(button.disabled,true);
+ button.emit("click");assert.equal(query.value,"protected");assert.equal(renders,1);
+ query.disabled=false;reset.sync();assert.equal(button.disabled,false);
+ const wrong=make();bindProjectFilterReset(wrong,[query,sort],()=>assert.fail("invalid reset"),{defaults:[""]});assert.equal(wrong.disabled,true);
+});
+test("reset controls have explicit localized labels for every supported locale",()=>{
+ const copy=JSON.parse(readFileSync(new URL("../src/lib/project-tool-copy.json",import.meta.url),"utf8"));
+ assert.deepEqual(Object.keys(copy).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());
+ for(const item of Object.values(copy)){assert.ok(item.filters.trim());assert.ok(item.inputs.trim());assert.notEqual(item.filters,item.inputs);}
+});
