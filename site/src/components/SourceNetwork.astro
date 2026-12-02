@@ -29,7 +29,7 @@ const rows=sourceNetwork([...catalog.tractors].sort((a,b)=>a.slug.localeCompare(
    <label>{c[20]}<input name="when" maxlength="240" required /></label>
    <label>{c[21]}<input name="warning" maxlength="120" /></label>
    <label>{c[22]}<textarea name="observation" maxlength="1200" rows="4" required></textarea></label>
-   <button type="submit">{c[23]}</button>
+   <div data-project-actions><button type="submit">{c[23]}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
   </fieldset></form>
   <label data-service-output-wrap hidden>{c[30]}<textarea data-service-output readonly rows="9"></textarea></label>
   <button type="button" data-service-copy disabled>{c[24]}</button><button type="button" data-service-download disabled>{c[41]}</button><p data-service-status role="status"></p>

@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-estimates-copy.json";
 import {ESTIMATE_TOOLS} from "../lib/farm-estimates.mjs";
@@ -13,7 +14,7 @@ const c=labels[lang];
   <h3>{c[t.title]}</h3><p>{c[t.note]}</p>
   <form data-estimate={kind} data-clarity-mask="true" autocomplete="off"><fieldset disabled>
    {t.fields.map(([key,label,min,max])=><label>{c[Number(label)]}<input name={String(key)} type="number" inputmode="decimal" min={Number(min)} max={Number(max)} step="any" required /></label>)}
-   <button type="submit">{c[2]}</button>
+   <div data-project-actions><button type="submit">{c[2]}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
   </fieldset><dl aria-live="polite">{t.outputs.map((label,i)=><div><dt>{c[label]}</dt><dd><output data-estimate-result={i}>—</output></dd></div>)}</dl><button type="button" data-estimate-download disabled>{c[33]}</button><p data-estimate-error role="status"></p></form>
  </section>)}
 </section>

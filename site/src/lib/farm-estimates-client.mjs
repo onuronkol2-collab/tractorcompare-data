@@ -9,6 +9,7 @@ export function mountEstimates(root){
   let snapshot=null,report="";
   const clear=()=>{snapshot=null;report="";download.disabled=true;for(const el of outputs)el.textContent="—";error.textContent=""};
   for(const event of ["input","change","reset"])form.addEventListener(event,clear);
+  form.addEventListener("invalid",clear,true);
   form.addEventListener("submit",e=>{
    e.preventDefault();clear();if(!form.reportValidity())return;
    try{const x=values(),result=farmEstimate(form.dataset.estimate,x);report=farmEstimateReport(form.dataset.estimate,x,c,v=>fmt.format(v));snapshot=JSON.stringify(x);outputs.forEach((el,i)=>el.textContent=fmt.format(result[i]));download.disabled=false}

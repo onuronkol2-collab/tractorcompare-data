@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import labels from "../lib/price-observation-copy.json";
 import {LOCALE_TAGS,type Locale} from "../lib/locales";
@@ -14,7 +15,7 @@ const c=labels[lang];
    <label>{c[9]}<input name={prefix+"Price"} type="number" min={i===0?.000001:0} max="1000000000000" step="any" inputmode="decimal" required/></label>
    <label>{c[15]}<input name={prefix+"Reference"} maxlength="240"/></label>
   </fieldset>)}
-  <button type="submit">{c[10]}</button>
+  <div data-project-actions><button type="submit">{c[10]}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
  </fieldset><dl aria-live="polite"><div><dt>{c[11]}</dt><dd><output data-price-difference>—</output></dd></div><div><dt>{c[12]}</dt><dd><output data-price-percent>—</output></dd></div></dl><button type="button" data-price-download disabled>{c[16]}</button><p data-price-status role="status"></p></form>
 </section>
 <style>
@@ -35,6 +36,7 @@ const c=labels[lang];
   const values=()=>({...Object.fromEntries(new FormData(form)),firstPrice:(form.elements.namedItem("firstPrice") as HTMLInputElement).valueAsNumber,lastPrice:(form.elements.namedItem("lastPrice") as HTMLInputElement).valueAsNumber});
   const clear=()=>{snapshot=null;report="";download.disabled=true;diff.textContent=pct.textContent="—";status.textContent=""};
   for(const event of ["input","change","reset"])form.addEventListener(event,clear);
+  form.addEventListener("invalid",clear,true);
   form.addEventListener("submit",e=>{
    e.preventDefault();clear();if(!form.reportValidity())return;
    try{

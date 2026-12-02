@@ -9,6 +9,7 @@ export function mountSourceNetwork(root){
  const values=()=>Object.fromEntries(new FormData(form));
  const clear=()=>{revision++;snapshot=null;out.value="";wrap.hidden=true;button.disabled=saveReport.disabled=true;status.textContent=""};
  for(const event of ["input","change","reset"])form.addEventListener(event,clear);
+ form.addEventListener("invalid",clear,true);
  form.addEventListener("submit",e=>{
   e.preventDefault();clear();if(!form.reportValidity())return;
   try{const input=values();out.value=serviceReport(input,c);snapshot=JSON.stringify(input);wrap.hidden=false;button.disabled=saveReport.disabled=false}

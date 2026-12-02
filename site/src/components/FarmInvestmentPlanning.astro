@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import {fieldWindowText} from "../lib/farm-field-window-i18n";
 import {fuelSensitivityText} from "../lib/farm-fuel-sensitivity-i18n";
@@ -34,7 +35,7 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
    <fieldset disabled data-planning-controls>
     <div class="planning-grid">{fields.map(([key,label,min,max,required])=><label>{label}<input name={key} type="number" inputmode="decimal" min={min} max={max} step={key==="termMonths"?"1":"any"} required={required}/></label>)}</div>
     <div class="planning-grid">{years.map(year=><label>{d.resale} — {d.years}: {year}<input type="number" name={"resale"+year} min="0" max="1000000000000" step="any" inputmode="decimal"/></label>)}</div>
-    <button type="submit">{f.calculate}</button>
+    <div data-project-actions><button type="submit">{f.calculate}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
     <p data-planning-error role="alert" hidden>{f.invalid}</p>
     <div data-planning-results hidden aria-live="polite" aria-atomic="true">
      <p><span data-report-label>{d.payment}</span>: <output data-payment>—</output></p><p>{c.differenceNote}</p><p>{sensitivity.note}</p>
@@ -52,7 +53,7 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
    <fieldset disabled data-planning-controls>
     <div class="planning-grid"><label>{c.operationCount}<select name="operationCount">{operationSlots.map(i=><option value={i} selected={i===2}>{i}</option>)}</select></label><label>{c.dailyHours}<input name="dailyHours" type="number" inputmode="decimal" min="0.1" max="24" step="any"/></label><label>{fieldWindow.days}<input name="availableDays" type="number" inputmode="decimal" min="0.1" max="3660" step="any"/></label></div>
     <div class="planning-grid">{operationSlots.map(i=><fieldset class="task" data-task-slot={i} hidden={i>2} disabled={i>2}><legend>{c.operation} {i}</legend>{taskFields.map(([key,label,min,max])=><label>{label}<input name={i+"-"+key} type="number" inputmode="decimal" min={min} max={max} step={key==="passes"?"1":"any"} required/></label>)}<label>{m.areaUnit}<select name={i+"-unit"}>{["ha","decare","acre","m2","mu","tan"].map(unit=><option value={unit}>{unit==="m2"?"m²":unit}</option>)}</select></label></fieldset>)}</div>
-    <button type="submit">{f.calculate}</button>
+    <div data-project-actions><button type="submit">{f.calculate}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
     <p data-planning-error role="alert" hidden>{f.invalid}</p>
     <div data-planning-results hidden aria-live="polite" aria-atomic="true"><h3>{c.fleetTotal}</h3><p><span data-report-label>{c.dayEstimate}</span>: <output data-workdays>—</output></p><p>{fieldWindow.note}</p><dl class="planning-grid">{[["requiredDailyHours",fieldWindow.required],["availableHours",fieldWindow.available],["remainingHours",fieldWindow.remaining]].map(([key,label])=><div><dt>{label}</dt><dd data-window={key}>—</dd></div>)}</dl><dl class="planning-grid">{taskMetrics.map(([key,label])=><div><dt>{label}</dt><dd data-total={key}>—</dd></div>)}</dl><div class="planning-grid">{operationSlots.map(i=><section class="result-card" data-task-result={i} hidden={i>2}><h4>{c.operation} {i}</h4><dl>{taskMetrics.map(([key,label])=><div><dt>{label}</dt><dd data-task-metric={key}>—</dd></div>)}</dl></section>)}</div></div>
     <div data-report-actions hidden class="report-actions"><p>{c.reportPrivacy}</p><button type="button" data-report-copy>{d.copyResult}</button><button type="button" data-report-download>{c.downloadReport}</button><p data-report-status role="status"></p></div>

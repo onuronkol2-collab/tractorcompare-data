@@ -10,3 +10,8 @@
 [data-project-tool-usability] [data-project-filter-grid]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem;margin-block:.75rem}
 [data-project-tool-usability] [data-project-filter-grid] label{min-inline-size:0;max-inline-size:100%}
 [data-project-tool-usability] [data-project-filter-grid] :is(input,select){inline-size:100%;min-block-size:44px}
+
+[data-project-tool-usability] [data-project-actions]{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;grid-column:1/-1;margin-block:.4rem}
+[data-project-tool-usability] :is([data-project-filter-reset],[data-project-input-reset]){border:1px solid currentColor;background:transparent;color:inherit;padding:.5rem .8rem;border-radius:.4rem;font:inherit;font-weight:600;cursor:pointer}
+[data-project-tool-usability] [data-project-filter-reset]{margin-block:.4rem .8rem}
+[data-project-tool-usability] :is([data-project-filter-reset],[data-project-input-reset]):disabled{cursor:default;opacity:.55}

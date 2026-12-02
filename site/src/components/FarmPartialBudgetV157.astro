@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import copy from "../lib/partial-budget-copy-v157.json";
 import {BUDGET_KEYS} from "../lib/partial-budget-v124.mjs";
@@ -14,7 +15,7 @@ const c=copy[lang];
  <form autocomplete="off"><fieldset disabled data-budget-controls>
   {BUDGET_KEYS.map((key,i)=><label>{c[2+i]}<input name={key} type="number" min="0" max="1000000000000" step="any" inputmode="decimal" required /></label>)}
   <label>{c[15]}<input name="stress" type="number" min="0" max="100" step="any" value="10" inputmode="decimal" required aria-describedby="budget-stress-note"/></label>
-  <button type="submit">{c[6]}</button>
+  <div data-project-actions><button type="submit">{c[6]}</button><button type="reset" data-project-input-reset>{projectToolCopy[lang].inputs}</button></div>
  </fieldset><noscript><p>{c[14]}</p></noscript></form>
  <p data-budget-error role="alert" hidden></p>
  <dl data-budget-results hidden aria-live="polite" aria-atomic="true">{[["benefits",7],["costs",8],["net",9],["adverse",16],["favorable",17],["breakEvenAdversePercent",18]].map(([key,i])=><div><dt>{c[Number(i)]}</dt><dd><output data-budget-result={key}>—</output></dd></div>)}</dl>
