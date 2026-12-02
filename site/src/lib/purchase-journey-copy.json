@@ -15,7 +15,19 @@
     "report": "Download current purchase review",
     "reportNote": "User-marked checks and currently displayed documented measurements only. This is not a purchase recommendation or inspection certificate. Marks are user declarations, not verification.",
     "notChecked": "Not marked",
-    "checkedByUser": "Marked by user"
+    "checkedByUser": "Marked by user",
+    "unresolved": "Questions still to clarify",
+    "allMarked": "All items are marked by you; this is not independent verification. Confirm the actual condition before paying.",
+    "questions": {
+      "identity": "Can the seller show the exact model, serial and ownership documents privately, including any outstanding finance restrictions?",
+      "history": "Can the seller show dated service invoices and records supporting the hour-meter reading?",
+      "safety": "Can a qualified inspector confirm protective structures, guards, seat belt and braking condition?",
+      "engine": "Can an independent mechanic document engine, cooling and leak findings?",
+      "drive": "Can an independent mechanic report on transmission, clutch and steering condition?",
+      "hydraulic": "Can a qualified mechanic verify the hydraulic, PTO and linkage condition against the exact variant documentation?",
+      "tyres": "Can the inspector document tyre, rim and structural condition and any required repairs?",
+      "mechanic": "Can an independent inspection and written estimate of necessary repairs be arranged before payment?"
+    }
   },
   "tr": {
     "heading": "Satın almadan önce: altı uygulamalı adım",
@@ -33,7 +45,19 @@
     "report": "Güncel satın alma incelemesini indir",
     "reportNote": "Yalnızca kullanıcının işaretlediği kontroller ve ekranda gösterilen belgeli ölçümler. Satın alma tavsiyesi veya muayene belgesi değildir. İşaretler kullanıcı beyanıdır, doğrulama değildir.",
     "notChecked": "İşaretlenmedi",
-    "checkedByUser": "Kullanıcı işaretledi"
+    "checkedByUser": "Kullanıcı işaretledi",
+    "unresolved": "Hâlâ netleştirilmesi gereken sorular",
+    "allMarked": "Bütün maddeleri siz işaretlediniz; bu bağımsız doğrulama değildir. Ödeme öncesinde gerçek durumu teyit edin.",
+    "questions": {
+      "identity": "Satıcı tam model, seri numarası ve mülkiyet belgelerini, varsa finansman kısıtlamalarıyla birlikte özel olarak gösterebilir mi?",
+      "history": "Satıcı çalışma sayacı bilgisini destekleyen tarihli servis faturalarını ve bakım kayıtlarını gösterebilir mi?",
+      "safety": "Yetkin bir incelemeci koruyucu yapıları, muhafazaları, emniyet kemerini ve fren durumunu doğrulayabilir mi?",
+      "engine": "Bağımsız bir usta motor, soğutma ve sızıntılarla ilgili bulgularını belgeleyebilir mi?",
+      "drive": "Bağımsız bir usta şanzıman, debriyaj ve direksiyon durumunu raporlayabilir mi?",
+      "hydraulic": "Yetkin bir usta hidrolik, PTO ve bağlantı sistemi durumunu tam varyantın belgelerine göre doğrulayabilir mi?",
+      "tyres": "İncelemeci lastik, jant ve yapısal durumu, varsa gereken onarımlarla birlikte belgeleyebilir mi?",
+      "mechanic": "Ödeme öncesinde bağımsız inceleme ve gerekli onarımlar için yazılı maliyet tahmini alınabilir mi?"
+    }
   },
   "zh": {
     "heading": "购买前的六个实用步骤",
@@ -51,7 +75,19 @@
     "report": "下载当前购置审查",
     "reportNote": "仅记录用户标记及当前显示的有资料依据的测量。并非购买建议或检验证书。标记是用户声明，不是核实。",
     "notChecked": "未标记",
-    "checkedByUser": "用户已标记"
+    "checkedByUser": "用户已标记",
+    "unresolved": "仍需确认的问题",
+    "allMarked": "所有项目均由您标记；这并非独立核实。付款前确认实际状况。",
+    "questions": {
+      "identity": "卖方能否私下出示确切型号、序列号、所有权文件及任何未结清融资限制？",
+      "history": "卖方能否提供有日期的维修发票和支持工时表读数的记录？",
+      "safety": "合格检查人员能否确认防护结构、防护罩、安全带和制动状况？",
+      "engine": "独立机械师能否记录发动机、冷却和泄漏检查结果？",
+      "drive": "独立机械师能否报告变速箱、离合器和转向状况？",
+      "hydraulic": "合格机械师能否依据确切变体资料核实液压、动力输出和悬挂装置状况？",
+      "tyres": "检查人员能否记录轮胎、轮辋、结构状况及必要维修？",
+      "mechanic": "付款前能否安排独立检查并取得必要维修的书面估价？"
+    }
   },
   "hi": {
     "heading": "खरीद से पहले छह व्यावहारिक कदम",
@@ -69,7 +105,19 @@
     "report": "वर्तमान खरीद समीक्षा डाउनलोड करें",
     "reportNote": "केवल उपयोगकर्ता की चिह्नित जाँच और प्रदर्शित दस्तावेज़ी माप। यह खरीद की सलाह या निरीक्षण प्रमाणपत्र नहीं है। चिह्न उपयोगकर्ता के कथन हैं, सत्यापन नहीं।",
     "notChecked": "चिह्नित नहीं",
-    "checkedByUser": "उपयोगकर्ता ने चिह्नित किया"
+    "checkedByUser": "उपयोगकर्ता ने चिह्नित किया",
+    "unresolved": "अभी स्पष्ट किए जाने वाले प्रश्न",
+    "allMarked": "सभी बिंदु आपने चिह्नित किए हैं; यह स्वतंत्र सत्यापन नहीं। भुगतान से पहले वास्तविक स्थिति की पुष्टि करें।",
+    "questions": {
+      "identity": "क्या विक्रेता सटीक मॉडल, सीरियल और स्वामित्व दस्तावेज़ तथा बकाया वित्तपोषण की पाबंदियाँ निजी तौर पर दिखा सकता है?",
+      "history": "क्या विक्रेता घंटा मीटर के समर्थन में तारीख वाले सर्विस बिल और रिकॉर्ड दिखा सकता है?",
+      "safety": "क्या योग्य निरीक्षक सुरक्षा संरचना, गार्ड, सीट बेल्ट और ब्रेक की स्थिति की पुष्टि कर सकता है?",
+      "engine": "क्या स्वतंत्र मैकेनिक इंजन, कूलिंग और रिसाव की जाँच दर्ज कर सकता है?",
+      "drive": "क्या स्वतंत्र मैकेनिक ट्रांसमिशन, क्लच और स्टीयरिंग की स्थिति बता सकता है?",
+      "hydraulic": "क्या योग्य मैकेनिक सटीक संस्करण के दस्तावेज़ के अनुसार हाइड्रोलिक, PTO और लिंकेज की स्थिति जाँच सकता है?",
+      "tyres": "क्या निरीक्षक टायर, रिम, संरचना और आवश्यक मरम्मत दर्ज कर सकता है?",
+      "mechanic": "क्या भुगतान से पहले स्वतंत्र निरीक्षण और आवश्यक मरम्मत का लिखित अनुमान मिल सकता है?"
+    }
   },
   "pt-br": {
     "heading": "Antes de comprar: seis passos práticos",
@@ -87,7 +135,19 @@
     "report": "Baixar revisão de compra atual",
     "reportNote": "Apenas marcas do usuário e medições documentadas exibidas. Não é recomendação de compra nem certificado de inspeção. Marcas são declarações, não verificações.",
     "notChecked": "Não marcado",
-    "checkedByUser": "Marcado pelo usuário"
+    "checkedByUser": "Marcado pelo usuário",
+    "unresolved": "Perguntas que ainda precisam de esclarecimento",
+    "allMarked": "Todos os itens foram marcados por você; isso não é verificação independente. Confirme a condição real antes de pagar.",
+    "questions": {
+      "identity": "O vendedor pode mostrar em particular modelo exato, número de série, documentos de propriedade e eventuais restrições de financiamento pendentes?",
+      "history": "O vendedor pode apresentar notas de serviço datadas e registros que sustentem o horímetro?",
+      "safety": "Um inspetor qualificado pode confirmar estruturas de proteção, proteções, cinto e freios?",
+      "engine": "Um mecânico independente pode documentar a condição do motor, arrefecimento e vazamentos?",
+      "drive": "Um mecânico independente pode informar a condição da transmissão, embreagem e direção?",
+      "hydraulic": "Um mecânico qualificado pode verificar hidráulica, TDP e engate com os documentos da versão exata?",
+      "tyres": "O inspetor pode documentar pneus, aros, estrutura e reparos necessários?",
+      "mechanic": "É possível obter inspeção independente e orçamento escrito dos reparos necessários antes do pagamento?"
+    }
   },
   "fr": {
     "heading": "Avant d’acheter : six étapes pratiques",
@@ -105,7 +165,19 @@
     "report": "Télécharger l’examen d’achat actuel",
     "reportNote": "Uniquement les contrôles cochés et les mesures documentées affichées. Ni conseil d’achat ni certificat d’inspection. Les coches sont des déclarations, pas des vérifications.",
     "notChecked": "Non coché",
-    "checkedByUser": "Coché par l’utilisateur"
+    "checkedByUser": "Coché par l’utilisateur",
+    "unresolved": "Questions qui restent à clarifier",
+    "allMarked": "Tous les points sont cochés par vous ; ce n’est pas une vérification indépendante. Confirmez l’état réel avant de payer.",
+    "questions": {
+      "identity": "Le vendeur peut-il présenter en privé modèle exact, numéro de série, titres de propriété et restrictions de financement restantes ?",
+      "history": "Peut-il montrer factures d’entretien datées et documents justifiant le compteur horaire ?",
+      "safety": "Un inspecteur qualifié peut-il confirmer structures de protection, carters, ceinture et état des freins ?",
+      "engine": "Un mécanicien indépendant peut-il documenter moteur, refroidissement et fuites ?",
+      "drive": "Un mécanicien indépendant peut-il rendre compte de la transmission, de l’embrayage et de la direction ?",
+      "hydraulic": "Un mécanicien qualifié peut-il vérifier hydraulique, prise de force et relevage selon les documents de la variante exacte ?",
+      "tyres": "L’inspecteur peut-il documenter pneus, jantes, structure et réparations nécessaires ?",
+      "mechanic": "Peut-on organiser une inspection indépendante et obtenir un devis écrit des réparations avant paiement ?"
+    }
   },
   "de": {
     "heading": "Vor dem Kauf: sechs praktische Schritte",
@@ -123,7 +195,19 @@
     "report": "Aktuelle Kaufprüfung herunterladen",
     "reportNote": "Nur Nutzermarkierungen und angezeigte dokumentierte Messwerte. Keine Kaufempfehlung oder Prüfbescheinigung. Markierungen sind Nutzerangaben, keine Bestätigung.",
     "notChecked": "Nicht markiert",
-    "checkedByUser": "Vom Nutzer markiert"
+    "checkedByUser": "Vom Nutzer markiert",
+    "unresolved": "Noch zu klärende Fragen",
+    "allMarked": "Alle Punkte wurden von Ihnen markiert; das ist keine unabhängige Prüfung. Bestätigen Sie den tatsächlichen Zustand vor der Zahlung.",
+    "questions": {
+      "identity": "Kann der Verkäufer Modell, Seriennummer, Eigentumsnachweise und offene Finanzierungseinschränkungen vertraulich vorlegen?",
+      "history": "Kann er datierte Wartungsrechnungen und Nachweise zum Betriebsstundenzähler vorlegen?",
+      "safety": "Kann ein qualifizierter Prüfer Schutzstrukturen, Abdeckungen, Sicherheitsgurt und Bremszustand bestätigen?",
+      "engine": "Kann ein unabhängiger Mechaniker Befunde zu Motor, Kühlung und Leckagen dokumentieren?",
+      "drive": "Kann ein unabhängiger Mechaniker Getriebe, Kupplung und Lenkung beurteilen?",
+      "hydraulic": "Kann ein qualifizierter Mechaniker Hydraulik, Zapfwelle und Gestänge anhand der genauen Variantendokumentation prüfen?",
+      "tyres": "Kann der Prüfer Reifen, Felgen, Strukturzustand und notwendige Reparaturen dokumentieren?",
+      "mechanic": "Sind unabhängige Prüfung und schriftlicher Kostenvoranschlag nötiger Reparaturen vor der Zahlung möglich?"
+    }
   },
   "ru": {
     "heading": "Перед покупкой: шесть практических шагов",
@@ -141,7 +225,19 @@
     "report": "Скачать текущую проверку покупки",
     "reportNote": "Только отметки пользователя и показанные документированные измерения. Не рекомендация покупки и не сертификат осмотра. Отметки — заявления, а не подтверждения.",
     "notChecked": "Не отмечено",
-    "checkedByUser": "Отмечено пользователем"
+    "checkedByUser": "Отмечено пользователем",
+    "unresolved": "Вопросы, которые ещё нужно уточнить",
+    "allMarked": "Все пункты отмечены вами; это не независимая проверка. До оплаты подтвердите фактическое состояние.",
+    "questions": {
+      "identity": "Может ли продавец конфиденциально показать точную модель, серийный номер, документы о собственности и ограничения по непогашенному финансированию?",
+      "history": "Может ли продавец показать датированные счета за обслуживание и записи, подтверждающие моточасы?",
+      "safety": "Может ли квалифицированный специалист подтвердить состояние защитных конструкций, ограждений, ремня и тормозов?",
+      "engine": "Может ли независимый механик документировать состояние двигателя, охлаждения и утечки?",
+      "drive": "Может ли независимый механик оценить трансмиссию, сцепление и рулевое управление?",
+      "hydraulic": "Может ли квалифицированный механик проверить гидравлику, ВОМ и навеску по документам точной модификации?",
+      "tyres": "Может ли специалист документировать состояние шин, дисков, конструкции и необходимые ремонты?",
+      "mechanic": "Можно ли до оплаты провести независимый осмотр и получить письменную смету ремонта?"
+    }
   },
   "ja": {
     "heading": "購入前の実践的な6ステップ",
@@ -159,7 +255,19 @@
     "report": "現在の購入調査をダウンロード",
     "reportNote": "利用者のチェックと表示中の資料に基づく測定値のみ。購入推奨や点検証明ではありません。チェックは利用者の申告で、確認の証明ではありません。",
     "notChecked": "未チェック",
-    "checkedByUser": "利用者がチェック済み"
+    "checkedByUser": "利用者がチェック済み",
+    "unresolved": "まだ確認が必要な質問",
+    "allMarked": "すべての項目を利用者がチェックしました。独立した確認ではありません。支払う前に実際の状態を確認してください。",
+    "questions": {
+      "identity": "販売者は正確な型式、製造番号、所有権書類、未払い融資の制約を個別に提示できますか。",
+      "history": "アワーメーターの記録を裏付ける日付付き整備請求書や記録を提示できますか。",
+      "safety": "有資格の点検者が保護構造、ガード、シートベルト、ブレーキの状態を確認できますか。",
+      "engine": "独立した整備士がエンジン、冷却、漏れの確認結果を記録できますか。",
+      "drive": "独立した整備士が変速機、クラッチ、操舵の状態を報告できますか。",
+      "hydraulic": "有資格の整備士が正確な仕様資料に照らして油圧、PTO、連結装置の状態を確認できますか。",
+      "tyres": "点検者がタイヤ、リム、構造の状態と必要な修理を記録できますか。",
+      "mechanic": "支払い前に独立した点検と必要な修理の書面見積もりを手配できますか。"
+    }
   },
   "es": {
     "heading": "Antes de comprar: seis pasos prácticos",
@@ -177,6 +285,18 @@
     "report": "Descargar revisión de compra actual",
     "reportNote": "Solo marcas del usuario y mediciones documentadas mostradas. No es recomendación de compra ni certificado de inspección. Las marcas son declaraciones, no verificaciones.",
     "notChecked": "Sin marcar",
-    "checkedByUser": "Marcado por el usuario"
+    "checkedByUser": "Marcado por el usuario",
+    "unresolved": "Preguntas que quedan por aclarar",
+    "allMarked": "Has marcado todos los puntos; no es una verificación independiente. Confirma el estado real antes de pagar.",
+    "questions": {
+      "identity": "¿Puede el vendedor mostrar en privado modelo exacto, número de serie, documentos de propiedad y posibles restricciones de financiación pendientes?",
+      "history": "¿Puede mostrar facturas de mantenimiento fechadas y registros que respalden el horómetro?",
+      "safety": "¿Puede un inspector cualificado confirmar estructuras de protección, resguardos, cinturón y frenos?",
+      "engine": "¿Puede un mecánico independiente documentar hallazgos del motor, refrigeración y fugas?",
+      "drive": "¿Puede un mecánico independiente informar del estado de transmisión, embrague y dirección?",
+      "hydraulic": "¿Puede un mecánico cualificado verificar hidráulica, TDF y enganche con la documentación de la variante exacta?",
+      "tyres": "¿Puede el inspector documentar neumáticos, llantas, estructura y reparaciones necesarias?",
+      "mechanic": "¿Se puede organizar una inspección independiente y obtener presupuesto escrito de reparaciones antes de pagar?"
+    }
   }
 }

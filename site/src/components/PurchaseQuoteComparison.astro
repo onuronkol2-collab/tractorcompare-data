@@ -1,14 +1,15 @@
 ---
+import requestCopy from "../lib/farm-request-copy.json";
 import labels from "../lib/purchase-quote-copy.json";
 import project from "../lib/project-tool-copy.json";
 import {QUOTE_MAX} from "../lib/purchase-quote.mjs";
-import {LOCALE_TAGS,type Locale} from "../lib/locales";
+import {LOCALE_TAGS,localizedPath,type Locale} from "../lib/locales";
 import "../styles/project-tool-usability.css";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang],p=project[lang];
 ---
 <section id="purchase-quote-comparison" data-project-tool-usability data-purchase-quotes data-clarity-mask="true" data-copy={JSON.stringify(c)} data-project-copy={JSON.stringify({reportUnavailable:p.reportUnavailable,downloadFailed:p.downloadFailed})} data-locale={LOCALE_TAGS[lang]} aria-labelledby="purchase-quote-heading">
- <h3 id="purchase-quote-heading">{c.title}</h3><p>{c.intro}</p><p>{c.privateNote}</p>
+ <h3 id="purchase-quote-heading">{c.title}</h3><p>{c.intro}</p><p>{c.privateNote}</p><p><a href={localizedPath(lang,"/articles/")+"#farm-request"}>{requestCopy[lang].title}</a></p>
  <form autocomplete="off"><fieldset data-quote-controls disabled>
   <div class="quote-grid">
    <label>{c.context}<input name="context" maxlength="160" required/></label>

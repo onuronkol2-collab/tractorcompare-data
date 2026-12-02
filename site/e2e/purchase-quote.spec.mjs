@@ -30,9 +30,12 @@ test("model review direct fragment preselects exact catalog entry and report con
  await page.goto("/tr/guides/farm-cost-calculator/#farm-equipment--"+options[0].slug);
  await expect(select).toHaveValue(options[0].slug);
  await expect(root.locator("[data-review-model]")).toHaveText(options[0].name);
+ await expect(root.locator('[data-review-question="identity"]')).toBeVisible();
  await root.locator("[data-review-check]").first().check();await expect(root.locator("[data-review-progress]")).toContainText("1/8");
+ await expect(root.locator('[data-review-question="identity"]')).toBeHidden();await expect(root.locator('[data-review-question="mechanic"]')).toBeVisible();
  const pending=page.waitForEvent("download");await root.locator("[data-review-report]").click();const report=await readFile(await (await pending).path(),"utf8");
- expect(report).toContain(options[0].slug);expect(report).toContain("Kullanıcı işaretledi");expect(report).toContain("İşaretlenmedi");
+ expect(report).toContain(options[0].slug);expect(report).toContain("Kullanıcı işaretledi");expect(report).toContain("İşaretlenmedi");expect(report).toContain("Hâlâ netleştirilmesi gereken sorular");
+ for(const item of await root.locator("[data-review-check]").all())await item.check();await expect(root.locator("[data-review-all-marked]")).toBeVisible();
  if(options.length>1){
   await page.goto("/tr/guides/farm-cost-calculator/#farm-equipment--"+options[1].slug);
   await expect(select).toHaveValue(options[1].slug);await expect(root.locator("[data-review-progress]")).toContainText("0/8");await expect(root.locator("[data-review-report-preview]")).toBeHidden();

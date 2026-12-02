@@ -1,4 +1,5 @@
 ---
+import quoteCopy from "../lib/purchase-quote-copy.json";
 import contentCopy from "../lib/project-content-copy.json";
 import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
@@ -35,7 +36,7 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
   <div class="alt-table" tabindex="0" role="region" aria-labelledby="alt-heading">
    <table><caption>{c.annualTotal} · {u[6]}</caption><thead><tr><th scope="col">{u[4]} / {u[5]}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">{u[6]}</th><th scope="col">A · {u[14]}</th><th scope="col">B · {u[14]}</th></tr></thead><tbody>{[0,1,2].map(i=><tr data-alt-row={i}><th scope="row" data-alt-factor>—</th><td data-alt-left>—</td><td data-alt-right>—</td><td data-alt-difference>—</td><td data-alt-per-left>—</td><td data-alt-per-right>—</td></tr>)}</tbody></table>
   </div>
-  <div class="alt-table" tabindex="0" role="region" aria-label={p.sameWorkBreakdown}><table data-alt-breakdown><caption>{p.sameWorkBreakdown}</caption><thead><tr><th scope="col">{projectToolCopy[lang].calculatedResults}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">{u[6]}</th></tr></thead><tbody>{breakdownFields.map(([key,label])=><tr><th scope="row">{label}</th>{["left","right","difference"].map(side=><td data-alt-breakdown-cell={key+":"+side}>—</td>)}</tr>)}</tbody></table></div><p>{p.sameWorkBreakdownNote}</p>
+  <div class="alt-table" tabindex="0" role="region" aria-label={p.sameWorkBreakdown}><table data-alt-breakdown><caption>{p.sameWorkBreakdown}</caption><thead><tr><th scope="col">{projectToolCopy[lang].calculatedResults}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">{quoteCopy[lang].difference}</th></tr></thead><tbody>{breakdownFields.map(([key,label])=><tr><th scope="row">{label}</th>{["left","right","difference"].map(side=><td data-alt-breakdown-cell={key+":"+side}>—</td>)}</tr>)}</tbody></table></div><p>{p.sameWorkBreakdownNote}</p>
   <p><strong data-alt-crossing-label>{u[7]}: </strong><span data-alt-crossing>—</span></p>
   <button type="button" data-alt-download disabled>{projectToolCopy[lang].downloadReport}</button><details data-project-report-preview hidden><summary>{projectToolCopy[lang].viewReport}</summary><label>{projectToolCopy[lang].reportText}<textarea rows="10" readonly data-project-report-text></textarea></label></details>
  </div>
@@ -97,7 +98,7 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
      const headings=[...results.querySelectorAll(".alt-table:first-child thead th")].map(cell=>cell.textContent?.trim()||"");
      const blocks=[{title:root.dataset.altReportInputs||"",entries},...Array.from(results.querySelectorAll("[data-alt-row]"),row=>({title:root.dataset.altReportResults||"",entries:[...row.querySelectorAll("th,td")].map((cell,index)=>[headings[index],cell.textContent?.trim()||"—"])})),{title:"",entries:[[results.querySelector("[data-alt-crossing-label]")?.textContent?.trim().replace(/:$/,"")||"",crossing.textContent||"—"]]}];
      const detail=results.querySelector("[data-alt-breakdown]");
-     if(detail)for(const row of detail.querySelectorAll("tbody tr")){const cells=[...row.querySelectorAll("td")];blocks.push({title:row.querySelector("th")?.textContent||"",entries:cells.map((cell,i)=>[["A","B",headings[3]][i],cell.textContent?.trim()||"—"])})}
+     if(detail){const columns=[...detail.querySelectorAll("thead th")].slice(1).map(cell=>cell.textContent?.trim()||"");for(const row of detail.querySelectorAll("tbody tr")){const cells=[...row.querySelectorAll("td")];blocks.push({title:row.querySelector("th")?.textContent||"",entries:cells.map((cell,i)=>[columns[i],cell.textContent?.trim()||"—"])})}}
      // One report section per scenario, plus one bounded section for all breakdown values.
      const parts=blocks.splice(5);if(parts.length)blocks.push({title:detail?.querySelector("caption")?.textContent||"",entries:parts.flatMap(part=>part.entries.map(([key,value])=>[part.title+" — "+key,value]))});
      report=buildPlanningReport(root.dataset.altReportTitle||"",root.dataset.altReportNote||"",blocks);snapshot=state();

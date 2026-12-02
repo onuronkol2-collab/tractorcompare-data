@@ -12,7 +12,7 @@ import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang],d=farmDecisionText(lang),p=buyerCopy[lang],u=projectCopy[lang];
 ---
-<section data-project-tool-usability data-buyer-copy={JSON.stringify({checked:p.checked,compareExact:p.compareExact,margin:p.margin,report:p.report,reportNote:p.reportNote,notChecked:p.notChecked,checkedByUser:p.checkedByUser,downloadFailed:u.downloadFailed})} data-decision-workbench data-copy={JSON.stringify(c)} data-lang={lang} data-measure-labels={JSON.stringify([d.pto.replace(/\s*\([^)]*\)\s*$/,""),d.flow,d.lift])} data-clarity-mask="true" id="purchase-review" aria-labelledby="purchase-review-title">
+<section data-project-tool-usability data-buyer-copy={JSON.stringify({checked:p.checked,compareExact:p.compareExact,margin:p.margin,report:p.report,reportNote:p.reportNote,notChecked:p.notChecked,checkedByUser:p.checkedByUser,downloadFailed:u.downloadFailed,unresolved:p.unresolved,allMarked:p.allMarked,questions:p.questions})} data-decision-workbench data-copy={JSON.stringify(c)} data-lang={lang} data-measure-labels={JSON.stringify([d.pto.replace(/\s*\([^)]*\)\s*$/,""),d.flow,d.lift])} data-clarity-mask="true" id="purchase-review" aria-labelledby="purchase-review-title">
  <h3 id="purchase-review-title">{c[0]}</h3><p>{c[1]}</p><p data-review-model>—</p>
  <nav data-project-tool-nav aria-label={p.heading}><a href="#purchase-quote-comparison">{quoteCopy[lang].title}</a><a href="#farm-ownership-plan" data-project-disclosure-link>{p.cost}</a><a href={localizedPath(lang,"/guides/choosing-a-tractor/")+"#guide-buyer-journey"}>{p.heading}</a></nav>
  <ul data-review-facts></ul>
@@ -21,6 +21,7 @@ const c=labels[lang],d=farmDecisionText(lang),p=buyerCopy[lang],u=projectCopy[la
   <p data-review-progress role="status"></p>
   <button type="button" data-review-save>{c[2]}</button>
  </fieldset>
+ <section data-review-questions hidden aria-labelledby="review-questions-heading"><h4 id="review-questions-heading">{p.unresolved}</h4><ul>{INSPECTION_KEYS.map(key=><li data-review-question={key}>{p.questions[key as keyof typeof p.questions]}</li>)}</ul><p data-review-all-marked hidden role="status">{p.allMarked}</p></section>
  <button type="button" data-review-report disabled>{p.report}</button><p role="status" data-review-report-status></p><details data-review-report-preview hidden><summary>{u.viewReport}</summary><label>{u.reportText}<textarea data-review-report-text rows="12" readonly></textarea></label></details>
  <h4>{c[3]}</h4><p>{c[4]}</p>
  <fieldset data-screen-controls disabled><legend>{c[5]}</legend>
@@ -50,6 +51,9 @@ const c=labels[lang],d=farmDecisionText(lang),p=buyerCopy[lang],u=projectCopy[la
  [data-decision-workbench] :is(select,input[type=number]){width:100%;min-width:0}
  [data-decision-workbench] .review-check{display:flex;align-items:center;gap:.5rem;min-height:44px}
  [data-decision-workbench] input[type=checkbox]{width:1.1rem;min-height:1.1rem}
+ [data-decision-workbench] [data-review-questions]{border-inline-start:3px solid currentColor;padding-inline-start:.75rem;margin-block:1rem}
+ [data-decision-workbench] [data-review-questions] li{margin-block:.5rem;line-height:1.6}
+ [data-decision-workbench] [data-review-questions][hidden],[data-decision-workbench] [data-review-question][hidden],[data-decision-workbench] [data-review-all-marked][hidden]{display:none!important}
 </style>
 <script>
  import {mountDecisionWorkbench} from "../lib/decision-workbench-client.mjs";

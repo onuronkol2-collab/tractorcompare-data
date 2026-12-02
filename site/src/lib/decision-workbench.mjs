@@ -68,8 +68,13 @@ export function decisionSnapshotMatches(rows,snapshot){
 /** Local comparison navigation only; reject noncanonical paths and duplicate model IDs. */
 export function decisionComparisonHref(path,left,right){
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
- if(typeof path!=="string"||!/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?compare\/$/.test(path)||typeof left!=="string"||typeof right!=="string"||!uuid.test(left)||!uuid.test(right)||left.toLowerCase()===right.toLowerCase())return null;
+ if(typeof path!=="string"||!["/compare/",...["tr","zh","hi","pt-br","fr","de","ru","ja","es"].map(lang=>"/"+lang+"/compare/")].includes(path)||typeof left!=="string"||typeof right!=="string"||left.length!==36||right.length!==36||!uuid.test(left)||!uuid.test(right)||left.toLowerCase()===right.toLowerCase())return null;
  return path+"?"+new URLSearchParams({left,right}).toString();
+}
+/** Questions are for independent clarification, not operational tests. */
+export function unresolvedInspectionQuestions(checked,questions){
+ if(!Array.isArray(checked)||Array.from(checked).some(k=>!checkKeys.includes(k))||new Set(checked).size!==checked.length||!questions||checkKeys.some(k=>!str(questions[k],1000)))throw Error("invalid inspection questions");
+ return checkKeys.filter(key=>!checked.includes(key)).map(key=>({key,question:questions[key]}));
 }
 /** Current in-memory review, not saved or imported history and not a certification.
  * Keep full bounded public evidence URLs and explicitly include unchecked items. */
@@ -80,5 +85,6 @@ export function decisionReviewText(model,checked,labels,copy,formatFact){
  const lines=["TractorVS — "+copy.report,model.name+" ("+model.slug+")",copy.reportNote,"",...checkKeys.map(k=>labels[k]+": "+(checked.includes(k)?copy.checkedByUser:copy.notChecked)),""];
  for(const f of reviewFacts(model.facts)){const description=formatFact(f);if(!str(description,1000))throw Error("invalid measurement label");lines.push(description,f.url,"")}
  if(!model.facts.length)lines.push(copy.noFacts);
+ if(copy.questions){if(!str(copy.unresolved,500)||!str(copy.allMarked,1000))throw Error("invalid question labels");const pending=unresolvedInspectionQuestions(checked,copy.questions);lines.push("",copy.unresolved,...(pending.length?pending.map(item=>labels[item.key]+" — "+item.question):[copy.allMarked]));}
  return lines.join("\n");
 }

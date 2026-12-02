@@ -88,3 +88,20 @@ test("current purchase review reports every check and full documented source, no
   assert.throws(()=>decisionReviewText({...model,facts:[{...f,url:"javascript:alert(1)"}]},[],labels,copy,String));
  }
 });
+
+test("unresolved inspection questions derive only from unchecked items and stay in local text report",async()=>{
+ const {unresolvedInspectionQuestions,decisionReviewText,INSPECTION_KEYS}=await import("../src/lib/decision-workbench.mjs");
+ const all=JSON.parse(readFileSync(new URL("../src/lib/purchase-journey-copy.json",import.meta.url),"utf8"));
+ for(const p of Object.values(all)){
+  assert.deepEqual(Object.keys(p.questions),[...INSPECTION_KEYS]);
+  assert.deepEqual(unresolvedInspectionQuestions(["identity","engine"],p.questions).map(item=>item.key),INSPECTION_KEYS.filter(k=>!["identity","engine"].includes(k)));
+  assert.deepEqual(unresolvedInspectionQuestions([...INSPECTION_KEYS],p.questions),[]);
+  const labels=Object.fromEntries(INSPECTION_KEYS.map(k=>[k,k])),copy={...p,noFacts:"QA unavailable"};
+  const model={slug:"qa-model",name:"QA Model",facts:[f]};
+  const report=decisionReviewText(model,["identity"],labels,copy,f=>String(f.value)+" "+f.unit);
+  assert.ok(report.includes(p.questions.mechanic));assert.ok(!report.includes(p.questions.identity));assert.ok(!report.includes(p.allMarked));
+  assert.ok(decisionReviewText(model,[...INSPECTION_KEYS],labels,copy,String).includes(p.allMarked));
+  assert.throws(()=>unresolvedInspectionQuestions(["identity","identity"],p.questions));
+  assert.throws(()=>unresolvedInspectionQuestions([],{...p.questions,mechanic:""}));
+ }
+});

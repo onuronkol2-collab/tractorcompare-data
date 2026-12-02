@@ -18,7 +18,7 @@ test("quotes require comparable scope, real dates, explicit charges and bounded 
 });
 test("ten localized purchase tools have complete messages, accurate scope and reports",()=>{
  const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
- for(const c of [copy,buyer]){assert.deepEqual(Object.keys(c).sort(),[...locales].sort());for(const row of Object.values(c)){assert.deepEqual(Object.keys(row).sort(),Object.keys(c.en).sort());assert.ok(Object.values(row).every(s=>typeof s==="string"&&s.trim()))}}
+ for(const c of [copy,buyer]){assert.deepEqual(Object.keys(c).sort(),[...locales].sort());for(const row of Object.values(c)){assert.deepEqual(Object.keys(row).sort(),Object.keys(c.en).sort());assert.ok(Object.entries(row).every(([key,s])=>key==="questions"?s&&typeof s==="object"&&Object.keys(s).length===8&&Object.values(s).every(q=>typeof q==="string"&&q.trim()):typeof s==="string"&&s.trim()))}}
  for(const lang of locales){
   const report=purchaseQuoteReport(x,copy[lang],n=>n.toFixed(2));
   assert.ok(report.includes(copy[lang].note));assert.ok(report.includes(copy[lang].checkTerms));assert.ok(report.includes("90000.00 TRY"));assert.ok(report.includes("95000.00 TRY"));assert.ok(report.includes("2026-12-10"));

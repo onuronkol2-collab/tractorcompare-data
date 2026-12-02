@@ -1,6 +1,6 @@
 import {downloadLocalText} from "./local-text-download.mjs";
 import {commitLocalRows} from "./local-record-write.mjs";
-import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches,decisionComparisonHref,decisionReviewText} from "./decision-workbench.mjs";
+import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches,decisionComparisonHref,decisionReviewText,unresolvedInspectionQuestions} from "./decision-workbench.mjs";
 export function mountDecisionWorkbench(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const host=root.closest("[data-model-context]"),select=host?.querySelector("[data-equipment-model]");if(!select)return;
@@ -11,7 +11,14 @@ export function mountDecisionWorkbench(root){
  const buyer=JSON.parse(root.dataset.buyerCopy||"{}"),progress=q("[data-review-progress]"),reviewReport=q("[data-review-report]"),reportStatus=q("[data-review-report-status]"),reportPreview=q("[data-review-report-preview]"),reportText=q("[data-review-report-text]");
  let selected="",current=null,rows=[],revision=0,storageRaw=null;
  function clearReport(){if(reportPreview){reportPreview.hidden=true;reportPreview.open=false}if(reportText)reportText.value="";if(reportStatus)reportStatus.textContent=""}
- function refreshReview(){if(progress)progress.textContent=buyer.checked.replace("{done}",fmt.format(check.filter(el=>el.checked).length)).replace("{total}",fmt.format(check.length));if(reviewReport)reviewReport.disabled=!current||controls.disabled;clearReport()}
+ function refreshReview(){
+  const marked=check.filter(el=>el.checked).map(el=>el.value);
+  if(progress)progress.textContent=buyer.checked.replace("{done}",fmt.format(marked.length)).replace("{total}",fmt.format(check.length));
+  if(reviewReport)reviewReport.disabled=!current||controls.disabled;
+  const questionPanel=q("[data-review-questions]");
+  if(questionPanel){questionPanel.hidden=!current;const pending=new Set(unresolvedInspectionQuestions(marked,buyer.questions).map(item=>item.key));for(const li of questionPanel.querySelectorAll("[data-review-question]"))li.hidden=!pending.has(li.dataset.reviewQuestion);const all=questionPanel.querySelector("[data-review-all-marked]");if(all)all.hidden=pending.size!==0}
+  clearReport();
+ }
  for(const el of check)el.addEventListener("change",refreshReview);
  const compareHref=(left,right)=>decisionComparisonHref(host.dataset.comparePath||"",left?.id,right?.id);
  const clearScreen=()=>{results.replaceChildren();screenStatus.textContent="";screenDetails.textContent=""};
