@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import {inspectEditorialSearchGraph} from "../scripts/editorial-search-graph.mjs";
 const root="https://tractorvs.com/",doc=(nodes,main="Visible")=>'<html><head><script type="application/ld+json">'+JSON.stringify({"@context":"https://schema.org","@graph":nodes})+'</script></head><body><main>'+main+'</main></body></html>';
 const anchors=urls=>urls.map(url=>'<a href="'+url+'">Source</a>').join("");
-test("production home identity requires one real WebSite graph, not an empty preview",()=>{
- const n={"@type":"WebSite",name:"TractorVS",url:root};
- assert.deepEqual(inspectEditorialSearchGraph(doc([n]),root,new Set([root])),[]);
- for(const data of [doc([]),doc([n,n]),doc([{...n,url:"https://other.example/"}])])assert.ok(inspectEditorialSearchGraph(data,root,new Set([root])).length);
+test("production home identity requires a linked publisher, website and page graph, not an empty preview",()=>{
+ const org={"@type":"Organization","@id":root+"#organization",name:"TractorVS",url:root,logo:root+"images/tractorvs-organization-logo.svg"};
+ const site={"@type":"WebSite","@id":root+"#website",name:"TractorVS",url:root,publisher:{"@id":org["@id"]}};
+ const page={"@type":"WebPage","@id":root+"#webpage",url:root,inLanguage:"en",isPartOf:{"@id":site["@id"]},about:{"@id":org["@id"]}};
+ assert.deepEqual(inspectEditorialSearchGraph(doc([org,site,page]),root,new Set([root])),[]);
+ for(const nodes of [[],[site],[org,site,site,page],[{...org,url:"https://other.example/"},site,page],[org,{...site,publisher:{"@id":"wrong"}},page],[org,site,{...page,inLanguage:"tr"}]])assert.ok(inspectEditorialSearchGraph(doc(nodes),root,new Set([root])).length);
 });
 test("source safety schema requires article breadcrumb, exact source and content revision date",()=>{
  const url=root+"guides/pto-and-power-take-off/",crumb={"@type":"BreadcrumbList",itemListElement:[{item:root+"articles/"}]},a={"@type":"TechArticle",citation:["https://www.hse.gov.uk/agriculture/topics/machinery/safe-use-1.htm"],dateModified:"2026-12-01"};

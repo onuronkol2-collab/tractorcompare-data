@@ -2,6 +2,7 @@
 import {scanHeadTags} from "./verify-sitewide-meta-descriptions.mjs";
 import {readOpeningTagAttribute} from "./seo-html-attributes.mjs";
 import {extractCanonicalAnchors} from "./production-internal-link-graph.mjs";
+import {inspectHomeIdentityNodes} from "./home-geo-evidence.mjs";
 const ORIGIN="https://tractorvs.com";
 const localeRoute=/^\/(?:(tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?(.*)$/;
 const guides=["guides/choosing-a-tractor/","guides/tractor-technical-terms/","guides/tractor-engine-power-and-torque/","guides/tractor-hydraulic-lift-explained/","guides/pto-and-power-take-off/","reviews/basak-2075-bk/"];
@@ -33,11 +34,7 @@ export function inspectEditorialSearchGraph(html,url,pages,parsed){
   }catch{errors.push("editorial-jsonld-parse");}
  }
  const one=type=>{const matches=nodes.filter(n=>n["@type"]===type);if(matches.length!==1)errors.push("editorial-"+type+"-count");return matches[0];};
- if(!path){
-  const site=one("WebSite");
-  if(site&&(site.name!=="TractorVS"||site.url!==ORIGIN+"/"))errors.push("editorial-website-identity");
-  return errors;
- }
+ if(!path)return [...errors,...inspectHomeIdentityNodes(nodes,url,locale)];
  if(path==="articles/"){
   const collection=one("CollectionPage"),list=one("ItemList");
   if(collection&&collection.url!==url)errors.push("editorial-collection-url");
