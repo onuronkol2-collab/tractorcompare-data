@@ -11,10 +11,9 @@ export function auditAllBuiltHtml(directory){
  let pages=0;
  for(const {file,html} of builtHtmlDocuments(root)){
   pages++;
-  // Cache only the current immutable HTML string's exact head tokens.
-  // Never persist or reuse tokens across pages, builds or releases.
-  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
-  const parsedHead=head?scanHeadTags(head):undefined;
+  // Share one structural scan of the exact current immutable document.
+  // No persistent or cross-page cache, and no regex-selected fake head.
+  const parsedHead=scanHeadTags(html,{document:true});
   for(const collector of Object.values(collectors))collector.add(file,html,parsedHead);
  }
  const result=Object.fromEntries(Object.entries(collectors).map(([key,c])=>[key,c.finish()]));

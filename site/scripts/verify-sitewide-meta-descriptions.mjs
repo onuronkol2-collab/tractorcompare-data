@@ -9,7 +9,7 @@
 import {builtHtmlDocuments} from "./built-html-documents.mjs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {readOpeningTagAttribute as attribute} from "./seo-html-attributes.mjs";
+import {readOpeningTagAttribute as attribute,googleIndexingBlockedByMeta} from "./seo-html-attributes.mjs";
 
 /**
  * Scan actual opening tags without rewriting HTML. A regex strip of comments
@@ -20,9 +20,9 @@ import {readOpeningTagAttribute as attribute} from "./seo-html-attributes.mjs";
  * echo into HTML, or mutate any source content; skip comments and rawtext
  * nodes in place, respecting quoted attributes and their embedded '>' signs.
  */
-export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMainText=false,includeMainRange=false}={}){
-  const links=[],metas=[],titles=[],headLinks=[],headMetas=[],htmlTags=[],headTitles=[],headJsonLd=[],mainAnchors=[],mainTextChunks=[];
-  let mainStart=null,mainEnd=null;
+export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMainText=false,includeMainRange=false,includeAnchors=false}={}){
+  const links=[],metas=[],titles=[],headLinks=[],headMetas=[],htmlTags=[],headTitles=[],headJsonLd=[],mainAnchors=[],mainTextChunks=[],h1Contents=[],anchors=[];
+  let mainStart=null,mainEnd=null,h1Start=null;
   let inHead=false,inMain=false,headCount=0,mainCount=0;
   let templateDepth=0;
   let cursor=0;
@@ -69,6 +69,9 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
     if(match[1]){
       if(name==="template"&&templateDepth)templateDepth--;
       if(document&&!templateDepth&&name==="head")inHead=false;
+      if(document&&!templateDepth&&name==="h1"&&h1Start!==null){
+        h1Contents.push(head.slice(h1Start,start));h1Start=null;
+      }
       if(document&&!templateDepth&&name==="main"){
         if(includeMainRange&&inMain)mainEnd=start;
         inMain=false;
@@ -82,7 +85,9 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
       if(document&&name==="head"){headCount++;inHead=true;}
       if(document&&name==="body")inHead=false;
       if(document&&name==="main"&&!inHead){mainCount++;inMain=true;if(includeMainRange)mainStart=cursor;}
+      if(document&&!inHead&&name==="h1")h1Start=cursor;
       if(document&&inMain&&name==="a")mainAnchors.push(tag);
+      if(document&&includeAnchors&&!inHead&&name==="a")anchors.push(tag);
       if(name==="link"){links.push(tag);if(document&&inHead)headLinks.push(tag);}
       else if(name==="meta"){metas.push(tag);if(document&&inHead)headMetas.push(tag);}
     }
@@ -103,8 +108,14 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
       cursor=closing.lastIndex;
     }
   }
-  return document?{links,metas,titles,headLinks,headMetas,htmlTags,headTitles,headCount,mainCount,headJsonLd,mainAnchors,...(includeMainText?{mainTextChunks}:{}),...(includeMainRange?{mainRange:mainCount===1&&mainStart!==null&&mainEnd!==null&&mainEnd>=mainStart?[mainStart,mainEnd]:null}:{})}:
+  return document?{links,metas,titles,headLinks,headMetas,htmlTags,headTitles,h1Contents,headCount,mainCount,headJsonLd,mainAnchors,...(includeAnchors?{anchors}:{}),...(includeMainText?{mainTextChunks}:{}),...(includeMainRange?{mainRange:mainCount===1&&mainStart!==null&&mainEnd!==null&&mainEnd>=mainStart?[mainStart,mainEnd]:null}:{})}:
     includeJsonLd?{links,metas,titles,headJsonLd}:{links,metas,titles};
+}
+/** Reuse an already parsed full document only for the same immutable HTML
+ * within a call chain. Older callers passing head-only tokens are rescanned. */
+export function documentAuditTokens(html,parsed){
+ return parsed&&Array.isArray(parsed.headMetas)&&Array.isArray(parsed.headTitles)&&Array.isArray(parsed.h1Contents)
+  ?parsed:scanHeadTags(html,{document:true});
 }
 const displayText=value=>value.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#(?:x[0-9a-f]+|[0-9]+));/gi,token=>{
   const key=token.slice(1,-1).toLowerCase();
@@ -117,20 +128,19 @@ const displayText=value=>value.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#(?:x[0-9a-
 const locales=new Set(["tr","zh","hi","pt-br","fr","de","ru","ja","es"]);
 
 export function inspectMetaDescription(html,file="index.html",parsedHead){
-  if(!/<html\b/i.test(html))return null;
-  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
-  if(!head)return null;
-  // Inspect source tags directly: do not strip markup into newly joined tags.
-  const {links,metas}=parsedHead??scanHeadTags(head);
-  const canonical=links.some(tag=>(attribute(tag,"rel")||"").toLowerCase().split(/\s+/).includes("canonical"));
-  const noindex=metas.some(tag=>(attribute(tag,"name")||"").toLowerCase()==="robots"
-    && /\bnoindex\b/i.test(attribute(tag,"content")||""));
+  const scan=documentAuditTokens(html,parsedHead);
+  if(!scan.htmlTags.length)return null;
+  // Actual head annotations only; real body robots restrictions also count.
+  const metas=scan.headMetas;
+  const canonical=scan.headLinks.some(tag=>(attribute(tag,"rel")||"").toLowerCase().split(/\s+/).includes("canonical"));
+  const noindex=googleIndexingBlockedByMeta(scan.metas);
   // Only canonical, indexable pages are actionable. Other production gates
   // separately require published home/model pages and full canonical coverage.
   if(!canonical||noindex)return null;
   const found=metas.filter(tag=>(attribute(tag,"name")||"").toLowerCase()==="description");
   const description=found.length===1?displayText(attribute(found[0],"content")||""):"";
   const errors=[];
+  if(scan.headCount!==1)errors.push("missing-or-duplicate-head");
   if(found.length!==1)errors.push("missing-or-duplicate-description");
   else if(!description)errors.push("empty-description");
   const locale=file.split("/")[0];

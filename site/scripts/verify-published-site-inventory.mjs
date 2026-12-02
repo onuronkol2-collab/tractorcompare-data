@@ -69,16 +69,19 @@ export function verifyModelDiscoveryMarkup({
  const path=modelPath(locale,slug);
  const url=origin+path;
  check(catalogLinks.has(path),"Missing server-rendered catalogue link to "+path);
- const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1]||"";
- const {links,metas}=scanHeadTags(head);
- const annotations=inspectLocaleAnnotations(links);
+ const scan=scanHeadTags(html,{document:true});
+ check(scan.headCount===1,"Missing or duplicate model head: "+url);
+ const annotations=inspectLocaleAnnotations(scan.headLinks);
  check(annotations.errors.length===0,
    "Conflicting model SEO annotations: "+url+" "+annotations.errors.join("; "));
  check(annotations.canonical.length===1&&annotations.canonical[0]===url,
    "Missing, duplicate or wrong model canonical: "+url);
- check(html.includes('name="robots" content="index,follow'),
-   "Published model is not explicitly indexable: "+url);
- check(!googleIndexingBlockedByMeta(metas),
+ check(scan.headMetas.some(tag=>{
+   if((attr(tag,"name")||"").trim().toLowerCase()!=="robots")return false;
+   const directives=(attr(tag,"content")||"").toLowerCase().split(/[\s,]+/);
+   return directives.includes("index")&&directives.includes("follow");
+ }),"Published model is not explicitly indexable: "+url);
+ check(!googleIndexingBlockedByMeta(scan.metas),
    "Published model has noindex: "+url);
  for(const [alternateLocale,tag] of Object.entries(PUBLIC_LOCALE_TAGS)){
   const alternate=origin+modelPath(alternateLocale,slug);
@@ -135,8 +138,9 @@ export function verifyPublishedSiteInventory({
  for(const locale of PUBLIC_LOCALES){
   const prefix=locale==="en"?"":locale+"/";
   const home=read(join(dist,prefix+"index.html"));
-  const homeHead=home.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1]||"";
-  check(!googleIndexingBlockedByMeta(scanHeadTags(homeHead).metas),"Public homepage is noindex: "+locale);
+  const homeScan=scanHeadTags(home,{document:true});
+  check(homeScan.headCount===1,"Missing or duplicate homepage head: "+locale);
+  check(!googleIndexingBlockedByMeta(homeScan.metas),"Public homepage is noindex: "+locale);
   const slugs=modelPaths(join(dist,prefix+"tractors"));
   check(slugs.length===modelSlugs.length,
     "Missing "+locale+" model pages: "+slugs.length+" vs "+modelSlugs.length);
@@ -154,9 +158,9 @@ export function verifyPublishedSiteInventory({
   for(const url of expectedModelUrls)
     check(sitemapLocs.has(url),"Published "+locale+" model is missing from sitemap: "+url);
   const catalogueHtml=read(join(dist,prefix+"tractors/index.html"));
-  const catalogueLinks=new Set([...catalogueHtml.matchAll(
-    /<a\b[^>]*class="tractor-card-main"[^>]*href="([^"]+)"[^>]*>/g
-  )].map(match=>match[1]));
+  const catalogueScan=scanHeadTags(catalogueHtml,{document:true,includeAnchors:true});
+  const catalogueLinks=new Set(catalogueScan.anchors.filter(tag=>(attr(tag,"class")||"").split(/\s+/).includes("tractor-card-main"))
+   .map(tag=>attr(tag,"href")).filter(Boolean));
   for(const slug of slugs){
    const html=read(join(dist,prefix+"tractors",slug,"index.html"));
    verifyModelDiscoveryMarkup({html,catalogLinks:catalogueLinks,slug,locale,origin});
