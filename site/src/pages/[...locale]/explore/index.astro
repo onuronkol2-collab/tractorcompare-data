@@ -4,6 +4,7 @@ import { LOCALES, localizedPath, type Locale } from "../../../lib/locales.ts";
 import { discoveryText } from "../../../lib/site-discovery-copy.ts";
 import { siteDestinations } from "../../../lib/site-destinations.ts";
 import { getPublicCatalog } from "../../../lib/catalog.ts";
+import { marketDisplayName } from "../../../lib/market-display.ts";
 import { t } from "../../../lib/ui.ts";
 import { homeDiscoveryText } from "../../../lib/home-discovery-ui.ts";
 
@@ -54,7 +55,17 @@ const models = tractors.map(row => ({
     </div>
     <p data-finder-empty hidden>{copy.none}</p>
     <a class="finder-catalog" href={catalogue} data-finder-catalog>{copy.allModels}</a>
-    <script type="application/json" data-finder-models set:html={JSON.stringify(models).replace(/</g,"\\u003c")}></script>
+    <template data-finder-models>
+      {models.map(({slug, ...model}) => {
+        const context = [model.variant, marketDisplayName(model.market ?? null, lang), model.year].filter(Boolean).join(" · ");
+        return <li data-model={JSON.stringify(model)}>
+          <a href={catalogue + encodeURIComponent(slug) + "/"}>
+            <strong>{model.brand} {model.model}</strong>
+            {context && <small>{context}</small>}
+          </a>
+        </li>;
+      })}
+    </template>
   </div>
 </SiteLayout>
 <script>
