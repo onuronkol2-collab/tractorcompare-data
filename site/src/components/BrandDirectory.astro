@@ -70,6 +70,7 @@ const schema={"@context":"https://schema.org","@type":"CollectionPage",name:c[0]
 <script>
  import {normalizeTractorQuery,matchesTractorTerms} from "../lib/search";
  import {matchesDirectoryEvidence} from "../lib/brand-directory-filter.mjs";
+ import {bindCommittedSearch} from "../lib/committed-search.mjs";
  const controls=document.querySelector<HTMLElement>("[data-directory-controls]");
  const input=controls?.querySelector<HTMLInputElement>("[data-directory-query]");
  const clear=controls?.querySelector<HTMLButtonElement>("[data-directory-clear]");
@@ -83,7 +84,7 @@ const schema={"@context":"https://schema.org","@type":"CollectionPage",name:c[0]
   const formatter=new Intl.NumberFormat(document.documentElement.lang);
   const relax=[...empty.querySelectorAll<HTMLButtonElement>("[data-directory-relax]")];
   const update=()=>{
-   const terms=normalizeTractorQuery(input.value).split(/\s+/).filter(Boolean);let count=0;
+   const terms=normalizeTractorQuery(binding.value()).split(/\s+/).filter(Boolean);let count=0;
    cards.forEach((card,i)=>{
     const match=matchesTractorTerms(card.dataset.key||"",terms)&&matchesDirectoryEvidence(metadata[i],market.value,sources.checked);
     card.hidden=!match;if(match)count++;
@@ -101,13 +102,13 @@ const schema={"@context":"https://schema.org","@type":"CollectionPage",name:c[0]
     }
    }
   };
-  input.addEventListener("input",update);
+  const binding=bindCommittedSearch(input,update);
   market.addEventListener("change",update);
   sources.addEventListener("change",update);
-  clear.addEventListener("click",()=>{input.value="";market.value="";sources.checked=false;update();input.focus();});
+  clear.addEventListener("click",()=>{input.value="";market.value="";sources.checked=false;binding.reset();update();input.focus();});
   relax.forEach(button=>button.addEventListener("click",()=>{
    const key=button.dataset.directoryRelax;
-   if(key==="query"||key==="all")input.value="";
+   if(key==="query"||key==="all"){input.value="";binding.reset();}
    if(key==="market"||key==="all")market.value="";
    if(key==="sources"||key==="all")sources.checked=false;
    update();input.focus();

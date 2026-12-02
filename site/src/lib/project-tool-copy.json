@@ -11,7 +11,10 @@
     "saveChanges": "Save changes",
     "cancelBackup": "Cancel restore preview",
     "backupPending": "Reading backup…",
-    "backupChoose": "Choose a backup file to preview."
+    "backupChoose": "Choose a backup file to preview.",
+    "searchDocuments": "Search source documents or models",
+    "searchEvidence": "Search technical specifications or sources",
+    "downloadMatches": "Download matching references (CSV)"
   },
   "tr": {
     "filters": "Filtreleri temizle",
@@ -25,7 +28,10 @@
     "saveChanges": "Değişiklikleri kaydet",
     "cancelBackup": "Geri yükleme önizlemesini iptal et",
     "backupPending": "Yedek okunuyor…",
-    "backupChoose": "Önizleme için bir yedek dosyası seçin."
+    "backupChoose": "Önizleme için bir yedek dosyası seçin.",
+    "searchDocuments": "Kaynak belgelerde veya modellerde ara",
+    "searchEvidence": "Teknik özelliklerde veya kaynaklarda ara",
+    "downloadMatches": "Eşleşen kaynakları indir (CSV)"
   },
   "zh": {
     "filters": "清除筛选条件",
@@ -39,7 +45,10 @@
     "saveChanges": "保存更改",
     "cancelBackup": "取消恢复预览",
     "backupPending": "正在读取备份…",
-    "backupChoose": "请选择备份文件进行预览。"
+    "backupChoose": "请选择备份文件进行预览。",
+    "searchDocuments": "搜索来源文档或型号",
+    "searchEvidence": "搜索技术规格或来源",
+    "downloadMatches": "下载匹配的参考文献 (CSV)"
   },
   "hi": {
     "filters": "फ़िल्टर हटाएँ",
@@ -53,7 +62,10 @@
     "saveChanges": "बदलाव सहेजें",
     "cancelBackup": "पुनर्स्थापना का पूर्वावलोकन रद्द करें",
     "backupPending": "बैकअप पढ़ा जा रहा है…",
-    "backupChoose": "पूर्वावलोकन के लिए बैकअप फ़ाइल चुनें।"
+    "backupChoose": "पूर्वावलोकन के लिए बैकअप फ़ाइल चुनें।",
+    "searchDocuments": "स्रोत दस्तावेज़ या मॉडल खोजें",
+    "searchEvidence": "तकनीकी विनिर्देश या स्रोत खोजें",
+    "downloadMatches": "मेल खाने वाले संदर्भ डाउनलोड करें (CSV)"
   },
   "pt-br": {
     "filters": "Limpar filtros",
@@ -67,7 +79,10 @@
     "saveChanges": "Salvar alterações",
     "cancelBackup": "Cancelar prévia da restauração",
     "backupPending": "Lendo backup…",
-    "backupChoose": "Escolha um arquivo de backup para visualizar."
+    "backupChoose": "Escolha um arquivo de backup para visualizar.",
+    "searchDocuments": "Pesquisar documentos de origem ou modelos",
+    "searchEvidence": "Pesquisar especificações técnicas ou fontes",
+    "downloadMatches": "Baixar referências correspondentes (CSV)"
   },
   "fr": {
     "filters": "Effacer les filtres",
@@ -81,7 +96,10 @@
     "saveChanges": "Enregistrer les modifications",
     "cancelBackup": "Annuler l’aperçu de la restauration",
     "backupPending": "Lecture de la sauvegarde…",
-    "backupChoose": "Choisissez un fichier de sauvegarde pour afficher l’aperçu."
+    "backupChoose": "Choisissez un fichier de sauvegarde pour afficher l’aperçu.",
+    "searchDocuments": "Rechercher des documents sources ou des modèles",
+    "searchEvidence": "Rechercher des caractéristiques techniques ou des sources",
+    "downloadMatches": "Télécharger les références correspondantes (CSV)"
   },
   "de": {
     "filters": "Filter zurücksetzen",
@@ -95,7 +113,10 @@
     "saveChanges": "Änderungen speichern",
     "cancelBackup": "Wiederherstellungsvorschau abbrechen",
     "backupPending": "Sicherung wird gelesen…",
-    "backupChoose": "Wählen Sie eine Sicherungsdatei für die Vorschau aus."
+    "backupChoose": "Wählen Sie eine Sicherungsdatei für die Vorschau aus.",
+    "searchDocuments": "Quelldokumente oder Modelle suchen",
+    "searchEvidence": "Technische Daten oder Quellen suchen",
+    "downloadMatches": "Passende Quellenangaben herunterladen (CSV)"
   },
   "ru": {
     "filters": "Сбросить фильтры",
@@ -109,7 +130,10 @@
     "saveChanges": "Сохранить изменения",
     "cancelBackup": "Отменить предварительный просмотр восстановления",
     "backupPending": "Чтение резервной копии…",
-    "backupChoose": "Выберите файл резервной копии для предварительного просмотра."
+    "backupChoose": "Выберите файл резервной копии для предварительного просмотра.",
+    "searchDocuments": "Поиск исходных документов или моделей",
+    "searchEvidence": "Поиск технических характеристик или источников",
+    "downloadMatches": "Скачать найденные ссылки (CSV)"
   },
   "ja": {
     "filters": "絞り込みを解除",
@@ -123,7 +147,10 @@
     "saveChanges": "変更を保存",
     "cancelBackup": "復元プレビューをキャンセル",
     "backupPending": "バックアップを読み込み中…",
-    "backupChoose": "プレビューするバックアップファイルを選択してください。"
+    "backupChoose": "プレビューするバックアップファイルを選択してください。",
+    "searchDocuments": "出典資料またはモデルを検索",
+    "searchEvidence": "技術仕様または出典を検索",
+    "downloadMatches": "該当する資料一覧をダウンロード (CSV)"
   },
   "es": {
     "filters": "Borrar filtros",
@@ -137,6 +164,9 @@
     "saveChanges": "Guardar cambios",
     "cancelBackup": "Cancelar vista previa de restauración",
     "backupPending": "Leyendo copia de seguridad…",
-    "backupChoose": "Elige un archivo de copia de seguridad para previsualizarlo."
+    "backupChoose": "Elige un archivo de copia de seguridad para previsualizarlo.",
+    "searchDocuments": "Buscar documentos fuente o modelos",
+    "searchEvidence": "Buscar especificaciones técnicas o fuentes",
+    "downloadMatches": "Descargar referencias coincidentes (CSV)"
   }
 }

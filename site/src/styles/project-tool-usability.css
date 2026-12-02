@@ -19,3 +19,9 @@
 [data-project-tool-usability] [data-project-record-count]{font-variant-numeric:tabular-nums;font-weight:600;margin-block:.65rem}
 [data-project-tool-usability] [data-project-record-count]:empty{margin:0}
 [data-project-tool-usability] [data-machinery-edit-notice]:not(:empty){font-weight:600;border-inline-start:3px solid currentColor;padding-inline-start:.65rem}
+
+[data-project-tool-usability] .project-public-search-controls:not([hidden]){display:flex;align-items:end;flex-wrap:wrap;gap:.65rem;margin-block:1rem}
+[data-project-tool-usability] .project-public-search-controls label{display:grid;gap:.35rem;min-width:0;flex:1 1 14rem}
+[data-project-tool-usability] .project-public-search-controls input{width:100%;box-sizing:border-box;padding:.55rem;border:1px solid currentColor;border-radius:.4rem;font:inherit}
+[data-project-tool-usability] .project-public-search-controls p{flex-basis:100%;margin:0;font-variant-numeric:tabular-nums}
+[data-project-tool-usability] :is([data-project-search-row],[data-project-search-panel])[hidden]{display:none!important}
