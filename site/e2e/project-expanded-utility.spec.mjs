@@ -132,7 +132,18 @@ test("new project targets integrate into the existing finder without replacing i
   const targets=[["/articles/#atlas-brands","#atlas-brands"],["/field-lab/#machine-context","#machine-context"],["/guides/farm-cost-calculator/#purchase-quote-comparison","#purchase-quote-comparison"],["/guides/choosing-a-tractor/#guide-buyer-journey","#guide-buyer-journey"]];
   for(const [path] of targets)await expect(page.locator('.finder-group a[href="'+prefix+path+'"]')).toHaveCount(1);
   const link=page.locator('.finder-group a[href="'+prefix+targets[1][0]+'"]');
-  await query.fill((await link.innerText()).trim());
+  // These additive destinations are in a collapsed native details group.
+  // innerText is rendering-dependent here; use the actual DOM label, then
+  // require the real search to reveal the destination (not a forced open).
+  const more=link.locator("xpath=ancestor::details[1]");
+  await expect(more).toHaveJSProperty("open",false);
+  await expect(link).toBeHidden();
+  const label=(await link.textContent())?.trim() ?? "";
+  expect(label, prefix+" machine context search label").not.toBe("");
+  expect(label.length).toBeLessThanOrEqual(100);
+  await query.fill(label);
+  await expect(query).toHaveValue(label);
+  await expect(more).toHaveJSProperty("open",true);
   await expect(link).toBeVisible();
   const fit=await page.evaluate(()=>{const x=document.querySelector(".wayfinding-find"),a=x?.querySelector("strong"),b=x?.querySelector("span");if(!a||!b)return false;const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();const overlap=ra.width>0&&rb.width>0&&ra.left<rb.right-.5&&rb.left<ra.right-.5&&ra.top<rb.bottom-.5&&rb.top<ra.bottom-.5;return !overlap&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1});
   expect(fit).toBe(true);
