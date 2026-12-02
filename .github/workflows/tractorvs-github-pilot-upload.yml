@@ -1,0 +1,119 @@
+name: TractorVS isolated GitHub pilot version upload (isolated only)
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: SHA of trusted current main package
+        required: true
+        type: string
+      package_run:
+        description: Successful packaging run ID
+        required: true
+        type: string
+      package_attempt:
+        description: Successful packaging run attempt
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+concurrency:
+  group: tractorvs-github-pilot-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main' && github.repository == 'onuronkol2-collab/tractorcompare-data' && vars.TRACTORVS_GITHUB_PILOT_UPLOAD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: tractorvs-isolated-pilot-upload
+    env:
+      EXPECTED: ${{ inputs.expected_sha }}
+      PACKAGE_RUN: ${{ inputs.package_run }}
+      PACKAGE_ATTEMPT: ${{ inputs.package_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Confirm exact current trusted main
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$PACKAGE_RUN" =~ ^[1-9][0-9]*$ ]]
+          [[ "$PACKAGE_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          test "$EXPECTED" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git ls-remote https://github.com/onuronkol2-collab/tractorcompare-data.git refs/heads/main | cut -f1)" = "$EXPECTED"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+      - name: Run archive negative fixtures before downloading
+        run: python3 -B site/tests/github_pilot_extract_test.py
+      - name: Download exact attested package and verify before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/package"
+          gh run download "$PACKAGE_RUN" --repo onuronkol2-collab/tractorcompare-data --name "tractorvs-pilot-$EXPECTED-$PACKAGE_RUN-$PACKAGE_ATTEMPT" --dir "$RUNNER_TEMP/package"
+          python3 -B site/scripts/github-pilot-extract.py "$RUNNER_TEMP/package/tractorvs-pilot.tar.gz" "$RUNNER_TEMP/pilot-verified" --sha "$EXPECTED" --run "$PACKAGE_RUN" --attempt "$PACKAGE_ATTEMPT" > "$RUNNER_TEMP/pilot-digest.json"
+      - name: Install exact Wrangler without exposing Cloudflare credentials
+        run: |
+          set -euo pipefail
+          npm install --global npm@12.2.3
+          npm ci --prefer-offline --no-audit --no-fund
+          test "$(node -p "require('./node_modules/wrangler/package.json').version")" = "4.170.0"
+      - name: Stage only validated exact files and check bundle without upload
+        env:
+          PILOT_ACCOUNT: ${{ vars.PILOT_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          node site/scripts/github-pilot-stage.mjs "$RUNNER_TEMP/pilot-verified" "$RUNNER_TEMP/pilot-stage" "$RUNNER_TEMP/pilot-digest.json" "$EXPECTED" "$PACKAGE_RUN" "$PACKAGE_ATTEMPT" "$PILOT_ACCOUNT" > "$RUNNER_TEMP/pilot-stage-proof.json"
+          "$GITHUB_WORKSPACE/node_modules/.bin/wrangler" versions upload --cwd "$RUNNER_TEMP/pilot-stage" --config wrangler.json --no-bundle --dry-run
+      - name: Upload one isolated version without deploying traffic
+        env:
+          PILOT_ACCOUNT: ${{ vars.PILOT_ACCOUNT_ID }}
+          PILOT_SUBDOMAIN: ${{ vars.PILOT_WORKERS_SUBDOMAIN }}
+          PILOT_SCOPE_CONFIRMED: ${{ vars.PILOT_SCOPE_AND_FREE_QUOTA_CONFIRMED }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PILOT_CF_UPLOAD_TOKEN }}
+          PILOT_READ_TOKEN: ${{ secrets.PILOT_READ_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          test "$PILOT_SCOPE_CONFIRMED" = "true"
+          test "$(git ls-remote https://github.com/onuronkol2-collab/tractorcompare-data.git refs/heads/main | cut -f1)" = "$EXPECTED"
+          umask 077
+          private="$(mktemp -d "$RUNNER_TEMP/pilot-private.XXXXXX")"
+          trap 'rm -rf "$private"' EXIT
+          export WRANGLER_OUTPUT_FILE_PATH="$private/wrangler-output.jsonl"
+          export PILOT_SECRET_FILE="$private/secrets.json"
+          export PILOT_UPLOAD_STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {pilotName,productionAccount} from './site/scripts/github-isolated-pilot.mjs';
+          const e=process.env;
+          const c=JSON.parse(readFileSync(e.RUNNER_TEMP+'/pilot-stage/wrangler.json','utf8'));
+          if(!/^[a-f0-9]{32}$/.test(e.PILOT_ACCOUNT)||e.PILOT_ACCOUNT===productionAccount||c.account_id!==e.PILOT_ACCOUNT||c.name!==pilotName||c.workers_dev!==false||c.preview_urls!==true||c.assets?.run_worker_first!==true||c.no_bundle!==true||c.routes||c.route||c.vars)throw Error('unsafe isolated target');
+          if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(e.PILOT_SUBDOMAIN)||!e.CLOUDFLARE_API_TOKEN||!e.PILOT_READ_TOKEN||e.PILOT_READ_TOKEN.length<32||e.PILOT_READ_TOKEN===e.CLOUDFLARE_API_TOKEN)throw Error('missing isolated credentials');
+          writeFileSync(e.PILOT_SECRET_FILE,JSON.stringify({PILOT_READ_TOKEN:e.PILOT_READ_TOKEN}),{flag:'wx',mode:0o600});
+          NODE
+          export CLOUDFLARE_ACCOUNT_ID="$PILOT_ACCOUNT"
+          # Keep the read secret out of the CLI process environment; supply only the explicit JSON file.
+          unset PILOT_READ_TOKEN
+          "$GITHUB_WORKSPACE/node_modules/.bin/wrangler" versions upload --cwd "$RUNNER_TEMP/pilot-stage" --config wrangler.json --no-bundle --secrets-file "$PILOT_SECRET_FILE" --message "Isolated pilot $EXPECTED run $PACKAGE_RUN/$PACKAGE_ATTEMPT"
+          node --input-type=module <<'NODE' > "$RUNNER_TEMP/pilot-upload-receipt.json"
+          import {readFileSync} from 'node:fs';
+          import {pilotName} from './site/scripts/github-isolated-pilot.mjs';
+          const e=process.env;
+          const entries=readFileSync(e.WRANGLER_OUTPUT_FILE_PATH,'utf8').trim().split('\n').map(x=>JSON.parse(x));
+          const records=entries.filter(x=>x.type==='version-upload');
+          if(records.length!==1||records[0].worker_name!==pilotName||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(records[0].version_id??''))throw Error('unexpected Wrangler output');
+          console.log(JSON.stringify({kind:'isolated-upload-report-unverified',productionEligible:false,account:e.PILOT_ACCOUNT,worker:pilotName,versionId:records[0].version_id,commit:e.EXPECTED,runId:e.PACKAGE_RUN,attempt:e.PACKAGE_ATTEMPT,uploadStartedAt:e.PILOT_UPLOAD_STARTED},null,2));
+          NODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tractorvs-isolated-upload-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot-upload-receipt.json
+          retention-days: 3
+          if-no-files-found: error
