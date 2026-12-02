@@ -1,0 +1,60 @@
+{
+  "schema": "tractorvs-offline-source-candidate-v1",
+  "status": "held_not_importable",
+  "reviewed_on": "2026-12-01",
+  "no_publication": true,
+  "base_sha": "cd68516c86493a87e69e791c5a9473b06c7e8238",
+  "hold_reasons": [
+    "DEVAM: no production writes or test authorization.",
+    "Use the existing evidence-gated catalogue release pathway; reconcile exact source identity and uniqueness before writing.",
+    "Do not assign a model year from a launch date or promote manufacturer power class to exact rated engine output."
+  ],
+  "groups": [
+    {
+      "brand": "Mahindra",
+      "document": "Official North India launch announcement, 15 October 2024",
+      "source": "https://www.mahindratractor.com/news/press-releases/mahindra-launches-mahindra-arjun-605-di-4wd-a-new-higher-hp-tractor-in-north-india",
+      "corroboration": [
+        "https://www.mahindratractor.com/tractors/mahindra-arjun-605-di-ms-v1"
+      ],
+      "models": [
+        {
+          "model": "ARJUN 605 DI MS V1",
+          "existing_id": "163dbb9b-676d-4b0d-b1f7-17a30bb16c1f",
+          "variant": "India / 16 F + 4 R / drive type not stated by maker spec",
+          "market": "India",
+          "model_year": null,
+          "existing_drivetrain": null,
+          "existing_spec_count": 11,
+          "rows": [
+            {
+              "key": "drive_configuration",
+              "value": "4WD",
+              "unit": null,
+              "context": "Exact model named in the official announcement for Punjab, Haryana, Madhya Pradesh, Rajasthan and Uttar Pradesh; product page explicitly describes its 4WD axle. Existing 16F+4R row agrees. Product technical table Drive Type cell is blank, not contradictory evidence. Do not infer this drivetrain for other Arjun variants.",
+              "rated_rpm": null,
+              "review_status": "official_html_identity_and_configuration_confirmed_pending_release"
+            }
+          ],
+          "proposed_summary_change": {
+            "drivetrain": "4WD",
+            "variant": "India / 4WD / 16 F + 4 R",
+            "scope": "Only this exact UUID; reconcile current model identity before applying. Preserve model year null and all existing facts."
+          }
+        }
+      ],
+      "review": {
+        "press_release_html": "retrieved and read 2026-12-01; explicitly identifies MS V1 and 4WD",
+        "model_page_html": "retrieved search evidence: separate 4WD Axle section and 16F+4R technical table",
+        "existing_spec_alias_search": "Read-only all 11 attached specification rows checked; no drive_configuration or other drivetrain measurement. Same-brand published records already use drive_configuration with values 4WD or 2WD and no unit.",
+        "no_duplicate_existing_rows": "Preserve existing clutch, cylinder count, manufacturer range, RPM, torque, implement side-shift, adjusted rear lift, tyre size, steering and transmission rows; no new values for them.",
+        "photo_hold": "No approval for older Arjun model photographs or manufacturer product-page images; maintain license and exact/representative configuration gates."
+      }
+    }
+  ],
+  "acceptance": [
+    "Re-read latest main, model UUID, existing source record and relevant keys; abort on unexpected variant/market or conflicting verified evidence.",
+    "Use verified original source URL and correct provenance; atomic and duplicate-safe authorized publication workflow.",
+    "Verify public model metadata, comparison, source cards, 10 locale wording and sitemap significant-change gate. No broad source or model year inference."
+  ]
+}

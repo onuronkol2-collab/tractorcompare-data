@@ -17,5 +17,9 @@ test("all 24 article review drafts preserve source structure and technical numbe
  assert.equal(result.missingGlossaryProseFields,1230);
  assert.deepEqual(result.completeGlossaryDraftLocales,["de","fr","es"]);
  assert.equal(result.structuralChecks,"passed");
+ assert.equal(result.renderingCoverage,"original-source-draft-only");
+ assert.equal(result.pendingRenderedExamples,2);
+ assert.equal(result.pendingNewUiLabels,true);
+ assert.deepEqual(result.workedExampleDrafts,{locales:8,examples:16,paragraphs:48,uiLabels:16,linkLabels:24,publicationApproved:false,semanticReviewRequired:true});
  assert.equal(result.publicationApproved,false);
 });

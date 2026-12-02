@@ -10,6 +10,8 @@ import {appendFileSync, mkdirSync, writeFileSync} from "node:fs";
 import {dirname, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {ORIGIN, parseIndex, parsePageSitemap} from "./tractor-search-discovery.mjs";
+import {inspectPublicRobotsCoverage} from "../site/scripts/canonical-robots-coverage.mjs";
+import {indexBlockingResponseHeader} from "../site/scripts/seo-html-attributes.mjs";
 
 export const SITEMAPS = Object.freeze({
   index: ORIGIN + "/sitemap-index.xml",
@@ -27,7 +29,7 @@ async function liveText(url, fetchFn) {
     method: "GET", redirect: "error", signal: AbortSignal.timeout(20_000),
   });
   if (res.status !== 200) fail("Sitemap or robots HTTP " + res.status + " at " + url);
-  if ((res.headers.get("x-robots-tag") || "").toLowerCase().includes("noindex"))
+  if (indexBlockingResponseHeader(res.headers.get("x-robots-tag")))
     fail("Site map response is noindex: " + url);
   const text = await res.text();
   if (text.length > 6_000_000) fail("Unexpectedly large sitemap response: " + url);
@@ -36,20 +38,17 @@ async function liveText(url, fetchFn) {
 
 function optionalPageSitemap(xml, label) {
   // A site with no approved forum topics may validly have an empty forum XML.
-  if (!/<urlset(?:\s|>)/.test(xml)) fail("Invalid " + label + " XML sitemap root");
-  if (!/<url>/.test(xml)) return new Map();
-  return parsePageSitemap(xml);
+  return parsePageSitemap(xml,{allowEmpty:true});
 }
 
 export function evaluateBingSitemapCoverage({
   robots, index, children, image, forum, minimumMainUrls = 1000,
   minimumModelUrls = 1000,
 }) {
-  if (typeof robots !== "string" || /^Disallow:\s*\/\s*$/mi.test(robots))
-    fail("robots.txt blocks crawlers or is absent");
-  for (const url of Object.values(SITEMAPS))
-    if (!robots.includes("Sitemap: " + url))
-      fail("robots.txt does not advertise " + url);
+  // A block for a training-only agent is not a public search block.
+  // The shared group-aware parser below validates all required declarations.
+  if (typeof robots !== "string" || !robots.trim())
+    fail("robots.txt is absent");
 
   const childUrls = parseIndex(index);
   if (!children || !Array.isArray(children) || children.length !== childUrls.length)
@@ -113,6 +112,8 @@ export function evaluateBingSitemapCoverage({
   for (const url of imagePages.keys())
     if (!union.has(url))
       fail("Image sitemap references a page absent from approved HTML/forum sitemaps: " + url);
+  const robotsErrors=inspectPublicRobotsCoverage(robots,[...union].map(url=>new URL(url).pathname),childUrls);
+  if(robotsErrors.length)fail("robots.txt does not advertise or permit public discovery: "+robotsErrors.slice(0,10).join(", "));
   const imagesInMain = [...imagePages.keys()].filter(url => main.has(url)).length;
   const imagesInForumOnly = [...imagePages.keys()].filter(url =>
     forumPages.has(url) && !main.has(url)).length;

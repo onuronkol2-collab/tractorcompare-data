@@ -748,6 +748,11 @@ test("Wikimedia-only upstream guard rejects arbitrary resize steps and offsite a
   for(const invalid of [
     stem+"640px-Example.jpg",stem+"720px-Example.jpg",stem+"800px-Example.jpg",
     "https://evil.example/wikipedia/commons/thumb/5/53/Example.jpg/960px-Example.jpg",
+    "https://upload.wikimedia.org:8443/wikipedia/commons/thumb/5/53/Example.jpg/960px-Example.jpg",
+    "https://upload.wikimedia.org:8443/wikipedia/commons/5/53/Example.jpg",
+    "https://upload.wikimedia.org.evil.example/wikipedia/commons/5/53/Example.jpg",
+    "https://user@upload.wikimedia.org/wikipedia/commons/5/53/Example.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/5/53/Example.jpg#fragment",
     "http://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Example.jpg/960px-Example.jpg",
     "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Example.jpg/720px-Example.jpg?bypass=1",
     "javascript:alert(1)","not a url"
@@ -755,6 +760,9 @@ test("Wikimedia-only upstream guard rejects arbitrary resize steps and offsite a
   assert.equal(isSupportedCommonsPhotoOrigin(stem+"500px-Example.jpg"),true);
   assert.equal(isSupportedCommonsPhotoOrigin(stem+"960px-Example.jpg"),true);
   assert.equal(isSupportedCommonsPhotoOrigin(stem+"1920px-Example.jpg"),true);
+  assert.equal(isSupportedCommonsPhotoOrigin(
+    "https://upload.wikimedia.org:443/wikipedia/commons/5/53/Example.jpg"),true,
+    "Explicit default HTTPS port is the same normalized approved origin");
   assert.equal(isSupportedCommonsPhotoOrigin(
     "https://upload.wikimedia.org/wikipedia/commons/5/53/Example.jpg"),true);
 });

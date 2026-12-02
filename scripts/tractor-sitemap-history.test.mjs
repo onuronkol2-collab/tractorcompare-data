@@ -5,6 +5,7 @@ import {tmpdir} from "node:os";
 import {join,dirname} from "node:path";
 import {createHash} from "node:crypto";
 import {significantContentDigest,deriveHistory,auditBuiltSitemap,extractPublishedUrls,migrateDigestCheckpoint,DIGEST_ALGORITHM,historicalModelSlugs,prepareHistoricalCatalogSource,verifyRebuiltCheckpoint,ORIGIN} from "./tractor-sitemap-history.mjs";
+import {inspectSitemapDrift,compareSitemapDriftSections} from "./tractor-sitemap-drift-report.mjs";
 
 const a=ORIGIN+"/", b=ORIGIN+"/tr/tractors/safe-model/";
 const hash=s=>createHash("sha256").update(s).digest("hex");
@@ -127,7 +128,15 @@ test("mass visible technical content changes still stop sitemap lastmod reconcil
     previous.pages[url]={digest:hash("original "+n),modified:null};
     pages.push([url,hash("different visible technical content "+n)]);
   }
-  assert.throws(()=>deriveHistory({pages,previous,now:date2,minPages:100}),/Unusually broad rendered content changes/);
+  const prior=JSON.stringify(previous);
+  assert.throws(()=>deriveHistory({pages,previous,now:date2,minPages:100}),error=>{
+   assert.match(error.message,/Unusually broad rendered content changes/);
+   const evidence=JSON.parse(error.message.slice(error.message.indexOf("{")));
+   assert.equal(evidence.publicationApproved,false);
+   assert.deepEqual(evidence.routeGroups,[{locale:"tr",kind:"model",changed:120,added:0,samplePath:"/tr/tractors/audited-model-0/"}]);
+   return true;
+  });
+  assert.equal(JSON.stringify(previous),prior,"failed review must not mutate source ledger");
 });
 
 test("exact PR497 review allows only one tracked mass model-copy reconciliation",()=>{
@@ -389,10 +398,15 @@ test("digest-only script normalization covers browser-tolerated closing tags wit
   assert.equal(significantContentDigest(html,b),significantContentDigest(updated,b),ending);
   assert.notEqual(significantContentDigest(html,b,{legacy:true}),significantContentDigest(updated,b,{legacy:true}),ending);
  }
- // Nonempty scripts and lookalike tag names must not be normalized.
- for(const [ending,body] of [["</script>","importantPayload()"],["</script-other>",""]]){
-  assert.notEqual(significantContentDigest(sample(b,module("Db5Sr4d7",ending,body)),b),
-   significantContentDigest(sample(b,module("B7Ok9FpF",ending,body)),b));
+ // Nonempty scripts remain significant. An unclosed real script with
+ // only a lookalike ending consumes the subsequent main closing tag in
+ // HTML; it cannot supply a trustworthy digest, in either hash mode.
+ assert.notEqual(significantContentDigest(sample(b,module("Db5Sr4d7","</script>","importantPayload()")),b),
+  significantContentDigest(sample(b,module("B7Ok9FpF","</script>","importantPayload()")),b));
+ for(const hash of ["Db5Sr4d7","B7Ok9FpF"])for(const legacy of [false,true]){
+  assert.throws(()=>significantContentDigest(sample(b,module(hash,"</script-other>")),b,{legacy}),/Ambiguous significant content markup/);
+  assert.notEqual(significantContentDigest(sample(b,module(hash,"</script-other></script>")),b,{legacy}),
+   significantContentDigest(sample(b,module(hash,"</script>")),b,{legacy}));
  }
  assert.notEqual(significantContentDigest(sample(b,module("Db5Sr4d7","</script>")),b),
   significantContentDigest(sample(b,module("Db5Sr4d7","</script data-extra=\"kept\">")),b));
@@ -472,4 +486,62 @@ test("ledger ignores commented sitemap URLs and rejects ambiguous or incomplete 
   writeFileSync(path,original.replace("</loc>","</loc><lastmod>2026-11-20</lastmod><lastmod>2026-11-21</lastmod>"));
   assert.throws(()=>extractPublishedUrls(ctx.dist),/repeated sitemap lastmod/);
  }finally{rmSync(ctx.root,{recursive:true,force:true})}
+});
+
+test("drift report separates changed groups without modifying either persistent checkpoint",()=>{
+ const prior=setup(),candidate=setup();
+ try{
+  auditBuiltSitemap({...prior,now:date1,minPages:2});
+  const h=readFileSync(prior.historyPath,"utf8"),d=readFileSync(prior.lastmodPath,"utf8");
+  candidate.write(b,"Substantial corrected technical content");
+  const result=inspectSitemapDrift({dist:candidate.dist,historyPath:prior.historyPath,baselineDist:prior.dist});
+  assert.deepEqual(result.summary,{oldPages:2,newPages:2,unchanged:1,changed:1,added:0,removed:0});
+  assert.equal(result.baselineVerified,true);assert.equal(result.publicationApproved,false);
+  const group=result.groups.find(g=>g.lang==="tr"&&g.kind==="model");
+  assert.equal(group.sectionCompared,1);assert.equal(group.mainMarkupChanged,1);assert.equal(group.titleChanged,0);
+  assert.equal(group.samples[0].url,b);
+  assert.equal(readFileSync(prior.historyPath,"utf8"),h);assert.equal(readFileSync(prior.lastmodPath,"utf8"),d);
+  prior.write(a,"Corrupt historical checkpoint reproduction");
+  assert.throws(()=>inspectSitemapDrift({dist:candidate.dist,historyPath:prior.historyPath,baselineDist:prior.dist}),/cannot reproduce checkpoint/);
+  const limited=inspectSitemapDrift({dist:candidate.dist,historyPath:prior.historyPath});
+  assert.equal(limited.baselineVerified,false);assert.equal(limited.summary.changed,1);
+  const unverified=limited.groups.find(g=>g.lang==="tr"&&g.kind==="model");
+  assert.equal(unverified.sectionCompared,0);assert.equal(unverified.mainMarkupChanged,null);
+ }finally{rmSync(prior.root,{recursive:true,force:true});rmSync(candidate.root,{recursive:true,force:true});}
+});
+
+test("drift diagnostics distinguish source text, link destinations, JSON-LD and inert markup",()=>{
+ const old='<html><head><title>Model</title><meta name="description" content="Evidence"><script type="application/ld+json">{"name":"A"}</script></head><body><main><p>75 HP</p><a href="/guide/">Guide</a><!-- hidden --><template>Draft</template><script>const x="Hidden";</script></main></body></html>';
+ const sameText=old.replace("<p>75 HP</p>",'<p class="new-style">75 HP</p>').replace("Draft","Other draft").replace('const x="Hidden"','const x="Different script"');
+ const markup=compareSitemapDriftSections(old,sameText);
+ assert.equal(markup.mainMarkupChanged,true);
+ assert.equal(markup.mainSourceTextChanged,false);
+ assert.equal(markup.mainAnchorSequenceChanged,false);
+ assert.equal(markup.headJsonLdChanged,false);
+ const changed=compareSitemapDriftSections(old,old.replace("75 HP","80 HP").replace("/guide/","/another/").replace('{"name":"A"}','{"name":"B"}'));
+ assert.equal(changed.mainSourceTextChanged,true);
+ assert.equal(changed.mainAnchorSequenceChanged,true);
+ assert.equal(changed.headJsonLdChanged,true);
+ assert.equal(changed.descriptionChanged,false);
+ assert.equal(changed.titleChanged,false);
+});
+
+test("sitemap history validates the actual head, title and main without altering legacy digest bytes",()=>{
+ const html=sample(b),digest=significantContentDigest(html,b);
+ const actualMain="<h1>Tractor</h1><p>Authoritative tractor information</p>";
+ const expected=hash(["Real title",'<meta name="description" content="Published evidence-backed page">',actualMain].join("\n"));
+ assert.equal(digest,expected);
+ assert.equal(significantContentDigest(html,b,{legacy:true}),expected);
+ assert.equal(significantContentDigest(html.replace("<head>","<!--<head></head>--><head>"),b),digest);
+ for(const forged of [
+  html.replace("<title>Real title</title>","<!--<title>Fake title</title>--><title>Real title</title>"),
+  html.replace("<main>","<!--<main>Fake content</main>--><main>"),
+  html.replace("<main>","<template><main>Fake content</main></template><main>"),
+  html.replace('<meta name="description" content="Published evidence-backed page">','<!--<meta name="description" content="Fake">--><meta name="description" content="Published evidence-backed page">'),
+  html.replace("</head>","</head><head></head>"),
+  html.replace("</main>","</main><main>Another landmark</main>")
+ ])assert.throws(()=>significantContentDigest(forged,b),/Ambiguous significant content markup|Missing or duplicate published sitemap head/);
+ const canonical='<link rel="canonical" href="'+b+'">';
+ const wrong=html.replace(canonical,"").replace("<head>","<!--<head>"+canonical+"</head>--><head>");
+ assert.throws(()=>significantContentDigest(wrong,b),/Noncanonical/);
 });

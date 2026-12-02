@@ -321,7 +321,7 @@ const schema={
     languages.forEach(input=>input.addEventListener("change",paint));
     reset.addEventListener("click",()=>{field.value="";committed.reset();languages.forEach(input=>{input.checked=input.value==="all";});paint();field.focus();});
     clear.addEventListener("click",()=>{field.value="";committed.reset();paint();field.focus();});
-    window.addEventListener("pageshow",paint);
+    window.addEventListener("pageshow",()=>{committed.reset();paint();});
     paint();
   }
 </script>

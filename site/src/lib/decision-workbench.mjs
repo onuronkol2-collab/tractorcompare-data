@@ -1,5 +1,10 @@
 // A research screen, never a compatibility certification or price estimate.
-export const DECISION_KEY="tractorvs:purchase-decisions:v1", MAX_DECISIONS=50, MAX_FILE=262144;
+export const DECISION_KEY="tractorvs:purchase-decisions:v1", MAX_DECISIONS=50;
+// Preserve the existing local-array cap; the portable wrapper adds bytes.
+export const MAX_DECISION_ROWS_BYTES=262144;
+const FORMAT="tractorvs-purchase-decisions";
+const ENVELOPE_BYTES=JSON.stringify({format:FORMAT,version:1,records:[]}).length-2;
+export const MAX_FILE=MAX_DECISION_ROWS_BYTES+ENVELOPE_BYTES;
 export const REVIEW_FIELDS=Object.freeze({
  pto_power_hp:"hp",rear_pto_power_hp:"hp",hydraulic_service_flow_standard_lpm:"l/min",hydraulic_main_flow:"l/min",hydraulic_implement_flow:"l/min",rear_lift_capacity:"kg",rear_lift_capacity_kg:"kg",rear_hitch_lift_capacity_kg:"kg"
 });
@@ -17,11 +22,45 @@ export function screenModels(models,reference,minimum,excluded=""){
   const f=reviewFacts(m.facts).find(x=>sameMeasure(x,reference));if(f&&f.value>=minimum)out.push({slug:m.slug,name:m.name,fact:f,margin:f.value-minimum})}
  return out.sort((a,b)=>a.margin-b.margin||a.slug.localeCompare(b.slug));
 }
+/** Intersect up to three independently documented requirements. Never sum
+ * margins measured in different units. Order by the first requirement's
+ * excess above the user-entered minimum, then stable model identity. */
+export function screenModelRequirements(models,requirements,excluded=""){
+ if(!Array.isArray(models)||!Array.isArray(requirements)||requirements.length<1||requirements.length>3)throw Error("invalid requirements");
+ const req=Array.from(requirements);
+ if(req.some(r=>!r||!validFact(r.reference)||!num(r.minimum,0,1e9))||
+    req.some((r,i)=>req.slice(0,i).some(s=>sameMeasure(r.reference,s.reference))))throw Error("invalid requirements");
+ const counts=new Map();
+ for(const m of models)if(slug(m?.slug))counts.set(m.slug,(counts.get(m.slug)||0)+1);
+ const matches=[];let missing=0,insufficient=0;
+ for(const m of models){
+  if(!slug(m?.slug)||!str(m.name,400)||m.slug===excluded)continue;
+  // Ambiguous catalogue identities are never alternatives.
+  if(counts.get(m.slug)!==1)continue;
+  const available=reviewFacts(m.facts);
+  const facts=req.map(r=>available.find(f=>sameMeasure(f,r.reference)));
+  if(facts.some(f=>!f)){missing++;continue}
+  const margins=facts.map((f,i)=>f.value-req[i].minimum);
+  if(margins.some(n=>n<0)){insufficient++;continue}
+  matches.push({slug:m.slug,name:m.name,facts,margins});
+ }
+ matches.sort((a,b)=>a.margins[0]-b.margins[0]||a.slug.localeCompare(b.slug));
+ return {matches,missing,insufficient};
+}
 const checkKeys=["identity","history","safety","engine","drive","hydraulic","tyres","mechanic"];
 export const INSPECTION_KEYS=Object.freeze(checkKeys);
 const validTime=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
-export function validDecision(d){return !!d&&typeof d.id==="string"&&/^[a-z0-9-]{1,80}$/i.test(d.id)&&slug(d.slug)&&validTime(d.recordedAt)&&Array.isArray(d.facts)&&d.facts.length<=8&&d.facts.every(validFact)&&reviewFacts(d.facts).length===d.facts.length&&Array.isArray(d.checked)&&d.checked.length<=8&&d.checked.every(k=>checkKeys.includes(k))&&new Set(d.checked).size===d.checked.length}
-export function readDecisions(raw){if(raw===null)return [];if(typeof raw!=="string"||raw.length>MAX_FILE||new TextEncoder().encode(raw).length>MAX_FILE)throw Error("invalid storage");const rows=JSON.parse(raw);if(!Array.isArray(rows)||rows.length>MAX_DECISIONS||!rows.every(validDecision)||new Set(rows.map(d=>d.id)).size!==rows.length)throw Error("invalid storage");return rows.map(d=>({id:d.id,slug:d.slug,recordedAt:d.recordedAt,checked:[...d.checked],facts:reviewFacts(d.facts)}))}
-export function decisionExport(rows){const valid=readDecisions(JSON.stringify(rows));return JSON.stringify({format:"tractorvs-purchase-decisions",version:1,records:valid})}
-export function mergeDecisionFile(raw,existing){if(typeof raw!=="string"||raw.length>MAX_FILE||new TextEncoder().encode(raw).length>MAX_FILE)throw Error("invalid file");const f=JSON.parse(raw);if(!f||Object.keys(f).length!==3||f.format!=="tractorvs-purchase-decisions"||f.version!==1)throw Error("invalid file");const old=readDecisions(JSON.stringify(existing)),fresh=readDecisions(JSON.stringify(f.records));const map=new Map(old.map(d=>[d.id,d]));for(const d of fresh){if(map.has(d.id)&&JSON.stringify(map.get(d.id))!==JSON.stringify(d))throw Error("record conflict");map.set(d.id,d)}return readDecisions(JSON.stringify([...map.values()]))}
+export function validDecision(d){return !!d&&typeof d.id==="string"&&/^[a-z0-9-]{1,80}$/i.test(d.id)&&slug(d.slug)&&validTime(d.recordedAt)&&Array.isArray(d.facts)&&d.facts.length<=8&&d.facts.every(validFact)&&reviewFacts(d.facts).length===d.facts.length&&Array.isArray(d.checked)&&d.checked.length<=8&&Array.from(d.checked).every(k=>checkKeys.includes(k))&&new Set(d.checked).size===d.checked.length}
+export function readDecisions(raw){if(raw===null)return [];if(typeof raw!=="string"||raw.length>MAX_DECISION_ROWS_BYTES||new TextEncoder().encode(raw).length>MAX_DECISION_ROWS_BYTES)throw Error("invalid storage");const rows=JSON.parse(raw);if(!Array.isArray(rows)||rows.length>MAX_DECISIONS||!rows.every(validDecision)||new Set(rows.map(d=>d.id)).size!==rows.length)throw Error("invalid storage");return rows.map(d=>({id:d.id,slug:d.slug,recordedAt:d.recordedAt,checked:[...d.checked],facts:reviewFacts(d.facts)}))}
+export function decisionExport(rows){const valid=readDecisions(JSON.stringify(rows));const raw=JSON.stringify({format:FORMAT,version:1,records:valid});if(new TextEncoder().encode(raw).length>MAX_FILE)throw Error("invalid file");return raw}
+export function mergeDecisionFile(raw,existing){if(typeof raw!=="string"||raw.length>MAX_FILE||new TextEncoder().encode(raw).length>MAX_FILE)throw Error("invalid file");const f=JSON.parse(raw);if(!f||Object.keys(f).length!==3||f.format!==FORMAT||f.version!==1)throw Error("invalid file");const old=readDecisions(JSON.stringify(existing)),fresh=readDecisions(JSON.stringify(f.records));const map=new Map(old.map(d=>[d.id,d]));for(const d of fresh){if(map.has(d.id)&&JSON.stringify(map.get(d.id))!==JSON.stringify(d))throw Error("record conflict");map.set(d.id,d)}return readDecisions(JSON.stringify([...map.values()]))}
 export function evidenceChanges(oldFacts,currentFacts){const before=reviewFacts(oldFacts),now=reviewFacts(currentFacts),out=[];for(const old of before){const f=now.find(x=>sameMeasure(x,old));if(!f)out.push({kind:"removed",before:old,after:null});else if(f.value!==old.value||f.url!==old.url)out.push({kind:"changed",before:old,after:f})}for(const f of now)if(!before.some(x=>sameMeasure(x,f)))out.push({kind:"added",before:null,after:f});return out}
+
+
+/** Compare the canonical local snapshot before deleting or restoring it. */
+export function decisionSnapshotMatches(rows,snapshot){
+ if(!Array.isArray(rows)||!validDecision(snapshot))return false;
+ const found=rows.find(r=>r.id===snapshot.id);
+ if(!validDecision(found))return false;
+ try{return JSON.stringify(readDecisions(JSON.stringify([found])))===JSON.stringify(readDecisions(JSON.stringify([snapshot])))}catch{return false}
+}

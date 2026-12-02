@@ -3,16 +3,14 @@ import {builtHtmlDocuments} from "./built-html-documents.mjs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
-import {readOpeningTagAttribute as readAttr} from "./seo-html-attributes.mjs";
-import {scanHeadTags} from "./verify-sitewide-meta-descriptions.mjs";
+import {readOpeningTagAttribute as readAttr,googleIndexingBlockedByMeta} from "./seo-html-attributes.mjs";
+import {documentAuditTokens} from "./verify-sitewide-meta-descriptions.mjs";
 
 export function inspectSocialMetadata(html,file="index.html",parsedHead){
-  const head=/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(html)?.[1];
-  if(!head)return null;
-  const {metas,links}=parsedHead??scanHeadTags(head);
-  const canonical=links.find(tag=>readAttr(tag,"rel")?.toLowerCase().split(/\s+/).includes("canonical"));
-  if(!canonical || metas.some(tag=>readAttr(tag,"name")?.toLowerCase()==="robots" &&
-    /\bnoindex\b/i.test(readAttr(tag,"content")||"")))return null;
+  const scan=documentAuditTokens(html,parsedHead),metas=scan.headMetas;
+  const canonicals=scan.headLinks.filter(tag=>readAttr(tag,"rel")?.toLowerCase().split(/\s+/).includes("canonical"));
+  const canonical=canonicals[0];
+  if(!canonical||googleIndexingBlockedByMeta(scan.metas))return null;
   // Index each metadata name once; retain ordering and duplicate entries.
   // Keep property-before-name precedence identical to the original inspector.
   const byName=new Map();
@@ -24,6 +22,8 @@ export function inspectSocialMetadata(html,file="index.html",parsedHead){
     byName.set(name,values);
   }
   const errors=[],get=name=>byName.get(name)??[];
+  if(scan.headCount!==1)errors.push("missing or duplicate head");
+  if(canonicals.length!==1)errors.push("duplicate canonical");
   const values={};
   for(const tag of ["og:title","og:type","og:description","og:url","og:image","twitter:card","twitter:image"]){
     const matches=get(tag);

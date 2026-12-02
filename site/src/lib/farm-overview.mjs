@@ -1,5 +1,6 @@
 import {SECTIONS} from "./farm-backup.mjs";
-import {validDate,group} from "./farm-planner.mjs";
+import {validDate,group,readEntries} from "./farm-planner.mjs";
+import {spreadsheetSafeCell} from "./spreadsheet-safe-cell.mjs";
 import {serviceRemaining} from "./machinery.mjs";
 import {totals} from "./field-log.mjs";
 export function readOverview(storage){
@@ -16,8 +17,14 @@ export function dailyOverview(rows,today){
  rows.accounts?.filter(e=>e.type==="harvest"&&e.date.startsWith(today.slice(0,7)+"-")).length??null
  ];
 }
-export function monthTasks(rows,month){
- if(!validDate(month+"-01"))throw Error("invalid month");
+export function monthTasks(rows,month,kind="",state=""){
+ if(typeof month!=="string"||!validDate(month+"-01")||!["","task","maintenance"].includes(kind)||!["","open","completed"].includes(state))throw Error("invalid calendar filter");
  if(rows===null)return null;
- return rows.filter(e=>e.due.startsWith(month+"-")).sort((a,b)=>a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
+ return readEntries(JSON.stringify(rows)).filter(e=>e.due.startsWith(month+"-")&&(!kind||e.kind===kind)&&(!state||e.done===(state==="completed"))).sort((a,b)=>a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
 }
+/** Calendar export contains only user-selected local records, never machine IDs. */
+export function calendarCSV(entries){
+ const rows=readEntries(JSON.stringify(entries));
+ return [["date","type","description","completed"],...rows.map(e=>[e.due,e.kind,e.title,String(e.done)])].map(row=>row.map(spreadsheetSafeCell).join(",")).join("\r\n");
+}
+

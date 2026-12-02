@@ -26,7 +26,18 @@
     "No comparable numeric evidence for this exact model.",
     "50-record limit. Export or delete old records.",
     "Matching records",
-    "Merge new records"
+    "Merge new records",
+    "No additional requirement",
+    "Optionally add up to two different documented measurements. All selected requirements must be met.",
+    "Additional measurement",
+    "Missing comparable evidence",
+    "Below one or more minimums",
+    "Results are ordered by the smallest excess above the first minimum, not by overall tractor quality.",
+    "Load saved checklist",
+    "Load the saved checks into the form? This replaces the current checks only. It does not update history or certify inspection.",
+    "Saved checks (unverified)",
+    "This exact model is no longer in the available catalogue. The historical snapshot is retained.",
+    "Checklist loaded into the form. Review it before saving a new decision."
   ],
   "tr": [
     "Modele özel satın alma incelemesi",
@@ -55,7 +66,18 @@
     "Bu tam model için karşılaştırılabilir sayısal kanıt yok.",
     "50 kayıt sınırı. Eski kayıtları dışa aktar veya sil.",
     "Eşleşen kayıtlar",
-    "Yeni kayıtları birleştir"
+    "Yeni kayıtları birleştir",
+    "Ek gereksinim yok",
+    "İsteğe bağlı olarak iki farklı belgelenmiş ölçüm daha ekle. Seçilen bütün gereksinimler karşılanmalı.",
+    "Ek ölçüm",
+    "Karşılaştırılabilir kanıt eksik",
+    "Bir veya daha fazla asgari değerin altında",
+    "Sonuçlar ilk asgari değerin üzerindeki en küçük farka göre sıralanır; genel traktör kalitesine göre değil.",
+    "Kayıtlı inceleme listesini aç",
+    "Kayıtlı işaretleri forma yükle? Yalnız formdaki işaretler değişir. Geçmiş güncellenmez ve ekspertiz onayı verilmez.",
+    "Kayıtlı işaretler (doğrulanmamış)",
+    "Bu tam model artık mevcut katalogda bulunmuyor. Geçmiş kayıt korunuyor.",
+    "İnceleme listesi forma yüklendi. Yeni karar kaydetmeden önce gözden geçir."
   ],
   "zh": [
     "针对具体机型的购机检查",
@@ -84,7 +106,18 @@
     "此具体机型没有可比较的数值证据。",
     "最多50条记录。请导出或删除旧记录。",
     "匹配记录",
-    "合并新记录"
+    "合并新记录",
+    "无额外要求",
+    "可再选择最多两项不同的有据可查的测量指标。必须满足所有所选要求。",
+    "附加测量指标",
+    "缺少可比证据",
+    "低于一项或多项最低要求",
+    "结果按超出第一项最低要求的差值从小到大排序，而非按拖拉机整体质量排序。",
+    "加载已保存的检查清单",
+    "将已保存的勾选项加载到表单？仅替换当前勾选项，不更新历史记录，也不构成检验认证。",
+    "已保存的勾选项（未核实）",
+    "此具体型号已不在当前目录中。历史记录仍保留。",
+    "检查清单已加载到表单。保存新决定前请重新检查。"
   ],
   "hi": [
     "मॉडल-विशिष्ट खरीद समीक्षा",
@@ -113,7 +146,18 @@
     "इस सटीक मॉडल के लिए तुलनीय संख्यात्मक साक्ष्य नहीं।",
     "50 रिकॉर्ड की सीमा। पुराने रिकॉर्ड निर्यात करें या हटाएँ।",
     "मेल खाते रिकॉर्ड",
-    "नए रिकॉर्ड मिलाएँ"
+    "नए रिकॉर्ड मिलाएँ",
+    "कोई अतिरिक्त आवश्यकता नहीं",
+    "वैकल्पिक रूप से दो अलग दस्तावेज़ित माप और जोड़ें। सभी चुनी गई आवश्यकताएँ पूरी होनी चाहिए।",
+    "अतिरिक्त माप",
+    "तुलनीय साक्ष्य उपलब्ध नहीं",
+    "एक या अधिक न्यूनतम मानों से कम",
+    "परिणाम पहले न्यूनतम मान से ऊपर के सबसे छोटे अंतर के अनुसार हैं, ट्रैक्टर की समग्र गुणवत्ता के अनुसार नहीं।",
+    "सहेजी गई जाँच-सूची खोलें",
+    "सहेजे गए चिह्न फ़ॉर्म में लोड करें? केवल मौजूदा चिह्न बदलेंगे। इतिहास नहीं बदलेगा और निरीक्षण प्रमाणित नहीं होगा।",
+    "सहेजे गए चिह्न (असत्यापित)",
+    "यह सटीक मॉडल अब उपलब्ध कैटलॉग में नहीं है। पुराना रिकॉर्ड सुरक्षित है।",
+    "जाँच-सूची फ़ॉर्म में लोड हो गई। नया निर्णय सहेजने से पहले इसकी समीक्षा करें।"
   ],
   "pt-br": [
     "Análise de compra por modelo",
@@ -142,7 +186,18 @@
     "Sem evidência numérica comparável para este modelo exato.",
     "Limite de 50 registros. Exporte ou exclua registros antigos.",
     "Registros correspondentes",
-    "Mesclar novos registros"
+    "Mesclar novos registros",
+    "Sem requisito adicional",
+    "Opcionalmente, adicione até duas medições documentadas diferentes. Todos os requisitos selecionados devem ser atendidos.",
+    "Medição adicional",
+    "Falta evidência comparável",
+    "Abaixo de um ou mais valores mínimos",
+    "Os resultados são ordenados pela menor diferença acima do primeiro mínimo, não pela qualidade geral do trator.",
+    "Carregar lista de verificação salva",
+    "Carregar as marcações salvas no formulário? Apenas as marcações atuais serão substituídas. Não atualiza o histórico nem certifica a inspeção.",
+    "Marcações salvas (não verificadas)",
+    "Este modelo exato não está mais no catálogo disponível. O registro histórico foi mantido.",
+    "Lista carregada no formulário. Revise antes de salvar uma nova decisão."
   ],
   "fr": [
     "Examen d’achat par modèle",
@@ -171,7 +226,18 @@
     "Aucune donnée numérique comparable pour ce modèle précis.",
     "Limite de 50 enregistrements. Exportez ou supprimez les anciens.",
     "Résultats correspondants",
-    "Fusionner les nouveaux enregistrements"
+    "Fusionner les nouveaux enregistrements",
+    "Aucune exigence supplémentaire",
+    "Ajoutez, si besoin, jusqu’à deux mesures documentées différentes. Toutes les exigences sélectionnées doivent être satisfaites.",
+    "Mesure supplémentaire",
+    "Données comparables manquantes",
+    "En dessous d’un ou plusieurs minimums",
+    "Les résultats sont classés selon le plus faible écart au-dessus du premier minimum, et non selon la qualité globale du tracteur.",
+    "Charger la liste de contrôle enregistrée",
+    "Charger les cases enregistrées dans le formulaire ? Seules les cases actuelles sont remplacées. Cela ne met pas à jour l’historique et ne certifie pas l’inspection.",
+    "Cases enregistrées (non vérifiées)",
+    "Ce modèle exact ne figure plus dans le catalogue disponible. L’instantané historique est conservé.",
+    "Liste chargée dans le formulaire. Vérifiez-la avant d’enregistrer une nouvelle décision."
   ],
   "de": [
     "Modellspezifische Kaufprüfung",
@@ -200,7 +266,18 @@
     "Keine vergleichbaren Zahlenbelege für dieses exakte Modell.",
     "50 Einträge maximal. Alte Einträge exportieren oder löschen.",
     "Passende Einträge",
-    "Neue Einträge zusammenführen"
+    "Neue Einträge zusammenführen",
+    "Keine zusätzliche Anforderung",
+    "Optional bis zu zwei weitere unterschiedliche dokumentierte Messgrößen auswählen. Alle gewählten Anforderungen müssen erfüllt sein.",
+    "Zusätzliche Messgröße",
+    "Vergleichbare Nachweise fehlen",
+    "Unter einem oder mehreren Mindestwerten",
+    "Die Ergebnisse sind nach dem geringsten Abstand oberhalb des ersten Mindestwerts sortiert, nicht nach der Gesamtqualität des Traktors.",
+    "Gespeicherte Prüfliste laden",
+    "Gespeicherte Markierungen ins Formular laden? Nur die aktuellen Markierungen werden ersetzt. Der Verlauf bleibt unverändert, die Prüfung wird nicht zertifiziert.",
+    "Gespeicherte Markierungen (ungeprüft)",
+    "Dieses genaue Modell ist im verfügbaren Katalog nicht mehr enthalten. Die historische Momentaufnahme bleibt erhalten.",
+    "Prüfliste geladen. Vor dem Speichern einer neuen Entscheidung erneut prüfen."
   ],
   "ru": [
     "Проверка перед покупкой конкретной модели",
@@ -229,7 +306,18 @@
     "Нет сопоставимых числовых данных для этой точной модели.",
     "Лимит 50 записей. Экспортируйте или удалите старые.",
     "Подходящие записи",
-    "Объединить новые записи"
+    "Объединить новые записи",
+    "Без дополнительных требований",
+    "При желании добавьте до двух других документированных показателей. Все выбранные требования должны выполняться.",
+    "Дополнительный показатель",
+    "Нет сопоставимых данных",
+    "Ниже одного или нескольких минимумов",
+    "Результаты отсортированы по наименьшему превышению первого минимума, а не по общему качеству трактора.",
+    "Загрузить сохранённый список проверок",
+    "Загрузить сохранённые отметки в форму? Заменятся только текущие отметки. История не изменится, осмотр не будет сертифицирован.",
+    "Сохранённые отметки (не проверены)",
+    "Эта точная модель больше не представлена в доступном каталоге. Историческая запись сохранена.",
+    "Список загружен в форму. Проверьте его перед сохранением нового решения."
   ],
   "ja": [
     "機種別の購入前確認",
@@ -258,7 +346,18 @@
     "この正確な機種に比較可能な数値根拠がありません。",
     "最大50件です。古い記録を出力または削除してください。",
     "一致した項目",
-    "新しい記録を統合"
+    "新しい記録を統合",
+    "追加条件なし",
+    "必要に応じて異なる根拠付き測定項目を最大2つ追加できます。選択したすべての条件を満たす必要があります。",
+    "追加測定項目",
+    "比較可能な根拠が不足",
+    "1つ以上の最低条件を下回る",
+    "結果は最初の最低値を超える差が小さい順であり、トラクター全体の品質順ではありません。",
+    "保存済みチェックリストを読み込む",
+    "保存したチェック項目をフォームに読み込みますか？現在のチェック項目のみ置き換えます。履歴の更新や点検の認証は行いません。",
+    "保存済みチェック項目（未検証）",
+    "この正確なモデルは現在のカタログにありません。過去の記録は保持されています。",
+    "チェックリストをフォームに読み込みました。新しい判断を保存する前に確認してください。"
   ],
   "es": [
     "Revisión de compra por modelo",
@@ -287,6 +386,17 @@
     "No hay evidencia numérica comparable para este modelo exacto.",
     "Límite de 50 registros. Exporta o elimina los antiguos.",
     "Registros coincidentes",
-    "Combinar registros nuevos"
+    "Combinar registros nuevos",
+    "Sin requisito adicional",
+    "Opcionalmente, añade hasta dos mediciones documentadas diferentes. Deben cumplirse todos los requisitos seleccionados.",
+    "Medición adicional",
+    "Falta evidencia comparable",
+    "Por debajo de uno o más mínimos",
+    "Los resultados se ordenan por la menor diferencia por encima del primer mínimo, no por la calidad general del tractor.",
+    "Cargar lista de comprobación guardada",
+    "¿Cargar las marcas guardadas en el formulario? Solo se sustituyen las marcas actuales. No se actualiza el historial ni se certifica la inspección.",
+    "Marcas guardadas (no verificadas)",
+    "Este modelo exacto ya no está en el catálogo disponible. Se conserva el registro histórico.",
+    "Lista cargada en el formulario. Revísala antes de guardar una nueva decisión."
   ]
 }

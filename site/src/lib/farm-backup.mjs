@@ -33,3 +33,11 @@ export function planMerge(section,existing,incoming){
  const merged=read(JSON.stringify([...old,...additions]));
  return {added:additions.length,identical,merged};
 }
+
+/** The preview is valid only while its original section snapshot is unchanged.
+ * Missing storage (null) is distinct from an existing empty section ("[]").
+ * This is a stale-preview check, not an atomic cross-tab storage transaction. */
+export function restorePreviewCurrent(storage,section,raw){
+ if(!Object.hasOwn(SECTIONS,section))return false;
+ return storage.getItem(SECTIONS[section].key)===raw;
+}

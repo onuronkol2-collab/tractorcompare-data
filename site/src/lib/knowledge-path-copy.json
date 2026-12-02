@@ -14,7 +14,11 @@
     "guide": "Read the guide",
     "progress": "Lessons marked as read",
     "session": "Progress is kept only on this page.",
-    "english": "English original"
+    "english": "English original",
+    "pagination": "Results pages",
+    "previous": "Previous results",
+    "next": "Next results",
+    "pageRange": "{from}–{to} of {total}"
   },
   "tr": {
     "title": "Kaynaklı model cevaplarını bul",
@@ -31,7 +35,11 @@
     "guide": "Rehberi oku",
     "progress": "Okundu olarak işaretlenen dersler",
     "session": "İlerleme yalnız bu sayfada tutulur.",
-    "english": "İngilizce özgün metin"
+    "english": "İngilizce özgün metin",
+    "pagination": "Sonuç sayfaları",
+    "previous": "Önceki sonuçlar",
+    "next": "Sonraki sonuçlar",
+    "pageRange": "{total} kayıttan {from}–{to}"
   },
   "zh": {
     "title": "查找有据可查的型号答案",
@@ -48,7 +56,11 @@
     "guide": "阅读指南",
     "progress": "已标记课程",
     "session": "进度仅保留在当前页面。",
-    "english": "英文原文"
+    "english": "英文原文",
+    "pagination": "结果分页",
+    "previous": "上一页结果",
+    "next": "下一页结果",
+    "pageRange": "共 {total} 条，第 {from}–{to} 条"
   },
   "hi": {
     "title": "स्रोत सहित मॉडल उत्तर खोजें",
@@ -65,7 +77,11 @@
     "guide": "मार्गदर्शिका पढ़ें",
     "progress": "पढ़े हुए पाठ",
     "session": "प्रगति केवल इस पृष्ठ पर है।",
-    "english": "अंग्रेज़ी मूल"
+    "english": "अंग्रेज़ी मूल",
+    "pagination": "परिणाम पृष्ठ",
+    "previous": "पिछले परिणाम",
+    "next": "अगले परिणाम",
+    "pageRange": "{total} में से {from}–{to}"
   },
   "pt-br": {
     "title": "Encontrar respostas documentadas",
@@ -82,7 +98,11 @@
     "guide": "Ler o guia",
     "progress": "Lições marcadas como lidas",
     "session": "O progresso fica apenas nesta página.",
-    "english": "Original em inglês"
+    "english": "Original em inglês",
+    "pagination": "Páginas de resultados",
+    "previous": "Resultados anteriores",
+    "next": "Próximos resultados",
+    "pageRange": "{from}–{to} de {total}"
   },
   "fr": {
     "title": "Trouver des réponses documentées",
@@ -99,7 +119,11 @@
     "guide": "Lire le guide",
     "progress": "Leçons marquées comme lues",
     "session": "La progression reste sur cette page.",
-    "english": "Original anglais"
+    "english": "Original anglais",
+    "pagination": "Pages de résultats",
+    "previous": "Résultats précédents",
+    "next": "Résultats suivants",
+    "pageRange": "{from}–{to} sur {total}"
   },
   "de": {
     "title": "Belegte Modellantworten finden",
@@ -116,7 +140,11 @@
     "guide": "Ratgeber lesen",
     "progress": "Als gelesen markierte Lektionen",
     "session": "Fortschritt bleibt auf dieser Seite.",
-    "english": "Englisches Original"
+    "english": "Englisches Original",
+    "pagination": "Ergebnisseiten",
+    "previous": "Vorherige Ergebnisse",
+    "next": "Weitere Ergebnisse",
+    "pageRange": "{from}–{to} von {total}"
   },
   "ru": {
     "title": "Найти подтверждённые ответы по модели",
@@ -133,7 +161,11 @@
     "guide": "Читать руководство",
     "progress": "Отмеченные уроки",
     "session": "Прогресс только на этой странице.",
-    "english": "Оригинал на английском"
+    "english": "Оригинал на английском",
+    "pagination": "Страницы результатов",
+    "previous": "Предыдущие результаты",
+    "next": "Следующие результаты",
+    "pageRange": "{from}–{to} из {total}"
   },
   "ja": {
     "title": "出典付きモデル回答を探す",
@@ -150,7 +182,11 @@
     "guide": "ガイドを読む",
     "progress": "読了として記録した項目",
     "session": "進捗はこのページ内のみ保持します。",
-    "english": "英語原文"
+    "english": "英語原文",
+    "pagination": "結果ページ",
+    "previous": "前の結果",
+    "next": "次の結果",
+    "pageRange": "{total} 件中 {from}–{to} 件"
   },
   "es": {
     "title": "Encontrar respuestas documentadas",
@@ -167,6 +203,10 @@
     "guide": "Leer la guía",
     "progress": "Lecciones marcadas como leídas",
     "session": "El progreso solo se mantiene en esta página.",
-    "english": "Original en inglés"
+    "english": "Original en inglés",
+    "pagination": "Páginas de resultados",
+    "previous": "Resultados anteriores",
+    "next": "Resultados siguientes",
+    "pageRange": "{from}–{to} de {total}"
   }
 }

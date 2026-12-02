@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readMachines,validMachine,serviceRemaining,replaceMachine,MAX_MACHINES} from "../src/lib/machinery.mjs";
+import {readMachines,validMachine,serviceRemaining,replaceMachine,MAX_MACHINES,machineSnapshotMatches} from "../src/lib/machinery.mjs";
 import {estimatedFuelCost} from "../src/lib/field-log.mjs";
 const m={id:"a",name:"Synthetic tractor",meter:100,target:150};
 test("manual meters and service targets",()=>{
@@ -19,4 +19,16 @@ test("recorded fuel scenario has no fabricated price and uses weighted area",()=
  assert.deepEqual(estimatedFuelCost(rows,0),{total:0,perHa:0});
  for(const price of [NaN,-1,Infinity,1e10])assert.equal(estimatedFuelCost(rows,price),null);
  assert.equal(estimatedFuelCost([],2),null);
+});
+
+test("stale machine edit and deletion snapshots reject changed or missing records",()=>{
+ const other={...m,id:"other"};
+ assert.equal(machineSnapshotMatches([m,other],{...m}),true);
+ assert.equal(machineSnapshotMatches([m,{...other,meter:200}],m),true);
+ for(const patch of [{name:"Different machine"},{meter:101},{target:null},{target:151}]){
+  assert.equal(machineSnapshotMatches([{...m,...patch}],m),false);
+ }
+ assert.equal(machineSnapshotMatches([other],m),false);
+ assert.equal(machineSnapshotMatches([m],null),false);
+ assert.equal(machineSnapshotMatches([m],{...m,meter:NaN}),false);
 });

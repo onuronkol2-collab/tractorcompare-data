@@ -16,3 +16,15 @@ test("preserves literal content for existing editor and supports all locales",()
  const body="<script>not executable</script> This is literal editor text, not HTML.";
  assert.equal(parseAssistedDraft(JSON.stringify({...valid,body})).body,body);
 });
+
+test("Windows and classic Mac line endings import exactly as textarea LF without relaxing limits",()=>{
+ const body="x".repeat(11997)+"\r\nyz";
+ const parsed=parseAssistedDraft(JSON.stringify({...valid,body}));
+ assert.equal(parsed.body,"x".repeat(11997)+"\nyz");
+ assert.equal(parsed.body.length,12000);
+ assert.throws(()=>parseAssistedDraft(JSON.stringify({...valid,body:"x"+body})));
+ assert.equal(parseAssistedDraft(JSON.stringify({...valid,body:valid.body+"\rpart 2\r\npart 3"})).body,valid.body+"\npart 2\npart 3");
+ const emojiBody="x".repeat(11997)+"\r\n😀";
+ assert.equal(parseAssistedDraft(JSON.stringify({...valid,body:emojiBody})).body.length,12000);
+ assert.throws(()=>parseAssistedDraft(JSON.stringify({...valid,body:emojiBody+"x"})));
+});

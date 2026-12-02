@@ -12,8 +12,7 @@ import {readFileSync,writeFileSync,existsSync} from "node:fs";
 import {resolve,join,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {scanHeadTags} from "../site/scripts/verify-sitewide-meta-descriptions.mjs";
-import {readOpeningTagAttribute as attr} from "../site/scripts/seo-html-attributes.mjs";
-import {googleIndexingBlockedInHtml} from "../site/scripts/indexing-head.mjs";
+import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta} from "../site/scripts/seo-html-attributes.mjs";
 import {canonicalSitemapRecords,productionSitemapChildren,SITEMAP_LIMITS} from "../site/scripts/production-sitemap-inventory.mjs";
 
 export const ROOT=resolve(fileURLToPath(new URL("../",import.meta.url)));
@@ -92,16 +91,24 @@ export function significantContentDigest(html,url,{legacy=false}={}){
   // Validate actual HTML tags, not comments, scripts, or arbitrary substrings.
   // Google also respects robots meta outside the head. The parser skips inert
   // markup; a second restrictive directive cannot be hidden by an index tag.
-  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
-  if(!head)reject("Missing published sitemap head: "+url);
-  const parsed=scanHeadTags(head);
-  const canonicals=parsed.links.filter(tag=>(attr(tag,"rel")||"").toLowerCase().trim().split(/\s+/).includes("canonical"));
+  const parsed=scanHeadTags(html,{document:true,includeMainRange:true});
+  if(parsed.headCount!==1)reject("Missing or duplicate published sitemap head: "+url);
+  const canonicals=parsed.headLinks.filter(tag=>(attr(tag,"rel")||"").toLowerCase().trim().split(/\s+/).includes("canonical"));
   if(canonicals.length!==1||attr(canonicals[0],"href")!==url||
      (attr(canonicals[0],"rel")||"").toLowerCase().trim().split(/\s+/).includes("alternate")||
      attr(canonicals[0],"hreflang")!==null)
     reject("Noncanonical published sitemap page: "+url);
-  if(googleIndexingBlockedInHtml(html,parsed.metas))
+  if(googleIndexingBlockedByMeta(parsed.metas))
     reject("Noindex page included in sitemap: "+url);
+  // Preserve the existing digest bytes and migration algorithm exactly. A
+  // regex-selected fragment must coincide with the actual document's main
+  // element, head title and real description tag. If not, fail closed rather
+  // than silently deriving a new lastmod from a comment or malformed markup.
+  const descriptions=parsed.headMetas.filter(tag=>(attr(tag,"name")||"").trim().toLowerCase()==="description");
+  const range=parsed.mainRange;
+  if(!range||html.slice(range[0],range[1])!==main||parsed.headTitles.length!==1||
+     parsed.headTitles[0]!==title||descriptions.length>1||(descriptions[0]??"")!==desc)
+    reject("Ambiguous significant content markup: "+url);
   // HTML data-spec-id is only a source-identity marker for cross-language
   // QA; it is not visible editorial content and cannot justify a new sitemap
   // modification date. Exclude ONLY this precisely scoped, valid UUID added
@@ -151,6 +158,25 @@ export function significantContentDigest(html,url,{legacy=false}={}){
       return tag.replace(/(\ssrc="\/_astro\/TractorMarketPrice\.astro_astro_type_script_index_0_lang\.)[A-Za-z0-9_-]{8,32}(\.js")(?=\s|>)/g,"$1__BUILD_HASH__$2");
     });
   return createHash("sha256").update([normalize(title),normalize(desc),stableMain].join("\n")).digest("hex");
+}
+/** Bounded public-path evidence for the existing fail-closed bulk review.
+ * This is diagnostic only: unchanged digest algorithm, threshold and approvals. */
+export function summarizeBlockedSitemapRoutes(pages,previous){
+ const kinds=new Set(["tractors","brands","compare","guides","articles","reviews","farm-advisor","forum"]);
+ const groups=new Map();
+ for(const [url,digest] of pages){
+  const old=previous.pages[url];if(old?.digest===digest)continue;
+  const u=new URL(url);
+  if(u.origin!==ORIGIN||u.username||u.password||u.search||u.hash||
+     !/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(u.pathname))continue;
+  const parts=u.pathname.split("/").filter(Boolean),locale=PR467_LOCALES.includes(parts[0])&&parts[0]!=="en"?parts.shift():"en";
+  const kind=!parts.length?"home":parts[0]==="tractors"&&parts.length===2?"model":kinds.has(parts[0])?parts[0]:"other";
+  const key=locale+"/"+kind;
+  if(!groups.has(key))groups.set(key,{locale,kind,changed:0,added:0,samplePath:null});
+  const g=groups.get(key);g[old?"changed":"added"]++;
+  if(g.samplePath===null||u.pathname<g.samplePath)g.samplePath=u.pathname;
+ }
+ return [...groups.values()].sort((a,b)=>(a.locale+"/"+a.kind).localeCompare(b.locale+"/"+b.kind));
 }
 export function deriveHistory({pages,previous,now=new Date(),minPages=100,reviewedPr497Copy=false,reviewedPr467Copy=false}){
   if(!previous||previous.version!==1||!previous.pages||typeof previous.pages!=="object")
@@ -218,7 +244,7 @@ export function deriveHistory({pages,previous,now=new Date(),minPages=100,review
       }
       reject("Unusually broad rendered content changes, manual SEO review required: "+
         JSON.stringify({changed,pages:pages.length,changedOldModels:changedOldModels.size,
-          changedOldOther,added,localeCounts}));
+          changedOldOther,added,localeCounts,routeGroups:summarizeBlockedSitemapRoutes(pages,previous),publicationApproved:false}));
     }
     if(reviewed)updated.reviewedBulkCopyPr497=true;
     if(reviewed467)updated.reviewedBulkCopyPr467=true;

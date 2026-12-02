@@ -170,7 +170,7 @@ const pricePayload = JSON.stringify({
         {catalog.tractors.map((tractor)=><article class="tractor-card"
           id={firstBrandCard.get(tractor.brand_name)===tractor.tractor_id?brandAnchor.get(tractor.brand_name):undefined}
           data-search={[tractor.brand_name,tractor.model_name,tractor.variant||"",tractor.market||"",tractor.engine||""].join(" ").toLowerCase()}
-          data-brand={tractor.brand_name} data-power={tractor.horsepower??""} data-year={tractor.model_year??""} data-market={tractor.market??""}
+          data-brand={tractor.brand_name} data-model={tractor.model_name} data-power={tractor.horsepower??""} data-year={tractor.model_year??""} data-market={tractor.market??""}
           data-name={tractor.brand_name+" "+tractor.model_name+" "+(tractor.variant||"")}>
           <TractorPhoto tractor={tractor} lang={lang} mode="catalog" sprite slotSizes="auto, (max-width:540px) calc(100vw - 76px), (max-width:720px) 240px, (max-width:940px) 400px, 350px" />
           <a class="tractor-card-main" href={detailPrefix+tractor.slug+"/"}>
@@ -221,10 +221,11 @@ const pricePayload = JSON.stringify({
 
 <script>
   import type { MarketCountry } from "../lib/market-prices";
-  import { matchesTractorTerms, normalizeTractorQuery } from "../lib/search";
+  import { catalogueSearchIndex, matchesCatalogueSearch, normalizeTractorQuery } from "../lib/search";
   import {bindCommittedSearch,formatResultCount} from "../lib/committed-search.mjs";
   import {normalizedFacetState,matchesCatalogueFacet,compareCatalogueRows} from "../lib/catalog-facets.mjs";
   import { countryAwareCatalogUrl } from "../lib/catalog-country-url.mjs";
+  import {singleQueryValue,isPublicQueryText,cleanPublicSearchQuery} from "../lib/public-query-state.mjs";
   const dataNode=document.getElementById("catalog-price-payload");
   const countryControl=document.querySelector<HTMLSelectElement>("#catalog-price-country");
   if (dataNode && countryControl) {
@@ -255,10 +256,16 @@ const pricePayload = JSON.stringify({
     // Keep automatic geolocation out of the URL: only visitor-initiated
     // preferences are persisted, without cookies or tracking.
     const allowedCountries=Array.from(countryControl.options, option => option.value);
-    const fromUrl=new URLSearchParams(window.location.search).get("country");
+    let automaticCountry=countryControl.value as MarketCountry;
+    const countryParams=new URLSearchParams(window.location.search);
+    const fromUrl=singleQueryValue(countryParams,"country");
     if(fromUrl && allowedCountries.includes(fromUrl)){
       manuallySelected=true;
       refresh(fromUrl as MarketCountry);
+    }else if(countryParams.has("country")){
+      const clean=new URL(location.href);clean.searchParams.delete("country");
+      history.replaceState(history.state,"",clean.pathname+clean.search+clean.hash);
+      window.dispatchEvent(new Event("tractorvs:route-state-changed"));
     }
     countryControl.addEventListener("change",()=>{
       const selected=countryControl.value;
@@ -271,19 +278,37 @@ const pricePayload = JSON.stringify({
         link.href=countryAwareCatalogUrl(link.href,selected,[...allowedCountries]);
         link.relList.toggle("nofollow",Boolean(new URL(link.href).search));
       }
+      window.dispatchEvent(new Event("tractorvs:route-state-changed"));
     });
+    const restorePricingCountry=()=>{
+      const params=new URLSearchParams(location.search);
+      const explicit=singleQueryValue(params,"country",value=>allowedCountries.includes(value));
+      manuallySelected=Boolean(explicit);
+      refresh(explicit?explicit as MarketCountry:automaticCountry);
+      if(!explicit&&params.has("country")){
+        const clean=new URL(location.href);clean.searchParams.delete("country");
+        history.replaceState(history.state,"",clean.pathname+clean.search+clean.hash);
+        window.dispatchEvent(new Event("tractorvs:route-state-changed"));
+      }
+    };
+    window.addEventListener("popstate",restorePricingCountry);
+    window.addEventListener("pageshow",event=>{if(event.persisted)restorePricingCountry();});
     if (!manuallySelected) fetch("/api/visitor-country",{credentials:"same-origin",cache:"no-store"})
       .then(r=>r.ok?r.json():null)
       .then((geo:{country?:string}|null)=>{
-        if(!manuallySelected && geo && allowedCountries.includes(geo.country||""))
-          refresh(geo.country as MarketCountry);
+        if(geo && allowedCountries.includes(geo.country||"")){
+          automaticCountry=geo.country as MarketCountry;
+          if(!manuallySelected)refresh(automaticCountry);
+        }
       }).catch(()=>{});
   }
   const search = document.querySelector<HTMLInputElement>("#tractor-search");
   const cards = Array.from(document.querySelectorAll<HTMLElement>(".tractor-card"));
   // Normalize search fields once, not on every keystroke for every card.
   // Keep the complete published SSR catalogue and all crawlable links intact.
-  const cardSearchKeys = cards.map(card => normalizeTractorQuery(card.dataset.search || ""));
+  const cardSearchKeys = cards.map(card => catalogueSearchIndex(
+    card.dataset.search || "",card.dataset.brand || "",card.dataset.model || "",card.dataset.market || null
+  ));
   const noResults = document.querySelector<HTMLElement>("#catalog-no-results");
   const emptyReset = document.querySelector<HTMLButtonElement>("#catalog-empty-reset");
   const visibleCount = document.querySelector<HTMLElement>("#catalog-visible-count");
@@ -298,11 +323,14 @@ const pricePayload = JSON.stringify({
   const facetReset=document.querySelector<HTMLButtonElement>("#catalog-reset-facets");
   const availableBrands=Array.from(brandFacet?.options||[]).map(option=>option.value).filter(Boolean);
   const initialFacets=normalizedFacetState(new URLSearchParams(location.search),availableBrands);
-  if(brandFacet)brandFacet.value=initialFacets.brand;
-  if(powerFacet)powerFacet.value=initialFacets.power;
-  if(yearFacet)yearFacet.value=initialFacets.year;
-  if(sortFacet)sortFacet.value=initialFacets.sort;
-  if(marketFacet)marketFacet.value=initialFacets.market;
+  const applyFacetState=(state:ReturnType<typeof normalizedFacetState>)=>{
+    if(brandFacet)brandFacet.value=state.brand;
+    if(powerFacet)powerFacet.value=state.power;
+    if(yearFacet)yearFacet.value=state.year;
+    if(sortFacet)sortFacet.value=state.sort;
+    if(marketFacet)marketFacet.value=state.market;
+  };
+  applyFacetState(initialFacets);
   // All model links stay SSR/crawlable; controls enhance the full published list.
   if(facetPanel)facetPanel.hidden=false;
   const facetState=()=>({
@@ -330,13 +358,13 @@ const pricePayload = JSON.stringify({
     lastSortedOrder=order;
   };
   const filterCatalog = (query: string) => {
-    const normalized = normalizeTractorQuery(query);
+    const normalized = normalizeTractorQuery(cleanPublicSearchQuery(query));
     const terms = normalized.split(/\s+/).filter(Boolean);
     const state=facetState();
     let visible = 0;
     for (let i = 0; i < cards.length; i++) {
       const card = cards[i];
-      const match = matchesTractorTerms(cardSearchKeys[i], terms) && matchesCatalogueFacet(rows[i],state);
+      const match = matchesCatalogueSearch(cardSearchKeys[i], normalized, terms) && matchesCatalogueFacet(rows[i],state);
       // Avoid invalidating styles/layout for unaffected cards on each input.
       if (card.hidden !== !match) card.hidden = !match;
       if (match) visible++;
@@ -356,7 +384,7 @@ const pricePayload = JSON.stringify({
   // Keep refresh/share and locale switching aligned with the user's current
   // filter. Canonical SEO stays on the clean published catalogue URL.
   const syncSearchURL = (raw: string) => {
-    const query = raw.trim().slice(0,100);
+    const query = cleanPublicSearchQuery(raw);
     const next=new URL(location.href);
     if(query) next.searchParams.set("q",query);
     else next.searchParams.delete("q");
@@ -427,7 +455,7 @@ const pricePayload = JSON.stringify({
   }
   // A homepage search or brand chip lands on a real, filtered catalogue.
   // Keep the canonical URL on the clean catalogue path for search engines.
-  const requested = new URLSearchParams(window.location.search).get("q")?.trim().slice(0,100);
+  const requested = cleanPublicSearchQuery(singleQueryValue(new URLSearchParams(window.location.search),"q",isPublicQueryText));
   sortCards();
   if (search && requested) {
     search.value = requested;searchBinding?.reset();
@@ -438,6 +466,16 @@ const pricePayload = JSON.stringify({
   }
   // Clean stale/invalid facet values before sharing or changing language.
   if(search && facetPanel && cards.length) syncSearchURL(search.value);
+  const restoreCatalogueRoute=()=>{
+    const params=new URLSearchParams(location.search);
+    applyFacetState(normalizedFacetState(params,availableBrands));
+    const query=cleanPublicSearchQuery(singleQueryValue(params,"q",isPublicQueryText));
+    if(search){search.value=query;searchBinding?.reset();}
+    sortCards();filterCatalog(query);
+    if(search&&facetPanel&&cards.length)syncSearchURL(query);
+  };
+  window.addEventListener("popstate",restoreCatalogueRoute);
+  window.addEventListener("pageshow",event=>{if(event.persisted)restoreCatalogueRoute();});
 </script>
 
 <style is:global>

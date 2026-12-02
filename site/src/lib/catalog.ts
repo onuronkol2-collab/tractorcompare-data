@@ -1,4 +1,5 @@
 import {catalogModelSlug} from "./catalog-route-slug.mjs";
+import {verifiedTimestamp} from "./source-verification-time.mjs";
 import {reviewedIdentityFallback} from "./reviewed-identity-heading-fallback.ts";
 import { REVIEWED_TURKISH_SOURCE_LABELS_EN } from "./reviewed-turkish-source-labels-en.ts";
 import type { Locale } from "./locales.ts";
@@ -77,6 +78,14 @@ function safeHttpUrl(value: unknown): string | null {
   } catch {
     return null;
   }
+}
+
+// Do not change generic website links when qualifying technical evidence.
+function technicalEvidenceUrl(value: unknown): string | null {
+  const raw = safeHttpUrl(value);
+  if (!raw) return null;
+  const url = new URL(raw);
+  return url.protocol === "https:" && !url.username && !url.password && !url.port ? raw : null;
 }
 
 function normalise(value: unknown): string {
@@ -218,13 +227,19 @@ export function sourceBackedHorsepower(
     const genericName = (spec.spec_name || "").trim().toLowerCase();
     if (!acceptable.has(key) && !(key === "" &&
       ["engine power","rated engine power","nominal engine power"].includes(genericName))) continue;
-    if (categoryOrRange.test((spec.spec_name || "") + " " + (spec.evidence_text || ""))) continue;
-    if (!/^(hp|bhp)$/i.test((spec.unit || "").trim())) continue;
-    if (!spec.evidence_text?.trim() || !spec.verified_at || !safeHttpUrl(spec.source_url)) continue;
+    // Do not make an exact HP headline by dropping an ambiguous HP row
+    // in the same field. Other explicitly recorded power units are not
+    // converted, averaged or treated as corroboration of the HP value.
+    if (categoryOrRange.test((spec.spec_name || "") + " " + (spec.evidence_text || ""))) return null;
+    const unit = (spec.unit || "").trim().toLowerCase();
+    if (["kw","ps","cv"].includes(unit)) continue;
+    if (!/^(hp|bhp)$/.test(unit)) return null;
+    if (!spec.evidence_text?.trim() || verifiedTimestamp(spec.verified_at) === null || !technicalEvidenceUrl(spec.source_url)) return null;
     const raw = (spec.spec_value || "").trim();
-    if (!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(raw)) continue;
+    if (!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(raw)) return null;
     const value = Number(raw.replace(",","."));
-    if (Number.isFinite(value) && value >= 5 && value <= 999) values.push(value);
+    if (!Number.isFinite(value) || value < 5 || value > 999) return null;
+    values.push(value);
   }
   if (!values.length) return null;
   // 75 vs 75.0 is equivalent; 74.5 vs 75 is a substantive conflict.
@@ -2525,10 +2540,9 @@ const kompaktArchive = "https://agroguia.online/wp-content/uploads/2019/10/FOLLE
 export function specificationEvidenceLevel(
   spec: Pick<PublicSpec, "source_url" | "source_type" | "evidence_text" | "verified_at">,
 ): SpecificationEvidenceLevel {
-  const sourcePresent = Boolean(safeHttpUrl(spec.source_url));
+  const sourcePresent = Boolean(technicalEvidenceUrl(spec.source_url));
   const supportingExcerpt = Boolean(spec.evidence_text?.trim());
-  const checkedAt = typeof spec.verified_at === "string"
-    && Number.isFinite(Date.parse(spec.verified_at));
+  const checkedAt = verifiedTimestamp(spec.verified_at) !== null;
 
   if (!sourcePresent || !supportingExcerpt || !checkedAt) return "not_verified";
   if (spec.source_url === kompaktOriginal && spec.source_type === "manufacturer_specification") return "third_party_reported";
@@ -2590,6 +2604,18 @@ const approvedManufacturerHosts: Record<string, string[]> = {
 // The original German F36 brochure is served from TYM's named Umbraco media
 // tenant. Only THIS reviewed exact PDF is permitted, never the shared CDN root.
 const approvedExactManufacturerDocuments: Record<string, string[]> = {
+  // Seven model-specific IMT/TAFE technical tables reviewed 2026-12-01.
+  // Exact source URLs only; this is NOT draft promotion or acceptance of
+  // conflicting equipment claims, market availability or photo reuse.
+  "imt": [
+    "https://imttractors.com/products/IMT-539.2-DI.php",
+    "https://imttractors.com/products/IMT-539.3-DI.php",
+    "https://imttractors.com/products/IMT-549.3-DI.php",
+    "https://imttractors.com/products/IMT-549M-OS.php",
+    "https://imttractors.com/products/IMT-565.2-DI.php",
+    "https://imttractors.com/products/IMT-577M-HVAC.php",
+    "https://imttractors.com/products/IMT-587M-HVAC.php",
+  ],
   // Original Türkiye Stage V technical charts, pages 13 and 15; exact reviewed PDF only.
   "deutz-fahr": [
     "https://www.deutz-fahr.com/media/5D_Keyline_Faz_5_TRK.pdf",
@@ -2790,7 +2816,9 @@ export function groupSpecifications(specifications: PublicSpec[], lang: Locale) 
   const groups = new Map<string, PublicSpec[]>();
   for (const spec of specifications) {
     const key = spec.comparison_class || "other";
-    groups.set(key, [...(groups.get(key) || []), spec]);
+    const group = groups.get(key);
+    if (group) group.push(spec);
+    else groups.set(key, [spec]);
   }
   return [...groups.entries()].map(([key, items]) => ({
     key,

@@ -1,4 +1,5 @@
 import type {APIRoute} from "astro";
+import {productionIndexingEnabled} from "../lib/public-indexing-policy.mjs";
 import {getPublicCatalog} from "../lib/catalog";
 import {LOCALES,localizedPath} from "../lib/locales";
 import {tractorPhotos} from "../lib/tractor-photos";
@@ -10,7 +11,7 @@ export const prerender=true;
 const escapeXml=(value:string)=>value.replace(/&/g,"&amp;").replace(/</g,"&lt;")
   .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
 export const GET:APIRoute=async({site})=>{
-  const enabled=import.meta.env.PUBLIC_INDEXING_ENABLED==="true" && Boolean(site);
+  const enabled=productionIndexingEnabled(import.meta.env.PUBLIC_INDEXING_ENABLED,site);
   const entries:string[]=[];
   if(enabled){
     const catalog=await getPublicCatalog(); // Published models only, never drafts.

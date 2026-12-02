@@ -43,8 +43,9 @@ test("duplicate evidence identity, future dates and invalid RPM never produce a 
  const valid={spec_id:"a",canonical_key:"overall_width",spec_value:"1770",unit:"mm",measurement_standard:"Manufacturer specification",rated_rpm:null,verified_at:"2026-11-28T12:00:00Z",source_url:"https://www.lstractor.com/en/product/tractor/tractor_J",source_type:"official_product_page",evidence_text:"Synthetic fixture"};
  const t=make(1,{brand_name:"LS Tractor",specifications:[valid]});
  assert.equal(passport(t).length,1);
+ assert.equal(passport({...t,specifications:[{...valid,verified_at:"2026-11-28 12:00:00+00"}]}).length,1);
  assert.deepEqual(passport({...t,specifications:[valid,{...valid,spec_value:"1800"}]}),[]);
- for(const patch of [{verified_at:"2099-01-01T00:00:00Z"},{rated_rpm:-1},{spec_id:""}])assert.deepEqual(passport({...t,specifications:[{...valid,...patch}]}),[]);
+ for(const patch of [{verified_at:"2099-01-01T00:00:00Z"},{verified_at:"2026-02-30T00:00:00Z"},{verified_at:"2026-11-28T24:00:00Z"},{verified_at:"2026-11-28T12:00:00"},{rated_rpm:-1},{spec_id:""}])assert.deepEqual(passport({...t,specifications:[{...valid,...patch}]}),[]);
 });
 
 test("explicit documented maximum-power keys do not equate boost or different measurement conditions",()=>{

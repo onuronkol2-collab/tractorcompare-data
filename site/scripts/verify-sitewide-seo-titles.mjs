@@ -10,8 +10,7 @@ import {builtHtmlDocuments} from "./built-html-documents.mjs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
-import {scanHeadTags} from "./verify-sitewide-meta-descriptions.mjs";
-const h1Tag=/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/i;
+import {documentAuditTokens} from "./verify-sitewide-meta-descriptions.mjs";
 const locales=new Set(["tr","zh","hi","pt-br","fr","de","ru","ja","es"]);
 // Audit browser-visible text, not HTML source byte length: "&amp;" is one
 // displayed character, and encoded punctuation must not inflate Bing reports.
@@ -31,13 +30,13 @@ export function inspectSeoTitle(html,file="index.html",parsedHead){
      && /Verification:\s*[a-f0-9]+/i.test(html))return null;
   if(/^naver[a-f0-9]+\.html$/i.test(file)
      && /naver-site-verification:/i.test(html))return null;
-  if(!/<html\b/i.test(html))return null;
-  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
-  // Title is RCDATA: a literal angle-bracket string is text, not an element.
-  const matches=head?(parsedHead??scanHeadTags(head)).titles.map(x=>unescapeText(x).replace(/\s+/g," ").trim()):[];
+  const scan=documentAuditTokens(html,parsedHead);
+  if(!scan.htmlTags.length)return null;
+  // Document title is RCDATA; a body SVG title or inert example is not SEO.
+  const matches=scan.headCount===1?scan.headTitles.map(x=>unescapeText(x).replace(/\s+/g," ").trim()):[];
   const title=matches[0]||"";
   const isModel=/(?:^|\/)tractors\/[^/]+\/index\.html$/.test(file);
-  const heading=clean(html.match(h1Tag)?.[1]||"");
+  const heading=clean(scan.h1Contents[0]||"");
   const parts=file.split("/");
   const locale=locales.has(parts[0])?parts[0]:"en";
   const errors=[];

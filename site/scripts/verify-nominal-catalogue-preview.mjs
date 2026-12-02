@@ -11,12 +11,15 @@ import {fileURLToPath,pathToFileURL} from "node:url";
 import {spawnSync} from "node:child_process";
 import {PUBLIC_LOCALES,verifyModelDiscoveryMarkup} from "./verify-published-site-inventory.mjs";
 import {inspectSeoTitle} from "./verify-sitewide-seo-titles.mjs";
+import {verifyUnifiedSitemapIndex} from "./verify-unified-sitemap-index.mjs";
+import {PUBLIC_ORIGIN} from "../src/lib/public-indexing-policy.mjs";
 
 const file=fileURLToPath(import.meta.url);
 const siteRoot=resolve(file,"../..");
 const repoRoot=resolve(siteRoot,"..");
-const origin="https://tractorvs-catalogue-test.invalid";
-const mock="https://tractorvs-catalogue-fixture.invalid";
+const previewOrigin="https://tractorvs-catalogue-test.invalid";
+// This is a fixture-only syntactic project identity; every fetch is intercepted.
+const mock="https://tractorvs-ci-fixture.supabase.co";
 const fakeKey="sb_publishable_tractorvs_fixture_only_not_a_real_key";
 const child="TRACTORVS_CATALOGUE_FIXTURE_CHILD";
 const input="TRACTORVS_CATALOGUE_FIXTURE_FILE";
@@ -83,11 +86,15 @@ function fixtureGroups(rows){
   return [...groups.values()];
 }
 function installFetch(){
-  assert(process.env.SITE_URL===origin&&process.env.SUPABASE_URL===mock&&
+  const origin=process.env.SITE_URL;
+  assert([previewOrigin,PUBLIC_ORIGIN].includes(origin)&&process.env.SUPABASE_URL===mock&&
     process.env.SUPABASE_PUBLISHABLE_KEY===fakeKey&&!process.env.SUPABASE_ANON_KEY,
-    "Fixture fetch refused outside isolated QA origin");
+    "Fixture fetch refused outside isolated QA environment");
   const candidates=JSON.parse(readFileSync(process.env[input],"utf8"));
   fixtureGroups(candidates);
+  if(origin===PUBLIC_ORIGIN)assert(process.env.PUBLIC_INDEXING_ENABLED==="true"&&
+    JSON.stringify(candidates)===JSON.stringify(syntheticRows()),
+    "Canonical metadata rehearsal is restricted to the exact synthetic rows");
   // The unrelated editorial comparison is intentionally fail-closed in an
   // indexed build. Supply its minimal, already-published snapshot, not invented
   // editorial evidence or a production-gate exception. Audit only candidates.
@@ -101,8 +108,13 @@ function installFetch(){
   globalThis.fetch=async (resource,options={})=>{
     const url=new URL(resource instanceof Request?resource.url:resource);
     const method=options.method||(resource instanceof Request?resource.method:"GET");
-    assert(url.origin===mock&&url.pathname==="/rest/v1/tractorvs_public_specs"&&method==="GET",
-      "Unexpected network request during isolated catalogue preview");
+    assert(url.origin===mock&&method==="GET","Unexpected network request during isolated catalogue preview");
+    // The exact canonical origin also exercises the production public forum
+    // reader. No invented topics, real credentials or external request.
+    if(["/rest/v1/tc_forum_localized_topics","/rest/v1/tc_forum_localized_replies","/rest/v1/tc_forum_public_media"].includes(url.pathname)){
+      return new Response("[]",{status:200,headers:{"content-type":"application/json","content-range":"*/0"}});
+    }
+    assert(url.pathname==="/rest/v1/tractorvs_public_specs","Unexpected fixture view");
     const offset=Number(url.searchParams.get("offset")||0),limit=Number(url.searchParams.get("limit")||500);
     assert(Number.isSafeInteger(offset)&&offset>=0&&Number.isSafeInteger(limit)&&limit>0,"Invalid fixture pagination");
     const page=rows.slice(offset,offset+limit);
@@ -111,7 +123,7 @@ function installFetch(){
     }});
   };
 }
-function audit(dist,groups,indexable){
+function audit(dist,groups,indexable,origin){
   let pages=0;
   const sitemap=indexable?readdirSync(dist).filter(n=>/^sitemap-\d+\.xml$/.test(n))
     .map(n=>readFileSync(join(dist,n),"utf8")).join("\n"):"";
@@ -130,10 +142,11 @@ function audit(dist,groups,indexable){
       assert(links.has(path),"Missing rendered catalogue model link");
       if(indexable){
         verifyModelDiscoveryMarkup({html,catalogLinks:links,slug:g.slug,locale:lang,origin});
-        assert(sitemap.includes("<loc>"+origin+path+"</loc>"),"Missing test-origin model sitemap URL");
+        assert(sitemap.includes("<loc>"+origin+path+"</loc>"),"Missing isolated canonical model sitemap URL");
       }else{
         assert(html.includes('name="robots" content="noindex,nofollow"'),"Non-indexable preview lost noindex");
         assert(!/<link\b[^>]*rel="canonical"/i.test(html),"Non-indexable preview emitted canonical");
+        assert(!/<script\b[^>]*type="application\/ld\+json"/i.test(html),"Non-indexable model preview emitted JSON-LD");
       }
       for(const row of g.rows){
         assert(html.includes('data-spec-id="'+row.spec_id+'"'),"Retained fixture spec missing from generated page");
@@ -164,18 +177,44 @@ function main(){
     const fixture=join(scratch,"rows.json");
     writeFileSync(fixture,JSON.stringify(rows),{mode:0o600});
     let tested=0;
-    // Actual Astro HTML, first noindex and then indexed metadata against a
-    // reserved .invalid origin. Both builds stay outside site/dist and are removed.
-    for(const indexable of [false,true]){
-      const dist=join(scratch,indexable?"indexable":"preview");
-      const env={...process.env,SITE_URL:origin,PUBLIC_INDEXING_ENABLED:indexable?"true":"false",
+    // A copied indexing flag on an off-origin preview must still be denied.
+    // Only exact synthetic rows may exercise canonical SEO metadata. Private
+    // rehearsal rows never get canonical HTML, even when the flag is true.
+    const variants=privateInput?[
+      {origin:previewOrigin,flag:"false",indexable:false},
+      {origin:previewOrigin,flag:"true",indexable:false}
+    ]:[
+      {origin:previewOrigin,flag:"true",indexable:false},
+      {origin:PUBLIC_ORIGIN,flag:"true",indexable:true}
+    ];
+    for(const [i,{origin,flag,indexable}] of variants.entries()){
+      const dist=join(scratch,"build-"+i);
+      const env={...process.env,SITE_URL:origin,PUBLIC_INDEXING_ENABLED:flag,
         SUPABASE_URL:mock,SUPABASE_PUBLISHABLE_KEY:fakeKey,SUPABASE_ANON_KEY:"",
         ASTRO_TELEMETRY_DISABLED:"1",NODE_OPTIONS:"--import="+pathToFileURL(file).href,
         [child]:"1",[input]:fixture};
       const result=spawnSync("npm",["run","build","--","--outDir",dist],{cwd:siteRoot,env,
         stdio:privateInput?"pipe":"inherit",timeout:240000,maxBuffer:32*1024*1024});
       assert(result.status===0,"Isolated Astro build failed; no release permission");
-      tested+=audit(dist,groups,indexable);
+      tested+=audit(dist,groups,indexable,origin);
+      // Run the existing complete metadata checks on the actual temporary
+      // output. The fixture never writes site/dist or invokes a deploy.
+      if(!privateInput){
+        const mode=indexable?"indexable":"noindex";
+        for(const [script,...args] of [
+          ["verify-geo-build.mjs",mode,dist],
+          ["verify-tractor-glossary-build.mjs",mode,dist],
+          ["verify-sitewide-image-alts.mjs",dist],
+          ["verify-sitewide-seo-titles.mjs",dist],
+          // The production description collector correctly rejects a wholly
+          // nonindexable inventory; noindex pages are checked above by GEO.
+          ...(indexable?[["verify-sitewide-meta-descriptions.mjs",dist]]:[])
+        ]){
+          const check=spawnSync(process.execPath,[join(siteRoot,"scripts",script),...args],{cwd:repoRoot,stdio:"inherit",timeout:60000});
+          assert(check.status===0,"Isolated build check failed: "+script);
+        }
+        if(indexable)verifyUnifiedSitemapIndex({dist,origin});
+      }
     }
     console.log(JSON.stringify({fixture:privateInput?"private-local":"synthetic",models:groups.length,specifications:rows.length,locales:PUBLIC_LOCALES.length,modelPages:tested,deploy:false}));
   }finally{rmSync(scratch,{recursive:true,force:true});}

@@ -58,3 +58,28 @@ export function googleIndexingBlockedByMeta(metas){
 export function indexBlockingResponseHeader(value){
  return typeof value==="string"&&/(?:^|[\s,:])(?:noindex|none)(?=$|[\s,])/i.test(value);
 }
+
+/** Canonical public pages are intended for Google snippets and Bing grounding.
+ * Flag explicit suppressions; never remove intentional private/training rules. */
+export function publicSearchMetaRestrictions(metas){
+ const problems=new Set();
+ for(const tag of metas){
+  const name=(readOpeningTagAttribute(tag,"name")||"").trim().toLowerCase();
+  if(!["robots","googlebot","bingbot"].includes(name))continue;
+  const content=(readOpeningTagAttribute(tag,"content")||"").toLowerCase();
+  const tokens=content.split(/[\s,]+/);
+  if(name!=="googlebot"&&tokens.some(t=>t==="noindex"||t==="none"))problems.add("bing-index");
+  if(name!=="bingbot"&&(tokens.includes("nosnippet")||/(?:^|[\s,])max-snippet\s*:\s*0(?=$|[\s,])/.test(content)))problems.add("google-snippet");
+  if(name!=="googlebot"&&tokens.includes("nosnippet"))problems.add("bing-snippet");
+  if(name!=="googlebot"&&tokens.some(t=>t==="noarchive"||t==="nocache"))problems.add("bing-grounding");
+ }
+ return [...problems];
+}
+/** Conservative review of explicit HTTP search restrictions. */
+export function publicSearchHeaderRestrictions(value){
+ if(typeof value!=="string")return [];
+ const problems=new Set();
+ if(/(?:^|[\s,:])nosnippet(?=$|[\s,])/i.test(value)||/(?:^|[\s,:])max-snippet\s*:\s*0(?=$|[\s,])/i.test(value))problems.add("snippet");
+ if(/(?:^|[\s,:])(?:noarchive|nocache)(?=$|[\s,])/i.test(value))problems.add("grounding");
+ return [...problems];
+}

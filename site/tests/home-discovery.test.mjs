@@ -51,7 +51,7 @@ test("homepage links only to source-backed, published EN/TR brand guides",()=>{
 
 test("homepage model/brand searches are actually used to filter catalogue",()=>{
   assert.match(home,/encodeURIComponent\(brand\)/);
-  assert.match(catalog,/new URLSearchParams\(window.location.search\).get\("q"\)/);
+  assert.match(catalog,/const requested = cleanPublicSearchQuery\(singleQueryValue\(new URLSearchParams\(window\.location\.search\),"q",isPublicQueryText\)\);/);
   assert.match(catalog,/filterCatalog\(requested\)/);
   assert.match(catalog,/card\.hidden = !match/);
   assert.match(catalog,/id="catalog-no-results" role="status"/);

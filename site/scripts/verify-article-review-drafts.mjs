@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {readWorkedExampleDrafts} from "./verify-worked-example-drafts.mjs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const blobSha=s=>createHash("sha1").update("blob "+Buffer.byteLength(s)+"\0").update(s).digest("hex");
 const source=read("src/lib/tractor-technical-deep-dives.ts");
@@ -45,6 +46,10 @@ for(const type of ["pto","hydraulic","power"]){
   assert.equal(doc.notForPublication,true);
   assert.equal(doc.sourceBlobSha,blobSha(source),"Source blob changed: independent review must be repeated");
   assert.equal(doc.sourceComponentBlobSha,blobSha(component),"Rendering/source disclosure changed");
+  assert.equal(doc.originalDraftComponentBlobSha,"00f5fe82a209aca2153a8a10aca46a3c408821c2");
+  assert.equal(doc.renderingCoverage,"original-source-draft-only");
+  assert.deepEqual(doc.pendingRenderedExamples,type==="pto"?["pto-speed-example"]:type==="power"?["pto-comparison-example"]:[]);
+  assert.equal(doc.pendingNewUiLabels,true);
   assert.equal(doc.sourceSlug,type==="pto"?"pto-and-power-take-off":type==="hydraulic"?"tractor-hydraulic-lift-explained":"tractor-engine-power-and-torque");
   const article=articles.find(a=>a.slug===doc.sourceSlug);
   assert.ok(article);
@@ -89,6 +94,11 @@ assert.equal(ui.state,"draft-needs-independent-editorial-review");
 assert.equal(ui.reviewed,false);
 assert.equal(ui.notForPublication,true);
 assert.equal(ui.sourceComponentBlobSha,blobSha(component));
+assert.equal(ui.originalDraftComponentBlobSha,"00f5fe82a209aca2153a8a10aca46a3c408821c2");
+assert.equal(ui.renderingCoverage,"original-source-draft-only");
+assert.deepEqual(ui.pendingRenderedExamples,["pto-comparison-example","pto-speed-example"]);
+assert.equal(ui.pendingNewUiLabels,true);
+for(const id of ui.pendingRenderedExamples)assert.ok(component.includes('id="'+id+'"'));
 assert.deepEqual(Object.keys(ui.labels).sort(),[...locales].sort());
 const uiKeys=["home","articles","guide","eyebrow","read","compareTractors","photoFullscreen","photoAltPrefix","photoDisclaimer","contents","fairComparison","verifyHeading","apply","nextHeading","nextDescription","compare","catalog","relatedTopics","relatedGuide","sourceLanguageEnglish","sourceLanguageTurkish","glossaryEnglish","glossaryEnglishNotice","reviewDate"];
 let uiLabels=0;
@@ -209,4 +219,5 @@ for(const locale of completeGlossaryDraftLocales){
  }
 }
 assert.equal(additionalProseFields,remaining.rows.length*completeGlossaryDraftLocales.length*3);
-console.log(JSON.stringify({draftTranslations:count,bodyParagraphs:paragraphs,uiLabels,glossaryEntries,glossaryFields,remainingNames,totalGlossaryNames:glossaryEntries+remainingNames,completeGlossaryDraftEntries:glossaryEntries+additionalEntries,additionalProseFields,missingGlossaryProseFields:remainingNames*3-additionalProseFields,completeGlossaryDraftLocales,structuralChecks:"passed",independentReview:"pending",publicationApproved:false}));
+const workedExampleDrafts=readWorkedExampleDrafts();
+console.log(JSON.stringify({workedExampleDrafts,draftTranslations:count,bodyParagraphs:paragraphs,uiLabels,glossaryEntries,glossaryFields,remainingNames,totalGlossaryNames:glossaryEntries+remainingNames,completeGlossaryDraftEntries:glossaryEntries+additionalEntries,additionalProseFields,missingGlossaryProseFields:remainingNames*3-additionalProseFields,completeGlossaryDraftLocales,structuralChecks:"passed",renderingCoverage:"original-source-draft-only",pendingRenderedExamples:2,pendingNewUiLabels:true,independentReview:"pending",publicationApproved:false}));

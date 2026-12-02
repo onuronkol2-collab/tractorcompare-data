@@ -15,3 +15,10 @@ export function makeWorkCard(rows,kind){
 export function parseWorkCard(raw){if(typeof raw!=="string"||raw.length>MAX_CARD_BYTES||new TextEncoder().encode(raw).length>MAX_CARD_BYTES)throw Error("invalid file");return validateWorkCard(JSON.parse(raw))}
 export function cardRates(card){const c=validateWorkCard(card);return {fuelPerArea:c.fuel/c.area,areaPerHour:c.area/c.hours,fuelPerHour:c.fuel/c.hours}}
 export function compareCards(own,other){const a=validateWorkCard(own),b=validateWorkCard(other);if(a.kind!==b.kind)return null;const x=cardRates(a),y=cardRates(b);return {own:x,other:y,difference:Object.fromEntries(Object.keys(x).map(k=>[k,x[k]-y[k]]))}}
+
+// Relative differences describe recorded work only. A zero baseline is
+// undefined, not zero percent or infinite improvement.
+export function cardRelativeDifferences(own,other){
+ const result=compareCards(own,other);if(!result)return null;
+ return Object.fromEntries(Object.keys(result.own).map(k=>[k,result.other[k]===0?null:result.difference[k]/result.other[k]]));
+}

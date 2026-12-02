@@ -1,11 +1,15 @@
 import {requestDraft} from "./farm-request.mjs";
+import {downloadLocalText} from "./local-text-download.mjs";
 export function mountFarmRequest(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
- const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),form=q("form"),out=q("[data-request-output]"),wrap=q("[data-request-wrap]"),button=q("[data-request-copy]"),status=q("[data-request-status]");
- let revision=0;
- const clear=()=>{revision++;out.value="";wrap.hidden=true;button.disabled=true;status.textContent=""};
- form.addEventListener("input",clear);
- form.addEventListener("submit",e=>{e.preventDefault();clear();if(!form.reportValidity())return;try{out.value=requestDraft(Object.fromEntries(new FormData(form)),c);wrap.hidden=false;button.disabled=false}catch{status.textContent=c.invalid}});
- button.onclick=async()=>{if(!out.value)return;const ticket=revision;try{await navigator.clipboard.writeText(out.value);if(ticket===revision)status.textContent=c.copied}catch{if(ticket===revision){out.focus();out.select();status.textContent=c.fallback}}};
+ const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),form=q("form"),out=q("[data-request-output]"),wrap=q("[data-request-wrap]"),button=q("[data-request-copy]"),download=q("[data-request-download]"),status=q("[data-request-status]");
+ let revision=0,snapshot=null;
+ const values=()=>Object.fromEntries(new FormData(form));
+ const clear=()=>{revision++;snapshot=null;out.value="";wrap.hidden=true;button.disabled=download.disabled=true;status.textContent=""};
+ for(const event of ["input","change","reset"])form.addEventListener(event,clear);
+ form.addEventListener("submit",e=>{e.preventDefault();clear();if(!form.reportValidity())return;try{const input=values();out.value=requestDraft(input,c);snapshot=JSON.stringify(input);wrap.hidden=false;button.disabled=download.disabled=false}catch{status.textContent=c.invalid}});
+ const current=()=>{if(!out.value||snapshot!==JSON.stringify(values())||!form.checkValidity()){clear();return false}return true};
+ button.onclick=async()=>{if(!current())return;const ticket=++revision;try{await navigator.clipboard.writeText(out.value);if(ticket===revision)status.textContent=c.copied}catch{if(ticket===revision){out.focus();out.select();status.textContent=c.fallback}}};
+ download.onclick=()=>{if(!current())return;revision++;try{downloadLocalText("tractorvs-farm-request.txt",out.value);status.textContent=""}catch{status.textContent=c.downloadError}};
  form.querySelector("fieldset").disabled=false;
 }

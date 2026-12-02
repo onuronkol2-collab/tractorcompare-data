@@ -226,6 +226,7 @@ const areaUnitOptions = [
     const t = (key: Parameters<typeof advisorText>[1]) => advisorText(lang,key);
     const localeCode: string = lang === "tr" ? "tr-TR" : lang === "zh" ? "zh-CN" : lang;
     const formatter = new Intl.NumberFormat(localeCode, {maximumFractionDigits:2});
+    const factDateFormat=new Intl.DateTimeFormat(localeCode,{dateStyle:"medium",timeZone:"UTC"});
     let touched = false;
     let unitTouched = false;
 
@@ -454,6 +455,23 @@ const areaUnitOptions = [
             for(const fact of verifiedFacts) {
               const item=document.createElement("li");
               item.appendChild(node("span",t(("fact_"+fact.kind) as "fact_pto")+": "+fact.value+(fact.unit?" "+fact.unit:"")));
+              // Preserve the original measurement note and RPM; source facts
+              // are not matching/compatibility scores.
+              const context=[fact.context,typeof fact.rpm==="number"&&Number.isFinite(fact.rpm)?formatter.format(fact.rpm)+" "+t("factRpm"):null].filter(Boolean).join(" · ");
+              if(context)item.appendChild(node("small",t("factMeasurement")+": "+context,"advisor-fact-context"));
+              const record=fact.record;
+              if(record&&/^spec-record-[A-Za-z0-9_-]{1,160}$/.test(record.anchor)&&/^\d{4}-\d{2}-\d{2}$/.test(record.verifiedDate)){
+                const stamp=new Date(record.verifiedDate+"T00:00:00Z");
+                if(Number.isFinite(stamp.getTime())&&stamp.toISOString().slice(0,10)===record.verifiedDate){
+                  const checked=node("small",t("factVerifiedDate")+": ","advisor-fact-context");
+                  const date=document.createElement("time");date.dateTime=record.verifiedDate;date.textContent=factDateFormat.format(stamp);checked.appendChild(date);
+                  item.appendChild(checked);
+                  const detail=document.createElement("a");
+                  detail.href=(lang==="en"?"/":"/"+lang+"/")+"tractors/"+match.tractor.slug+"/#"+record.anchor;
+                  detail.textContent=t("factRecord")+" ↗";
+                  item.appendChild(detail);
+                }
+              }
               const source=document.createElement("a");
               // Originating URLs are already restricted to reviewed HTTPS
               // manufacturer/independent source allowlists in the build.
@@ -712,6 +730,8 @@ const areaUnitOptions = [
     content:"";position:absolute;left:-18px;top:.64em;width:6px;height:6px;
     border-radius:50%;background:#368549}
   .advisor-card-evidence li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+  .advisor-card-evidence .advisor-fact-context{flex-basis:100%;min-width:0;line-height:1.6;color:#425e47;overflow-wrap:anywhere}
+  .advisor-card-evidence li a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
   .advisor-card-evidence a{color:#236e42;text-decoration:underline;text-underline-offset:3px;
     font-size:12px;font-weight:750;overflow-wrap:anywhere}
   .advisor-card-evidence p{margin:9px 0 0 36px;color:#718073;

@@ -83,3 +83,26 @@ test("power review SQL is read-only and documentation keeps all seven in-scope m
   assert.match(doc,/not a single measured engine rating/i);
   assert.match(doc,/not deployed/i);
 });
+
+test("catalogue and advisor cannot promote one HP record by discarding an unresolved HP peer",()=>{
+ const known=spec();
+ for(const patch of [
+  {verified_at:null},{verified_at:"2026-02-30T10:00:00Z"},{verified_at:"2099-01-01T00:00:00Z"},
+  {evidence_text:null},{source_url:"javascript:alert(1)"},{unit:null},{unit:"unknown"},
+  {spec_value:"75-80"},{spec_value:"1000"},{spec_value:"0"},
+  {spec_name:"Manufacturer HP class",evidence_text:"Manufacturer power category: 75 HP"}
+ ]){
+  const other=spec(patch);
+  assert.equal(sourceBackedHorsepower([known,other]),null,JSON.stringify(patch));
+  assert.equal(sourceBackedHorsepower([other,known]),null,JSON.stringify(patch));
+  assert.equal(publishedHorsepower({horsepower:75,specifications:[known,other]}),null);
+ }
+ // Separate PTO values, other technical fields and distinct explicitly
+ // recorded units do not fabricate a conversion or override a known HP row.
+ assert.equal(sourceBackedHorsepower([known,spec({canonical_key:"pto_power",spec_value:"60"})]),75);
+ for(const unit of ["kW","PS","CV"]){
+  const peer=spec({unit,spec_value:"55"});
+  assert.equal(sourceBackedHorsepower([peer]),null);
+  assert.equal(sourceBackedHorsepower([known,peer]),75);
+ }
+});

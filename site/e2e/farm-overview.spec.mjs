@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {readFile} from "node:fs/promises";
 test.beforeEach(async({page})=>{
  await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
@@ -28,4 +29,22 @@ test("ten languages expose navigation to actual private farm sections",async({pa
   await expect(root.locator("[data-overview-month]")).toBeEnabled();
   for(const href of await root.locator("nav a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))))await expect(page.locator(href)).toHaveCount(1);
  }
+});
+
+test("calendar filters and export do not include other months or types",async({page})=>{
+ await page.goto("/tr/field-lab/#farm-overview");
+ await page.evaluate(()=>localStorage.setItem("tractorvs-farm-planner-v1",JSON.stringify([
+ {id:"open",kind:"task",title:"Synthetic open",due:"2026-12-01",done:false},
+ {id:"service",kind:"maintenance",title:"Synthetic service",due:"2026-12-02",done:true},
+ {id:"next",kind:"task",title:"Synthetic next",due:"2027-01-01",done:false}
+ ])));
+ await page.reload();
+ const root=page.locator("#farm-overview"),list=root.locator("[data-overview-calendar]");
+ await root.locator("[data-overview-month]").fill("2026-12");
+ await root.locator("[data-overview-kind]").selectOption("maintenance");
+ await root.locator("[data-overview-state]").selectOption("completed");
+ await expect(list).toContainText("Synthetic service");await expect(list).not.toContainText("Synthetic open");
+ const pending=page.waitForEvent("download");await root.locator("[data-overview-csv]").click();
+ const csv=await readFile(await (await pending).path(),"utf8");expect(csv).toContain("Synthetic service");expect(csv).not.toContain("Synthetic open");expect(csv).not.toContain("Synthetic next");
+ await root.locator("[data-overview-state]").selectOption("open");await expect(root.locator("[data-overview-csv]")).toBeDisabled();
 });

@@ -48,6 +48,9 @@ test("technical comparison page uses WebPage and Thing, not a Product/Vehicle ri
   assert.equal(page["@type"], "WebPage");
   assert.equal(page.mainEntity["@id"], url + "#tractor");
   assert.equal(page.about["@id"], url + "#tractor");
+  assert.equal(page.breadcrumb["@id"],url+"#breadcrumbs");
+  assert.equal(graph[1]["@id"],url+"#breadcrumbs");
+  assert.equal(subject.mainEntityOfPage["@id"],url+"#webpage");
   assert.equal(page.inLanguage, "tr");
   assert.equal(subject["@type"], "Thing");
   assert.equal(subject.url, url);
@@ -1005,4 +1008,50 @@ test("verified exact manufacturer category enriches search snippets without turn
  const en=modelSeoMetadata(model,"en");assert.match(en.searchDescription,/Manufacturer power class: 31–40 HP/);assert.doesNotMatch(en.description,/Engine power: 40 HP/);assert.doesNotMatch(en.title,/40 HP/);
  const tr=modelSeoMetadata(model,"tr");assert.match(tr.searchDescription,/Üretici güç sınıfı: 31–40 HP/);assert.doesNotMatch(tr.description,/Motor gücü: 40 HP/);
  const altered=modelSeoMetadata({...model,market:"Europe"},"en");assert.doesNotMatch(altered.description,/31–40 HP/);
+});
+
+test("identical localized variant and market labels appear once in metadata without losing distinct identity",async()=>{
+  const {marketDisplayName}=await import("../src/lib/market-display.ts");
+  const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
+  for(const lang of locales){
+    const market=marketDisplayName("Europe",lang);
+    const row={...tractor,variant:market,market:"Europe",model_year:2025,horsepower:null};
+    const result=modelSeoMetadata(row,lang);
+    for(const [field,value] of Object.entries(result)){
+      assert.ok(value.includes(market),lang+" "+field+" must retain the market label");
+      assert.ok(value.includes("2025"),lang+" "+field+" must retain the year");
+      assert.equal(value.split(market).length-1,1,lang+" "+field+" repeated the same qualifier");
+    }
+    const distinct={...row,variant:market+" / ROPS"};
+    const detailed=modelSeoMetadata(distinct,lang);
+    assert.ok(detailed.description.includes(market+" / ROPS · "+market),lang+" distinct configuration must survive");
+    assert.ok(detailed.title.includes("ROPS"),lang+" distinct title configuration must survive");
+    assert.ok(detailed.title.includes(market),lang+" distinct title market must survive");
+    assert.equal(modelStructuredData(row,lang,"https://tractorvs.example")["@graph"][2].disambiguatingDescription,market+" · Europe · 2025",lang+" raw source identity must remain unchanged");
+  }
+});
+
+
+test("744 XT manufacturer class can enrich metadata without a rated horsepower claim",()=>{
+ const row={...tractor.specifications[0],spec_id:"7fda0e60-e3bc-43e8-a2a1-3347361be258",canonical_key:null,spec_name:"Manufacturer power class (not exact rated HP)",spec_value:"46-50 HP",unit:null,measurement_standard:"India manufacturer 41-45/46-50 HP POWER CLASS: do not treat as exact model power.",rated_rpm:null,verified_at:"2026-11-13T17:02:58.519544+00:00",source_url:"https://www.swarajtractors.com/swaraj-744-xt",source_type:"manufacturer_specification",source_publisher:"Swaraj",evidence_text:"744 XT (2WD). Manufacturer CATEGORY, not precise rated/model horsepower."};
+ const model={...tractor,tractor_id:"c16bdd6d-be90-49d1-be80-43443be3743c",slug:"swaraj-744-xt-c16bdd6d",brand_name:"Swaraj",model_name:"744 XT",market:"India",variant:null,model_year:null,horsepower:null,specifications:[row]};
+ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){const meta=modelSeoMetadata(model,lang);assert.match(meta.description,/46–50 HP/,lang);assert.doesNotMatch(meta.title,/50 HP/,lang);}
+ assert.match(modelSeoMetadata(model,"en").searchDescription,/Manufacturer power class: 46–50 HP/);
+ assert.doesNotMatch(modelSeoMetadata({...model,market:"Europe"},"en").description,/46–50 HP/);
+});
+
+test("TAFE 6028 M exact reviewed engine-power title preserves the Türkiye market and 4WD identity",async()=>{
+ const {reviewedPowerSearchTitle}=await import("../src/lib/model-search-title-v147.mjs");
+ const source="https://tafetractors.com/en-tr/products/tafe-6028m-4wd";
+ const row={...tractor.specifications[0],spec_id:"04b240ad-9869-4d15-a35a-9444bd79b0b8",canonical_key:"engine_power",spec_name:"Motor gücü",spec_value:"24",unit:"hp",measurement_standard:null,rated_rpm:null,source_url:source,source_type:"manufacturer_specification",verified_at:"2026-11-21T03:26:06.234708+00:00",evidence_text:"TAFE 6028 M (4WD, Türkiye). Engine Power: 24 HP"};
+ const model={...tractor,tractor_id:"9686ae98-bf8d-4971-85b6-51b198b711d9",slug:"tafe-6028-m-9686ae98",brand_name:"TAFE",model_name:"6028 M",market:"Turkey",variant:"4WD",model_year:null,horsepower:24,specifications:[row]};
+ const approval=()=>source;
+ for(const [lang,title] of [["tr","TAFE 6028 M teknik özellikleri — 4WD · Türkiye | TractorVS"],["pt-br","TAFE 6028 M especificações — 4WD · Turquia | TractorVS"]]){
+  const result=reviewedPowerSearchTitle(title,model,lang,approval);assert.equal(result,title.replace("TAFE 6028 M ","TAFE 6028 M (24 HP) "));assert.equal(reviewedPowerSearchTitle(result,model,lang,approval),result);
+  for(const patch of [{market:"Brazil"},{variant:"2WD"},{model_year:2026},{tractor_id:"other"}])assert.equal(reviewedPowerSearchTitle(title,{...model,...patch},lang,approval),title);
+  for(const patch of [{spec_id:"other"},{spec_value:"28"},{unit:"PS"},{source_url:"https://unreviewed.example/"},{verified_at:"2099-01-01"},{evidence_text:"unknown variant"},{source_type:"unreviewed"}])assert.equal(reviewedPowerSearchTitle(title,{...model,specifications:[{...row,...patch}]},lang,approval),title);
+  assert.equal(reviewedPowerSearchTitle(title,{...model,specifications:[row,{...row,spec_id:"other"}]},lang,approval),title);
+  assert.equal(reviewedPowerSearchTitle(title,model,lang,()=>null),title);
+ }
+ assert.equal(reviewedPowerSearchTitle("TAFE 6028 M specifications — 4WD · Turkey",model,"en",approval),"TAFE 6028 M specifications — 4WD · Turkey");
 });

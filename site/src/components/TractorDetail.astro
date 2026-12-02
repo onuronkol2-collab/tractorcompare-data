@@ -16,18 +16,20 @@ import {primaryTractorPhoto,preferredTractorPreviewUrl,tractorPhotoAlt} from "..
 import {glossaryAnchorForKey} from "../lib/tractor-glossary.ts";
 import { groupSpecifications, officialManufacturerSourceUrl, reviewedIndependentSourceUrl, specLabel, verificationNotice, type TractorRecord } from "../lib/catalog";
 import {INDEPENDENT_SOURCE_COPY} from "../lib/independent-source-i18n.ts";
-import { localizedPath, type Locale } from "../lib/locales";
+import { localizedPath, LOCALE_TAGS, type Locale } from "../lib/locales";
+import {linkedSpecificationAnchors} from "../lib/technical-record-reference.ts";
 import { t } from "../lib/ui";
 import { compareText as cx } from "../lib/compare-ux";
 import { BRAND_COUNTRY_LABEL, brandCountryName, marketDisplayName } from "../lib/market-display";
 import {hasInternationalSonalikaContext,isSonalikaExportSourceNote,SONALIKA_EXPORT_COPY} from "../lib/sonalika-context-i18n.ts";
+import {reviewedSonalikaCategory} from "../lib/sonalika-category-evidence.ts";
 import { modelSeoMetadata, modelStructuredData, originalVariantNote } from "../lib/model-seo";
 import { getPublicCatalog } from "../lib/catalog";
 import { modelDiscoveryLinks } from "../lib/related-tractors";
 import {DEUTZ_5D_GS_PILOT} from "../lib/deutz-5d-editorial.ts";
 import {modelSourceDiscrepancies, isUnresolvedComparisonSpec} from "../lib/manufacturer-conflicts.mjs";
 import { modelEvidenceAnswers, matchedHeadlinePowerSource } from "../lib/model-evidence-answers.ts";
-import {MODEL_ANSWER_UI,modelAnswerMethodLocale} from "../lib/model-evidence-answer-i18n.ts";
+import {MODEL_ANSWER_UI,modelAnswerMethodLocale,ANSWER_RECORD_COPY} from "../lib/model-evidence-answer-i18n.ts";
 import { HEADLINE_PROVENANCE_COPY } from "../lib/headline-provenance-i18n.ts";
 import {forumText as forumCopy} from "../lib/forum-i18n.ts";
 import {modelForumTopics} from "../lib/forum.ts";
@@ -60,10 +62,14 @@ const hasReviewedDeutzComparison=(lang==="tr"||lang==="en") &&
 const translatedSelection=editorialHubTranslation(lang)?.cards[0];
 const compareUrl = localizedPath(lang,"/compare/") + "?left=" + encodeURIComponent(tractor.tractor_id);
 const { title, description, searchDescription: existingSearchDescription } = modelSeoMetadata(tractor, lang);
-const searchDescription = reviewedFamilySearchDescription(existingSearchDescription, preparedFamily, lang);
+const searchDescription = reviewedFamilySearchDescription(existingSearchDescription, preparedFamily, lang,tractor.tractor_id);
 const originalNote = originalVariantNote(tractor);
 const answerItems=modelEvidenceAnswers(safeEvidenceTractor,lang);
 const answerCopy=MODEL_ANSWER_UI[lang];
+const recordCopy=ANSWER_RECORD_COPY[lang];
+const rawRecordAnchors=linkedSpecificationAnchors(tractor.specifications,
+ groups.flatMap(group=>group.specifications),answerItems.map(item=>item.record));
+const recordDateFormat=new Intl.DateTimeFormat(LOCALE_TAGS[lang],{dateStyle:"medium",timeZone:"UTC"});
 const answerMethodLocale=modelAnswerMethodLocale(lang);
 const cover=primaryTractorPhoto(tractor);
 const socialPreviewImage=preferredTractorPreviewUrl(cover);
@@ -71,10 +77,13 @@ const structuredData = import.meta.env.PUBLIC_INDEXING_ENABLED === "true" && Ast
   ? modelStructuredData(tractor, lang, Astro.site.toString()) : null;
 const isSonalikaExport = hasInternationalSonalikaContext(tractor);
 const sonalikaCopy = SONALIKA_EXPORT_COPY[lang];
+const sonalikaCategory=reviewedSonalikaCategory(safeEvidenceTractor,lang);
+const hasSonalikaPowerCategory=tractor.brand_name==="Sonalika"&&tractor.specifications.some(row=>row.canonical_key==="engine_hp_category");
 const powerProvenance=matchedHeadlinePowerSource(tractor);
 const sourceCopy=HEADLINE_PROVENANCE_COPY[lang];
 const summaryItems = [
-  {key:"power",label:isSonalikaExport ? sonalikaCopy.hpLabel : t(lang,"power"),value:tractor.horsepower!=null?tractor.horsepower+" HP":null},
+  {key:"power",label:t(lang,"power"),value:tractor.horsepower!=null&&(!hasSonalikaPowerCategory||powerProvenance)?tractor.horsepower+" HP":null},
+  {key:"power-category",label:sonalikaCopy.hpLabel,value:sonalikaCategory?sonalikaCategory.value+" HP":null},
   {key:"engine",label:t(lang,"engine"),value:tractor.engine},
   {key:"transmission",label:t(lang,"transmission"),value:tractor.transmission},
   {key:"weight",label:t(lang,"weight"),value:tractor.weight_kg!=null?tractor.weight_kg+" kg":null},
@@ -111,11 +120,15 @@ const summaryItems = [
     {summaryItems.length>0&&<>
       <div class="model-summary-grid">{summaryItems.map((item)=>
         <div data-claim={item.key}><small>{item.label}</small><strong>{item.value}</strong>
-          {item.key==="power"&&!isSonalikaExport && (
+          {item.key==="power" && (
             powerProvenance
               ? <a class="model-summary-power-source" href={powerProvenance.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceCopy.matched} <span aria-hidden="true">↗</span></a>
               : <span class="model-summary-power-review">{sourceCopy.unconfirmed}</span>
           )}
+          {item.key==="power-category"&&sonalikaCategory&&<>
+            <span class="model-summary-power-review">{sonalikaCategory.answer}</span>
+            <a class="model-summary-power-source" href={sonalikaCategory.sourceUrl} target="_blank" rel="noopener noreferrer">{answerCopy.manufacturer} <span aria-hidden="true">↗</span></a>
+          </>}
         </div>)}</div>
       <p class="model-summary-provenance-note">{sourceCopy.summaryCaveat}</p>
     </>}
@@ -142,10 +155,12 @@ const summaryItems = [
         <h3>{item.question}</h3>
         <p>{item.answer}</p>
         {item.measurementNote && <p><strong>{answerCopy.measurement}</strong> · {item.measurementNote}</p>}
+        {rawRecordAnchors.get(item.record.id)===item.record.anchor&&<p class="model-answer-record-date"><strong>{recordCopy[1]}</strong> · <time datetime={item.record.verifiedDate}>{recordDateFormat.format(new Date(item.record.verifiedDate+"T00:00:00Z"))}</time></p>}
         <div class="model-answer-links">
           <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
             {item.sourceType==="manufacturer"?answerCopy.manufacturer:answerCopy.independent} ↗
           </a>
+          {rawRecordAnchors.get(item.record.id)===item.record.anchor&&<a href={"#"+item.record.anchor}>{recordCopy[0]} <span aria-hidden="true">↓</span></a>}
           {item.guidePath&&<a href={localizedPath(lang,item.guidePath)}>{answerCopy.explain} ↗</a>}
         </div>
       </article>)}</div>
@@ -165,7 +180,7 @@ const summaryItems = [
       : translatedSelection && <a class="model-spec-glossary-banner" href={selectionGuideUrl}><strong>{translatedSelection[0]}</strong><span>{translatedSelection[1]} ↗</span></a>}
     {groups.length>0?<div class="model-spec-groups">{groups.map((group)=>
       <section class="model-spec-group"><h3>{group.label}</h3><div class="model-spec-grid">
-        {group.specifications.map((spec)=><article class="model-spec-card" data-spec-id={spec.spec_id}>
+        {group.specifications.map((spec)=><article class="model-spec-card" data-spec-id={spec.spec_id} id={rawRecordAnchors.get(spec.spec_id)} tabindex={rawRecordAnchors.has(spec.spec_id)?"-1":undefined}>
           <div class="model-spec-top"><h4>{specLabel(spec,lang)}</h4>{(lang==="tr"||lang==="en")&&glossaryAnchorForKey(spec.canonical_key)&&<a class="model-spec-glossary-link" href={localizedPath(lang,"/guides/tractor-technical-terms/")+"#"+glossaryAnchorForKey(spec.canonical_key)} title={lang==="tr"?"Bu teknik terim ne işe yarar?":"What does this technical term mean?"} aria-label={lang==="tr"?specLabel(spec,lang)+" açıklaması": "Learn about "+specLabel(spec,lang)}>?</a>}{spec.rated_rpm!=null&&<span>{spec.rated_rpm} rpm</span>}</div>
           <p class="model-spec-value">{spec.spec_value}{spec.unit?" "+spec.unit:""}</p>
           {spec.measurement_standard && !(isUnresolvedComparisonSpec(tractor,spec) && spec.canonical_key==="overall_length_with_front_ballast_mm") && !isSonalikaExportSourceNote(spec.measurement_standard) && <p class="model-spec-note">{spec.measurement_standard}</p>}
@@ -250,6 +265,10 @@ const summaryItems = [
  .model-answer-links{display:flex;flex-wrap:wrap;gap:10px 14px}
  .model-answer-links a,.model-answer-method a{color:#226a42;text-decoration:underline;text-underline-offset:3px;font-weight:800;font-size:13px}
  .model-answer-links a:focus-visible,.model-answer-method a:focus-visible{outline:3px solid #71a97c;outline-offset:3px}
+ .model-answer-record-date{font-size:13px!important}
+ .model-answer-links a{min-height:44px;display:inline-flex;align-items:center;gap:.35rem}
+ .model-spec-card[id^="spec-record-"]{scroll-margin-top:6rem}
+ .model-spec-card[id^="spec-record-"]:target{outline:3px solid #488653;outline-offset:3px}
  .model-answer-method{margin:16px 0 0}
  .model-spec-glossary-banner{display:flex;flex-wrap:wrap;align-items:center;gap:7px 17px;padding:16px 19px;border:1px solid #bedab5;border-radius:13px;margin:17px 0 22px;background:#edf6e6;color:#1e4b2b;text-decoration:none;}
  .model-spec-glossary-banner:hover{border-color:#669e62;background:#e2f0d9;}

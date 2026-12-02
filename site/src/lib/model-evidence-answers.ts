@@ -7,6 +7,9 @@
  * variants/measurement conditions fail closed.
  */
 import type {PublicSpec,TractorRecord} from "./catalog.ts";
+import {reviewedSonalikaCategory} from "./sonalika-category-evidence.ts";
+import {documentedPowerAnswers} from "./documented-power-answers.ts";
+import {specificationAnchors,technicalRecordReference,type TechnicalRecordReference} from "./technical-record-reference.ts";
 import {officialManufacturerSourceUrl,reviewedIndependentSourceUrl} from "./catalog.ts";
 
 import {LOCALE_TAGS,type Locale} from "./locales.ts";
@@ -25,6 +28,7 @@ export interface EvidenceAnswer {
   sourceType:"manufacturer"|"independent";
   guidePath:string|null;
   measurementNote:string|null;
+  record:TechnicalRecordReference;
 }
 // Explicit exact-identity pilot. A power category is not rated output.
 // Do not generalize other range rows or choose an endpoint as horsepower.
@@ -42,13 +46,30 @@ const CATEGORY_COPY:Record<Locale,{question:(name:string)=>string;answer:string;
  ja:{question:n=>`${n} のメーカー公表の出力区分は？`,answer:"メーカー公表の出力区分は31–40 HPです。単一の定格エンジン出力や実測PTO出力ではありません。",snippet:"メーカー公表の出力区分：31–40 HP。"},
  es:{question:n=>`¿Qué categoría de potencia indica el fabricante para ${n}?`,answer:"El fabricante indica una categoría de 31–40 HP, no una potencia nominal única del motor ni potencia medida en la TDF.",snippet:"Categoría de potencia del fabricante: 31–40 HP."}
 };
+const SWARAJ_744_CATEGORY_SOURCE="https://www.swarajtractors.com/swaraj-744-xt";
+// The existing 744 XT record contains a reviewed legacy category row, not a
+// measured horsepower value. Keep the original unit, exact row and identity.
+function reviewed744Category(tractor:PowerCategoryModel,lang:Locale){
+ if(tractor.tractor_id!=="c16bdd6d-be90-49d1-be80-43443be3743c"||tractor.brand_name!=="Swaraj"||tractor.model_name!=="744 XT"||tractor.market!=="India"||tractor.variant!==null||tractor.model_year!==null)return null;
+ const rows=tractor.specifications.filter(s=>/^(?:engine_.*(?:power|hp)|(?:rated|manufacturer)_.*power)/i.test((s.canonical_key||"").trim())||/\b(?:engine|motor|manufacturer)\b.*\b(?:power|hp)\b/i.test(s.spec_name||""));
+ if(rows.length!==1)return null;
+ const row=rows[0];
+ if(row.spec_id!=="7fda0e60-e3bc-43e8-a2a1-3347361be258"||row.canonical_key!==null||row.spec_name!=="Manufacturer power class (not exact rated HP)"||row.spec_value!=="46-50 HP"||row.unit!==null||row.measurement_standard!=="India manufacturer 41-45/46-50 HP POWER CLASS: do not treat as exact model power."||row.rated_rpm!==null||row.source_url!==SWARAJ_744_CATEGORY_SOURCE||row.source_type!=="manufacturer_specification"||!row.verified_at||!Number.isFinite(Date.parse(row.verified_at))||Date.parse(row.verified_at)>Date.now()||!row.evidence_text?.includes("744 XT (2WD)")||!row.evidence_text?.includes("Manufacturer CATEGORY, not precise rated/model horsepower.")||officialManufacturerSourceUrl(row,tractor.brand_name)!==SWARAJ_744_CATEGORY_SOURCE)return null;
+ const copy=CATEGORY_COPY[lang];
+ const record=technicalRecordReference(row,specificationAnchors(tractor.specifications));
+ if(!record)return null;
+ return {...copy,answer:copy.answer.replace("31–40","46–50"),snippet:copy.snippet.replace("31–40","46–50"),sourceUrl:SWARAJ_744_CATEGORY_SOURCE,record};
+}
 export function reviewedManufacturerPowerCategory(tractor:PowerCategoryModel,lang:Locale){
+ if(tractor.tractor_id==="c16bdd6d-be90-49d1-be80-43443be3743c")return reviewed744Category(tractor,lang);
  if(tractor.tractor_id!=="7c7b069f-e650-4e5b-9976-c8264d80cf5b"||tractor.brand_name!=="Swaraj"||tractor.model_name!=="735 FE"||tractor.market!=="India"||tractor.variant!==null||tractor.model_year!==null)return null;
  const rows=tractor.specifications.filter(spec=>/^engine_.*power/.test((spec.canonical_key||"").trim().toLowerCase()));
  if(rows.length!==1)return null;
  const row=rows[0];
  if(row.canonical_key!=="engine_power_range"||row.spec_value!=="31-40"||row.unit!=="HP"||row.measurement_standard!==null||row.rated_rpm!==null||row.source_url!==SWARAJ_735_CATEGORY_SOURCE||row.source_type!=="official_product_specification"||!row.verified_at||!Number.isFinite(Date.parse(row.verified_at))||Date.parse(row.verified_at)>Date.now()||!row.evidence_text?.includes("manufacturer CLASS range, not exact output")||officialManufacturerSourceUrl(row,tractor.brand_name)!==SWARAJ_735_CATEGORY_SOURCE)return null;
- return {...CATEGORY_COPY[lang],sourceUrl:SWARAJ_735_CATEGORY_SOURCE};
+ const record=technicalRecordReference(row,specificationAnchors(tractor.specifications));
+ if(!record)return null;
+ return {...CATEGORY_COPY[lang],sourceUrl:SWARAJ_735_CATEGORY_SOURCE,record};
 }
 
 type Candidate={
@@ -60,6 +81,7 @@ type Candidate={
   ratedRpm:number|null;
   key:string;
   originalDisplacementCc:number|null;
+  record:TechnicalRecordReference;
 };
 type Field={
  id:AnswerField|AdditionalAnswerField;
@@ -127,18 +149,19 @@ function parseValue(spec:PublicSpec,field:Field):number|null {
 }
 function selectUnambiguous(rows:PublicSpec[],field:Field,brand:string):Candidate|null{
  const candidates:Candidate[]=[];
+ const anchors=specificationAnchors(rows);
  for(const spec of rows){
   const key=(spec.canonical_key||"").trim().toLowerCase();
   if(!field.keys.includes(key))continue;
-  if(!spec.verified_at?.trim()||!spec.evidence_text?.trim()){
-   if(field.id==="engine-displacement")return null;
-   continue;
-  }
+  // Every public row for this exact field participates in the ambiguity gate.
+  // Unsupported evidence must not disappear so that another value looks settled.
+  const record=technicalRecordReference(spec,anchors);
+  if(!record||!spec.evidence_text?.trim())return null;
   // A flattened horsepower-class endpoint is not an exact engine rating.
   if(field.id==="rated-power"&&/\b(?:power|hp)\s*(?:category|class|range)\b|\bengine\s*(?:power|hp)\s*[:–-]?\s*\d+(?:[.,]\d+)?\s*[-–—]\s*\d+(?:[.,]\d+)?/i.test((spec.spec_name||"")+" "+(spec.evidence_text||"")))return null;
   const source=evidenceSource(spec,brand);
   const value=parseValue(spec,field);
-  if(!source){if(field.id==="engine-displacement")return null;continue;}
+  if(!source)return null;
   // A second reviewed range or unit cannot substantiate one exact figure.
   if(value===null)return null;
   const standard=spec.measurement_standard?.trim()||null;
@@ -146,7 +169,7 @@ function selectUnambiguous(rows:PublicSpec[],field:Field,brand:string):Candidate
   if(ratedRpm!==null && (!Number.isFinite(ratedRpm)||ratedRpm<=0))return null;
   const unit=evidenceUnit(spec,field);
   if(unit===null)return null;
-  candidates.push({value,unit,...source,standard,ratedRpm,key,originalDisplacementCc:displacementCc(spec,field)});
+  candidates.push({value,unit,...source,standard,ratedRpm,key,originalDisplacementCc:displacementCc(spec,field),record});
  }
  if(!candidates.length)return null;
  // Rated, gross and maximum power measurements can differ. Do not average or
@@ -300,8 +323,8 @@ export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"mo
  const scope=[localizedMarket,year].filter(Boolean).join(" · ");
  const name=variantName+(scope?" — "+scope:"");
  const answers:EvidenceAnswer[]=[];
- const category=reviewedManufacturerPowerCategory(tractor,lang);
- if(category)answers.push({id:"manufacturer-power-category",question:category.question(name),answer:name+": "+category.answer,sourceUrl:category.sourceUrl,sourceType:"manufacturer",guidePath:hasModelAnswerTermGuides(lang)?"/guides/tractor-engine-power-and-torque/":null,measurementNote:null});
+ const category=reviewedManufacturerPowerCategory(tractor,lang)??reviewedSonalikaCategory(tractor,lang);
+ if(category)answers.push({id:"manufacturer-power-category",question:category.question(name),answer:name+": "+category.answer,sourceUrl:category.sourceUrl,sourceType:"manufacturer",guidePath:hasModelAnswerTermGuides(lang)?"/guides/tractor-engine-power-and-torque/":null,measurementNote:null,record:category.record});
  for(const field of fields){
   if(field.id==="engine-displacement"&&hasUnresolvedTigreDisplacement(tractor))continue;
   if(field.id==="engine-cylinders"&&hasUnresolvedSteyrCylinders(tractor))continue;
@@ -320,7 +343,7 @@ export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"mo
    : localizedEvidenceCopy(lang,field.id,name,v);
   answers.push({
    id:field.id,question:copy.question,answer:copy.answer,measurementNote,
-   sourceUrl:found.sourceUrl,sourceType:found.sourceType,
+   sourceUrl:found.sourceUrl,sourceType:found.sourceType,record:found.record,
    guidePath:!hasModelAnswerTermGuides(lang)?null:field.id==="rated-power"?"/guides/tractor-engine-power-and-torque/":
      field.id==="pto-power"?"/guides/pto-and-power-take-off/":
      field.id==="rear-hitch-lift"?"/guides/tractor-hydraulic-lift-explained/":
@@ -328,5 +351,6 @@ export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"mo
   });
   // At most one answer per exact field; keep every independently qualified original fact.
  }
+ answers.push(...documentedPowerAnswers(tractor,name,lang));
  return answers;
 }

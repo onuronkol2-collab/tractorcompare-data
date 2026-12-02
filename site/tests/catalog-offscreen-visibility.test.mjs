@@ -19,7 +19,8 @@ test("every published card remains server-rendered, crawlable, searchable and co
  assert.match(component,/catalog\.tractors\.map\(\(tractor\)=>/);
  assert.match(component,/href=\{detailPrefix\+tractor\.slug\+"\/"\}/);
  assert.match(component,/data-search=/);
- assert.match(component,/matchesTractorTerms\(cardSearchKeys\[i\], terms\)/);
+ assert.match(component,/cards\.map\(card => catalogueSearchIndex\(/);
+ assert.match(component,/matchesCatalogueSearch\(cardSearchKeys\[i\], normalized, terms\) && matchesCatalogueFacet\(rows\[i\],state\)/);
  assert.match(component,/if \(card\.hidden !== !match\) card\.hidden = !match/);
  assert.match(component,/id=\{firstBrandCard\.get/);
  assert.match(component,/data-catalog-brand-jump/);

@@ -1,3 +1,4 @@
+import {bindCommittedSearch} from "./committed-search.mjs";
 import {discussionLink,replyMatches,appendReplyQuote} from "./forum-thread-tools.mjs";
 import type {Locale} from "./locales.ts";
 import {THREAD_TOOLS} from "./forum-thread-tools-i18n.ts";
@@ -81,12 +82,12 @@ export function initForumThreadTools(root:HTMLElement){
  function filterReplies(){
   const replies=all();
   if(filterPanel)filterPanel.hidden=!replies.length;
-  const term=filter?.value||"";
+  const term=searchBinding?.value()||"";
   let shown=0;
   for(const reply of replies){
    const body=reply.querySelector("[data-thread-reply-body]");
    const matches=replyMatches(replyText(body),term,lang);
-   reply.hidden=!matches;if(matches)shown++;
+   if(reply.hidden!==!matches)reply.hidden=!matches;if(matches)shown++;
   }
   if(filterStatus)filterStatus.textContent=term.trim()?(shown?labels.shown+": "+shown+"/"+replies.length:labels.noResults):"";
  }
@@ -95,7 +96,7 @@ export function initForumThreadTools(root:HTMLElement){
   if(!/^reply-[a-f0-9-]{36}$/i.test(id))return;
   const reply=document.getElementById(id);
   if(!reply||!root.contains(reply))return;
-  if(reply.hidden&&filter){filter.value="";filterReplies()}
+  if(reply.hidden&&filter){filter.value="";searchBinding?.reset();filterReplies()}
   if(initialReplyHash===id){initialReplyHash="";reply.scrollIntoView({block:"start"})}
  }
  root.addEventListener("click",event=>{
@@ -111,13 +112,15 @@ export function initForumThreadTools(root:HTMLElement){
   if(action==="share")void share();
   else if(action==="copy-topic")void copy(discussionLink(canonical));
   else if(action==="print")window.print();
-  else if(action==="clear"&&filter){filter.value="";filterReplies();filter.focus()}
+  else if(action==="clear"&&filter){filter.value="";searchBinding?.reset();filterReplies();filter.focus()}
   else if(action==="copy-reply"||action==="quote"){
    const reply=button.closest<HTMLElement>("[data-static-reply-id],.forum-live-reply");
    if(reply){try{if(action==="copy-reply")void copy(permalink(reply));else quote(reply)}catch{}}
   }
  });
- filter?.addEventListener("input",filterReplies);
+ // IME users retain the last committed query while selecting characters.
+ // Mutation-observer refreshes must not read an unfinished composition.
+ const searchBinding=filter?bindCommittedSearch(filter,filterReplies):null;
  window.addEventListener("hashchange",()=>{initialReplyHash=location.hash.slice(1);revealAnchor()});
  root.querySelectorAll<HTMLElement>("[data-thread-js]").forEach(el=>el.hidden=false);
  decorateLive();filterReplies();revealAnchor();

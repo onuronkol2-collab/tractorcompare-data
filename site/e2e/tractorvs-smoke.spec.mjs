@@ -42,7 +42,6 @@ test("ten localized home pages share the TractorVS search identity and favicon",
     ["/es/", "es"], ["/ru/", "ru"], ["/hi/", "hi"], ["/ja/", "ja"],
     ["/zh/", "zh-Hans"], ["/pt-br/", "pt-BR"],
   ];
-  const siteRoot = new URL("/", process.env.SITE_URL || "https://tractorvs.com/").href;
   const icon = page.locator('head link[rel~="icon"][type="image/png"]');
   for (const [path, lang] of locales) {
     const response = await page.goto(path, { waitUntil: "domcontentloaded" });
@@ -50,14 +49,9 @@ test("ten localized home pages share the TractorVS search identity and favicon",
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(icon).toHaveAttribute("href", "/favicon.png");
     await expect(page.locator('head meta[property="og:site_name"]')).toHaveAttribute("content", "TractorVS");
-    const blocks = await page.locator('head script[type="application/ld+json"]').allTextContents();
-    const entities = blocks.flatMap(text => {
-      const json = JSON.parse(text);
-      return json["@graph"] ?? json;
-    });
-    const websites = entities.filter(entity => entity["@type"] === "WebSite");
-    expect(websites, path).toHaveLength(1);
-    expect(websites[0], path).toMatchObject({ name: "TractorVS", url: siteRoot });
+    // Production WebSite identity is verified in the production static HTML gate.
+    await expect(page.locator('head meta[name="robots"]')).toHaveAttribute("content","noindex,nofollow");
+    await expect(page.locator('head script[type="application/ld+json"]')).toHaveCount(0);
   }
 
   const response = await page.request.get("/favicon.png");

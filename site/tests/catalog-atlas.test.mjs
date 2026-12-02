@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {catalogAtlas,atlasCsv,ATLAS_GROUPS} from "../src/lib/catalog-atlas.mjs";
+import {catalogAtlas,atlasCsv,ATLAS_GROUPS,atlasRows,atlasCoverage,filterAtlasRows,atlasRowsCsv} from "../src/lib/catalog-atlas.mjs";
 const a={id:"a",slug:"a",name:"A",market:"TR",year:2026,engineLabels:["E1","E1"]};
 test("one record per group; unknown and conflicting engine labels are not guessed",()=>{
  const atlas=catalogAtlas([a,a,{...a,id:"b",slug:"b",name:"B",market:null,year:null,engineLabels:["E1","E2"]}]);
@@ -12,4 +12,28 @@ test("one record per group; unknown and conflicting engine labels are not guesse
 test("CSV protects spreadsheet formulas and does not expose internal IDs",()=>{
  const csv=atlasCsv(catalogAtlas([{...a,id:"PRIVATE_ID",market:"=1+1"}]));
  assert.match(csv,/market,"'=1\+1",true,1/);assert.doesNotMatch(csv,/PRIVATE_ID/);
+});
+
+test("CSV uses the same Unicode formula guard as comparison evidence exports",()=>{
+ for(const value of ["＝1+1","\u200B=1+1","\u0001@SUM(1)","＋1","－1","＠SUM(1)"]){
+  const result=atlasCsv(catalogAtlas([{...a,market:value}]));
+  assert.ok(result.includes('market,"'+ "'"+value+'",true,1'),JSON.stringify(value));
+ }
+ const value='Source, "quoted"';
+ assert.ok(atlasCsv(catalogAtlas([{...a,market:value}])).includes('market,"Source, ""quoted""",true,1'));
+});
+
+test("coverage counts are independent and unknown is not zero records",()=>{
+ const atlas=catalogAtlas([a,{...a,id:"b",slug:"b",market:null,year:null,engineLabels:["E1","E2"]}]);
+ assert.deepEqual(atlasCoverage(atlas).market,{documented:1,unknown:1,percent:50});
+ assert.deepEqual(atlasCoverage(catalogAtlas([])).year,{documented:0,unknown:0,percent:null});
+});
+test("group filters and scoped CSV never combine counts across categories",()=>{
+ const atlas=catalogAtlas([a,{...a,id:"b",slug:"b",market:"Türkiye",year:null,engineLabels:[]}]);
+ const rows=atlasRows(atlas),known=filterAtlasRows(rows,"market","known","turkiye");
+ assert.deepEqual(known,[{group:"market",value:"Türkiye",count:1}]);
+ assert.equal(filterAtlasRows(rows,"engine","unknown").length,1);
+ assert.equal(filterAtlasRows(rows,"engine","unknown","E1").length,0);
+ assert.match(atlasRowsCsv(known),/market,"Türkiye",true,1/);assert.doesNotMatch(atlasRowsCsv(known),/engine|year/);
+ assert.throws(()=>filterAtlasRows(rows,"invalid"));assert.throws(()=>filterAtlasRows(rows,"","invalid"));
 });

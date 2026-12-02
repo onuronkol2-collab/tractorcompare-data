@@ -9,7 +9,7 @@
 import {builtHtmlDocuments} from "./built-html-documents.mjs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {readOpeningTagAttribute as attribute} from "./seo-html-attributes.mjs";
+import {readOpeningTagAttribute as attribute,googleIndexingBlockedByMeta} from "./seo-html-attributes.mjs";
 
 /**
  * Scan actual opening tags without rewriting HTML. A regex strip of comments
@@ -20,8 +20,11 @@ import {readOpeningTagAttribute as attribute} from "./seo-html-attributes.mjs";
  * echo into HTML, or mutate any source content; skip comments and rawtext
  * nodes in place, respecting quoted attributes and their embedded '>' signs.
  */
-export function scanHeadTags(head){
-  const links=[],metas=[],titles=[];
+export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMainText=false,includeMainRange=false,includeAnchors=false,includeElementTags=false}={}){
+  const links=[],metas=[],titles=[],headLinks=[],headMetas=[],htmlTags=[],headTitles=[],headJsonLd=[],mainAnchors=[],mainTextChunks=[],h1Contents=[],anchors=[];
+  const elementTags=[];
+  let mainStart=null,mainEnd=null,h1Start=null;
+  let inHead=false,inMain=false,headCount=0,mainCount=0;
   let templateDepth=0;
   let cursor=0;
   // Sticky matching reads the original string at the exact tag offset,
@@ -29,6 +32,10 @@ export function scanHeadTags(head){
   const opening=/<(\/?)([a-z][a-z0-9:-]*)/iy;
   while(cursor<head.length){
     const start=head.indexOf("<",cursor);
+    if(document&&includeMainText&&inMain&&!templateDepth){
+      const chunk=head.slice(cursor,start<0?head.length:start);
+      if(chunk.trim())mainTextChunks.push(chunk);
+    }
     if(start<0)break;
     if(head.startsWith("<!--",start)){
       const close=head.indexOf("-->",start+4);
@@ -61,26 +68,60 @@ export function scanHeadTags(head){
     cursor=end+1;
     const name=match[2].toLowerCase();
     if(match[1]){
+      if(document&&includeElementTags&&!templateDepth)elementTags.push({name,closing:true,tag:head.slice(start,cursor)});
       if(name==="template"&&templateDepth)templateDepth--;
+      if(document&&!templateDepth&&name==="head")inHead=false;
+      if(document&&!templateDepth&&name==="h1"&&h1Start!==null){
+        h1Contents.push(head.slice(h1Start,start));h1Start=null;
+      }
+      if(document&&!templateDepth&&name==="main"){
+        if(includeMainRange&&inMain)mainEnd=start;
+        inMain=false;
+      }
       continue;
     }
     if(name==="template"){templateDepth++;continue;}
     const tag=head.slice(start,cursor);
     if(!templateDepth){
-      if(name==="link")links.push(tag);
-      else if(name==="meta")metas.push(tag);
+      if(document&&includeElementTags)elementTags.push({name,closing:false,tag});
+      if(document&&name==="html")htmlTags.push(tag);
+      if(document&&name==="head"){headCount++;inHead=true;}
+      if(document&&name==="body")inHead=false;
+      if(document&&name==="main"&&!inHead){mainCount++;inMain=true;if(includeMainRange)mainStart=cursor;}
+      if(document&&!inHead&&name==="h1")h1Start=cursor;
+      if(document&&inMain&&name==="a")mainAnchors.push(tag);
+      if(document&&includeAnchors&&!inHead&&name==="a")anchors.push(tag);
+      if(name==="link"){links.push(tag);if(document&&inHead)headLinks.push(tag);}
+      else if(name==="meta"){metas.push(tag);if(document&&inHead)headMetas.push(tag);}
     }
-    if(["script","style","title","textarea","noscript"].includes(name)){
+    if(["script","style","title","textarea","noscript","iframe","xmp","noembed","noframes"].includes(name)){
       // Raw text/RCDATA and inert head noscript: do not count embedded markup.
-      const closing=new RegExp("</"+name+"(?=[\\s>])[^>]*>","gi");
+      // HTML raw-text end-tag names may be followed by ASCII whitespace,
+      // slash or >. Respect quoted closing-tag attributes, including >.
+      // A lookalike such as </script-other> is NOT an end tag.
+      const closing=new RegExp("</"+name+"(?=[\\t\\n\\f\\r />])(?:[^\"'>]|\"[^\"]*\"|'[^']*')*>","gi");
       closing.lastIndex=cursor;
       const endTag=closing.exec(head);
       if(!endTag)break;
-      if(name==="title"&&!templateDepth)titles.push(head.slice(cursor,endTag.index));
+      if(name==="title"&&!templateDepth){
+        const value=head.slice(cursor,endTag.index);
+        titles.push(value);
+        if(document&&inHead)headTitles.push(value);
+      }
+      if((document||includeJsonLd)&&name==="script"&&!templateDepth&&(!document||inHead)&&
+        (attribute(tag,"type")||"").trim().toLowerCase()==="application/ld+json"&&attribute(tag,"src")===null)
+        headJsonLd.push(head.slice(cursor,endTag.index));
       cursor=closing.lastIndex;
     }
   }
-  return {links,metas,titles};
+  return document?{links,metas,titles,headLinks,headMetas,htmlTags,headTitles,h1Contents,headCount,mainCount,headJsonLd,mainAnchors,...(includeAnchors?{anchors}:{}),...(includeElementTags?{elementTags}:{}),...(includeMainText?{mainTextChunks}:{}),...(includeMainRange?{mainRange:mainCount===1&&mainStart!==null&&mainEnd!==null&&mainEnd>=mainStart?[mainStart,mainEnd]:null}:{})}:
+    includeJsonLd?{links,metas,titles,headJsonLd}:{links,metas,titles};
+}
+/** Reuse an already parsed full document only for the same immutable HTML
+ * within a call chain. Older callers passing head-only tokens are rescanned. */
+export function documentAuditTokens(html,parsed){
+ return parsed&&Array.isArray(parsed.headMetas)&&Array.isArray(parsed.headTitles)&&Array.isArray(parsed.h1Contents)
+  ?parsed:scanHeadTags(html,{document:true});
 }
 const displayText=value=>value.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#(?:x[0-9a-f]+|[0-9]+));/gi,token=>{
   const key=token.slice(1,-1).toLowerCase();
@@ -93,20 +134,19 @@ const displayText=value=>value.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#(?:x[0-9a-
 const locales=new Set(["tr","zh","hi","pt-br","fr","de","ru","ja","es"]);
 
 export function inspectMetaDescription(html,file="index.html",parsedHead){
-  if(!/<html\b/i.test(html))return null;
-  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
-  if(!head)return null;
-  // Inspect source tags directly: do not strip markup into newly joined tags.
-  const {links,metas}=parsedHead??scanHeadTags(head);
-  const canonical=links.some(tag=>(attribute(tag,"rel")||"").toLowerCase().split(/\s+/).includes("canonical"));
-  const noindex=metas.some(tag=>(attribute(tag,"name")||"").toLowerCase()==="robots"
-    && /\bnoindex\b/i.test(attribute(tag,"content")||""));
+  const scan=documentAuditTokens(html,parsedHead);
+  if(!scan.htmlTags.length)return null;
+  // Actual head annotations only; real body robots restrictions also count.
+  const metas=scan.headMetas;
+  const canonical=scan.headLinks.some(tag=>(attribute(tag,"rel")||"").toLowerCase().split(/\s+/).includes("canonical"));
+  const noindex=googleIndexingBlockedByMeta(scan.metas);
   // Only canonical, indexable pages are actionable. Other production gates
   // separately require published home/model pages and full canonical coverage.
   if(!canonical||noindex)return null;
   const found=metas.filter(tag=>(attribute(tag,"name")||"").toLowerCase()==="description");
   const description=found.length===1?displayText(attribute(found[0],"content")||""):"";
   const errors=[];
+  if(scan.headCount!==1)errors.push("missing-or-duplicate-head");
   if(found.length!==1)errors.push("missing-or-duplicate-description");
   else if(!description)errors.push("empty-description");
   const locale=file.split("/")[0];

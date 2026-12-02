@@ -59,3 +59,26 @@ test("verified member switches clear prior draft, private history and media befo
  assert.match(guard,/postForm\?\.reset\(\);editor\?\.clear\(\)/);
  assert.match(guard,/updateBodyLength\(\)/);
 });
+
+test("topic reply search follows forum hub accent folding and preserves native script",()=>{
+ assert.ok(replyMatches("Şanzıman ve Çiftçi görüşü","ciftci sanziman","tr"));
+ assert.ok(replyMatches("Réglage du moteur","reglage moteur","fr"));
+ assert.ok(replyMatches("Über Öl und Straße","uber ol strasse","de"));
+ assert.ok(replyMatches("Transmissão de potência","transmissao potencia","pt-br"));
+ assert.equal(replyMatches("ガソリン","カソリン","ja"),false);
+ assert.equal(replyMatches("कि","कु","hi"),false);
+ assert.equal(replyMatches("Сервис","сервис","ru"),true);
+ assert.equal(replyMatches("pompa basıncı","lastik pompa","tr"),false);
+ assert.ok(replyMatches("Any reply","   ","en"));
+});
+
+test("reply search uses committed IME input and keeps deep-link reset behavior",()=>{
+ const client=readFileSync(new URL("../src/lib/forum-thread-tools-client.ts",import.meta.url),"utf8");
+ assert.match(client,/bindCommittedSearch\(filter,filterReplies\)/);
+ assert.match(client,/const term=searchBinding\?\.value\(\)\|\|""/);
+ assert.doesNotMatch(client,/filter\?\.addEventListener\("input",filterReplies\)/);
+ assert.match(client,/if\(reply.hidden&&filter\)\{filter.value="";searchBinding\?\.reset\(\);filterReplies\(\)\}/);
+ assert.match(client,/else if\(action==="clear"&&filter\)\{filter.value="";searchBinding\?\.reset\(\);filterReplies\(\);filter.focus\(\)\}/);
+ assert.match(client,/if\(reply.hidden!==!matches\)reply.hidden=!matches/);
+ assert.match(client,/new MutationObserver\(\(\)=>\{decorateLive\(\);filterReplies\(\);revealAnchor\(\)\}/);
+});

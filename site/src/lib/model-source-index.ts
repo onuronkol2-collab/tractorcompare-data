@@ -7,6 +7,7 @@
  * alone does not prove a tractor configuration or an independent test.
  */
 import type { Locale } from "./locales.ts";
+import {verifiedTimestamp} from "./source-verification-time.mjs";
 import type { TractorRecord } from "./catalog.ts";
 import {
   officialManufacturerSourceUrl,
@@ -34,14 +35,8 @@ export interface ModelSources {
 
 /** Calendar-validated date from a source-linked record; no invented page update timestamps. */
 export function verifiedRecordDate(value: string | null | undefined): string | null {
-  if (!value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return null;
-  const utc = Date.parse(value);
-  if (!Number.isFinite(utc)) return null;
-  const originalDay = value.slice(0, 10);
-  const calendarCheck = Date.parse(originalDay + "T12:00:00Z");
-  if (!Number.isFinite(calendarCheck) || new Date(calendarCheck).toISOString().slice(0, 10) !== originalDay) return null;
-  if (utc > Date.now()) return null;
-  return new Date(utc).toISOString().slice(0, 10);
+  const utc = verifiedTimestamp(value);
+  return utc === null ? null : new Date(utc).toISOString().slice(0, 10);
 }
 
 export function modelSourceIndex(tractor: Pick<TractorRecord, "brand_name" | "specifications">, limit = 8): ModelSources {

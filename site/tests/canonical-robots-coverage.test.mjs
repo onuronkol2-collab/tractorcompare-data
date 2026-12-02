@@ -32,3 +32,12 @@ test("public crawler groups and exact uncommented sitemap declarations are all a
  assert.ok(inspectPublicRobotsCoverage(robots+"\nSitemap: https://other.example/sitemap.xml",routes).includes("unexpected-sitemap-declaration:https://other.example/sitemap.xml"));
  assert.ok(inspectPublicRobotsCoverage(robots+"\n"+sitemap,routes).includes("duplicate-sitemap-declaration"));
 });
+
+test("additional search agents inherit public access and explicit blocks are detected",()=>{
+ const sitemap=["sitemap-index.xml","image-sitemap.xml","forum-sitemap.xml"].map(x=>"Sitemap: https://tractorvs.com/"+x).join("\n");
+ const robots="User-agent: *\nAllow: /\n"+sitemap;
+ for(const [agent,token] of [["Claude-SearchBot","claude-searchbot"],["PerplexityBot","perplexitybot"],["Yandex","yandex"],["Yeti","yeti"]])
+  assert.ok(inspectPublicRobotsCoverage(robots+"\nUser-agent: "+agent+"\nDisallow: /de/",routes).includes("blocked:"+token+":/de/tractors/model/"));
+ assert.deepEqual(inspectPublicRobotsCoverage(robots+"\nUser-agent: GPTBot\nDisallow: /",routes),[]);
+ for(const url of ["https://evil.example/sitemap-0.xml","https://tractorvs.com:8443/sitemap-0.xml","https://tractorvs.com/sitemap-0.xml?x=1","https://user@tractorvs.com/sitemap-0.xml"])assert.throws(()=>inspectPublicRobotsCoverage(robots,routes,[url]));
+});

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 const mode=process.argv[2];
 assert.ok(mode==="indexable"||mode==="noindex","mode must be indexable or noindex");
-const root="site/dist/";
+const root=(process.argv[3]||"site/dist").replace(/\/+$/,"")+"/";
 const paths={
   en:"guides/tractor-technical-terms/index.html",
   tr:"tr/guides/tractor-technical-terms/index.html"
@@ -25,7 +25,7 @@ for(const [lang,file] of Object.entries(paths)){
   assert.match(html,/hreflang="en"/);
   assert.match(html,/hreflang="tr"/);
   assert.doesNotMatch(html,/hreflang="fr"/,"do not link nonexistent glossary translations");
-  assert.match(html,new RegExp("https://tractorvs.example/"+(lang==="tr"?"tr/":"")+"guides/tractor-technical-terms/"));
+  assert.match(html,new RegExp("https://tractorvs.com/"+(lang==="tr"?"tr/":"")+"guides/tractor-technical-terms/"));
  } else {
   assert.match(html,/content="noindex,nofollow"/);
  }
@@ -35,7 +35,7 @@ if(mode==="indexable"){
  assert.ok(files.length>0,"SEO build should emit sitemap URL sets");
  const xml=files.map(f=>readFileSync(root+f,"utf8")).join("\n");
  for(const path of Object.values(paths)){
-  const url="https://tractorvs.example/"+path.replace(/index\.html$/,"");
+  const url="https://tractorvs.com/"+path.replace(/index\.html$/,"");
   assert.ok(xml.includes(url),`missing glossary in sitemap: ${url}`);
  }
 }

@@ -1,8 +1,26 @@
 import {readFileSync,appendFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 const projects=["chromium","firefox","webkit","mobile-chromium"];
-// #739 calculator coverage: 53 cases per project, 21 run on PR and 32 intentionally
-// deferred until release. A new test may raise coverage, never silently lower it.
+// PR runs read the deployed baseline. Candidate-only interactions have a fixed
+// explicit scope; after publication every one of the 63 cases must execute.
+const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
+const familyTitle=lang=>"live reviewed IMPULS family "+lang+" source table and pair navigation";
+const deferred=new Set([
+ ...locales.flatMap(lang=>[
+  "live "+lang+" language switch retains dynamically selected pair",
+  "live "+lang+" research sidebar filters published tractors and preserves SEO",
+  "live "+lang+" shared technical view remains active after language change",
+  familyTitle(lang)
+ ]),
+ "live mobile comparison announces loading, recovers from a failed request and preserves citations",
+ "live different-entry view and empty catalogue reset survive real user interactions"
+]);
+const baseline=new Set([
+ "live initial warning survives native selection, common-data filter and swap",
+ "live MF 5S.125 and TYM option rows carry separate source-based transmission cautions",
+ ...locales.filter(lang=>lang!=="tr").map(lang=>"live "+lang+" comparison preserves localized source cautions across real interactions"),
+ ...locales.map(lang=>"live farm tools "+lang+" calculation and local shortlist")
+]);
 export function verifyLiveBrowserReport(report,project,predeploy=false){
  if(!projects.includes(project)||typeof predeploy!=="boolean")throw Error("Invalid project scope");
  const stats=report?.stats;
@@ -10,7 +28,7 @@ export function verifyLiveBrowserReport(report,project,predeploy=false){
     stats.unexpected!==0||stats.flaky!==0||!Array.isArray(report.suites)||
     !Array.isArray(report.errors)||report.errors.length)throw Error("Incomplete, failed or flaky browser report");
  let passed=0,skipped=0;
- const seen=new Set();
+ const seen=new Set(),skippedTitles=new Set();
  function visit(suite){
   for(const spec of suite.specs??[]){
    if(!Array.isArray(spec.tests)||spec.tests.length!==1||typeof spec.title!=="string")throw Error("Missing or duplicate test evidence");
@@ -18,11 +36,10 @@ export function verifyLiveBrowserReport(report,project,predeploy=false){
    if(test.projectName!==project||seen.has(spec.title))throw Error("Unexpected browser or duplicate test: "+spec.title);
    seen.add(spec.title);
    if(test.status==="skipped"){
-    const known=/^live [a-z-]+ (language switch retains|research sidebar filters|shared technical view remains)/.test(spec.title)||
-      spec.title==="live mobile comparison announces loading, recovers from a failed request and preserves citations"||
-      spec.title==="live different-entry view and empty catalogue reset survive real user interactions";
+    const known=deferred.has(spec.title);
     if(!predeploy||!known)throw Error("Unexpected skipped test: "+spec.title);
-    skipped++;continue;
+    if(test.expectedStatus!=="skipped"||!Array.isArray(test.results)||test.results.length!==1||test.results[0].status!=="skipped")throw Error("Missing explicit skipped evidence: "+spec.title);
+    skippedTitles.add(spec.title);skipped++;continue;
    }
    if(test.status!=="expected"||test.expectedStatus!=="passed"||!Array.isArray(test.results)||
       test.results.length!==1||test.results[0].status!=="passed")throw Error("Non-passing or retried test: "+spec.title);
@@ -31,10 +48,10 @@ export function verifyLiveBrowserReport(report,project,predeploy=false){
   for(const child of suite.suites??[])visit(child);
  }
  report.suites.forEach(visit);
- const farmLocales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
- if(farmLocales.some(lang=>!seen.has("live farm tools "+lang+" calculation and local shortlist")))throw Error("Missing localized farm tool evidence");
- if(passed!==stats.expected||skipped!==stats.skipped||passed+skipped<53||
-    (predeploy?(passed<21||skipped!==32):(passed<53||skipped!==0)))throw Error("Missing or inconsistent execution evidence");
+ const required=[...baseline,...deferred];
+ if(required.some(title=>!seen.has(title)))throw Error("Missing named localized or baseline browser evidence");
+ if(passed!==stats.expected||skipped!==stats.skipped||passed+skipped<required.length||
+    (predeploy?(passed<baseline.size||skipped!==deferred.size||[...deferred].some(title=>!skippedTitles.has(title))):(passed<required.length||skipped!==0)))throw Error("Missing or inconsistent execution evidence");
  if(!Number.isFinite(stats.duration)||stats.duration<0)throw Error("Missing duration evidence");
  return {project,scope:predeploy?"predeployment":"production",passed,skipped,flaky:0,durationMs:stats.duration};
 }

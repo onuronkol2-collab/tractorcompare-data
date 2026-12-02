@@ -40,10 +40,15 @@ test("one sprite definition is decorative and never introduces a keyboard focus 
 
 test("published-only mobile search caches normalized card text and avoids redundant DOM writes",()=>{
  // A growing SSR catalogue must not normalize hundreds of strings per keystroke.
- assert.match(catalog,/const cardSearchKeys = cards\.map\(card => normalizeTractorQuery\(card\.dataset\.search \|\| ""\)\)/);
- assert.match(catalog,/const match = matchesTractorTerms\(cardSearchKeys\[i\], terms\)/);
+ assert.match(catalog,/const cardSearchKeys = cards\.map\(card => catalogueSearchIndex\(/);
+ assert.match(catalog,/card\.dataset\.search \|\| "",card\.dataset\.brand \|\| "",card\.dataset\.model \|\| "",card\.dataset\.market \|\| null/);
+ assert.match(catalog,/data-model=\{tractor\.model_name\}/);
+ assert.match(catalog,/const match = matchesCatalogueSearch\(cardSearchKeys\[i\], normalized, terms\) && matchesCatalogueFacet\(rows\[i\],state\)/);
  assert.match(catalog,/if \(card\.hidden !== !match\) card\.hidden = !match/);
  assert.doesNotMatch(catalog,/const match = normalizeTractorQuery\(card\.dataset\.search/);
+ assert.equal((catalog.match(/catalogueSearchIndex\(/g)||[]).length,1,"Build the public card index only once");
+ const filter=catalog.split("const filterCatalog =")[1].split("const syncSearchURL")[0];
+ assert.doesNotMatch(filter,/catalogueSearchIndex\(|marketSearchText\(|card\.dataset\.search/);
  assert.match(catalog,/for \(let i = 0; i < cards\.length; i\+\+\)/);
  assert.match(catalog,/if \(match\) visible\+\+/);
  assert.match(catalog,/catalog\.tractors\.map\(\(tractor\)=>/);

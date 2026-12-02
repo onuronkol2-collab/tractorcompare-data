@@ -4,6 +4,7 @@
  * These parameters are visitor view state, never canonical search pages.
  */
 import {MARKET_COUNTRIES} from "./market-prices.ts";
+import {singleQueryValue,isPublicQueryText} from "./public-query-state.mjs";
 import {matchesDocumentedCatalogueMarket} from "./farm-advisor.ts";
 
 export const CATALOG_MARKET_COPY = {
@@ -34,11 +35,11 @@ export const VALID_POWER = ["up50","p51","p101","over150"];
 export const VALID_YEAR = ["recent","older"];
 export const VALID_SORT = ["brand","newest","powerAsc","powerDesc"];
 export function normalizedFacetState(params,brands=[]) {
-  const brand=params.get("brand")||"";
-  const power=params.get("power")||"";
-  const year=params.get("year")||"";
-  const sort=params.get("sort")||"brand";
-  const market=params.get("market")||"";
+  const brand=singleQueryValue(params,"brand",value=>isPublicQueryText(value,200));
+  const power=singleQueryValue(params,"power");
+  const year=singleQueryValue(params,"year");
+  const sort=singleQueryValue(params,"sort")||"brand";
+  const market=singleQueryValue(params,"market");
   return {
     brand:brands.includes(brand)?brand:"",
     power:VALID_POWER.includes(power)?power:"",

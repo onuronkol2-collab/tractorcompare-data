@@ -33,3 +33,23 @@ test("machine and operation breakdown uses weighted totals and retains unassigne
  assert.equal(result.length,4);assert.deepEqual(result.find(x=>x.machineId==="m1"&&x.kind==="plough"),{machineId:"m1",kind:"plough",count:2,area:10,fuel:90,hours:4,rate:9,capacity:2.5});
  assert.equal(result.find(x=>x.machineId===null).count,1);assert.deepEqual(machineOperationTotals([]),[]);
 });
+
+import {filterOperation,jobSnapshotMatches,updateFieldJob,filterJobs} from "../src/lib/field-log.mjs";
+import {readFileSync} from "node:fs";
+test("in-place job edits retain identity, machine and unrelated rows",()=>{
+ const a={...job,machineId:"removed"},b={...job,id:"b",kind:"seed",area:8,fuel:32};
+ const rows=updateFieldJob([a,b],a,{...a,area:4,fuel:20});
+ assert.deepEqual(rows,[{...a,area:4,fuel:20},b]);
+ assert.equal(jobSnapshotMatches(rows,a),false);
+ assert.throws(()=>updateFieldJob(rows,a,a));
+ assert.throws(()=>updateFieldJob([b],a,a));
+ assert.throws(()=>updateFieldJob([a,b],a,{...a,hours:0}));
+ assert.equal(totals(filterOperation(filterJobs(rows,"2026","id:removed"),"plough")).rate,5);
+ assert.deepEqual(filterOperation(rows,"seed"),[b]);
+ assert.throws(()=>filterOperation(rows,"invalid"));
+});
+test("field edit controls have complete localized copy",()=>{
+ const copy=JSON.parse(readFileSync(new URL("../src/lib/field-log-edit-copy.json",import.meta.url)));
+ assert.deepEqual(Object.keys(copy).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());
+ for(const row of Object.values(copy)){assert.equal(row.length,6);assert.ok(row.every(v=>typeof v==="string"&&v.trim()))}
+});

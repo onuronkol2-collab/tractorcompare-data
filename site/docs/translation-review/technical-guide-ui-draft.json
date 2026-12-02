@@ -2,7 +2,11 @@
   "state": "draft-needs-independent-editorial-review",
   "notForPublication": true,
   "reviewed": false,
-  "sourceComponentBlobSha": "00f5fe82a209aca2153a8a10aca46a3c408821c2",
+  "sourceComponentBlobSha": "228734a22279638b35bca3be75ce8cd6de4180f8",
+  "originalDraftComponentBlobSha": "00f5fe82a209aca2153a8a10aca46a3c408821c2",
+  "renderingCoverage": "original-source-draft-only",
+  "pendingRenderedExamples": ["pto-comparison-example","pto-speed-example"],
+  "pendingNewUiLabels": true,
   "scope": "Shared technical guide interface, source labels, and explicit English glossary fallback. No public routes or sitemap changes. Glossary link language must be re-evaluated against actual available locale routes at integration.",
   "labels": {
     "de": {

@@ -44,6 +44,18 @@ The calculator and tractor selection assistant have ten language versions. Examp
 - [Traktör seçim yardımcısı](https://tractorvs.com/tr/farm-advisor/): yayımlanmış veriler ve kullanıcının girdiği koşullarla ön eleme.
 - Calculations and numerical equipment screening are estimates, not certified compatibility, safety approval, maintenance instructions or a manufacturer's actual consumption measurements.
 
+### Localized tool entrypoints
+- zh: [Farm cost calculator](https://tractorvs.com/zh/guides/farm-cost-calculator/) · [Tractor selection assistant](https://tractorvs.com/zh/farm-advisor/)
+- hi: [Farm cost calculator](https://tractorvs.com/hi/guides/farm-cost-calculator/) · [Tractor selection assistant](https://tractorvs.com/hi/farm-advisor/)
+- pt-br: [Farm cost calculator](https://tractorvs.com/pt-br/guides/farm-cost-calculator/) · [Tractor selection assistant](https://tractorvs.com/pt-br/farm-advisor/)
+- fr: [Farm cost calculator](https://tractorvs.com/fr/guides/farm-cost-calculator/) · [Tractor selection assistant](https://tractorvs.com/fr/farm-advisor/)
+- de: [Farm cost calculator](https://tractorvs.com/de/guides/farm-cost-calculator/) · [Tractor selection assistant](https://tractorvs.com/de/farm-advisor/)
+- ru: [Farm cost calculator](https://tractorvs.com/ru/guides/farm-cost-calculator/) · [Tractor selection assistant](https://tractorvs.com/ru/farm-advisor/)
+- ja: [Farm cost calculator](https://tractorvs.com/ja/guides/farm-cost-calculator/) · [Tractor selection assistant](https://tractorvs.com/ja/farm-advisor/)
+- es: [Farm cost calculator](https://tractorvs.com/es/guides/farm-cost-calculator/) · [Tractor selection assistant](https://tractorvs.com/es/farm-advisor/)
+
+The model catalogue links to real source-backed answers and reviewed comparisons where the exact underlying evidence is available. Follow the cited measurement context; never infer output from engine horsepower or a missing value.
+
 ## Important source and accuracy limits
 - Always identify the exact model, variant, market and year before repeating a specification.
 - Distinguish manufacturer documentation from reviewed independent technical sources; follow the citations on the specific model page.

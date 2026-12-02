@@ -351,3 +351,37 @@ test("source-reviewed Swaraj 735 FE power category is distinct from rated or PTO
  for(const patch of [{market:"Europe"},{variant:"4WD"},{model_year:2026},{tractor_id:"other"}])assert.deepEqual(modelEvidenceAnswers({...model,...patch,specifications:[row]},"en"),[]);
  assert.deepEqual(modelEvidenceAnswers({...model,specifications:[row,{...row,spec_id:"other",spec_value:"41-45"}]},"en"),[]);
 });
+
+
+test("744 XT exact legacy source row yields a class rather than measured output in all locales",()=>{
+ const model={...base,tractor_id:"c16bdd6d-be90-49d1-be80-43443be3743c",brand_name:"Swaraj",model_name:"744 XT",market:"India",variant:null,model_year:null,horsepower:null};
+ const row={...spec("unused","46-50 HP",null),spec_id:"7fda0e60-e3bc-43e8-a2a1-3347361be258",canonical_key:null,spec_name:"Manufacturer power class (not exact rated HP)",measurement_standard:"India manufacturer 41-45/46-50 HP POWER CLASS: do not treat as exact model power.",rated_rpm:null,verified_at:"2026-11-13T17:02:58.519544+00:00",source_url:"https://www.swarajtractors.com/swaraj-744-xt",source_type:"manufacturer_specification",source_publisher:"Swaraj",evidence_text:"744 XT (2WD). Manufacturer CATEGORY, not precise rated/model horsepower."};
+ for(const lang of LOCALES){const answers=modelEvidenceAnswers({...model,specifications:[row]},lang);assert.equal(answers.length,1,lang);assert.equal(answers[0].id,"manufacturer-power-category");assert.match(answers[0].answer,/46–50 HP/);assert.equal(answers[0].sourceUrl,row.source_url);}
+ for(const patch of [{spec_id:"other"},{canonical_key:"engine_power"},{spec_value:"50"},{unit:"hp"},{measurement_standard:null},{rated_rpm:2000},{verified_at:"2099-01-01"},{source_type:"unreviewed"},{source_url:"https://unreviewed.example/"},{evidence_text:"744 XT"}])assert.equal(modelEvidenceAnswers({...model,specifications:[{...row,...patch}]},"en").some(a=>a.id==="manufacturer-power-category"),false);
+ for(const patch of [{market:"Europe"},{variant:"4WD"},{model_year:2026},{tractor_id:"other"}])assert.equal(modelEvidenceAnswers({...model,...patch,specifications:[row]},"en").some(a=>a.id==="manufacturer-power-category"),false);
+ assert.equal(modelEvidenceAnswers({...model,specifications:[row,{...row,spec_id:"duplicate"}]},"en").some(a=>a.id==="manufacturer-power-category"),false);
+});
+
+test("unverified, contradictory or malformed second rows suppress only the affected answer and snippet",async()=>{
+ const {matchedHeadlinePowerSource,nominalManufacturerSnippet}=await import("../src/lib/model-evidence-answers.ts");
+ const rated=spec("engine_rated_power","114","hp");
+ const wheel=spec("wheelbase_mm","2355","mm");
+ const tank=spec("fuel_tank_capacity","150","L");
+ for(const patch of [{verified_at:null},{verified_at:"2026-02-30T10:00:00Z"},{verified_at:"2099-01-01T00:00:00Z"},{evidence_text:null},{source_url:"https://unreviewed.example/"},{unit:"kW"},{spec_value:"120"},{spec_id:"engine_rated_power"}]){
+  const model={...base,horsepower:114,specifications:[rated,spec("engine_rated_power","114","hp",{spec_id:"another-rated",...patch}),wheel,tank]};
+  assert.equal(matchedHeadlinePowerSource(model),null);
+  for(const lang of LOCALES)assert.deepEqual(modelEvidenceAnswers(model,lang).map(a=>a.id),["wheelbase","fuel"]);
+ }
+ const model={...base,specifications:[tank,spec("fuel_tank_capacity","180","L",{spec_id:"unknown-tank",source_url:null})]};
+ for(const lang of LOCALES)assert.equal(nominalManufacturerSnippet(model,lang),null);
+});
+test("answer record date and fragment belong to the selected source row, never a fabricated latest date",()=>{
+ const first=spec("engine_displacement","2734","cc",{spec_id:"vol-1",verified_at:"2026-11-18T23:30:00-02:00"});
+ const other=spec("engine_displacement_l","2.734","L",{spec_id:"vol-2",source_url:"https://www.mccormick-tractors.com/z.pdf",verified_at:"2026-11-25T00:00:00Z"});
+ for(const lang of LOCALES){
+  const a=modelEvidenceAnswers({...base,specifications:[first,other]},lang)[0];
+  assert.equal(a.sourceUrl,first.source_url);
+  assert.deepEqual(a.record,{id:"vol-1",anchor:"spec-record-vol-1",verifiedDate:"2026-11-19"});
+ }
+ assert.deepEqual(modelEvidenceAnswers({...base,specifications:[first,{...other,spec_id:"vol-1"}]},"en"),[]);
+});

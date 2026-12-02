@@ -15,20 +15,23 @@ const c=labels[lang];
    <label>{c[4]}<input name="title" maxlength="120" required /></label>
    <label>{fieldLabels[lang][33]}<select name="machine"><option value="">{fieldLabels[lang][34]}</option></select></label>
    <label>{c[5]}<input name="due" type="date" min="1900-01-01" max="2100-12-31" required /></label>
-   <button type="submit">{c[6]}</button>
+   <button type="submit">{c[6]}</button><button type="button" data-planner-cancel hidden>{c[23]}</button>
   </fieldset>
  </form>
+ <p data-planner-edit-notice aria-live="polite"></p>
  <p role="status" data-planner-status></p><p role="status" data-planner-machine-status></p>
  <h3>{improvements[lang][2]}</h3>
  <label>{fieldLabels[lang][24]}<select data-planner-year disabled><option value="">{fieldLabels[lang][25]}</option></select></label>
  <label>{c[2]} / {c[3]}<select data-planner-kind disabled><option value="">{improvements[lang][3]}</option><option value="task">{c[2]}</option><option value="maintenance">{c[3]}</option></select></label>
  <label>{fieldLabels[lang][36]}<select data-planner-machine disabled><option value="">{fieldLabels[lang][35]}</option><option value="unassigned">{fieldLabels[lang][34]}</option></select></label>
+ <label>{c[26]}<select data-planner-state disabled><option value="">{c[27]}</option><option value="open">{c[28]}</option><option value="overdue">{c[8]}</option><option value="today">{c[7]}</option><option value="upcoming">{c[9]}</option><option value="completed">{c[10]}</option></select></label>
  <ul data-planner-summary aria-live="polite"></ul>
  <h3>{c[20]}</h3><ul data-planner-list></ul>
 </section>
 <style>
  .farm-planner{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}
- .farm-planner fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;border:0;padding:0}
+ .farm-planner [hidden]{display:none!important}
+ .farm-planner fieldset{min-inline-size:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;border:0;padding:0}
  .farm-planner label{display:grid;gap:.4rem;min-width:0}
  .farm-planner input,.farm-planner select,.farm-planner button{min-height:44px;max-width:100%;font:inherit;padding:.5rem}
  .farm-planner button{align-self:end;cursor:pointer}

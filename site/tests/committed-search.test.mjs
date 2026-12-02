@@ -38,3 +38,14 @@ test("all three production search surfaces share the same commit binding",()=>{
  assert.match(editorial,/bindCommittedSearch\(field,paint\)/);assert.match(editorial,/normalizeTractorQuery\(committed\.value\(\)\)/);
  assert.match(compare,/bindCommittedSearch\(input,paint\)/);assert.match(compare,/committed\.isComposing\(\)/);
 });
+
+test("fixed-locale formatter reuse preserves distinct locale and changing visible counts",()=>{
+ for(const [locale,tag] of Object.entries(LOCALE_TAGS)){
+  const format=new Intl.NumberFormat(tag);
+  for(const count of [0,1,1000,0,12345]){
+   assert.equal(formatResultCount("{visible}/{total}",count,12345,locale),format.format(count)+"/"+format.format(12345));
+  }
+ }
+ assert.equal(formatResultCount("{visible}/{total}",1000,2000,"pt-BR"),new Intl.NumberFormat("pt-BR").format(1000)+"/"+new Intl.NumberFormat("pt-BR").format(2000));
+ assert.equal(formatResultCount("Models",1,2,"en"),"Models");
+});

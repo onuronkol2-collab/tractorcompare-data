@@ -63,3 +63,32 @@ test("built and reverse sitemap checks agree on real body robots meta versus ine
  const inert=doc().replace("<main>",'<main><template><meta name="robots" content="noindex"></template><!-- <meta name="robots" content="noindex"> -->');
  assert.deepEqual(inspectSitemapHtml(inert,en,pages),[]);
 });
+
+test("public sitemap pages detect snippet or Bing grounding restrictions, not inert examples",()=>{
+ for(const [tag,issue] of [['<meta name="bingbot" content="NOINDEX">',"bing-index"],['<meta name="googlebot" content="max-snippet: 0">',"google-snippet"],['<meta name="robots" content="nosnippet">',"bing-snippet"],['<meta name="bingbot" content="nocache">',"bing-grounding"]]){
+  assert.ok(inspectSitemapHtml(doc(base+tag),en,pages).includes("public-search-"+issue));
+  assert.ok(inspectSitemapHtml(doc().replace("<main>","<main>"+tag),en,pages).includes("public-search-"+issue));
+  assert.deepEqual(inspectSitemapHtml(doc(base+"<!-- "+tag+" -->"),en,pages),[]);
+ }
+});
+
+test("commented heads and fake document tags cannot substitute for actual canonical metadata",()=>{
+ const normal=doc();
+ const fakeHead='<!--<head>'+base+'</head>-->';
+ const missing=normal.replace("<head>"+base+"</head>",fakeHead+"<head></head>");
+ assert.ok(inspectSitemapHtml(missing,en,pages).includes("wrong-or-duplicate-canonical"));
+ const forgedLanguage=normal.replace('<html lang="en">','<!-- <html lang="en"> --><html lang="tr">');
+ assert.ok(inspectSitemapHtml(forgedLanguage,en,pages).includes("wrong-html-language"));
+ assert.deepEqual(inspectSitemapHtml(normal.replace("<head>",fakeHead+"<head>"),en,pages),[]);
+ assert.ok(inspectSitemapHtml(normal.replace("</head>","</head><head></head>"),en,pages).includes("duplicate-head"));
+});
+test("real body refresh and noindex restrictions cannot be concealed by benign head markup",()=>{
+ const refresh=doc().replace("<main>",'<main><meta http-equiv="refresh" content="0; url=/">');
+ assert.ok(inspectSitemapHtml(refresh,en,pages).includes("meta-refresh"));
+ const url=origin+"/unlisted/",hidden=doc('<link rel="canonical" href="'+en+'">');
+ const fake=hidden.replace("<head>",'<!-- <head><meta name="robots" content="noindex"></head> --><head>');
+ assert.deepEqual(inspectUnlistedBuiltPage(fake,url,pages),[]);
+ const omitted=doc('<link rel="canonical" href="'+url+'">').replace("<head>",'<!-- <head><meta name="robots" content="noindex"></head> --><head>');
+ assert.deepEqual(inspectUnlistedBuiltPage(omitted,url,pages),["unlisted-indexable-canonical"]);
+ assert.deepEqual(inspectUnlistedBuiltPage(hidden.replace("<main>",'<main><meta http-equiv="refresh" content="0">'),url,pages),["unlisted-meta-refresh-review"]);
+});

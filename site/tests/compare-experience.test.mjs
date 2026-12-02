@@ -33,8 +33,8 @@ test("comparison UI preserves sourced spec identities and deep-linked model sele
   assert.match(read("lib/comparison-specs.ts"),/specLabel\(spec, lang\)/);
   assert.match(read("lib/comparison-specs.ts"),/officialManufacturerSourceUrl\(spec, tractor.brand_name\)/);
   assert.match(compare,/new URLSearchParams\(window.location.search\)/);
-  assert.match(compare,/params.get\("left"\)/);
-  assert.match(compare,/params.get\("right"\)/);
+  assert.match(compare,/readComparisonRoute\(new URLSearchParams\(window.location.search\),modelIds\)/);
+  assert.match(compare,/leftSelect.value=initialRoute.left;rightSelect.value=initialRoute.right/);
   assert.match(compare,/role="combobox"/);
   assert.match(compare,/role="listbox"/);
   assert.match(compare,/id="tc-swap"/);
@@ -95,7 +95,7 @@ test("market and country labels are localized; underlying model identity is neve
   assert.notEqual(localizedCountryName("FR","fr"),localizedCountryName("FR","tr"));
 });
 
-import {differentPublishedEntries} from "../src/lib/compare-display.mjs";
+import {differentPublishedEntries,readComparisonRoute} from "../src/lib/compare-display.mjs";
 import {nextComboboxOption} from "../src/lib/combobox-navigation.mjs";
 test("different entries never interpret missing values as differences or normalize measurements",()=>{
   const a={value:"100",unit:"hp",context:"rated",rpm:2200,notice:null,source:"https://example.com/a"};
@@ -132,7 +132,7 @@ test("home and comparison use the same accessible combobox keyboard rules",()=>{
   assert.match(home,/event\.key === "Tab"/);
 });
 
-import {isPublishedSpecList} from "../src/lib/compare-display.mjs";
+import {isPublishedSpecList,comparisonSourceEvidence} from "../src/lib/compare-display.mjs";
 test("malformed comparison responses fail closed and valid empty records remain valid",()=>{
   const spec={key:"engine_power",label:"Engine power",value:"75",unit:"HP",context:null,rpm:2200,source:null,notice:null};
   assert.equal(isPublishedSpecList([spec]),true);
@@ -162,4 +162,39 @@ test("comparison links retain locale, distinct selected IDs and filter without u
   assert.match(compare,/id="tc-share-status" role="status" aria-live="polite"/);
   assert.match(compare,/resetShare\(\);\s*if\(printButton\)/);
   assert.match(compare,/if\(attempt===shareAttempt\)/);
+});
+
+test("comparison citations and exports require safe HTTPS URLs and explicit attribution",()=>{
+ const url="https://example.org/manual.pdf";
+ assert.deepEqual(comparisonSourceEvidence(url,false),{url,kind:"manufacturer"});
+ assert.deepEqual(comparisonSourceEvidence(url,true),{url,kind:"independent"});
+ for(const raw of ["http://example.org/manual","https://name:secret@example.org/manual","javascript:alert(1)","https://example.org/ma\nnual",null])
+  assert.equal(comparisonSourceEvidence(raw,false),null);
+ for(const value of [null,undefined,"false",0,1])assert.equal(comparisonSourceEvidence(url,value),null);
+ const row={key:"power",label:"Power",value:"75",source:url,independent:"false"};
+ assert.equal(isPublishedSpecList([row]),false);
+ assert.equal(comparisonShareUrl("https://tractorvs.com/forum/","a","b"),null);
+ assert.equal(comparisonShareUrl("https://tractorvs.com/compare/","a?secret","b"),null);
+ assert.match(compare,/comparisonSourceEvidence\(spec.source,spec.independent\)/);
+});
+test("comparison search announces visible suggestions, not a fabricated total, and closes during IME",()=>{
+ for(const lang of LOCALES)assert.ok(compareText(lang,"suggestionsShown").includes("{count}"));
+ for(const side of ["left","right"])assert.ok(compare.includes('id="tc-'+side+'-search-status"'));
+ assert.match(compare,/if\(document.activeElement!==input\)return/);
+ assert.match(compare,/compositionstart",\(\)=>close\(false\)/);
+ assert.match(compare,/number.format\(results.length\)/);
+ assert.match(compare,/window.history.replaceState\(window.history.state,"",next\)/);
+});
+
+test("route restoration retains explicit right-only and left-only model selections and valid filter",()=>{
+ const ids=["a","b","c"],read=query=>readComparisonRoute(new URLSearchParams(query),ids);
+ assert.deepEqual(read(""),{left:"a",right:"b",view:"all",explicit:false});
+ assert.deepEqual(read("right=a&view=shared"),{left:"b",right:"a",view:"shared",explicit:true});
+ assert.deepEqual(read("left=b&view=different"),{left:"b",right:"a",view:"different",explicit:true});
+ assert.deepEqual(read("left=c&right=c"),{left:"c",right:"a",view:"all",explicit:true});
+ assert.deepEqual(read("left=c&left=a&right=a&view=shared&view=different"),{left:"b",right:"a",view:"all",explicit:true});
+ assert.deepEqual(read("left=not-published&right=not-published"),{left:"a",right:"b",view:"all",explicit:true});
+ assert.match(compare,/addEventListener\("popstate",restoreRoute\)/);
+ assert.match(compare,/void render\(route.explicit\)/);
+ assert.match(compare,/void render\(initialRoute.explicit\)/);
 });

@@ -11,7 +11,16 @@
     "Download catalog coverage CSV",
     "A model year is not a production period. Engine labels can differ by configuration; matching text does not establish interchangeable parts.",
     "No published records available.",
-    "Browse all models"
+    "Browse all models",
+    "Documented",
+    "Group",
+    "All groups",
+    "Documentation status",
+    "All statuses",
+    "Search recorded group labels",
+    "Matching groups",
+    "No matching groups.",
+    "Download matching groups (CSV)"
   ],
   "tr": [
     "Belgelenmiş traktör atlası",
@@ -25,7 +34,16 @@
     "Katalog kapsamı CSV indir",
     "Model yılı üretim dönemi değildir. Motor etiketleri donanıma göre değişebilir; aynı metin parçaların birbirine uyduğunu kanıtlamaz.",
     "Yayımlanmış kayıt bulunamadı.",
-    "Tüm modelleri incele"
+    "Tüm modelleri incele",
+    "Belgelenmiş",
+    "Grup",
+    "Tüm gruplar",
+    "Belge durumu",
+    "Tüm durumlar",
+    "Kayıtlı grup adlarını ara",
+    "Eşleşen gruplar",
+    "Eşleşen grup yok.",
+    "Eşleşen grupları indir (CSV)"
   ],
   "zh": [
     "有据可查的拖拉机图谱",
@@ -39,7 +57,16 @@
     "下载目录覆盖CSV",
     "型号年份不是生产周期。发动机标签可能随配置变化；相同文本不证明零件通用。",
     "暂无公开记录。",
-    "浏览所有型号"
+    "浏览所有型号",
+    "已记录",
+    "分组",
+    "所有分组",
+    "资料状态",
+    "所有状态",
+    "搜索已记录的分组名称",
+    "匹配分组",
+    "没有匹配的分组。",
+    "下载匹配分组（CSV）"
   ],
   "hi": [
     "दस्तावेज़ित ट्रैक्टर एटलस",
@@ -53,7 +80,16 @@
     "कैटलॉग CSV डाउनलोड करें",
     "मॉडल वर्ष उत्पादन अवधि नहीं है। इंजन नाम कॉन्फ़िगरेशन के अनुसार बदल सकते हैं; समान नाम से पुर्जों की अनुकूलता सिद्ध नहीं होती।",
     "प्रकाशित रिकॉर्ड नहीं।",
-    "सभी मॉडल देखें"
+    "सभी मॉडल देखें",
+    "दस्तावेज़ित",
+    "समूह",
+    "सभी समूह",
+    "दस्तावेज़ की स्थिति",
+    "सभी स्थितियाँ",
+    "दर्ज समूह नाम खोजें",
+    "मिलते हुए समूह",
+    "कोई समूह नहीं मिला।",
+    "मिलते हुए समूह डाउनलोड करें (CSV)"
   ],
   "pt-br": [
     "Atlas documentado de tratores",
@@ -67,7 +103,16 @@
     "Baixar cobertura CSV",
     "Ano-modelo não é período de produção. Identificações podem variar por configuração; texto igual não prova compatibilidade de peças.",
     "Nenhum registro publicado.",
-    "Ver todos os modelos"
+    "Ver todos os modelos",
+    "Documentado",
+    "Grupo",
+    "Todos os grupos",
+    "Situação da documentação",
+    "Todas as situações",
+    "Buscar nomes de grupos registrados",
+    "Grupos correspondentes",
+    "Nenhum grupo correspondente.",
+    "Baixar grupos correspondentes (CSV)"
   ],
   "fr": [
     "Atlas documenté des tracteurs",
@@ -81,7 +126,16 @@
     "Télécharger la couverture CSV",
     "L’année-modèle n’est pas une période de production. La désignation moteur varie selon la configuration ; un texte identique ne prouve pas la compatibilité des pièces.",
     "Aucune fiche publiée.",
-    "Voir tous les modèles"
+    "Voir tous les modèles",
+    "Documenté",
+    "Groupe",
+    "Tous les groupes",
+    "État de la documentation",
+    "Tous les états",
+    "Rechercher les noms de groupes enregistrés",
+    "Groupes correspondants",
+    "Aucun groupe correspondant.",
+    "Télécharger les groupes correspondants (CSV)"
   ],
   "de": [
     "Dokumentierter Traktoratlas",
@@ -95,7 +149,16 @@
     "Katalogabdeckung als CSV",
     "Modelljahr ist kein Produktionszeitraum. Motorbezeichnungen können je Ausstattung abweichen; gleiche Texte belegen keine Teilekompatibilität.",
     "Keine veröffentlichten Datensätze.",
-    "Alle Modelle ansehen"
+    "Alle Modelle ansehen",
+    "Dokumentiert",
+    "Gruppe",
+    "Alle Gruppen",
+    "Dokumentationsstatus",
+    "Alle Status",
+    "Erfasste Gruppenbezeichnungen suchen",
+    "Passende Gruppen",
+    "Keine passenden Gruppen.",
+    "Passende Gruppen herunterladen (CSV)"
   ],
   "ru": [
     "Документированный атлас тракторов",
@@ -109,7 +172,16 @@
     "Скачать охват CSV",
     "Модельный год не является периодом производства. Обозначение двигателя может зависеть от комплектации; одинаковый текст не доказывает совместимость деталей.",
     "Нет опубликованных записей.",
-    "Все модели"
+    "Все модели",
+    "Документировано",
+    "Группа",
+    "Все группы",
+    "Статус документации",
+    "Все статусы",
+    "Поиск названий зарегистрированных групп",
+    "Подходящие группы",
+    "Подходящих групп нет.",
+    "Скачать подходящие группы (CSV)"
   ],
   "ja": [
     "出典付きトラクターアトラス",
@@ -123,7 +195,16 @@
     "収録範囲CSVを保存",
     "モデル年は生産期間ではありません。仕様によりエンジン表記が異なることがあります。同じ表記は部品互換性の証明ではありません。",
     "公開記録なし。",
-    "全モデルを見る"
+    "全モデルを見る",
+    "記録あり",
+    "グループ",
+    "すべてのグループ",
+    "資料の状態",
+    "すべての状態",
+    "記録されたグループ名を検索",
+    "該当するグループ",
+    "該当するグループはありません。",
+    "該当するグループをダウンロード（CSV）"
   ],
   "es": [
     "Atlas documentado de tractores",
@@ -137,6 +218,15 @@
     "Descargar cobertura CSV",
     "El año-modelo no es un periodo de producción. La denominación varía según configuración; texto igual no prueba compatibilidad de piezas.",
     "No hay registros publicados.",
-    "Ver todos los modelos"
+    "Ver todos los modelos",
+    "Documentado",
+    "Grupo",
+    "Todos los grupos",
+    "Estado de documentación",
+    "Todos los estados",
+    "Buscar nombres de grupos registrados",
+    "Grupos coincidentes",
+    "No hay grupos coincidentes.",
+    "Descargar grupos coincidentes (CSV)"
   ]
 }

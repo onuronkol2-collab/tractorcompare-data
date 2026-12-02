@@ -32,7 +32,11 @@
     "Documented factor (kg CO₂e/L)",
     "Emissions (kg CO₂e)",
     "Emissions (t CO₂e)",
-    "Use your own documented factor for the fuel, region and scope; no verified inventory or credits."
+    "Use your own documented factor for the fuel, region and scope; no verified inventory or credits.",
+    "Download calculation (TXT)",
+    "Entered values",
+    "Calculated results",
+    "Download unavailable. Try again."
   ],
   "tr": [
     "Çiftlik hesaplamaları",
@@ -67,7 +71,11 @@
     "Belgelenmiş faktör (kg CO₂e/L)",
     "Emisyon (kg CO₂e)",
     "Emisyon (t CO₂e)",
-    "Yakıt, bölge ve kapsama uygun belgelenmiş kendi faktörünü gir; doğrulanmış envanter veya karbon kredisi değildir."
+    "Yakıt, bölge ve kapsama uygun belgelenmiş kendi faktörünü gir; doğrulanmış envanter veya karbon kredisi değildir.",
+    "Hesaplamayı indir (TXT)",
+    "Girilen değerler",
+    "Hesaplanan sonuçlar",
+    "İndirme yapılamadı. Tekrar deneyin."
   ],
   "zh": [
     "农场估算",
@@ -102,7 +110,11 @@
     "有据可查的因子（kg CO₂e/L）",
     "排放（kg CO₂e）",
     "排放（t CO₂e）",
-    "输入适合燃料、区域和范围的有据可查因子；非核证清单或碳信用。"
+    "输入适合燃料、区域和范围的有据可查因子；非核证清单或碳信用。",
+    "下载计算结果（TXT）",
+    "输入值",
+    "计算结果",
+    "无法下载，请重试。"
   ],
   "hi": [
     "खेत अनुमान",
@@ -137,7 +149,11 @@
     "दस्तावेज़ित कारक (kg CO₂e/L)",
     "उत्सर्जन (kg CO₂e)",
     "उत्सर्जन (t CO₂e)",
-    "ईंधन, क्षेत्र और दायरे के लिए अपना दस्तावेज़ित कारक दें; प्रमाणित सूची या क्रेडिट नहीं।"
+    "ईंधन, क्षेत्र और दायरे के लिए अपना दस्तावेज़ित कारक दें; प्रमाणित सूची या क्रेडिट नहीं।",
+    "गणना डाउनलोड करें (TXT)",
+    "दर्ज किए गए मान",
+    "गणना के परिणाम",
+    "डाउनलोड उपलब्ध नहीं है। फिर से प्रयास करें।"
   ],
   "pt-br": [
     "Estimativas rurais",
@@ -172,7 +188,11 @@
     "Fator documentado (kg CO₂e/L)",
     "Emissões (kg CO₂e)",
     "Emissões (t CO₂e)",
-    "Use fator documentado adequado ao combustível, região e escopo; sem inventário verificado ou créditos."
+    "Use fator documentado adequado ao combustível, região e escopo; sem inventário verificado ou créditos.",
+    "Baixar cálculo (TXT)",
+    "Valores informados",
+    "Resultados calculados",
+    "Download indisponível. Tente novamente."
   ],
   "fr": [
     "Estimations agricoles",
@@ -207,7 +227,11 @@
     "Facteur documenté (kg CO₂e/L)",
     "Émissions (kg CO₂e)",
     "Émissions (t CO₂e)",
-    "Utilisez un facteur documenté adapté au carburant, à la région et au périmètre ; ni inventaire vérifié ni crédits."
+    "Utilisez un facteur documenté adapté au carburant, à la région et au périmètre ; ni inventaire vérifié ni crédits.",
+    "Télécharger le calcul (TXT)",
+    "Valeurs saisies",
+    "Résultats calculés",
+    "Téléchargement indisponible. Réessayez."
   ],
   "de": [
     "Hofberechnungen",
@@ -242,7 +266,11 @@
     "Dokumentierter Faktor (kg CO₂e/L)",
     "Emissionen (kg CO₂e)",
     "Emissionen (t CO₂e)",
-    "Dokumentierten Faktor für Kraftstoff, Region und Umfang verwenden; kein verifiziertes Inventar oder Zertifikat."
+    "Dokumentierten Faktor für Kraftstoff, Region und Umfang verwenden; kein verifiziertes Inventar oder Zertifikat.",
+    "Berechnung herunterladen (TXT)",
+    "Eingegebene Werte",
+    "Berechnete Ergebnisse",
+    "Download nicht verfügbar. Bitte erneut versuchen."
   ],
   "ru": [
     "Расчёты хозяйства",
@@ -277,7 +305,11 @@
     "Документированный коэффициент (кг CO₂e/л)",
     "Выбросы (кг CO₂e)",
     "Выбросы (т CO₂e)",
-    "Используйте документированный коэффициент для топлива, региона и охвата; не проверенный реестр или кредит."
+    "Используйте документированный коэффициент для топлива, региона и охвата; не проверенный реестр или кредит.",
+    "Скачать расчёт (TXT)",
+    "Введённые значения",
+    "Результаты расчёта",
+    "Скачивание недоступно. Попробуйте снова."
   ],
   "ja": [
     "農場試算",
@@ -312,7 +344,11 @@
     "出典付き係数（kg CO₂e/L）",
     "排出量（kg CO₂e）",
     "排出量（t CO₂e）",
-    "燃料、地域、範囲に合う出典付き係数を使用。検証済みインベントリやクレジットではありません。"
+    "燃料、地域、範囲に合う出典付き係数を使用。検証済みインベントリやクレジットではありません。",
+    "計算結果をダウンロード（TXT）",
+    "入力値",
+    "計算結果",
+    "ダウンロードできません。もう一度お試しください。"
   ],
   "es": [
     "Estimaciones agrícolas",
@@ -347,6 +383,10 @@
     "Factor documentado (kg CO₂e/L)",
     "Emisiones (kg CO₂e)",
     "Emisiones (t CO₂e)",
-    "Usa un factor documentado adecuado al combustible, región y alcance; no inventario verificado ni créditos."
+    "Usa un factor documentado adecuado al combustible, región y alcance; no inventario verificado ni créditos.",
+    "Descargar cálculo (TXT)",
+    "Valores introducidos",
+    "Resultados calculados",
+    "Descarga no disponible. Inténtalo de nuevo."
   ]
 }

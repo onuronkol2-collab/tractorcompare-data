@@ -86,3 +86,12 @@ test("PTO and hydraulic articles preserve safety meaning in both languages with 
  assert.match(component,/const hasEditorialUpdate = hasPowerStandards \|\| hasHydraulicSafety \|\| hasPtoSafety/);
  assert.match(component,/dateModified:editedOn/);
 });
+
+test("PTO/engine worked comparison distinguishes measurement points and labels hypothetical arithmetic",()=>{
+ assert.match(component,/id="pto-comparison-example"/);
+ assert.ok(component.includes("80 − 60 = 20 kW"));
+ assert.ok(component.includes("62 − 60 = 2 kW"));
+ assert.ok(component.includes("not test results for any real tractor"));
+ assert.ok(component.includes("hiçbir gerçek traktörün testi"));
+ assert.ok(component.includes("2026-12-01"));
+});

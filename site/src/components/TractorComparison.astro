@@ -87,6 +87,7 @@ const labelsPayload = JSON.stringify({
   search: cx(lang,"searchModel"),
   noResults: cx(lang,"noResults"),
   results: cx(lang,"results"),
+  suggestionsShown: cx(lang,"suggestionsShown"),
   selected: cx(lang,"selected"),
   exploreModel: cx(lang,"exploreModel"),
   shared: cx(lang,"shared"),
@@ -138,9 +139,10 @@ const labelsPayload = JSON.stringify({
             <div class="tc-searchbox">
               <input id="tc-left-search" class="tc-combo-input" type="search"
                 placeholder={cx(lang,"searchModel")} autocomplete="off" role="combobox"
-                aria-autocomplete="list" aria-expanded="false" aria-controls="tc-left-results" />
+                aria-autocomplete="list" aria-expanded="false" aria-controls="tc-left-results" maxlength="100" />
               <div id="tc-left-results" class="tc-picker-results" role="listbox"
                 aria-label={t(lang,"firstTractor")} hidden></div>
+              <p id="tc-left-search-status" class="tc-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <select id="tc-left" class="tc-native-select" aria-label={t(lang,"firstTractor")}>
               {models.map((model, index) => <option value={model.id} selected={index===0}>{columnTitle(model)}</option>)}
@@ -172,9 +174,10 @@ const labelsPayload = JSON.stringify({
             <div class="tc-searchbox">
               <input id="tc-right-search" class="tc-combo-input" type="search"
                 placeholder={cx(lang,"searchModel")} autocomplete="off" role="combobox"
-                aria-autocomplete="list" aria-expanded="false" aria-controls="tc-right-results" />
+                aria-autocomplete="list" aria-expanded="false" aria-controls="tc-right-results" maxlength="100" />
               <div id="tc-right-results" class="tc-picker-results" role="listbox"
                 aria-label={t(lang,"secondTractor")} hidden></div>
+              <p id="tc-right-search-status" class="tc-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <select id="tc-right" class="tc-native-select" aria-label={t(lang,"secondTractor")}>
               {models.map((model, index) => <option selected={index===1}>{columnTitle(model)}</option>)}
@@ -272,7 +275,7 @@ const labelsPayload = JSON.stringify({
 
 <script>
   import {prepareComparisonSearch,selectComparisonMatches} from "../lib/comparison-selector-search.mjs";
-  import { differentPublishedEntries, isPublishedSpecList, comparisonShareUrl } from "../lib/compare-display.mjs";
+  import { differentPublishedEntries, isPublishedSpecList, comparisonShareUrl, comparisonSourceEvidence, readComparisonRoute } from "../lib/compare-display.mjs";
   import { nextComboboxOption } from "../lib/combobox-navigation.mjs";
   import {comparisonEvidenceCsv} from "../lib/comparison-evidence-export.mjs";
   import {bindCommittedSearch} from "../lib/committed-search.mjs";
@@ -301,7 +304,7 @@ const labelsPayload = JSON.stringify({
     const lang=document.documentElement.lang;
     const l10n=JSON.parse(document.querySelector("#tc-i18n")?.textContent||"{}") as {
       missing:string;source:string;independent:string;loadError:string;loading:string;context:string;conditionCaution:string;transmissionCaution:string;search:string;noResults:string;
-      results:string;selected:string;exploreModel:string;shared:string;
+      results:string;suggestionsShown:string;selected:string;exploreModel:string;shared:string;
       summary:string;noShared:string;noDifferent:string;specs:string;
       visible:string;shareCopied:string;shareManual:string;
     };
@@ -314,11 +317,12 @@ const labelsPayload = JSON.stringify({
     };
     const searchIndex=prepareComparisonSearch(models);
     const dataDirectory = picker.dataset.directory!;
-    const params=new URLSearchParams(window.location.search);
-    if(params.get("left")&&byId(params.get("left")!))leftSelect.value=params.get("left")!;
-    if(params.get("right")&&byId(params.get("right")!))rightSelect.value=params.get("right")!;
-    let commonOnly=params.get("view")==="shared";
-    let differentOnly=params.get("view")==="different";
+    const modelIds=models.map(model=>model.id);
+    const readRoute=()=>readComparisonRoute(new URLSearchParams(window.location.search),modelIds);
+    const initialRoute=readRoute();
+    leftSelect.value=initialRoute.left;rightSelect.value=initialRoute.right;
+    let commonOnly=initialRoute.view==="shared";
+    let differentOnly=initialRoute.view==="different";
     let changedSide:"left"|"right"="left";
 
     function addText(parent:Element,tag:string,text:string,css?:string){
@@ -332,15 +336,12 @@ const labelsPayload = JSON.stringify({
         addText(entry,"strong",spec.value+(spec.unit?" "+spec.unit:""));
         if(spec.context)addText(entry,"small",l10n.context+": "+spec.context);
         if(spec.rpm!=null)addText(entry,"small",spec.rpm+" rpm");
-        if(spec.source){
-          try{
-            const url=new URL(spec.source);
-            if(["https:","http:"].includes(url.protocol)){
-              const link=document.createElement("a");
-              link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";
-              link.textContent=(spec.independent ? l10n.independent : l10n.source)+" ↗";entry.appendChild(link);
-            }
-          }catch{/* Invalid source URL: do not display untrusted links. */}
+        const evidence=comparisonSourceEvidence(spec.source,spec.independent);
+        if(evidence){
+          const link=document.createElement("a");
+          link.href=evidence.url;link.target="_blank";link.rel="noopener noreferrer";
+          link.textContent=(evidence.kind==="independent"?l10n.independent:l10n.source)+" ↗";
+          entry.appendChild(link);
         }
         cell.appendChild(entry);
       }
@@ -415,12 +416,14 @@ const labelsPayload = JSON.stringify({
       if(differentOnly)url.searchParams.set("view","different");
       else if(commonOnly)url.searchParams.set("view","shared");
       else url.searchParams.delete("view");
-      window.history.replaceState(null,"",url.pathname+url.search);
-      // Let shared navigation refresh locale destinations after each selection.
+      const next=url.pathname+url.search+url.hash;
+      if(next===location.pathname+location.search+location.hash)return;
+      window.history.replaceState(window.history.state,"",next);
+      // Keep current-page fragments and router state, but share/language links
+      // still pass their separate allowlists.
       window.dispatchEvent(new Event("tractorvs:route-state-changed"));
     }
     let revision = 0;
-    let firstRender=true;
     const printButton=document.querySelector<HTMLButtonElement>("#tc-print");
     if(printButton){
       printButton.hidden=false;
@@ -488,7 +491,7 @@ const labelsPayload = JSON.stringify({
         }
       });
     }
-    async function render(){
+    async function render(writeRoute=true){
       exportCurrent=null;
       if(exportButton)exportButton.disabled=true;
       if(exportStatus)exportStatus.textContent="";
@@ -506,8 +509,7 @@ const labelsPayload = JSON.stringify({
       // Preserve selected IDs and view while loading or after a failed request.
       // A clean, shared catalogue entry must stay canonical on first load.
       // Only explicit selection/view state or subsequent interaction writes IDs.
-      if(!firstRender||params.has("left")||params.has("right")||params.has("view"))syncSelection(left,right);
-      firstRender=false;
+      if(writeRoute)syncSelection(left,right);
       if(retry)retry.hidden=true;
       const error = document.querySelector<HTMLElement>("#tc-load-error");
       if (error) error.hidden = true;
@@ -605,6 +607,8 @@ const labelsPayload = JSON.stringify({
       const input=document.querySelector<HTMLInputElement>("#tc-"+side+"-search");
       const popup=document.querySelector<HTMLDivElement>("#tc-"+side+"-results");
       if(!input||!popup)return;
+      const status=document.getElementById("tc-"+side+"-search-status");
+      const number=new Intl.NumberFormat(lang);
       let active=-1;
       const options=()=>Array.from(popup.querySelectorAll<HTMLButtonElement>(".tc-result"));
       const setActive=(n:number)=>{
@@ -618,15 +622,20 @@ const labelsPayload = JSON.stringify({
       };
       const close=(restore=true)=>{
         popup.hidden=true;input.setAttribute("aria-expanded","false");setActive(-1);
+        if(status)status.textContent="";
         if(restore){input.value=byId(select.value)?.title||"";committed.reset();}
       };
       const choose=(model:Model)=>{
         select.value=model.id;changedSide=side;close();render();
       };
       const paint=(query:string)=>{
+        // A delayed IME commit must not reopen suggestions on a blurred input.
+        if(document.activeElement!==input)return;
         const results=selectComparisonMatches(searchIndex,query,8);
         popup.replaceChildren();setActive(-1);
-        if(!results.length)addText(popup,"p",l10n.noResults,"tc-no-options");
+        if(!results.length)addText(popup,"p",l10n.noResults,"tc-no-options").setAttribute("aria-hidden","true");
+        const announcement=results.length?l10n.suggestionsShown.replace("{count}",number.format(results.length)):l10n.noResults;
+        if(status&&status.textContent!==announcement)status.textContent=announcement;
         for(const [i,{model}] of results.entries()){
           const button=document.createElement("button");
           button.type="button";button.role="option";button.tabIndex=-1;button.id="tc-"+side+"-option-"+i;
@@ -646,6 +655,7 @@ const labelsPayload = JSON.stringify({
       };
       input.value=byId(select.value)?.title||"";
       const committed=bindCommittedSearch(input,paint);
+      input.addEventListener("compositionstart",()=>close(false));
       input.addEventListener("focus",()=>{committed.reset();input.select();paint("");});
       input.addEventListener("keydown",event=>{
         if(committed.isComposing()||event.isComposing||event.keyCode===229)return;
@@ -665,9 +675,10 @@ const labelsPayload = JSON.stringify({
       document.addEventListener("focusin",event=>{
         if(event.target instanceof Node&&!input.parentElement?.contains(event.target))close();
       });
+      return ()=>close();
     }
     picker.classList.add("tc-js-ready");
-    makeCombobox("left",leftSelect);makeCombobox("right",rightSelect);
+    const closeLeft=makeCombobox("left",leftSelect),closeRight=makeCombobox("right",rightSelect);
     leftSelect.addEventListener("change",()=>{changedSide="left";render();});
     rightSelect.addEventListener("change",()=>{changedSide="right";render();});
     const swap=document.querySelector<HTMLButtonElement>("#tc-swap");
@@ -690,7 +701,7 @@ const labelsPayload = JSON.stringify({
       if(differentNote)differentNote.hidden=!differentOnly;
     }
     syncFilterControls();
-    retry?.addEventListener("click",()=>render());
+    retry?.addEventListener("click",()=>render(readRoute().explicit));
     function setFilter(view:"all"|"shared"|"different"){
       commonOnly=view==="shared";
       differentOnly=view==="different";
@@ -700,7 +711,19 @@ const labelsPayload = JSON.stringify({
     all?.addEventListener("click",()=>setFilter("all"));
     shared?.addEventListener("click",()=>setFilter("shared"));
     differentButton?.addEventListener("click",()=>setFilter("different"));
-    render();
+    const restoreRoute=()=>{
+      const route=readRoute();
+      leftSelect.value=route.left;rightSelect.value=route.right;
+      commonOnly=route.view==="shared";differentOnly=route.view==="different";
+      changedSide="left";closeLeft?.();closeRight?.();
+      syncFilterControls();
+      // Re-render invalidates any older asynchronous response. Restoring a
+      // clean URL must not synthesize a new pair query or steal focus.
+      void render(route.explicit);
+    };
+    window.addEventListener("popstate",restoreRoute);
+    window.addEventListener("pageshow",event=>{if(event.persisted)restoreRoute();});
+    void render(initialRoute.explicit);
   }
 
 </script>

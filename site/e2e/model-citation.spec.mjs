@@ -22,3 +22,20 @@ test("public model citations and PNG export use selected catalog record",async({
  expect(await root.locator("[data-citation-value]").inputValue()).toContain(canonical);
  await select.selectOption("");await expect(root.locator("[data-citation-card]")).toBeDisabled();await expect(root.locator("[data-citation-value]")).toHaveValue("");
 });
+
+test("citation search preserves exact selected identity and clears stale exports",async({page})=>{
+ await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ await page.goto("/tr/articles/#model-citation-heading");
+ const root=page.locator("[data-model-citation]"),search=root.locator("[data-citation-search]"),select=root.locator("[data-citation-select]");
+ const options=await select.locator("option").evaluateAll(nodes=>nodes.slice(1).map(o=>({path:o.value,brand:o.dataset.brand})));
+ if(!options.length){await expect(search).toBeDisabled();return}
+ await select.selectOption(options[0].path);
+ const slug=options[0].path.split("/").filter(Boolean).at(-1);
+ await search.fill(slug);await expect(select).toHaveValue(options[0].path);
+ await expect(root.locator("[data-citation-card]")).toBeEnabled();
+ await search.evaluate(el=>{el.dispatchEvent(new CompositionEvent("compositionstart"));el.value="no-match-1234567890";el.dispatchEvent(new InputEvent("input",{isComposing:true,bubbles:true}))});
+ await expect(select).toHaveValue(options[0].path);
+ await search.evaluate(el=>el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true})));
+ await expect(select).toBeDisabled();await expect(root.locator("[data-citation-card]")).toBeDisabled();await expect(root.locator("[data-citation-value]")).toHaveValue("");
+ await search.fill("");await expect(select.locator("option")).toHaveCount(options.length+1);await expect(select).toHaveValue("");
+});

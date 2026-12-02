@@ -10,7 +10,16 @@
     "Invalid file or records unavailable.",
     "Your recorded work",
     "Imported work (unverified)",
-    "Select the same operation to compare."
+    "Select the same operation to compare.",
+    "These files omit direct identifiers, but small groups or distinctive totals may still be recognizable. Share only what you choose.",
+    "Measure",
+    "Yours",
+    "Other",
+    "Difference",
+    "Relative difference",
+    "Reading card…",
+    "No recorded work for the selected filters and operation.",
+    "Relative difference uses the imported result as its baseline; a zero baseline is shown as unavailable."
   ],
   "tr": [
     "Anonim çalışma kartı paylaş",
@@ -23,7 +32,16 @@
     "Geçersiz dosya veya kayıtlar kullanılamıyor.",
     "Kendi kayıtlı işin",
     "İçe aktarılan iş (doğrulanmamış)",
-    "Karşılaştırmak için aynı iş türünü seç."
+    "Karşılaştırmak için aynı iş türünü seç.",
+    "Dosyalarda doğrudan kimlik bilgisi yoktur; ancak az sayıda iş veya ayırt edici toplamlar tanınabilir. Yalnız paylaşmak istediğin bilgileri gönder.",
+    "Ölçüm",
+    "Senin",
+    "Diğer",
+    "Fark",
+    "Oransal fark",
+    "Kart okunuyor…",
+    "Seçilen filtreler ve iş türü için kayıt yok.",
+    "Oransal fark, içe aktarılan sonucu esas alır; başlangıç değeri sıfırsa sonuç gösterilmez."
   ],
   "zh": [
     "分享匿名作业卡",
@@ -36,7 +54,16 @@
     "文件无效或记录不可用。",
     "你的作业记录",
     "导入作业（未核实）",
-    "选择相同作业类型进行比较。"
+    "选择相同作业类型进行比较。",
+    "文件不包含直接身份标识，但少量作业或独特的汇总数据仍可能被识别。仅分享你愿意提供的信息。",
+    "指标",
+    "你的",
+    "对方",
+    "差值",
+    "相对差值",
+    "正在读取作业卡…",
+    "所选筛选条件和作业类型暂无记录。",
+    "相对差值以导入结果为基准；基准为零时不显示结果。"
   ],
   "hi": [
     "अनाम कार्य कार्ड साझा करें",
@@ -49,7 +76,16 @@
     "अमान्य फ़ाइल या रिकॉर्ड उपलब्ध नहीं।",
     "आपका दर्ज काम",
     "आयातित काम (असत्यापित)",
-    "तुलना के लिए समान काम चुनें।"
+    "तुलना के लिए समान काम चुनें।",
+    "फ़ाइलों में सीधे पहचान बताने वाली जानकारी नहीं है, लेकिन कम कामों के समूह या विशिष्ट योग पहचाने जा सकते हैं। केवल अपनी पसंद की जानकारी साझा करें।",
+    "माप",
+    "आपका",
+    "दूसरा",
+    "अंतर",
+    "सापेक्ष अंतर",
+    "कार्ड पढ़ा जा रहा है…",
+    "चुने गए फ़िल्टर और काम के लिए कोई रिकॉर्ड नहीं।",
+    "सापेक्ष अंतर आयातित परिणाम को आधार मानता है; शून्य आधार पर परिणाम उपलब्ध नहीं है।"
   ],
   "pt-br": [
     "Compartilhe um cartão de trabalho anônimo",
@@ -62,7 +98,16 @@
     "Arquivo inválido ou registros indisponíveis.",
     "Seu trabalho registrado",
     "Trabalho importado (não verificado)",
-    "Selecione a mesma operação para comparar."
+    "Selecione a mesma operação para comparar.",
+    "Os arquivos omitem identificadores diretos, mas poucos trabalhos ou totais distintos ainda podem ser reconhecíveis. Compartilhe somente o que desejar.",
+    "Medida",
+    "Seu",
+    "Outro",
+    "Diferença",
+    "Diferença relativa",
+    "Lendo cartão…",
+    "Não há trabalho registrado para os filtros e a operação selecionados.",
+    "A diferença relativa usa o resultado importado como base; não há resultado se a base for zero."
   ],
   "fr": [
     "Partager une fiche de travail anonyme",
@@ -75,7 +120,16 @@
     "Fichier invalide ou relevés indisponibles.",
     "Votre travail enregistré",
     "Travail importé (non vérifié)",
-    "Sélectionnez la même opération pour comparer."
+    "Sélectionnez la même opération pour comparer.",
+    "Les fichiers excluent les identifiants directs, mais un petit groupe ou des totaux distinctifs peuvent rester reconnaissables. Ne partagez que ce que vous souhaitez.",
+    "Mesure",
+    "Votre résultat",
+    "Autre",
+    "Écart",
+    "Écart relatif",
+    "Lecture de la fiche…",
+    "Aucun travail enregistré pour les filtres et l’opération sélectionnés.",
+    "L’écart relatif prend le résultat importé comme référence ; si elle est nulle, l’écart relatif est indisponible."
   ],
   "de": [
     "Anonyme Arbeitskarte teilen",
@@ -88,7 +142,16 @@
     "Ungültige Datei oder Aufzeichnungen nicht verfügbar.",
     "Deine erfasste Arbeit",
     "Importierte Arbeit (ungeprüft)",
-    "Wähle zum Vergleich denselben Arbeitsgang."
+    "Wähle zum Vergleich denselben Arbeitsgang.",
+    "Die Dateien enthalten keine direkten Identifikatoren, doch kleine Gruppen oder auffällige Summen können wiedererkennbar sein. Teilen Sie nur, was Sie möchten.",
+    "Messgröße",
+    "Eigene",
+    "Andere",
+    "Differenz",
+    "Relative Differenz",
+    "Karte wird gelesen…",
+    "Keine Arbeitsdaten für die gewählten Filter und den Arbeitsgang.",
+    "Die relative Differenz bezieht sich auf das importierte Ergebnis; bei einer Basis von null ist sie nicht verfügbar."
   ],
   "ru": [
     "Поделиться анонимной карточкой работ",
@@ -101,7 +164,16 @@
     "Недопустимый файл или записи недоступны.",
     "Ваши учтённые работы",
     "Импортированные работы (не проверены)",
-    "Выберите одинаковую операцию для сравнения."
+    "Выберите одинаковую операцию для сравнения.",
+    "В файлах нет прямых идентификаторов, но небольшие группы работ или характерные итоги могут быть узнаваемы. Делитесь только тем, чем хотите.",
+    "Показатель",
+    "Ваш",
+    "Другой",
+    "Разница",
+    "Относительная разница",
+    "Чтение карточки…",
+    "Нет записей для выбранных фильтров и вида работ.",
+    "Относительная разница рассчитана от импортированного результата; при нулевой базе она недоступна."
   ],
   "ja": [
     "匿名の作業カードを共有",
@@ -114,7 +186,16 @@
     "無効なファイル、または記録を利用できません。",
     "自分の作業記録",
     "取り込んだ作業（未確認）",
-    "同じ作業を選んで比較してください。"
+    "同じ作業を選んで比較してください。",
+    "ファイルには直接的な識別情報は含まれませんが、少数の作業や特徴的な合計から特定される可能性があります。共有したい情報だけを送ってください。",
+    "測定項目",
+    "自分",
+    "相手",
+    "差",
+    "相対差",
+    "カードを読み込み中…",
+    "選択した絞り込み条件と作業の記録がありません。",
+    "相対差は読み込んだ結果を基準とします。基準がゼロの場合は表示できません。"
   ],
   "es": [
     "Comparte una ficha de trabajo anónima",
@@ -127,6 +208,15 @@
     "Archivo inválido o registros no disponibles.",
     "Tu trabajo registrado",
     "Trabajo importado (sin verificar)",
-    "Selecciona la misma operación para comparar."
+    "Selecciona la misma operación para comparar.",
+    "Los archivos omiten identificadores directos, pero pocos trabajos o totales singulares aún podrían ser reconocibles. Comparte solo lo que desees.",
+    "Medida",
+    "Tu resultado",
+    "Otro",
+    "Diferencia",
+    "Diferencia relativa",
+    "Leyendo tarjeta…",
+    "No hay trabajos registrados para los filtros y la operación seleccionados.",
+    "La diferencia relativa toma el resultado importado como base; no está disponible si la base es cero."
   ]
 }

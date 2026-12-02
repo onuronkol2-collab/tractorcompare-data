@@ -42,3 +42,9 @@ test("published summaries never trust an unverified legacy horsepower header",()
     {...supported,spec_value:"230"}, {...supported,spec_value:"235"}
   ]}),null);
 });
+
+test("invalid/future dates and unsafe origins cannot populate source-backed horsepower",()=>{
+ for(const verified_at of ["2026-02-30T10:00:00Z","2026-11-19T24:00:00Z","2026-11-19","invalid","2999-01-01T00:00:00Z","2026-11-19T12:00:00+24:00"])assert.equal(sourceBackedHorsepower([{...supported,verified_at}]),null,verified_at);
+ for(const source_url of ["http://www.tym.world/spec","https://user@www.tym.world/spec","https://www.tym.world:8443/spec"])assert.equal(sourceBackedHorsepower([{...supported,source_url}]),null,source_url);
+ assert.equal(sourceBackedHorsepower([{...supported,verified_at:"2026-11-16 10:00:00.123456+00"}]),25.3);
+});

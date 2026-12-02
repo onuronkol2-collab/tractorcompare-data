@@ -1,6 +1,5 @@
 import {localStylesheets,stylesheetProblem} from "./live-stylesheets.mjs";
 import {comparisonSampleId,comparisonDataProblems} from "./comparison-data-indexing.mjs";
-import {readIndexingHead,googleIndexingBlockedInHtml} from "./indexing-head.mjs";
 import {inspectPublicRobotsCoverage} from "./canonical-robots-coverage.mjs";
 import {scanHeadTags,inspectMetaDescription,descriptionReuseGroups} from "./verify-sitewide-meta-descriptions.mjs";
 import {inspectSocialMetadata} from "./verify-sitewide-social-metadata.mjs";
@@ -9,8 +8,9 @@ import {inspectDocumentImageAlts,inspectUndocumentedEmptyImageAlts} from "./veri
 import {hasBibliographicTitleLeak,inspectSeoTitle,crossLocaleModelTitleGroups} from "./verify-sitewide-seo-titles.mjs";
 import {writeFileSync} from "node:fs";
 import {extractCanonicalAnchors,summarizeCanonicalGraph,canonicalGraphProblems} from "./production-internal-link-graph.mjs";
-import {readOpeningTagAttribute,indexBlockingResponseHeader} from "./seo-html-attributes.mjs";
+import {readOpeningTagAttribute,indexBlockingResponseHeader,publicSearchHeaderRestrictions,googleIndexingBlockedByMeta,publicSearchMetaRestrictions} from "./seo-html-attributes.mjs";
 import {inspectLocaleAnnotations} from "./verify-published-site-inventory.mjs";
+import {inspectModelSearchGraph,modelIdentityRegistry} from "./model-search-graph.mjs";
 import {parseProductionSitemapInventory,selectProductionSeoPages,reviewedPairSitemapCoverage,farmToolSitemapCoverage,resolveProductionSeoMode,verifyProductionSeoCoverage,buildProductionSeoPageEvidence,productionSitemapChildren,sitemapCapacityReport,inspectSitemapDates} from "./production-sitemap-inventory.mjs";
 // Read-only production SEO coverage audit. No credentials or writes.
 const BASE = "https://tractorvs.com";
@@ -41,24 +41,25 @@ async function fetchPage(url) {
   throw lastFailure || Error("Unexpected HTTP retry failure");
 }
 const attr=(html,name)=>readOpeningTagAttribute(html,name);
-function metadata(html,file){
- const head=/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(html)?.[1] || "";
- const {links,metas}=scanHeadTags(head);
+function metadata(html,file,scan){
+ const links=scan.headLinks,metas=scan.headMetas,headJsonLd=scan.headJsonLd;
  const annotations=inspectLocaleAnnotations(links);
+ if(scan.headCount!==1)annotations.errors.push("Missing or duplicate head");
  const m=(name)=>attr(metas.find(tag=>(attr(tag,"name")||"").toLowerCase()===name)||"","content");
- const title=inspectSeoTitle(html,file);
- const description=inspectMetaDescription(html,file);
+ const title=inspectSeoTitle(html,file,scan);
+ const description=inspectMetaDescription(html,file,scan);
  return {
   links,
   title:title?.title||"",titleErrors:title?.errors||["missing-document-title"],
   description:description?.description||"",descriptionErrors:description?.errors||[], robots:m("robots")||"",
-  noindex:googleIndexingBlockedInHtml(html,metas),
+  noindex:googleIndexingBlockedByMeta(scan.metas),
+  searchRestrictions:publicSearchMetaRestrictions(scan.metas),
   canonical:annotations.canonical,
   alternates:annotations.alternates,
   annotationErrors:annotations.errors,
-  lang:html.match(/<html[^>]*lang=['"]([^'"]+)['"]/i)?.[1]||"",
-  h1:/<h1\b/i.test(html),
-  json:matches(html,/<script[^>]*type=['"]application\/ld\+json['"][^>]*>([\s\S]*?)<\/script>/gi),
+  lang:scan.htmlTags.length===1?attr(scan.htmlTags[0],"lang")||"":"",
+  h1:scan.h1Contents.length>0,
+  json:headJsonLd,
  };
 }
 const robots=await fetchPage("/robots.txt");
@@ -154,6 +155,7 @@ const descriptionRecords=[];
 const descriptionLengths={over160:0,byLocale:Object.fromEntries(Object.keys(languages).map(l=>[l,0]))};
 const stylesheetRefs=new Map();
 const comparisonSamples=new Map();
+const modelIdentities=modelIdentityRegistry();
 // The 60-character threshold is crawler guidance, not a Google requirement.
 // Track it across checked locales as an advisory, without deleting exact
 // model/variant/market/year disambiguators or blocking correct long titles.
@@ -185,19 +187,22 @@ for(let i=0;i<urls.length;i+=8){
    if(!/^text\/html(?:;|$)/i.test(response.headers.get("content-type")||"")){
     error("page-mime",p,"Canonical sitemap target did not return HTML");return;
    }
-   if(readIndexingHead(body).refresh)error("meta-refresh",p,"Canonical sitemap target is a client-side redirect");
+   const parsed=scanHeadTags(body,{document:true});
+   if(parsed.metas.some(tag=>(attr(tag,"http-equiv")||"").trim().toLowerCase()==="refresh"))error("meta-refresh",p,"Canonical sitemap target is a client-side redirect");
    const file=p.slice(1)+"index.html";
    const hub=/^\/(?:(tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?compare\/$/.exec(p);
    if(hub){const id=comparisonSampleId(body);if(id)comparisonSamples.set(hub[1]||"en",id);else error("comparison-sample",p,"No published comparison model ID in SSR");}
-   const meta=metadata(body,file);
+   const meta=metadata(body,file,parsed);
    for(const asset of localStylesheets(meta.links,page)){
      const entry=stylesheetRefs.get(asset) ?? {example:p,pages:0};
      entry.pages++;
      stylesheetRefs.set(asset,entry);
    }
-   const social=inspectSocialMetadata(body,p);
+   const social=inspectSocialMetadata(body,p,parsed);
    for(const reason of social?.errors ?? [])error("social-metadata",p,reason);
    if(meta.noindex)error("blocked-meta",p,"Robots or Googlebot meta blocks indexing (noindex or none)");
+   for(const issue of meta.searchRestrictions)error("public-search-meta-restriction",p,issue);
+   for(const issue of publicSearchHeaderRestrictions(response.headers.get("x-robots-tag")))error("public-search-header-restriction",p,issue);
    for(const reason of meta.titleErrors)error("title-integrity",p,reason);
    for(const reason of meta.descriptionErrors)error("description-integrity",p,reason);
    if(meta.canonical.length!==1 || meta.canonical[0]!==page)
@@ -275,27 +280,10 @@ for(let i=0;i<urls.length;i+=8){
     // Length guidance is reported for every page type, not only models.
     if(hasBibliographicTitleLeak(meta.title))
       warn("model-title-source-note",p,"Bibliographic source wording inside model title; verify exact variant before any edit");
-    const graphs=[];
-    for(const raw of meta.json)try{
-      const value=JSON.parse(raw);graphs.push(...(value["@graph"]||[value]));
-    }catch(e){error("jsonld-parse",p,String(e));}
-    for(const type of ["WebPage","BreadcrumbList"])
-     if(!graphs.some(g=>g["@type"]===type))error("jsonld-"+type,p,"Missing "+type);
-    // A noncommercial specifications catalogue must not regain Google Product
-    // rich-result errors by reintroducing Product-derived Vehicle markup.
-    const subject=graphs.find(g=>g["@type"]==="Thing");
-    if(!subject)error("jsonld-main-entity",p,"Missing noncommercial Thing tractor identity");
-    if(subject?.url!==page)error("tractor-entity-url",p,"Incorrect model JSON-LD URL");
-    const webPage=graphs.find(g=>g["@type"]==="WebPage");
-    if(subject && webPage?.mainEntity?.["@id"]!==subject["@id"])
-      error("tractor-main-entity",p,"WebPage mainEntity does not point at tractor");
-    const productTypes=new Set(["Product","Vehicle","Car","IndividualProduct","ProductModel","ProductGroup"]);
-    if(graphs.some(g=>productTypes.has(g["@type"])))
-      error("product-schema",p,"Noncommercial catalogue must not claim Google Product eligibility");
-    if(subject && ["offers","review","aggregateRating","additionalProperty","manufacturer"].some(k=>k in subject))
-      error("thing-product-properties",p,"Thing has inapplicable Product properties");
-    const count=subject?.subjectOf?.length || 0;
-    if(modelSample.length<6)modelSample.push({path:p,title:meta.title,description:meta.description,linkedManufacturerSources:count,entityType:subject?.["@type"],htmlBytes:Buffer.byteLength(body)});
+    const graph=inspectModelSearchGraph(body,page,languages[locale],parsed);
+    for(const reason of [...graph.errors,...modelIdentities.observe(graph)])
+     error("model-search-graph",p,reason);
+    if(modelSample.length<6)modelSample.push({path:p,title:meta.title,description:meta.description,linkedSources:graph.sourceCount,entityType:graph.entityType,htmlBytes:Buffer.byteLength(body)});
    }
    observedAnchors.set(page,extractCanonicalAnchors(body,page,unique));
    pageResults.get(page).inspected=true;

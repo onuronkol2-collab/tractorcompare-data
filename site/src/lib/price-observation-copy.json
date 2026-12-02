@@ -15,7 +15,10 @@
     "Change (%)",
     "Invalid input or date order.",
     "No automatic conversion or inflation adjustment. Verify sources independently.",
-    "Price reference / source (optional)"
+    "Price reference / source (optional)",
+    "Download calculation (TXT)",
+    "References are entered by the user and have not been verified.",
+    "Download unavailable. Try again."
   ],
   "tr": [
     "İki fiyat gözlemini karşılaştır",
@@ -33,7 +36,10 @@
     "Değişim (%)",
     "Geçersiz giriş veya tarih sırası.",
     "Otomatik kur veya enflasyon düzeltmesi yoktur. Kaynakları ayrıca doğrula.",
-    "Fiyat referansı / kaynak (isteğe bağlı)"
+    "Fiyat referansı / kaynak (isteğe bağlı)",
+    "Hesaplamayı indir (TXT)",
+    "Referanslar kullanıcı tarafından girilmiştir ve doğrulanmamıştır.",
+    "İndirme yapılamadı. Tekrar deneyin."
   ],
   "zh": [
     "比较两次价格观察",
@@ -51,7 +57,10 @@
     "变化（%）",
     "输入或日期顺序无效。",
     "不自动换汇或调整通胀。请独立核对来源。",
-    "价格参考/来源（选填）"
+    "价格参考/来源（选填）",
+    "下载计算结果（TXT）",
+    "参考资料由用户输入，未经核实。",
+    "无法下载，请重试。"
   ],
   "hi": [
     "दो मूल्य अवलोकनों की तुलना",
@@ -69,7 +78,10 @@
     "बदलाव (%)",
     "अमान्य इनपुट या तारीख क्रम।",
     "स्वतः मुद्रा या महंगाई समायोजन नहीं। स्रोत स्वयं जाँचें।",
-    "मूल्य संदर्भ / स्रोत (वैकल्पिक)"
+    "मूल्य संदर्भ / स्रोत (वैकल्पिक)",
+    "गणना डाउनलोड करें (TXT)",
+    "संदर्भ उपयोगकर्ता ने दर्ज किए हैं और उनका सत्यापन नहीं हुआ है।",
+    "डाउनलोड उपलब्ध नहीं है। फिर से प्रयास करें।"
   ],
   "pt-br": [
     "Comparar duas observações de preço",
@@ -87,7 +99,10 @@
     "Variação (%)",
     "Dados ou ordem de datas inválidos.",
     "Sem conversão ou ajuste de inflação automático. Verifique as fontes.",
-    "Referência / fonte de preço (opcional)"
+    "Referência / fonte de preço (opcional)",
+    "Baixar cálculo (TXT)",
+    "As referências são informadas pelo usuário e não foram verificadas.",
+    "Download indisponível. Tente novamente."
   ],
   "fr": [
     "Comparer deux relevés de prix",
@@ -105,7 +120,10 @@
     "Variation (%)",
     "Entrées ou ordre des dates invalides.",
     "Sans conversion ni correction d’inflation automatique. Vérifiez les sources.",
-    "Référence / source de prix (facultatif)"
+    "Référence / source de prix (facultatif)",
+    "Télécharger le calcul (TXT)",
+    "Les références sont saisies par l’utilisateur et n’ont pas été vérifiées.",
+    "Téléchargement indisponible. Réessayez."
   ],
   "de": [
     "Zwei Preisbeobachtungen vergleichen",
@@ -123,7 +141,10 @@
     "Änderung (%)",
     "Ungültige Eingaben oder Datumsfolge.",
     "Keine automatische Umrechnung oder Inflationsbereinigung. Quellen selbst prüfen.",
-    "Preisreferenz / Quelle (optional)"
+    "Preisreferenz / Quelle (optional)",
+    "Berechnung herunterladen (TXT)",
+    "Die Referenzen wurden vom Nutzer eingegeben und nicht geprüft.",
+    "Download nicht verfügbar. Bitte erneut versuchen."
   ],
   "ru": [
     "Сравнить два наблюдения цены",
@@ -141,7 +162,10 @@
     "Изменение (%)",
     "Неверные данные или порядок дат.",
     "Нет автоматического пересчёта валюты или инфляции. Проверяйте источники.",
-    "Ссылка / источник цены (необязательно)"
+    "Ссылка / источник цены (необязательно)",
+    "Скачать расчёт (TXT)",
+    "Источники указаны пользователем и не проверены.",
+    "Скачивание недоступно. Попробуйте снова."
   ],
   "ja": [
     "2件の価格記録を比較",
@@ -159,7 +183,10 @@
     "変化（%）",
     "入力または日付順序が無効です。",
     "自動換算やインフレ調整はありません。出典を別途確認してください。",
-    "価格参考 / 出典（任意）"
+    "価格参考 / 出典（任意）",
+    "計算結果をダウンロード（TXT）",
+    "参照情報はユーザーが入力したもので、検証されていません。",
+    "ダウンロードできません。もう一度お試しください。"
   ],
   "es": [
     "Comparar dos observaciones de precio",
@@ -177,6 +204,9 @@
     "Variación (%)",
     "Datos u orden de fechas no válidos.",
     "Sin conversión ni ajuste de inflación automático. Verifica las fuentes.",
-    "Referencia / fuente de precio (opcional)"
+    "Referencia / fuente de precio (opcional)",
+    "Descargar cálculo (TXT)",
+    "Las referencias las introduce el usuario y no se han verificado.",
+    "Descarga no disponible. Inténtalo de nuevo."
   ]
 }
