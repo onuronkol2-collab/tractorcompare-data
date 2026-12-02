@@ -1,0 +1,52 @@
+import {test,expect} from "@playwright/test";
+import {readFile} from "node:fs/promises";
+test.beforeEach(async({page})=>{
+ await page.addInitScript(()=>{try{localStorage.setItem("tractorvs_analytics_choice_v3","rejected")}catch{}});
+ await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+});
+test("written offers compare actual values, show dates, download and invalidate stale results",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#purchase-quote-comparison");
+ const root=page.locator("#purchase-quote-comparison"),form=root.locator("form"),result=root.locator("[data-quote-results]");
+ await expect(form.locator("[data-quote-controls]")).toBeEnabled();
+ for(const [name,value] of Object.entries({context:"QA equivalent models",currency:"TRY","a-date":"2026-12-01","a-expiry":"2026-12-10","a-price":"100000.10","a-charges":"10000.20","a-credit":"20000.30","b-date":"2026-12-02","b-price":"105000","b-charges":"5000","b-credit":"15000"}))await form.locator('[name="'+name+'"]').fill(value);
+ await form.locator('button[type="submit"]').click();await expect(result).toBeHidden();
+ await form.locator("[name=sameScope]").check();await form.locator('button[type="submit"]').click();
+ await expect(result.locator('[data-quote-result="net:a"]')).toHaveText("90.000,00 TRY");
+ await expect(result.locator('[data-quote-result="net:b"]')).toHaveText("95.000,00 TRY");
+ await expect(result.locator('[data-quote-result="net:difference"]')).toHaveText("5.000,00 TRY");
+ await expect(result.locator('[data-quote-date="expiry:a"]')).toHaveText("2026-12-10");
+ const pending=page.waitForEvent("download");await root.locator("[data-quote-download]").click();const report=await readFile(await (await pending).path(),"utf8");
+ expect(report).toContain("QA equivalent models");expect(report).toContain("90.000,00 TRY");
+ expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain("QA equivalent models");
+ await form.locator("[name=b-credit]").fill("16000");await expect(result).toBeHidden();await expect(root.locator("[data-quote-download]")).toBeDisabled();
+ await form.locator('button[type="reset"]').click();await expect(form.locator("[name=context]")).toHaveValue("");await expect(form.locator("[name=sameScope]")).not.toBeChecked();
+});
+test("model review direct fragment preselects exact catalog entry and report contains unmarked checks",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#farm-equipment");
+ const select=page.locator("[data-equipment-model]"),root=page.locator("#purchase-review");
+ await expect(select).toBeEnabled();
+ const options=await select.locator("option").evaluateAll(nodes=>nodes.filter(n=>n.value).map(n=>({slug:n.value,name:n.textContent.trim()})));
+ expect(options.length).toBeGreaterThan(0);
+ await page.goto("/tr/guides/farm-cost-calculator/#farm-equipment--"+options[0].slug);
+ await expect(select).toHaveValue(options[0].slug);
+ await expect(root.locator("[data-review-model]")).toHaveText(options[0].name);
+ await root.locator("[data-review-check]").first().check();await expect(root.locator("[data-review-progress]")).toContainText("1/8");
+ const pending=page.waitForEvent("download");await root.locator("[data-review-report]").click();const report=await readFile(await (await pending).path(),"utf8");
+ expect(report).toContain(options[0].slug);expect(report).toContain("Kullanıcı işaretledi");expect(report).toContain("İşaretlenmedi");
+ if(options.length>1){
+  await page.goto("/tr/guides/farm-cost-calculator/#farm-equipment--"+options[1].slug);
+  await expect(select).toHaveValue(options[1].slug);await expect(root.locator("[data-review-progress]")).toContainText("0/8");await expect(root.locator("[data-review-report-preview]")).toBeHidden();
+ }
+});
+test("all ten selection guides link their actual buying journey and quote tool",async({page})=>{
+ test.setTimeout(120000);
+ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+  const prefix=lang==="en"?"":"/"+lang;
+  await page.goto(prefix+"/guides/choosing-a-tractor/#guide-buyer-journey");
+  await expect(page.locator('section[aria-labelledby="guide-buyer-journey"] ol a')).toHaveCount(6);
+  const href=prefix+"/guides/farm-cost-calculator/#purchase-quote-comparison";
+  await expect(page.locator('section[aria-labelledby="guide-buyer-journey"] a[href="'+href+'"]')).toHaveCount(1);
+  await page.goto(href);
+  await expect(page.locator("#purchase-quote-comparison [data-quote-controls]")).toBeEnabled();
+ }
+});

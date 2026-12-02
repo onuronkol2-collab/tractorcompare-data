@@ -64,3 +64,21 @@ export function decisionSnapshotMatches(rows,snapshot){
  if(!validDecision(found))return false;
  try{return JSON.stringify(readDecisions(JSON.stringify([found])))===JSON.stringify(readDecisions(JSON.stringify([snapshot])))}catch{return false}
 }
+
+/** Local comparison navigation only; reject noncanonical paths and duplicate model IDs. */
+export function decisionComparisonHref(path,left,right){
+ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ if(typeof path!=="string"||!/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?compare\/$/.test(path)||typeof left!=="string"||typeof right!=="string"||!uuid.test(left)||!uuid.test(right)||left.toLowerCase()===right.toLowerCase())return null;
+ return path+"?"+new URLSearchParams({left,right}).toString();
+}
+/** Current in-memory review, not saved or imported history and not a certification.
+ * Keep full bounded public evidence URLs and explicitly include unchecked items. */
+export function decisionReviewText(model,checked,labels,copy,formatFact){
+ if(!model||!slug(model.slug)||!str(model.name,400)||!Array.isArray(model.facts)||model.facts.length>8||model.facts.length!==reviewFacts(model.facts).length||!Array.isArray(checked)||Array.from(checked).some(k=>!checkKeys.includes(k))||new Set(checked).size!==checked.length||typeof formatFact!=="function")throw Error("invalid review");
+ for(const key of ["report","reportNote","checkedByUser","notChecked","noFacts"])if(!str(copy?.[key],1500))throw Error("invalid copy");
+ if(checkKeys.some(k=>!str(labels?.[k],500)))throw Error("invalid labels");
+ const lines=["TractorVS — "+copy.report,model.name+" ("+model.slug+")",copy.reportNote,"",...checkKeys.map(k=>labels[k]+": "+(checked.includes(k)?copy.checkedByUser:copy.notChecked)),""];
+ for(const f of reviewFacts(model.facts)){const description=formatFact(f);if(!str(description,1000))throw Error("invalid measurement label");lines.push(description,f.url,"")}
+ if(!model.facts.length)lines.push(copy.noFacts);
+ return lines.join("\n");
+}

@@ -24,7 +24,8 @@ const c=labels[lang],p=project[lang];
   <div data-project-actions><button type="submit">{c.compare}</button><button type="reset" data-project-input-reset>{p.inputs}</button></div>
  </fieldset></form>
  <p role="status" data-quote-status></p>
- <div data-quote-results hidden><div class="project-comparison-scroll" tabindex="0" role="region" aria-label={c.title}><table><thead><tr><th scope="col">{p.calculatedResults}</th><th scope="col">{c.offerA}</th><th scope="col">{c.offerB}</th><th scope="col">{c.difference}</th></tr></thead><tbody>
+ <div data-quote-results hidden aria-live="polite"><div class="project-comparison-scroll" tabindex="0" role="region" aria-label={c.title}><table><thead><tr><th scope="col">{p.calculatedResults}</th><th scope="col">{c.offerA}</th><th scope="col">{c.offerB}</th><th scope="col">{c.difference}</th></tr></thead><tbody>
+  {(["date","expiry"] as const).map(key=><tr><th scope="row">{key==="date"?c.offerDate:c.validUntil}</th><td data-quote-date={key+":a"}>—</td><td data-quote-date={key+":b"}>—</td><td>—</td></tr>)}
   {(["gross","net"] as const).map(key=><tr><th scope="row">{c[key]}</th>{["a","b","difference"].map(side=><td data-quote-result={key+":"+side}>—</td>)}</tr>)}
  </tbody></table></div><p>{c.note}</p><p>{c.checkTerms}</p>
  <button type="button" data-quote-download disabled>{p.downloadReport}</button><details data-project-report-preview hidden><summary>{p.viewReport}</summary><label>{p.reportText}<textarea rows="12" readonly data-project-report-text></textarea></label></details></div>

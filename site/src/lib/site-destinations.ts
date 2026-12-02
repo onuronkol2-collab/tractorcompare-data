@@ -31,6 +31,8 @@ import { ESTIMATE_TOOLS } from "./farm-estimates.mjs";
 import { farmWorkedExample } from "./farm-worked-example.ts";
 import equipment from "./equipment-reference-copy.json";
 import purchase from "./decision-workbench-copy.json";
+import quote from "./purchase-quote-copy.json";
+import buyer from "./purchase-journey-copy.json";
 import sourceNetwork from "./source-network-copy.json";
 import references from "./test-reference-copy.json";
 import citation from "./model-citation-copy.json";
@@ -55,6 +57,7 @@ export function siteDestinations(lang: Locale) {
       link("/compare/", home(lang,"taskCompare"), home(lang,"compareCardBody")),
       link("/farm-advisor/", home(lang,"taskWork"), home(lang,"advisorCardBody")),
       link("/guides/choosing-a-tractor/", t(lang,"guideLink")),
+      link("/guides/choosing-a-tractor/#guide-buyer-journey",buyer[lang].heading,buyer[lang].intro),
       link(articles+"#catalog-atlas", atlas[lang][0], atlas[lang][1]),
       link(field+"#passport", lab[lang].passport, lab[lang].pIntro)
     ]},
@@ -80,6 +83,7 @@ export function siteDestinations(lang: Locale) {
       link(costs+"#equipment-reference", equipment[lang][0]),
       link(costs+"#field-capacity-reference", farmWorkedExample[lang][0]),
       link(costs+"#purchase-review", purchase[lang][0]),
+      link(costs+"#purchase-quote-comparison",quote[lang].title,quote[lang].intro),
       link(costs+"#farm-used", decisions.used),
       link(costs+"#farm-journal", decisions.journal),
       link(costs+"#farm-estimates", estimates[lang][0]),

@@ -1,6 +1,6 @@
 import {downloadLocalText} from "./local-text-download.mjs";
 import {commitLocalRows} from "./local-record-write.mjs";
-import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches} from "./decision-workbench.mjs";
+import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches,decisionComparisonHref,decisionReviewText} from "./decision-workbench.mjs";
 export function mountDecisionWorkbench(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const host=root.closest("[data-model-context]"),select=host?.querySelector("[data-equipment-model]");if(!select)return;
@@ -13,7 +13,7 @@ export function mountDecisionWorkbench(root){
  function clearReport(){if(reportPreview){reportPreview.hidden=true;reportPreview.open=false}if(reportText)reportText.value="";if(reportStatus)reportStatus.textContent=""}
  function refreshReview(){if(progress)progress.textContent=buyer.checked.replace("{done}",fmt.format(check.filter(el=>el.checked).length)).replace("{total}",fmt.format(check.length));if(reviewReport)reviewReport.disabled=!current||controls.disabled;clearReport()}
  for(const el of check)el.addEventListener("change",refreshReview);
- const compareHref=(left,right)=>{const path=host.dataset.comparePath||"",uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;if(!left||!right||left.id===right.id||!uuid.test(left.id||"")||!uuid.test(right.id||"")||!/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?compare\/$/.test(path))return null;return path+"?"+new URLSearchParams({left:left.id,right:right.id}).toString()};
+ const compareHref=(left,right)=>decisionComparisonHref(host.dataset.comparePath||"",left?.id,right?.id);
  const clearScreen=()=>{results.replaceChildren();screenStatus.textContent="";screenDetails.textContent=""};
  function syncExtraMinimums(){for(let i=0;i<extraFacts.length;i++)extraMinimums[i].disabled=!extraFacts[i].value}
  function populateFacts(model,changed){
@@ -84,11 +84,9 @@ export function mountDecisionWorkbench(root){
  }
  q("[data-review-save]").onclick=()=>{if(!current||!load())return;if(rows.length>=MAX_DECISIONS){status.textContent=c[24];return}save([...rows,{id:crypto.randomUUID(),slug:current.slug,recordedAt:new Date().toISOString(),facts:current.facts,checked:check.filter(x=>x.checked).map(x=>x.value)}])};
  if(reviewReport)reviewReport.onclick=()=>{
-  if(!current||controls.disabled)return;clearReport();
+  if(!current||controls.disabled||select.value!==current.slug){render();return}clearReport();
   try{
-   const model=current,lines=["TractorVS — "+buyer.report,model.name,buyer.reportNote,"",...check.map(el=>el.parentElement.textContent.trim()+": "+(el.checked?buyer.checkedByUser:buyer.notChecked)),"",...model.facts.flatMap(f=>[factText(f),f.url,""])];
-   if(!model.facts.length)lines.push(c[23]);
-   const report=lines.join("\n");
+   const report=decisionReviewText(current,check.filter(el=>el.checked).map(el=>el.value),Object.fromEntries(check.map(el=>[el.value,el.parentElement.textContent.trim()])),{...buyer,noFacts:c[23]},factText);
    reportText.value=report;reportPreview.hidden=false;
    try{downloadLocalText("tractorvs-purchase-review.txt",report)}catch{reportPreview.open=true;reportStatus.textContent=buyer.downloadFailed}
   }catch{reportStatus.textContent=c[14]}
@@ -105,7 +103,7 @@ export function mountDecisionWorkbench(root){
    }
    const result=screenModelRequirements(models,requirements,current?.slug);
    screenStatus.textContent=c[25]+": "+fmt.format(result.matches.length);
-   screenDetails.textContent=c[30]+": "+fmt.format(result.missing)+" · "+c[31]+": "+fmt.format(result.insufficient);
+   screenDetails.textContent=[c[30]+": "+fmt.format(result.missing),c[31]+": "+fmt.format(result.insufficient),...requirements.map(({reference,minimum})=>factText(reference)+" · "+c[7]+": "+fmt.format(minimum)+" "+reference.unit)].join(" · ");
    for(const m of result.matches.slice(0,50)){
     const li=document.createElement("li");modelLink(li,bySlug.get(m.slug));const list=document.createElement("ul");
     for(const [i,f] of m.facts.entries()){addFact(list,f);const margin=document.createElement("span");margin.textContent=" · "+buyer.margin+": "+fmt.format(m.margins[i])+" "+f.unit;list.lastElementChild.append(margin)}

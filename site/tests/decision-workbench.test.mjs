@@ -64,3 +64,27 @@ test("historical snapshot checks retain the exact identity, evidence and checkli
  assert.equal(decisionSnapshotMatches([{...row,facts:[{...f,value:1200}]}],row),false);
  assert.equal(decisionSnapshotMatches([],row),false);
 });
+
+test("exact comparison navigation rejects duplicate IDs and noncanonical paths",async()=>{
+ const {decisionComparisonHref}=await import("../src/lib/decision-workbench.mjs");
+ const a="a1234567-1234-1234-1234-123456789abc",b="b1234567-1234-1234-1234-123456789abc";
+ for(const p of ["/compare/","/tr/compare/","/pt-br/compare/"])assert.equal(decisionComparisonHref(p,a,b),p+"?left="+a+"&right="+b);
+ for(const p of ["//example.org/compare/","https://example.org/compare/","/tr/compare/?x=1","/tr/../compare/","/xx/compare/","/compare/#x","/compare/\n"])assert.equal(decisionComparisonHref(p,a,b),null);
+ assert.equal(decisionComparisonHref("/compare/",a,a.toUpperCase()),null);
+ assert.equal(decisionComparisonHref("/compare/","invalid",b),null);
+});
+test("current purchase review reports every check and full documented source, not a certificate",async()=>{
+ const {decisionReviewText,INSPECTION_KEYS}=await import("../src/lib/decision-workbench.mjs");
+ const c=JSON.parse(readFileSync(new URL("../src/lib/purchase-journey-copy.json",import.meta.url),"utf8"));
+ const labels=Object.fromEntries(INSPECTION_KEYS.map(k=>[k,k]));
+ const longSource="https://example.org/"+ "a".repeat(1000),model={slug:"exact-variant",name:"Model A · variant B · market C · 2025",facts:[{...f,url:longSource}]};
+ for(const p of Object.values(c)){
+  const copy={...p,noFacts:"QA no evidence"};
+  const report=decisionReviewText(model,["identity"],labels,copy,f=>String(f.value)+" "+f.unit);
+  assert.ok(report.includes(longSource));assert.ok(report.includes(model.slug));assert.ok(report.includes(p.reportNote));
+  assert.ok(report.includes("identity: "+p.checkedByUser));assert.ok(report.includes("mechanic: "+p.notChecked));
+  assert.ok(decisionReviewText({...model,facts:[]},[],labels,copy,String).includes(copy.noFacts));
+  assert.throws(()=>decisionReviewText(model,["unknown"],labels,copy,String));
+  assert.throws(()=>decisionReviewText({...model,facts:[{...f,url:"javascript:alert(1)"}]},[],labels,copy,String));
+ }
+});
