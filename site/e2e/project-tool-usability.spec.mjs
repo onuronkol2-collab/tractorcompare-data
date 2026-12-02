@@ -23,6 +23,12 @@ test("private farm task links resolve uniquely and controls fit a narrow viewpor
     return b.left>=-1&&b.right<=document.documentElement.clientWidth+1;
    });
    expect(fit,id+" "+lang).toBe(true);
+   const overflowing=await root.evaluate(el=>Array.from(el.querySelectorAll("input:not([type=checkbox]):not([type=radio]),select,textarea,button")).filter(control=>{
+    if(!control.getClientRects().length||getComputedStyle(control).visibility==="hidden")return false;
+    const b=control.getBoundingClientRect();
+    return b.width>0&&(b.left<-1||b.right>document.documentElement.clientWidth+1);
+   }).map(control=>control.getAttribute("name")||control.tagName));
+   expect(overflowing,id+" "+lang+" visible controls").toEqual([]);
   }
  }
 });
@@ -202,4 +208,76 @@ test("brand directory retains last committed query during composition and clear 
  await expect(page.locator("[data-directory-brand]:visible")).toHaveCount(0);
  await page.locator("[data-directory-clear]").click();await expect(page.locator("[data-directory-brand]:visible")).toHaveCount(count);
  await expect(input).toHaveValue("");await expect(input).toBeFocused();
+});
+
+test("unfinished local drafts survive editing and cancellation without extra stored records",async({page})=>{
+ const data={
+ "tractorvs-farm-planner-v1":[{id:"task-a",kind:"task",title:"Saved task",due:"2026-12-01",done:false}],
+ "tractorvs-field-log-v1":[{id:"job-a",date:"2026-12-01",kind:"seed",area:2,fuel:15,hours:1}],
+ "tractorvs-machinery-v1":[{id:"machine-a",name:"Saved machine",meter:15,target:40}],
+ "tractorvs-farm-accounts-v1":[{id:"cash-a",type:"cash",date:"2026-12-01",label:"Saved income",kind:"income",currency:"TRY",amount:1200}]
+ };
+ await page.addInitScript(data=>{for(const [key,rows] of Object.entries(data))if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify(rows))},data);
+ await page.goto("/tr/field-lab/");
+ const planner=page.locator("#farm-planner"),pform=planner.locator("form");
+ await pform.locator("[name=title]").fill("Pending task");await pform.locator("[name=due]").fill("2027-05-01");
+ await planner.getByRole("button",{name:"Düzenle Saved task",exact:true}).click();
+ await expect(pform.locator("[name=title]")).toHaveValue("Saved task");
+ await pform.locator("[name=title]").fill("Updated saved task");await pform.locator('button[type="submit"]').click();
+ await expect(pform.locator("[name=title]")).toHaveValue("Pending task");await expect(pform.locator("[name=due]")).toHaveValue("2027-05-01");
+ const log=page.locator("#field-log"),lform=log.locator("form");
+ await lform.locator("[name=unit]").selectOption("decare");await lform.locator("[name=area]").fill("55");await lform.locator("[name=fuel]").fill("7");
+ await log.locator("[data-log-list]").getByRole("button",{name:/^Düzenle /}).click();
+ await expect(lform.locator("[name=area]")).toHaveValue("2");await lform.locator("[data-log-cancel]").click();
+ await expect(lform.locator("[name=unit]")).toHaveValue("decare");await expect(lform.locator("[name=area]")).toHaveValue("55");await expect(lform.locator("[name=fuel]")).toHaveValue("7");
+ const garage=page.locator("#machinery"),gform=garage.locator("form");
+ await gform.locator("[name=name]").fill("Pending machine");await gform.locator("[name=meter]").fill("50");
+ await garage.getByRole("button",{name:"Sayaçları güncelle Saved machine",exact:true}).click();
+ await gform.locator("[data-machinery-cancel]").click();await expect(gform.locator("[name=name]")).toHaveValue("Pending machine");await expect(gform.locator("[name=meter]")).toHaveValue("50");
+ const account=page.locator("#farm-accounts"),cash=account.locator('[data-account-form="cash"]');
+ await cash.locator("[name=label]").fill("Pending income");await cash.locator("[name=amount]").fill("42");
+ await account.locator('[data-account-edit="cash-a"]').click();await cash.locator("[data-account-cancel]").click();
+ await expect(cash.locator("[name=label]")).toHaveValue("Pending income");await expect(cash.locator("[name=amount]")).toHaveValue("42");
+ const saved=await page.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,JSON.parse(localStorage.getItem(key))])),Object.keys(data));
+ expect(saved["tractorvs-farm-planner-v1"]).toEqual([{...data["tractorvs-farm-planner-v1"][0],title:"Updated saved task"}]);
+ for(const key of Object.keys(data).filter(key=>!key.includes("planner")))expect(saved[key]).toEqual(data[key]);
+});
+test("field planning report includes submitted values and refuses a silent stale change",async({page})=>{
+ await page.goto("/guides/farm-cost-calculator/#farm-field-plan");
+ const form=page.locator('form[data-planning="fleet"]'),panel=form.locator("[data-project-report-preview]");
+ await form.locator('[name="operationCount"]').selectOption("1");
+ for(const [name,value] of Object.entries({dailyHours:"8",availableDays:"5","1-area":"60","1-passes":"1","1-width":"2","1-speed":"5","1-efficiency":"100","1-fuel":"4","1-price":"2","1-other":"1"}))await form.locator('[name="'+name+'"]').fill(value);
+ await form.locator('[name="1-unit"]').selectOption("ha");
+ await form.locator('button[type="submit"]').click();
+ await expect(form.locator("[data-planning-results]")).toBeVisible();await expect(panel).toBeVisible();
+ await panel.locator("summary").click();
+ const report=await panel.locator("textarea").inputValue();
+ expect(report).toContain("Entered values");expect(report).toContain(": 60");expect(report).toContain(": 8");
+ await panel.locator("summary").click();await form.locator('[name="1-area"]').evaluate(el=>el.value="61");
+ await panel.locator("summary").click();await expect(panel).toBeHidden();await expect(form.locator("[data-planning-results]")).toBeHidden();await expect(panel.locator("textarea")).toHaveValue("");
+});
+test("manual estimate report is readable without downloading and never survives an edit",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#estimate-irrigation");
+ const form=page.locator('form[data-estimate="irrigation"]'),panel=form.locator("[data-project-report-preview]");
+ for(const [name,value] of Object.entries({area:"2",depth:"10",efficiency:"80"}))await form.locator('[name="'+name+'"]').fill(value);
+ await form.locator('button[type="submit"]').click();
+ await expect(panel).toBeVisible();await panel.locator("summary").click();
+ await expect(panel.locator("textarea")).toHaveValue(/Brüt su \(m³\): 250/);
+ await form.locator("[name=area]").fill("3");await expect(panel).toBeHidden();await expect(panel.locator("textarea")).toHaveValue("");
+});
+test("calendar month controls preserve filters and stop at the exact boundaries",async({page})=>{
+ await page.goto("/tr/field-lab/#farm-calendar");
+ const root=page.locator("#farm-overview"),month=root.locator("[data-overview-month]"),prev=root.locator("[data-overview-prev]"),next=root.locator("[data-overview-next]");
+ await expect(month).toBeEnabled();await root.locator("[data-overview-kind]").selectOption("maintenance");
+ await month.fill("2026-12");await month.dispatchEvent("change");await next.click();
+ await expect(month).toHaveValue("2027-01");await expect(root.locator("[data-overview-kind]")).toHaveValue("maintenance");
+ await prev.click();await expect(month).toHaveValue("2026-12");
+ await month.fill("1900-01");await month.dispatchEvent("change");await expect(prev).toBeDisabled();await expect(next).toBeEnabled();
+ await month.fill("2100-12");await month.dispatchEvent("change");await expect(next).toBeDisabled();await expect(prev).toBeEnabled();
+});
+test("learning reset is independent from model search",async({page})=>{
+ await page.goto("/tr/articles/#knowledge-path");const root=page.locator("#knowledge-path"),checks=root.locator("[data-learning-read]"),reset=root.locator("[data-learning-reset]"),query=root.locator("[data-knowledge-query]");
+ await expect(reset).toBeDisabled();await query.fill("synthetic-missing-model");
+ await checks.first().check();await expect(reset).toBeEnabled();await reset.click();
+ await expect(checks.first()).not.toBeChecked();await expect(reset).toBeDisabled();await expect(query).toHaveValue("synthetic-missing-model");
 });

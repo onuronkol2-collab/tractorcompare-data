@@ -21,7 +21,10 @@ test("equivalent-work cost comparison is blank, local, validates and clears stal
  await expect(central.locator("[data-alt-right]")).toHaveText("16.000");
  await expect(central.locator("[data-alt-difference]")).toHaveText("800");
  await expect(central.locator("[data-alt-per-left]")).toHaveText("152");
- await fill("left.resale",70000);await expect(result).toBeHidden();await form.locator('button[type="submit"]').click();await expect(result).toBeHidden();
+ const preview=root.locator("[data-project-report-preview]");await expect(preview).toBeVisible();await preview.locator("summary").click();
+ await expect(preview.locator("textarea")).toHaveValue(/15\.200/);await expect(preview.locator("textarea")).toHaveValue(/16\.000/);
+ await expect(root.locator("[data-alt-download]")).toBeEnabled();
+ await fill("left.resale",70000);await expect(result).toBeHidden();await expect(preview.locator("textarea")).toHaveValue("");await form.locator('button[type="submit"]').click();await expect(result).toBeHidden();
  await form.locator('button[type="reset"]').click();await expect(form.locator('[data-alt-input="left.purchase"]')).toHaveValue("");await expect(result).toBeHidden();
  expect(page.url()).toBe(initialUrl);expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(initialStore);
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);

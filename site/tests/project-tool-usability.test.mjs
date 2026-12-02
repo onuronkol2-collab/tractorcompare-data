@@ -82,3 +82,41 @@ test("public source search updates only the scoped rows, retains committed query
  input.emit("compositionend");assert.equal(status.textContent,"None");assert.equal(api.visibleRows().length,0);
  clear.emit("click");assert.equal(status.textContent,"2/2");assert.deepEqual(api.visibleRows(),rows);assert.equal(input.focused,true);assert.equal(outside.hidden,false);
 });
+
+test("record draft capture is explicit, preserves entered values, and blocks unrepresentable browser input",async()=>{
+ const {captureProjectDraft,restoreProjectDraft}=await import("../src/lib/project-record-draft.mjs");
+ const fields={title:{value:"pending",validity:{badInput:false}},due:{value:"2027-01-05",validity:{badInput:false}},other:{value:"untouched"}};
+ const form={elements:{namedItem:name=>fields[name]||null}};
+ const draft=captureProjectDraft(form,["title","due"]);
+ assert.deepEqual(draft.map(row=>[row.name,row.value]),[["title","pending"],["due","2027-01-05"]]);
+ fields.title.value="edit";fields.due.value="2026-12-01";
+ assert.equal(restoreProjectDraft(form,draft),true);
+ assert.equal(fields.title.value,"pending");assert.equal(fields.due.value,"2027-01-05");assert.equal(fields.other.value,"untouched");
+ fields.title.validity.badInput=true;assert.equal(captureProjectDraft(form,["title"]),null);
+ assert.equal(captureProjectDraft(form,["unknown"]),null);
+ assert.equal(restoreProjectDraft(form,[...draft,{name:"unknown",value:"bad"}]),false);assert.equal(fields.title.value,"pending");
+});
+test("local report preview rejects stale snapshots and clears the displayed private text",async()=>{
+ const {mountProjectReportPreview}=await import("../src/lib/project-report-preview.mjs");
+ const control=()=>{const handlers={};return {addEventListener(name,fn){handlers[name]=fn},emit(name,event){handlers[name]?.(event)},focus(){this.focused=true},select(){this.selected=true}}};
+ const field=control(),summary=control(),panel={hidden:true,open:false,querySelector:sel=>sel==="textarea"?field:summary};
+ const scope={querySelector:()=>panel};let current=true;
+ const preview=mountProjectReportPreview(scope,()=>current);
+ preview.show("Entered assumptions");assert.equal(panel.hidden,false);assert.equal(panel.open,false);
+ preview.reveal();assert.equal(panel.open,true);assert.equal(field.selected,true);
+ current=false;let prevented=false;summary.emit("click",{preventDefault(){prevented=true}});
+ assert.equal(prevented,true);assert.equal(panel.hidden,true);assert.equal(panel.open,false);assert.equal(field.value,"");
+ preview.show("new text");preview.clear();assert.equal(field.value,"");assert.equal(panel.hidden,true);
+});
+test("calendar month navigation crosses years and stops at supported date boundaries",async()=>{
+ const {shiftCalendarMonth}=await import("../src/lib/farm-overview.mjs");
+ assert.equal(shiftCalendarMonth("2026-12",1),"2027-01");
+ assert.equal(shiftCalendarMonth("2027-01",-1),"2026-12");
+ assert.equal(shiftCalendarMonth("1900-01",-1),null);assert.equal(shiftCalendarMonth("2100-12",1),null);
+ for(const invalid of ["","2026-00","2026-13","2026-1","2101-01",null])assert.equal(shiftCalendarMonth(invalid,1),null);
+ assert.equal(shiftCalendarMonth("2026-12",0),null);
+});
+test("all project labels for reports, calendar, drafts and evidence tools are present",()=>{
+ const copy=JSON.parse(readFileSync(new URL("../src/lib/project-tool-copy.json",import.meta.url),"utf8"));
+ for(const [lang,item] of Object.entries(copy))for(const key of ["draftKept","draftInvalid","viewReport","reportText","enteredValues","previousMonth","nextMonth","invalidMonth","resetReading","openModel","searchBrands","downloadBrands","downloadFailed","downloadReport","reportUnavailable","calculatedResults"])assert.ok(typeof item[key]==="string"&&item[key].trim(),lang+":"+key);
+});
