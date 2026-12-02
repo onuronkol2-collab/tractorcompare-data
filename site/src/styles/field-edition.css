@@ -18,8 +18,12 @@
 .field-edition .site-header .header-inner { min-height: 68px; gap: clamp(.65rem,1.3vw,1.4rem); }
 .field-edition .site-header .brand-lockup { min-width: 0; flex: none; gap: .5rem; color: var(--field-ink); }
 .field-edition .brand-symbol { background: var(--field-forest); border: none; color: #eff6b3; border-radius: 9px; }
-.field-edition .brand-words strong { color: var(--field-ink); font: 820 1.29rem/1.05 var(--field-type); letter-spacing: -.055em; }
-.field-edition .brand-words small { color: #46564c; }
+/* Header is light, footer is dark. Keep typography shared, surface colors local. */
+.field-edition .brand-words strong { font: 820 1.29rem/1.05 var(--field-type); letter-spacing: -.055em; }
+.field-edition .site-header .brand-words strong { color: var(--field-ink); }
+.field-edition .site-header .brand-words small { color: #46564c; }
+.field-edition .site-footer .brand-words strong { color: #fff; }
+.field-edition .site-footer .brand-words small { color: #c4d2c7; }
 .field-edition .desktop-nav > a, .field-edition .resource-nav-menu > summary,
 .field-edition .language-switch, .field-edition .mobile-nav > summary,
 .field-edition .header-search-menu > summary { color: var(--field-ink); }
@@ -105,6 +109,12 @@
 }
 .field-edition #main :is(.catalog-hero,.tc-hero,.advisor-hero,.editorial-hero,.model-hero) :is(h1,h2,p,.catalog-breadcrumb,.tool-breadcrumb a) { color: var(--field-ink); }
 .field-edition #main :is(.catalog-hero,.tc-hero,.advisor-hero,.editorial-hero,.model-hero) h1 { font-size: clamp(2rem,4.2vw,3.85rem); }
+/* The editorial hero now uses paper, not the original dark component surface. */
+.field-edition #main .editorial-hero .editorial-crumb,
+.field-edition #main .editorial-hero .editorial-crumb :is(a,span) { color: #344f42; }
+.field-edition #main .editorial-hero .editorial-start-secondary { color: var(--field-forest); background: transparent; border-color: #526e5b; }
+.field-edition #main .editorial-hero .editorial-start-secondary:hover { color: var(--field-forest); background: #dce6d8; }
+.field-edition #main .editorial-hero a:focus-visible { outline: 3px solid #245d46; outline-offset: 3px; }
 .field-edition #main .catalog-facet-panel { background: #f4f4eb; border: 1px solid var(--field-line); border-radius: 12px; }
 .field-edition #main .catalog-results-panel { min-width: 0; }
 .field-edition #main .catalog-search input { border: 2px solid #748a78; background: white; }
@@ -180,6 +190,11 @@
 }
 @media print {
   .field-edition .site-header .wayfinding, .field-edition .lab-section-menu { display: none; }
+}
+@media (forced-colors: active) {
+  .field-edition #main .editorial-hero a:focus-visible,
+  .field-edition .site-header :focus-visible,
+  .field-edition #main .finder-more summary:focus-visible { outline-color: Highlight; }
 }
 .field-edition #main .home-directory-link { display: inline-block; color: white; padding: .65rem 0; text-decoration: underline; }
 .field-edition #main .catalog-site-search:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 1rem; text-decoration: underline; font-weight: 720; }
