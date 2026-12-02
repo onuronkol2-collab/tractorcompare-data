@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/knowledge-path-copy.json";
 import {knowledgeIndex} from "../lib/knowledge-path.mjs";
 import {getPublicCatalog} from "../lib/catalog.ts";
@@ -15,8 +16,9 @@ const index=knowledgeIndex(catalog.tractors.map(t=>({
  count:modelEvidenceAnswers({...t,specifications:t.specifications.filter(s=>!isUnresolvedComparisonSpec(t,s))},lang).length
 })));
 ---
-<section id="knowledge-path" class="knowledge-path" data-knowledge-path data-copy={JSON.stringify(c)} data-models={JSON.stringify(index)} data-prefix={localizedPath(lang,"/tractors/")} data-locale={LOCALE_TAGS[lang]} aria-labelledby="knowledge-path-heading">
+<section data-project-tool-usability id="knowledge-path" class="knowledge-path" data-knowledge-path data-copy={JSON.stringify(c)} data-models={JSON.stringify(index)} data-prefix={localizedPath(lang,"/tractors/")} data-locale={LOCALE_TAGS[lang]} aria-labelledby="knowledge-path-heading">
  <h2 id="knowledge-path-heading">{c.title}</h2><p>{c.intro}</p>
+ <nav data-project-tool-nav aria-label={c.title}><a href="#learning-path">{c.learn}</a></nav>
  <label>{c.search}<input data-knowledge-query type="search" maxlength="160" autocomplete="off" disabled/></label>
  <p data-knowledge-status role="status">{c.minimum}</p><ul data-knowledge-results></ul>
  <nav data-knowledge-pages hidden aria-label={c.pagination}><button type="button" data-knowledge-prev disabled>{c.previous}</button><button type="button" data-knowledge-next disabled>{c.next}</button></nav>

@@ -1,11 +1,12 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-request-copy.json";
 import {REQUEST_TYPES} from "../lib/farm-request.mjs";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 ---
-<section id="farm-request" class="farm-request" data-farm-request data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-request-heading">
+<section data-project-tool-usability id="farm-request" class="farm-request" data-farm-request data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-request-heading">
  <h2 id="farm-request-heading">{c.title}</h2><p>{c.intro}</p><p>{c.caution}</p><p>{c.privacy}</p>
  <form autocomplete="off"><fieldset disabled>
   <label>{c.kind}<select name="kind">{REQUEST_TYPES.map(v=><option value={v}>{c.types[v as keyof typeof c.types]}</option>)}</select></label>

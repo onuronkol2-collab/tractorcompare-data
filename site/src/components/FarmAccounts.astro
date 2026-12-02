@@ -1,4 +1,6 @@
 ---
+import overviewLabels from "../lib/farm-overview-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-accounts-copy.json";
 import {CURRENCIES} from "../lib/farm-accounts.mjs";
 import type {Locale} from "../lib/locales";
@@ -6,9 +8,10 @@ const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 const defaultCurrency=({tr:"TRY",zh:"CNY",hi:"INR","pt-br":"BRL",ru:"RUB",ja:"JPY",fr:"EUR",de:"EUR",es:"EUR",en:"USD"})[lang];
 ---
-<section id="farm-accounts" class="farm-accounts" data-farm-accounts data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-accounts-heading">
- <h2 id="farm-accounts-heading">{c[0]}</h2><p>{c[1]}</p><p>{c[25]}</p>
- <h3>{c[2]}</h3><p>{c[28]}</p>
+<section data-project-tool-usability id="farm-accounts" class="farm-accounts" data-farm-accounts data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-accounts-heading">
+ <h2 id="farm-accounts-heading">{c[0]}</h2>
+ <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-overview">{overviewLabels[lang][0]}</a><a href="#farm-accounts-cash">{c[2]}</a><a href="#farm-accounts-harvest">{c[10]}</a><a href="#farm-accounts-filters">{c[37]}</a></nav><p>{c[1]}</p><p>{c[25]}</p>
+ <h3 id="farm-accounts-cash">{c[2]}</h3><p>{c[28]}</p>
  <form autocomplete="off" data-account-form="cash"><fieldset disabled>
   <label>{c[3]} / {c[4]}<select name="kind"><option value="income">{c[3]}</option><option value="expense">{c[4]}</option></select></label>
   <label>{c[5]}<input type="number" name="amount" min=".01" max="999999999.99" step=".01" inputmode="decimal" required /></label>
@@ -16,7 +19,7 @@ const defaultCurrency=({tr:"TRY",zh:"CNY",hi:"INR","pt-br":"BRL",ru:"RUB",ja:"JP
   <label>{c[7]}<input name="label" maxlength="120" required /></label><label>{c[8]}<input name="date" type="date" min="1900-01-01" max="2100-12-31" required /></label>
   <button type="submit">{c[9]}</button><button type="button" data-account-cancel hidden>{c[33]}</button>
  </fieldset></form>
- <h3>{c[10]}</h3><p>{c[29]}</p>
+ <h3 id="farm-accounts-harvest">{c[10]}</h3><p>{c[29]}</p>
  <form autocomplete="off" data-account-form="harvest"><fieldset disabled>
   <label>{c[11]}<input name="label" maxlength="120" required /></label>
   <label>{c[12]}<input name="area" type="number" step="any" min=".0001" inputmode="decimal" required /></label>
@@ -25,9 +28,10 @@ const defaultCurrency=({tr:"TRY",zh:"CNY",hi:"INR","pt-br":"BRL",ru:"RUB",ja:"JP
   <label>{c[8]}<input name="date" type="date" min="1900-01-01" max="2100-12-31" required /></label><button type="submit">{c[9]}</button><button type="button" data-account-cancel hidden>{c[33]}</button>
  </fieldset></form>
  <p role="status" data-account-status></p>
- <label>{c[27]}<select data-account-year disabled><option value="">{c[26]}</option></select></label>
+ <div id="farm-accounts-filters" data-project-filter-grid><label>{c[27]}<select data-account-year disabled><option value="">{c[26]}</option></select></label>
  <label>{c[35]}<select data-account-month disabled><option value="">{c[36]}</option></select></label>
  <label>{c[37]}<select data-account-type disabled><option value="">{c[38]}</option><option value="cash">{c[2]}</option><option value="harvest">{c[10]}</option></select></label>
+ </div>
  <div data-account-summary aria-live="polite"></div><ul data-account-list></ul>
  <button type="button" data-account-export disabled>{c[30]}</button>
  <button type="button" data-account-csv disabled>{c[39]}</button>

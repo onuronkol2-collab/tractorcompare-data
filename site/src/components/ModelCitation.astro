@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/model-citation-copy.json";
 import {modelCitation} from "../lib/model-citation.mjs";
 import {localizedPath,LOCALE_TAGS,type Locale} from "../lib/locales";
@@ -7,7 +8,7 @@ const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang],catalog=await getPublicCatalog();
 const options=catalog.tractors.flatMap(t=>{try{const label=[t.brand_name,t.model_name,t.variant,t.market,t.model_year].filter(Boolean).join(" · ");const citation=modelCitation(localizedPath(lang,"/tractors/"+t.slug+"/"),label);return [{path:localizedPath(lang,"/tractors/"+t.slug+"/"),label,brand:t.brand_name,model:t.model_name,market:t.market}]}catch{return []}}).sort((a,b)=>a.label.localeCompare(b.label));
 ---
-<section class="model-citation" data-model-citation data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="model-citation-heading">
+<section data-project-tool-usability class="model-citation" data-model-citation data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="model-citation-heading">
  <h2 id="model-citation-heading">{c[0]}</h2><p>{c[5]}</p>
  <label>{c[12]}<input type="search" maxlength="160" data-citation-search autocomplete="off" disabled/></label>
  <p data-citation-count role="status"></p>

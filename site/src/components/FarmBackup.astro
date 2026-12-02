@@ -1,11 +1,14 @@
 ---
+import overviewLabels from "../lib/farm-overview-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-backup-copy.json";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 ---
-<section id="farm-backup" class="farm-backup" data-farm-backup data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-backup-heading">
- <h2 id="farm-backup-heading">{c[0]}</h2><p>{c[1]}</p><p>{c[18]}</p>
+<section data-project-tool-usability id="farm-backup" class="farm-backup" data-farm-backup data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-backup-heading">
+ <h2 id="farm-backup-heading">{c[0]}</h2>
+ <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-overview">{overviewLabels[lang][0]}</a></nav><p>{c[1]}</p><p>{c[18]}</p>
  <button data-backup-export type="button" disabled>{c[2]}</button>
  <label>{c[3]}<input data-backup-file type="file" accept=".json,application/json" disabled /></label>
  <label>{c[4]}<select data-backup-section disabled>{["field","machines","planner","accounts"].map((v,i)=><option value={v}>{c[5+i]}</option>)}</select></label>

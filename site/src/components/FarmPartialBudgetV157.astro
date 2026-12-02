@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import copy from "../lib/partial-budget-copy-v157.json";
 import {BUDGET_KEYS} from "../lib/partial-budget-v124.mjs";
 import {BUDGET_REPORT_SOURCES} from "../lib/partial-budget-report-v126.mjs";
@@ -7,7 +8,7 @@ interface Props{lang:Locale}
 const {lang}=Astro.props;
 const c=copy[lang];
 ---
-<section id="farm-partial-budget" aria-labelledby="farm-partial-budget-heading" data-partial-budget data-locale={LOCALE_TAGS[lang]} data-labels={JSON.stringify(c)} data-clarity-mask="true">
+<section data-project-tool-usability id="farm-partial-budget" aria-labelledby="farm-partial-budget-heading" data-partial-budget data-locale={LOCALE_TAGS[lang]} data-labels={JSON.stringify(c)} data-clarity-mask="true">
  <h2 id="farm-partial-budget-heading">{c[0]}</h2><p>{c[1]}</p>
  <p>{c[12]}</p>
  <form autocomplete="off"><fieldset disabled data-budget-controls>

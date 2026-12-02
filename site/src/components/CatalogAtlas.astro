@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/catalog-atlas-copy.json";
 import {ATLAS_GROUPS,catalogAtlas,atlasCsv,atlasCoverage} from "../lib/catalog-atlas.mjs";
 import {getPublicCatalog} from "../lib/catalog.ts";
@@ -13,13 +14,13 @@ const atlas=catalogAtlas([...catalog.tractors].sort((a,b)=>a.slug.localeCompare(
 })));
 const coverage=atlasCoverage(atlas),percentFmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumFractionDigits:1});
 ---
-<section id="catalog-atlas" class="catalog-atlas" data-catalog-atlas data-csv={atlasCsv(atlas)} data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="catalog-atlas-heading">
+<section data-project-tool-usability id="catalog-atlas" class="catalog-atlas" data-catalog-atlas data-csv={atlasCsv(atlas)} data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="catalog-atlas-heading">
  <h2 id="catalog-atlas-heading">{c[0]}</h2><p>{c[1]}</p><p>{c[9]}</p>
  {atlas.count>0?<><p><strong>{c[6]}: {fmt.format(atlas.count)}</strong></p>
  <dl class="atlas-coverage">{ATLAS_GROUPS.map((kind,i)=><div><dt>{c[i+2]}</dt><dd>{c[12]}: {fmt.format(coverage[kind].documented)} / {fmt.format(atlas.count)} ({percentFmt.format(coverage[kind].percent!)}%)</dd><dd>{c[5]}: {fmt.format(coverage[kind].unknown)}</dd></div>)}</dl>
  <div class="atlas-filters"><label>{c[13]}<select data-atlas-group-filter disabled><option value="">{c[14]}</option>{ATLAS_GROUPS.map((kind,i)=><option value={kind}>{c[i+2]}</option>)}</select></label><label>{c[15]}<select data-atlas-state-filter disabled><option value="">{c[16]}</option><option value="known">{c[12]}</option><option value="unknown">{c[5]}</option></select></label><label>{c[17]}<input type="search" data-atlas-query maxlength="160" autocomplete="off" disabled/></label></div>
  <p role="status" data-atlas-status></p>
- {ATLAS_GROUPS.map((kind,i)=><details id={"atlas-"+kind} data-atlas-section={kind}><summary>{c[i+2]} ({fmt.format(atlas.groups[kind].length)})</summary>
+ {ATLAS_GROUPS.map((kind,i)=><details data-project-disclosure id={"atlas-"+kind} data-atlas-section={kind}><summary>{c[i+2]} ({fmt.format(atlas.groups[kind].length)})</summary>
   <div class="atlas-scroll" role="region" tabindex="0" aria-label={c[i+2]}><table><thead><tr><th scope="col">{c[i+2]}</th><th scope="col">{c[6]}</th><th scope="col">{c[7]}</th></tr></thead>
   <tbody>{atlas.groups[kind].map(r=><tr data-atlas-group={kind} data-atlas-value={r.value??""} data-atlas-known={r.value===null?"false":"true"} data-atlas-count={r.count}><th scope="row">{r.value??c[5]}</th><td>{fmt.format(r.count)}</td><td>{r.examples.map(e=><a href={localizedPath(lang,"/tractors/"+e.slug+"/")}>{e.name}</a>)}</td></tr>)}</tbody>
   </table></div>
@@ -43,6 +44,7 @@ const coverage=atlasCoverage(atlas),percentFmt=new Intl.NumberFormat(LOCALE_TAGS
  .atlas-filters label{display:grid;gap:.4rem;min-width:0}.atlas-filters :is(input,select){font:inherit;min-height:44px;padding:.5rem;width:100%}
 </style>
 <script>
+ import {mountProjectDisclosures} from "../lib/project-tool-disclosure.mjs";
  import {mountCatalogAtlas} from "../lib/catalog-atlas-client.mjs";
- for(const root of document.querySelectorAll("[data-catalog-atlas]"))mountCatalogAtlas(root);
+ for(const root of document.querySelectorAll("[data-catalog-atlas]")){mountCatalogAtlas(root);mountProjectDisclosures(root);}
 </script>

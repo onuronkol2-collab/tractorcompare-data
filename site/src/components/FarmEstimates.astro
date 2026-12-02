@@ -1,13 +1,14 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-estimates-copy.json";
 import {ESTIMATE_TOOLS} from "../lib/farm-estimates.mjs";
 import {LOCALE_TAGS,type Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 ---
-<section id="farm-estimates" class="farm-estimates" data-farm-estimates data-locale={LOCALE_TAGS[lang]} data-invalid={c[3]} data-copy={JSON.stringify(c)} aria-labelledby="farm-estimates-heading">
+<section data-project-tool-usability id="farm-estimates" class="farm-estimates" data-farm-estimates data-locale={LOCALE_TAGS[lang]} data-invalid={c[3]} data-copy={JSON.stringify(c)} aria-labelledby="farm-estimates-heading">
  <h2 id="farm-estimates-heading">{c[0]}</h2><p>{c[1]}</p>
- <nav aria-label={c[0]}>{Object.entries(ESTIMATE_TOOLS).map(([kind,t])=><a href={"#estimate-"+kind}>{c[t.title]}</a>)}</nav>
+ <nav data-project-tool-nav aria-label={c[0]}>{Object.entries(ESTIMATE_TOOLS).map(([kind,t])=><a href={"#estimate-"+kind}>{c[t.title]}</a>)}</nav>
  {Object.entries(ESTIMATE_TOOLS).map(([kind,t])=><section id={"estimate-"+kind}>
   <h3>{c[t.title]}</h3><p>{c[t.note]}</p>
   <form data-estimate={kind} data-clarity-mask="true" autocomplete="off"><fieldset disabled>

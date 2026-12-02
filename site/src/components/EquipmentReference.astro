@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/equipment-reference-copy.json";
 import {coverageRows,coverageCsv,exampleRows,EQUIPMENT_UNITS} from "../lib/equipment-reference.mjs";
 import {equipmentContext} from "../lib/farm-model-context";
@@ -15,7 +16,7 @@ const pct=(n:number,t:number)=>fmt.format(n/t*100)+"%";
 const names=[d.pto,d.flow,d.lift],state={matched:d.matched,insufficient:d.insufficient,unknown:d.unknown};
 const clientCopy={labels:c,names,states:state,manual:d.manual,margin:x.marginNote};
 ---
-<section id="equipment-reference" class="equipment-reference" data-equipment-reference data-copy={JSON.stringify(clientCopy)} data-path={localizedPath(lang,"/guides/farm-cost-calculator/")} data-coverage-csv={coverageCsv(coverage)} aria-labelledby="equipment-reference-heading">
+<section data-project-tool-usability id="equipment-reference" class="equipment-reference" data-equipment-reference data-copy={JSON.stringify(clientCopy)} data-path={localizedPath(lang,"/guides/farm-cost-calculator/")} data-coverage-csv={coverageCsv(coverage)} aria-labelledby="equipment-reference-heading">
  <h2 id="equipment-reference-heading">{c[0]}</h2><p>{c[1]}</p><p>{x.marginNote} {d.manual}</p>
  {examples.map((example,i)=><article id={example.id} class="equipment-example">
   <h3>{c[i+2]}</h3>

@@ -1,0 +1,12 @@
+/* Scoped project tool sizing and keyboard/touch affordances. */
+[data-project-tool-usability]{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;scroll-margin-block-start:6rem}
+[data-project-tool-usability] :is(form,fieldset,legend,label,dl,dd,output,details,summary){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+[data-project-tool-usability] :is(input,select,textarea,button){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+[data-project-tool-usability] :is(button,summary){min-block-size:44px;white-space:normal;overflow-wrap:anywhere}
+[data-project-tool-usability] :is(a,button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[data-project-tool-usability] [id]{scroll-margin-block-start:6rem}
+[data-project-tool-usability] [data-project-tool-nav]{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.75rem 1.25rem}
+[data-project-tool-usability] [data-project-tool-nav] a{display:inline-flex;align-items:center;min-block-size:44px;max-inline-size:100%;min-inline-size:0;padding:.35rem .7rem;border:1px solid currentColor;border-radius:.5rem;text-decoration:underline;text-underline-offset:.18em;box-sizing:border-box}
+[data-project-tool-usability] [data-project-filter-grid]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem;margin-block:.75rem}
+[data-project-tool-usability] [data-project-filter-grid] label{min-inline-size:0;max-inline-size:100%}
+[data-project-tool-usability] [data-project-filter-grid] :is(input,select){inline-size:100%;min-block-size:44px}

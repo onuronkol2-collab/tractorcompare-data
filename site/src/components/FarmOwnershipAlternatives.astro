@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import {LOCALE_TAGS,type Locale} from "../lib/locales";
 import {farmCostText} from "../lib/farm-cost-i18n";
 import {farmDecisionText} from "../lib/farm-decision-i18n";
@@ -8,7 +9,7 @@ const {lang}=Astro.props;
 const c=farmCostText(lang),d=farmDecisionText(lang),u=copy[lang];
 const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annualFixed",c.fixed,0,1e12],["annualHours",c.annualHours,.01,8760],["fuelPerHour",c.fuel,0,10000],["fuelPrice",c.price,0,1e9],["otherPerHour",c.other,0,1e9]] as const;
 ---
-<section id="farm-ownership-alternatives" class="alternatives" data-ownership-alternatives data-clarity-mask="true" data-locale={LOCALE_TAGS[lang]} data-missing={d.unknown} data-none={u[8]} data-equal={u[9]} data-outside={u[10]} data-infeasible={u[11]} data-resale={u[16]}>
+<section data-project-tool-usability id="farm-ownership-alternatives" class="alternatives" data-ownership-alternatives data-clarity-mask="true" data-locale={LOCALE_TAGS[lang]} data-missing={d.unknown} data-none={u[8]} data-equal={u[9]} data-outside={u[10]} data-infeasible={u[11]} data-resale={u[16]}>
  <h2 id="alt-heading">{u[0]}</h2><p>{u[1]} {u[3]}</p><p>{u[12]}</p><p>{u[16]}</p>
  <noscript><p>{d.enableJs}</p></noscript>
  <form data-alt-form autocomplete="off" novalidate>

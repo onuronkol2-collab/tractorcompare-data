@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import {fieldWindowText} from "../lib/farm-field-window-i18n";
 import {fuelSensitivityText} from "../lib/farm-fuel-sensitivity-i18n";
 import {investmentPlanningText} from "../lib/farm-investment-planning-i18n";
@@ -22,10 +23,11 @@ const metrics=[["total",c.total],["loanBalance",c.balance],["interestPaid",c.int
 const taskMetrics=[["workedAreaHa",c.workedArea],["hours",f.time],["litres",c.fleetFuel],["operatingCost",c.operating]] as const;
 const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],["width",f.width,.01,100],["speed",f.speed,.01,100],["efficiency",f.efficiency,.01,100],["fuel",f.fuel,0,10000],["price",f.price,0,1e9],["other",f.other,0,1e12]] as const;
 ---
-<section id="farm-investment-planning" class="planning" data-investment-planning data-locale={LOCALE_TAGS[lang]} data-unknown={c.unknown} data-copied={d.copied} data-copy-failed={d.copyFailed} data-export-failed={c.exportFailed}>
+<section data-project-tool-usability id="farm-investment-planning" class="planning" data-investment-planning data-locale={LOCALE_TAGS[lang]} data-unknown={c.unknown} data-copied={d.copied} data-copy-failed={d.copyFailed} data-export-failed={c.exportFailed}>
  <h2>{c.title}</h2>
+ <nav data-project-tool-nav aria-label={c.title}><a data-project-disclosure-link href="#farm-ownership-plan">{c.ownership}</a><a data-project-disclosure-link href="#farm-field-plan">{c.fleet}</a></nav>
  <noscript><p>{d.enableJs}</p></noscript>
- <details id="farm-ownership-plan">
+ <details data-project-disclosure id="farm-ownership-plan">
   <summary>{c.ownership}</summary>
   <p>{c.note}</p>
   <form data-planning="investment" data-clarity-mask="true" autocomplete="off" data-report-title={c.ownership} data-report-note={c.note+" "+c.differenceNote+" "+sensitivity.note}>
@@ -43,7 +45,7 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
   </form>
   <p><a lang="en" href="https://www.ontario.ca/page/budgeting-farm-machinery-costs">Ontario — Budgeting farm machinery costs</a> · <a lang="en" href="https://ahdb.org.uk/knowledge-library/machinery-costing-calculator">AHDB — Machinery costing calculator</a></p>
  </details>
- <details id="farm-field-plan">
+ <details data-project-disclosure id="farm-field-plan">
   <summary>{c.fleet}</summary>
   <p>{c.multiFleetNote}</p>
   <form data-planning="fleet" data-clarity-mask="true" autocomplete="off" data-report-title={c.fleet} data-report-note={c.multiFleetNote+" "+fieldWindow.note}>
@@ -59,6 +61,8 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
  </details>
 </section>
 <script>
+ import {mountProjectDisclosures} from "../lib/project-tool-disclosure.mjs";
+ for(const root of document.querySelectorAll("[data-investment-planning]")) mountProjectDisclosures(root);
  import {investmentScenarios} from "../lib/farm-investment-scenarios.mjs";
  import {planSequentialFieldWork,estimateFieldWindow} from "../lib/farm-fleet-planning.mjs";
  import {farmAreaInputBounds} from "../lib/farm-area-input.mjs";

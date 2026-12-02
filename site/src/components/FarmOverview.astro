@@ -1,13 +1,14 @@
 ---
+import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-overview-copy.json";
 import {LOCALE_TAGS,type Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 const links=["field-log","machinery","farm-planner","farm-accounts","farm-backup"];
 ---
-<section id="farm-overview" data-farm-overview data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} class="farm-overview" data-clarity-mask="true" aria-labelledby="farm-overview-heading">
+<section data-project-tool-usability id="farm-overview" data-farm-overview data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} class="farm-overview" data-clarity-mask="true" aria-labelledby="farm-overview-heading">
  <h2 id="farm-overview-heading">{c[0]}</h2><p>{c[1]}</p><p data-overview-date></p>
- <nav aria-label={c[0]}>{links.map((id,i)=><a href={"#"+id}>{c[15+i]}</a>)}</nav>
+ <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-calendar">{c[11]}</a>{links.map((id,i)=><a href={"#"+id}>{c[15+i]}</a>)}</nav>
  <dl>{c.slice(2,11).map((label,i)=><div><dt>{label}</dt><dd data-overview-metric={i}>—</dd></div>)}</dl>
  <p data-overview-status role="status"></p>
  <h3 id="farm-calendar">{c[11]}</h3>
