@@ -188,6 +188,7 @@ test("914 scan diagnostics distinguish exact identity failures without relaxing 
 
 
 test("GitHub build pilot changes trigger exact-head mandatory browser and sitemap evidence",async()=>{
+ const {readFileSync}=await import("node:fs");
  const paths=[".github/workflows/tractorvs-github-pilot-*.yml","site/scripts/github-*.mjs","site/scripts/github-pilot-*.py","site/tests/github-*.test.mjs","site/tests/github_pilot_*.py","site/docs/github-isolated-pilot-*.md",".github/workflows/site-build.yml"];
  for(const workflow of ["playwright-accessibility","tractorvs-sitemap-history"]){
   const yaml=readFileSync(new URL("../../.github/workflows/"+workflow+".yml",import.meta.url),"utf8");

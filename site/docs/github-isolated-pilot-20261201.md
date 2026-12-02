@@ -28,3 +28,6 @@ tractorvs-github-pilot-upload.yml stages a verified archive, pins Wrangler from 
 
 ## #918 TEST trigger correction
 Original head 2ff7eb479276aa45051d6e2907185c8840d44f57: nine successful check runs, but mandatory browser matrix and sitemap tests/preview were absent because the isolated pilot paths did not match their PR filters. Owner SCAN 46720010230 correctly waited rather than merging. Added scoped pilot and site-build paths to both PR filters and a contract regression; exact new head requires fresh evidence and owner authorization. The advisory UI scope status is not a technical test failure and is not modified. No release-policy or protection relaxation.
+
+## Regression repair 2 December
+Exact head 4ab64d2d28f19449b87acd1eb4e57f826bc007ab passed all browser shards and provider preview but three jobs failed because new test omitted its local fs import, and sitemap's exact ordered allowlist contract was not extended with the new PR-only paths. Fixed both tests without removing existing assertions or changing any release gate. Fresh exact-head CI is required.
