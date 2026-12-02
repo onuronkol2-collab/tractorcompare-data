@@ -31,7 +31,18 @@
     "frequency": "Frequency or duration",
     "recentWork": "Recent maintenance or changes",
     "meter": "Recorded hour meter (h)",
-    "optional": "Optional"
+    "optional": "Optional",
+    "quantity": "Quantity in the entered unit (optional)",
+    "priceImpact": "Cost impact for the same quantity",
+    "elapsedDays": "Days between observations",
+    "originalTotal": "Earlier total",
+    "laterTotal": "Later total",
+    "totalDifference": "Total difference",
+    "priceImpactNote": "Totals multiply each entered price by the same quantity. They exclude additional fees, taxes and discounts unless already included in the prices.",
+    "criteriaDetails": "Why this result?",
+    "criterionNote": "Each entered limit is checked separately. An unmet limit means the overall result fails, even if other evidence is missing. A missing value is not a pass.",
+    "criterionLimit": "Entered limit",
+    "criterionObserved": "Documented value"
   },
   "tr": {
     "scenarioTitle": "İkinci senaryoyu karşılaştır",
@@ -65,7 +76,18 @@
     "frequency": "Görülme sıklığı veya süresi",
     "recentWork": "Yakın zamanda yapılan bakım veya değişiklikler",
     "meter": "Kaydedilmiş çalışma sayacı (saat)",
-    "optional": "İsteğe bağlı"
+    "optional": "İsteğe bağlı",
+    "quantity": "Girilen birimde miktar (isteğe bağlı)",
+    "priceImpact": "Aynı miktar için maliyet etkisi",
+    "elapsedDays": "Gözlemler arasındaki gün sayısı",
+    "originalTotal": "İlk toplam",
+    "laterTotal": "Son toplam",
+    "totalDifference": "Toplam fark",
+    "priceImpactNote": "Toplamlar, girilen iki fiyatın da aynı miktarla çarpılmasıyla hesaplanır. Fiyata dahil değilse ek ücret, vergi ve indirimleri kapsamaz.",
+    "criteriaDetails": "Bu sonuç neden çıktı?",
+    "criterionNote": "Girilen her sınır ayrı değerlendirilir. Karşılanmayan bir sınır varsa diğer kanıtlar eksik olsa bile genel sonuç olumsuzdur. Eksik değer, uygunluk anlamına gelmez.",
+    "criterionLimit": "Girilen sınır",
+    "criterionObserved": "Belgelenmiş değer"
   },
   "zh": {
     "scenarioTitle": "比较第二种情景",
@@ -99,7 +121,18 @@
     "frequency": "发生频率或持续时间",
     "recentWork": "近期维护或变更",
     "meter": "记录的工时表读数（小时）",
-    "optional": "可选"
+    "optional": "可选",
+    "quantity": "所填单位的数量（可选）",
+    "priceImpact": "相同数量的成本影响",
+    "elapsedDays": "两次观察间隔天数",
+    "originalTotal": "较早总价",
+    "laterTotal": "较晚总价",
+    "totalDifference": "总价差额",
+    "priceImpactNote": "总价为两个输入价格分别乘以同一数量。除非已包含在价格中，否则不计额外费用、税费或折扣。",
+    "criteriaDetails": "为什么得到此结果？",
+    "criterionNote": "每个输入的限值分别检查。只要有一个限值不满足，即使其他证据缺失，整体也不符合。缺失值不代表符合。",
+    "criterionLimit": "输入限值",
+    "criterionObserved": "有资料依据的数值"
   },
   "hi": {
     "scenarioTitle": "दूसरे परिदृश्य की तुलना करें",
@@ -133,7 +166,18 @@
     "frequency": "आवृत्ति या अवधि",
     "recentWork": "हाल का रखरखाव या बदलाव",
     "meter": "दर्ज घंटा मीटर (h)",
-    "optional": "वैकल्पिक"
+    "optional": "वैकल्पिक",
+    "quantity": "दर्ज इकाई में मात्रा (वैकल्पिक)",
+    "priceImpact": "समान मात्रा के लिए लागत का प्रभाव",
+    "elapsedDays": "अवलोकनों के बीच दिन",
+    "originalTotal": "पहले की कुल कीमत",
+    "laterTotal": "बाद की कुल कीमत",
+    "totalDifference": "कुल अंतर",
+    "priceImpactNote": "दोनों दर्ज कीमतों को समान मात्रा से गुणा किया जाता है। अतिरिक्त शुल्क, कर और छूट शामिल नहीं हैं, जब तक वे कीमत में पहले से न हों।",
+    "criteriaDetails": "यह परिणाम क्यों आया?",
+    "criterionNote": "हर दर्ज सीमा की अलग जाँच होती है। कोई सीमा पूरी न होने पर समग्र परिणाम असफल है, भले अन्य प्रमाण गायब हों। अनुपलब्ध मान को सफल नहीं माना जाता।",
+    "criterionLimit": "दर्ज सीमा",
+    "criterionObserved": "दस्तावेज़ में दर्ज मान"
   },
   "pt-br": {
     "scenarioTitle": "Comparar um segundo cenário",
@@ -167,7 +211,18 @@
     "frequency": "Frequência ou duração",
     "recentWork": "Manutenção ou alterações recentes",
     "meter": "Horímetro registrado (h)",
-    "optional": "Opcional"
+    "optional": "Opcional",
+    "quantity": "Quantidade na unidade informada (opcional)",
+    "priceImpact": "Impacto no custo para a mesma quantidade",
+    "elapsedDays": "Dias entre observações",
+    "originalTotal": "Total anterior",
+    "laterTotal": "Total posterior",
+    "totalDifference": "Diferença total",
+    "priceImpactNote": "Os totais multiplicam cada preço informado pela mesma quantidade. Taxas, impostos e descontos adicionais não entram, salvo se já estiverem nos preços.",
+    "criteriaDetails": "Por que este resultado?",
+    "criterionNote": "Cada limite informado é avaliado separadamente. Um limite não atendido reprova o resultado geral, mesmo se faltarem outras evidências. Um valor ausente não significa aprovação.",
+    "criterionLimit": "Limite informado",
+    "criterionObserved": "Valor documentado"
   },
   "fr": {
     "scenarioTitle": "Comparer un deuxième scénario",
@@ -201,7 +256,18 @@
     "frequency": "Fréquence ou durée",
     "recentWork": "Entretien ou modifications récents",
     "meter": "Compteur horaire relevé (h)",
-    "optional": "Facultatif"
+    "optional": "Facultatif",
+    "quantity": "Quantité dans l’unité saisie (facultatif)",
+    "priceImpact": "Effet sur le coût pour la même quantité",
+    "elapsedDays": "Jours entre les observations",
+    "originalTotal": "Total antérieur",
+    "laterTotal": "Total ultérieur",
+    "totalDifference": "Écart total",
+    "priceImpactNote": "Chaque prix saisi est multiplié par la même quantité. Les frais, taxes et remises supplémentaires sont exclus sauf s’ils figurent déjà dans les prix.",
+    "criteriaDetails": "Pourquoi ce résultat ?",
+    "criterionNote": "Chaque limite saisie est évaluée séparément. Une limite non respectée rend le résultat global négatif, même si d’autres preuves manquent. Une valeur manquante ne signifie pas conformité.",
+    "criterionLimit": "Limite saisie",
+    "criterionObserved": "Valeur documentée"
   },
   "de": {
     "scenarioTitle": "Ein zweites Szenario vergleichen",
@@ -235,7 +301,18 @@
     "frequency": "Häufigkeit oder Dauer",
     "recentWork": "Kürzliche Wartung oder Änderungen",
     "meter": "Erfasster Betriebsstundenzähler (h)",
-    "optional": "Optional"
+    "optional": "Optional",
+    "quantity": "Menge in der eingegebenen Einheit (optional)",
+    "priceImpact": "Kostenauswirkung bei gleicher Menge",
+    "elapsedDays": "Tage zwischen Beobachtungen",
+    "originalTotal": "Früherer Gesamtbetrag",
+    "laterTotal": "Späterer Gesamtbetrag",
+    "totalDifference": "Gesamtdifferenz",
+    "priceImpactNote": "Jeder eingegebene Preis wird mit derselben Menge multipliziert. Zusätzliche Gebühren, Steuern und Rabatte sind ausgeschlossen, sofern sie nicht bereits im Preis enthalten sind.",
+    "criteriaDetails": "Warum dieses Ergebnis?",
+    "criterionNote": "Jeder eingegebene Grenzwert wird einzeln geprüft. Ein nicht erfüllter Grenzwert führt zum negativen Gesamtergebnis, auch bei fehlenden anderen Nachweisen. Ein fehlender Wert gilt nicht als erfüllt.",
+    "criterionLimit": "Eingegebener Grenzwert",
+    "criterionObserved": "Dokumentierter Wert"
   },
   "ru": {
     "scenarioTitle": "Сравнить второй сценарий",
@@ -269,7 +346,18 @@
     "frequency": "Частота или продолжительность",
     "recentWork": "Недавнее обслуживание или изменения",
     "meter": "Зафиксированные моточасы (ч)",
-    "optional": "Необязательно"
+    "optional": "Необязательно",
+    "quantity": "Количество в указанной единице (необязательно)",
+    "priceImpact": "Изменение затрат при том же количестве",
+    "elapsedDays": "Дней между наблюдениями",
+    "originalTotal": "Прежняя общая стоимость",
+    "laterTotal": "Новая общая стоимость",
+    "totalDifference": "Общая разница",
+    "priceImpactNote": "Каждая введённая цена умножается на одинаковое количество. Дополнительные сборы, налоги и скидки не учитываются, если они не входят в цены.",
+    "criteriaDetails": "Почему такой результат?",
+    "criterionNote": "Каждое введённое ограничение проверяется отдельно. Несоблюдение одного ограничения означает отрицательный общий результат, даже если других данных нет. Отсутствующее значение не считается соответствием.",
+    "criterionLimit": "Введённое ограничение",
+    "criterionObserved": "Документированное значение"
   },
   "ja": {
     "scenarioTitle": "別のシナリオと比較する",
@@ -303,7 +391,18 @@
     "frequency": "発生頻度または継続時間",
     "recentWork": "最近の整備または変更",
     "meter": "記録したアワーメーター（h）",
-    "optional": "任意"
+    "optional": "任意",
+    "quantity": "入力した単位での数量（任意）",
+    "priceImpact": "同じ数量での費用への影響",
+    "elapsedDays": "観測間の日数",
+    "originalTotal": "以前の合計額",
+    "laterTotal": "後の合計額",
+    "totalDifference": "合計額の差",
+    "priceImpactNote": "入力した各価格に同じ数量を掛けます。価格に含まれていない追加料金、税、割引は計算に含めません。",
+    "criteriaDetails": "なぜこの結果になるのか？",
+    "criterionNote": "入力した各基準を個別に確認します。基準を満たさない項目があれば、他の証拠が不足していても全体は不適合です。値がないことは適合を意味しません。",
+    "criterionLimit": "入力した基準値",
+    "criterionObserved": "資料で確認できる値"
   },
   "es": {
     "scenarioTitle": "Comparar un segundo escenario",
@@ -337,6 +436,17 @@
     "frequency": "Frecuencia o duración",
     "recentWork": "Mantenimiento o cambios recientes",
     "meter": "Horómetro registrado (h)",
-    "optional": "Opcional"
+    "optional": "Opcional",
+    "quantity": "Cantidad en la unidad indicada (opcional)",
+    "priceImpact": "Impacto en el coste para la misma cantidad",
+    "elapsedDays": "Días entre observaciones",
+    "originalTotal": "Total anterior",
+    "laterTotal": "Total posterior",
+    "totalDifference": "Diferencia total",
+    "priceImpactNote": "Cada precio introducido se multiplica por la misma cantidad. No se incluyen gastos, impuestos ni descuentos adicionales salvo que ya estén en los precios.",
+    "criteriaDetails": "¿Por qué este resultado?",
+    "criterionNote": "Cada límite introducido se comprueba por separado. Un límite incumplido hace que el resultado general sea negativo aunque falten otras pruebas. Un valor ausente no significa conformidad.",
+    "criterionLimit": "Límite introducido",
+    "criterionObserved": "Valor documentado"
   }
 }
