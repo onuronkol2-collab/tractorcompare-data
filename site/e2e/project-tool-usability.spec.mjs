@@ -187,3 +187,19 @@ test("power conversion reset restores the documented default after invalid input
  await root.locator("[data-power-reset]").click();await expect(amount).toHaveValue("100");await expect(unit).toHaveValue("kw");await expect(output).toHaveText("100");
  await expect(root.locator("[data-power-error]")).toBeHidden();await expect(amount).toBeFocused();
 });
+
+test("brand directory retains last committed query during composition and clear restores the directory",async({page})=>{
+ await page.goto("/tr/brands/");
+ const cards=page.locator("[data-directory-brand]"),input=page.locator("[data-directory-query]"),sources=page.locator("[data-directory-sources]");
+ const count=await cards.count();if(!count)return;
+ await expect(input).toBeVisible();
+ const key=await cards.first().getAttribute("data-key");expect(key).toBeTruthy();await input.fill(key.slice(0,100));
+ const before=await cards.evaluateAll(nodes=>nodes.filter(n=>!n.hidden).map(n=>n.dataset.key));expect(before.length).toBeGreaterThan(0);
+ await input.evaluate(el=>{el.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));el.value="unlikely-nonexistent-tractorvs-984123";el.dispatchEvent(new InputEvent("input",{bubbles:true,isComposing:true}))});
+ await sources.check();await sources.uncheck();
+ expect(await cards.evaluateAll(nodes=>nodes.filter(n=>!n.hidden).map(n=>n.dataset.key))).toEqual(before);
+ await input.evaluate(el=>el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true})));
+ await expect(page.locator("[data-directory-brand]:visible")).toHaveCount(0);
+ await page.locator("[data-directory-clear]").click();await expect(page.locator("[data-directory-brand]:visible")).toHaveCount(count);
+ await expect(input).toHaveValue("");await expect(input).toBeFocused();
+});
