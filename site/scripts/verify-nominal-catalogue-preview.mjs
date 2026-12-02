@@ -206,7 +206,9 @@ function main(){
           ["verify-tractor-glossary-build.mjs",mode,dist],
           ["verify-sitewide-image-alts.mjs",dist],
           ["verify-sitewide-seo-titles.mjs",dist],
-          ["verify-sitewide-meta-descriptions.mjs",dist]
+          // The production description collector correctly rejects a wholly
+          // nonindexable inventory; noindex pages are checked above by GEO.
+          ...(indexable?[["verify-sitewide-meta-descriptions.mjs",dist]]:[])
         ]){
           const check=spawnSync(process.execPath,[join(siteRoot,"scripts",script),...args],{cwd:repoRoot,stdio:"inherit",timeout:60000});
           assert(check.status===0,"Isolated build check failed: "+script);
