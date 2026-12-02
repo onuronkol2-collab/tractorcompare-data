@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {compareOwnershipAlternatives as compare} from '../src/lib/ownership-alternatives.mjs';
+import {compareOwnershipAlternatives as compare,ownershipCostBreakdown} from '../src/lib/ownership-alternatives.mjs';
 const left={purchase:60000,resale:35000,annualFixed:3000,annualHours:400,fuelPerHour:8,fuelPrice:1,otherPerHour:10};
 const right={purchase:80000,resale:45000,annualFixed:3000,annualHours:300,fuelPerHour:10,fuelPrice:1,otherPerHour:10};
 const input={years:5,annualWorkload:100,sameWork:true,lowFactor:.5,highFactor:2,left,right};
@@ -30,4 +30,13 @@ test('all ten UI locales complete; no unmasked values or named controls sent to 
  assert.doesNotMatch(ui,/<input[^>]*\bname=/);
  assert.match(read('components/FarmCost.astro'),/<FarmOwnershipAlternatives lang=\{lang\} \/>/);
  assert.match(read('lib/language-route-state.mjs'),/"#farm-ownership-alternatives"/);
+});
+
+test("equivalent-work cost decomposition reconciles annual and ownership-period costs",()=>{
+ const result=ownershipCostBreakdown(input);
+ assert.deepEqual(result.left,{annualHours:400,annualFuelLitres:3200,annualDepreciation:5000,annualFixedCash:3000,annualFuel:3200,annualOther:4000,annualTotal:15200,periodTotal:76000});
+ assert.deepEqual(result.right,{annualHours:300,annualFuelLitres:3000,annualDepreciation:7000,annualFixedCash:3000,annualFuel:3000,annualOther:3000,annualTotal:16000,periodTotal:80000});
+ assert.equal(result.difference.annualTotal,800);assert.equal(result.difference.periodTotal,4000);assert.equal(result.difference.annualFuelLitres,-200);
+ assert.equal(ownershipCostBreakdown({...input,sameWork:false}),null);
+ assert.equal(ownershipCostBreakdown({...input,left:{...left,resale:null}}),null);
 });

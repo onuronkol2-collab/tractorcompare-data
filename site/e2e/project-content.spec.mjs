@@ -71,7 +71,24 @@ test("ownership finance adds full-term and horizon crossing values without known
  await form.locator('button[type="submit"]').click();
  await expect(form.locator('[data-finance-value="principal"]')).toHaveText("80.000");
  await expect(form.locator('[data-finance-value="interest"]')).toHaveText("0");
+ await expect(form.locator('[data-finance-value="annualFuel"]')).toHaveText("6.400");
+ await expect(form.locator('[data-finance-value="yearOneTotal"]')).toHaveText("71.000");
  await expect(form.locator('[data-year="1"] [data-rental-crossing]')).not.toHaveText("Bilgi yok");
  await expect(form.locator('[data-year="10"] [data-rental-crossing]')).toHaveText("Bilgi yok");
  await expect(form.locator("[data-project-report-preview]")).toBeVisible();
+});
+
+test("equivalent work cost breakdown matches the central scenario and report",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#farm-ownership-alternatives");
+ const root=page.locator("[data-ownership-alternatives]"),form=root.locator("form");
+ const fields={years:5,annualWorkload:100,"left.purchase":60000,"left.resale":35000,"left.annualFixed":3000,"left.annualHours":400,"left.fuelPerHour":8,"left.fuelPrice":1,"left.otherPerHour":10,"right.purchase":80000,"right.resale":45000,"right.annualFixed":3000,"right.annualHours":300,"right.fuelPerHour":10,"right.fuelPrice":1,"right.otherPerHour":10};
+ for(const [key,value] of Object.entries(fields))await form.locator('[data-alt-input="'+key+'"]').fill(String(value));
+ await form.locator('[data-alt-input="sameWork"]').check();await form.locator('button[type="submit"]').click();
+ await expect(root.locator('[data-alt-breakdown-cell="annualTotal:left"]')).toHaveText("15.200");
+ await expect(root.locator('[data-alt-breakdown-cell="annualTotal:right"]')).toHaveText("16.000");
+ await expect(root.locator('[data-alt-breakdown-cell="periodTotal:difference"]')).toHaveText("4.000");
+ const preview=root.locator("[data-project-report-preview]");await preview.locator("summary").click();
+ await expect(preview.locator("textarea")).toHaveValue(/4\.000/);
+ await form.locator('[data-alt-input="right.purchase"]').fill("81000");
+ await expect(root.locator("[data-alt-results]")).toBeHidden();
 });

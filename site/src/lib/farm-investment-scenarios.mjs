@@ -71,5 +71,11 @@ export function investmentDecisionDetails(input){
   const hours=spread!==0?fixed/spread:null;
   return {years:s.years,hours:hours!==null&&Number.isFinite(hours)&&hours>0&&hours<=8760?hours:null};
  });
- return {principal,installments,interest,purchaseWithInterest:input.price+interest,crossings};
+ const annualFuel=input.annualHours*input.fuelPerHour*input.fuelPrice;
+ const annualMaintenance=input.annualHours*input.maintenancePerHour;
+ const annualOther=input.annualHours*input.otherPerHour;
+ const yearOnePayments=out.scenarios[0].loanPayments;
+ return {principal,installments,interest,purchaseWithInterest:input.price+interest,crossings,
+  annualFuel,annualMaintenance,annualOther,annualFixedCash:input.annualFixed,annualOperatingCash:out.annualOperating,
+  yearOnePayments,yearOneTotal:input.down+yearOnePayments+out.annualOperating,averageOperatingMonth:out.annualOperating/12};
 }

@@ -105,3 +105,17 @@ test("backup counts distinguish absent, valid and invalid local sections",()=>{
  assert.deepEqual(backupSectionCounts({getItem:key=>storage.get(key)??null}),{field:1,machines:0,planner:null,accounts:0});
  assert.equal(storage.get(SECTIONS.planner.key),"{");
 });
+
+test("first-year cash flow uses actual scheduled repayments, independent of resale",()=>{
+ const x={price:100000,down:20000,annualRate:0,termMonths:24,annualHours:400,annualHectares:null,fuelPerHour:8,fuelPrice:2,maintenancePerHour:4,otherPerHour:5,annualFixed:1000,rentalPerHour:null,resale:[null,null,null,null]};
+ const result=investmentDecisionDetails(x);
+ assert.equal(result.annualFuel,6400);assert.equal(result.annualMaintenance,1600);assert.equal(result.annualOther,2000);assert.equal(result.annualFixedCash,1000);
+ assert.equal(result.annualOperatingCash,11000);assert.ok(Math.abs(result.averageOperatingMonth-11000/12)<1e-9);
+ assert.ok(Math.abs(result.yearOnePayments-40000)<1e-8);assert.ok(Math.abs(result.yearOneTotal-71000)<1e-8);
+ const short=investmentDecisionDetails({...x,termMonths:6});
+ assert.ok(Math.abs(short.yearOnePayments-80000)<1e-8);assert.ok(Math.abs(short.yearOneTotal-111000)<1e-8);
+ const cash=investmentDecisionDetails({...x,down:100000});
+ assert.equal(cash.yearOnePayments,0);assert.equal(cash.yearOneTotal,111000);
+ const interest=investmentDecisionDetails({...x,annualRate:8});
+ assert.ok(interest.yearOnePayments>40000);assert.equal(interest.yearOnePayments,investmentScenarios({...x,annualRate:8}).scenarios[0].loanPayments);
+});
