@@ -1,4 +1,5 @@
 ---
+import PurchaseQuoteComparison from "./PurchaseQuoteComparison.astro";
 import labels from "../lib/decision-workbench-copy.json";
 import {farmDecisionText} from "../lib/farm-decision-i18n";
 import {INSPECTION_KEYS} from "../lib/decision-workbench.mjs";
@@ -30,6 +31,7 @@ const c=labels[lang],d=farmDecisionText(lang);
  <button type="button" data-review-export disabled>{c[11]}</button>
  <label>{c[12]}<input type="file" data-review-import accept=".json,application/json" disabled /></label>
  <ul data-review-history></ul><p role="status" data-review-status></p>
+ <PurchaseQuoteComparison lang={lang}/>
 </section>
 <style>
  [data-decision-workbench]{padding:1rem;margin-block:1rem;border:1px solid currentColor;border-radius:.75rem;min-width:0;overflow-wrap:anywhere}
