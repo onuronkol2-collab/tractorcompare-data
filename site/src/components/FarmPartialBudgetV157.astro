@@ -59,10 +59,25 @@ const c=copy[lang],p=contentCopy[lang];
 <style>
  [data-partial-budget]{margin-block:2rem;padding:clamp(.8rem,2.5vw,1.6rem);border:1px solid #708478;border-radius:.8rem;scroll-margin-top:6rem;overflow-wrap:anywhere;min-width:0;box-sizing:border-box}
  [data-budget-targets]{margin-block:1rem;min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+ /* Bound the calculated panels to the actual content width, including the
+    narrower desktop viewport when Chromium reserves a vertical scrollbar. */
+ [data-partial-budget],
+ [data-partial-budget] :is([data-budget-targets],[data-budget-actions],dl:not([hidden])){inline-size:100%;min-inline-size:0;max-inline-size:100%;margin-inline:0;box-sizing:border-box}
+ [data-partial-budget] :is(dt,dd,output,button){overflow-wrap:anywhere;white-space:normal}
+ [data-partial-budget] dl>div{min-inline-size:0;max-inline-size:100%;box-sizing:border-box;overflow-wrap:anywhere}
  [data-partial-budget] :is(form,fieldset,dl,dt,dd,[data-budget-actions],[data-budget-targets] dl>div,button){min-inline-size:0;max-inline-size:100%;box-sizing:border-box;overflow-wrap:anywhere}
  [data-partial-budget] dl:not([hidden]){grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));width:100%}
  [data-partial-budget] button{white-space:normal;width:fit-content;max-width:100%}
- @media(max-width:480px){[data-partial-budget] dl:not([hidden]),[data-partial-budget] fieldset{grid-template-columns:minmax(0,1fr)}[data-partial-budget] button{width:100%}}
+ @media(max-width:480px){
+  [data-partial-budget] fieldset{grid-template-columns:minmax(0,1fr);inline-size:100%;margin-inline:0}
+  /* A single-column block flow has no intrinsic grid track or flex-item
+     expansion for long translated labels or report actions at 320px. */
+  [data-partial-budget] dl:not([hidden]){display:block;padding-inline:0}
+  [data-partial-budget] dl>div{display:block;inline-size:100%;margin-block:.6rem}
+  [data-partial-budget] [data-project-actions]{display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;min-inline-size:0}
+  [data-partial-budget] [data-budget-actions]:not([hidden]){display:block}
+  [data-partial-budget] button{display:block;inline-size:100%;max-inline-size:100%;min-inline-size:0;margin-inline:0}
+ }
  fieldset{border:0;padding:0;min-inline-size:0;display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
  label{display:grid;gap:.4rem;min-width:0}input,button{min-height:44px;min-width:0;font:inherit}input{width:100%;box-sizing:border-box}button{align-self:end}dd{margin:0;font-weight:700}dl:not([hidden]){display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
  [hidden]{display:none!important}:is(a,input,button):focus-visible{outline:3px solid #317448;outline-offset:3px}
