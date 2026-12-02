@@ -48,9 +48,13 @@ const models = tractors.map(row => ({
     <div class="finder-grid">
       {groups.map(group => <section class="finder-group" aria-labelledby={"finder-"+group.id}>
         <h2 id={"finder-"+group.id}>{group.label}</h2>
-        <ul>{group.links.map(item => <li data-terms={item.terms}>
+        <ul>{group.links.slice(0,4).map(item => <li data-terms={item.terms}>
           <a href={item.href}>{item.label}</a>
         </li>)}</ul>
+        {group.links.length > 4 && <details class="finder-more">
+          <summary>{copy.all} <span>({new Intl.NumberFormat(lang).format(group.links.length)})</span></summary>
+          <ul>{group.links.slice(4).map(item => <li data-terms={item.terms}><a href={item.href}>{item.label}</a></li>)}</ul>
+        </details>}
       </section>)}
     </div>
     <p data-finder-empty hidden>{copy.none}</p>

@@ -4,6 +4,7 @@ import "../styles/research-layout.css";
 import "../styles/tractor-photos.css";
 import "../styles/interaction-accessibility.css";
 import "../styles/site-discovery.css";
+import "../styles/field-edition.css";
 import SiteWayfinding from "../components/SiteWayfinding.astro";
 import {discoveryText} from "../lib/site-discovery-copy.ts";
 import PhotoLightbox from "../components/PhotoLightbox.astro";
@@ -171,7 +172,7 @@ const openGraphLocale: Record<Locale, string> = {
     {ogImage && ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
     {!ogImage && brandShareImage && <meta name="twitter:image:alt" content="TractorVS" />}
   </head>
-  <body>
+  <body class="field-edition">
     <a class="skip-link" href="#main">{t(lang,"skip")}</a>
     <header class="site-header">
       <div class="container header-inner">
@@ -194,12 +195,13 @@ const openGraphLocale: Record<Locale, string> = {
         <nav class="desktop-nav" aria-label={t(lang,"navMain")}>
           <a href={catalogPath} class:list={{"is-current-section":section==="catalog"}} aria-current={plainPath==="/tractors/"?"page":undefined}>{t(lang,"navCatalog")}</a>
           <a href={comparePath} class:list={{"is-current-section":section==="compare"}} aria-current={plainPath==="/compare/"?"page":undefined}>{t(lang,"navCompare")}</a>
-          <a href={advisorPath} class:list={{"is-current-section":section==="advisor"}} aria-current={plainPath==="/farm-advisor/"?"page":undefined}>{tx(lang,"nav")}</a>
-          <a href={forumPath} class:list={{"is-current-section":section==="forum"}} aria-current={plainPath==="/forum/"?"page":undefined}>{forumCopy(lang,"name")}</a>
-          <a href={articlesPath} class:list={{"is-current-section":section==="articles"}} aria-current={plainPath==="/articles/"?"page":undefined}>{editorialLabel[lang]}</a>
           <details class="resource-nav-menu" data-site-disclosure>
             <summary class:list={{"is-current-section":section==="resources"}}>{t(lang,"navResources")} <span aria-hidden="true">▾</span></summary>
             <div class="resource-nav-links">
+<a href={advisorPath} class:list={{"is-current-section":section==="advisor"}} aria-current={plainPath==="/farm-advisor/"?"page":undefined}>{tx(lang,"nav")}</a>
+          <a href={forumPath} class:list={{"is-current-section":section==="forum"}} aria-current={plainPath==="/forum/"?"page":undefined}>{forumCopy(lang,"name")}</a>
+          <a href={articlesPath} class:list={{"is-current-section":section==="articles"}} aria-current={plainPath==="/articles/"?"page":undefined}>{editorialLabel[lang]}</a>
+              <a href={explorePath+"#finder-work"}>{discovery.work}</a>
               <a href={guidePath}>{t(lang,"guideLink")}</a>
               <a href={brandDirectoryPath} aria-current={plainPath==="/brands/"?"page":undefined}>{brandDirectoryText(lang)[2]}</a>
               <a href={localizedPath(lang,"/guides/farm-cost-calculator/")}>{farmCostText(lang).nav}</a>
@@ -211,6 +213,7 @@ const openGraphLocale: Record<Locale, string> = {
           </details>
         </nav>
 
+        <SiteWayfinding lang={lang} path={plainPath} />
         <div class="header-actions">
           <details class="header-search-menu" data-site-disclosure>
             <summary aria-label={t(lang,"findTractor")} title={t(lang,"findTractor")}>
@@ -275,7 +278,6 @@ const openGraphLocale: Record<Locale, string> = {
       </div>
     </header>
 
-    <SiteWayfinding lang={lang} path={plainPath} />
     <slot name="model-navigation" />
     <main id="main" tabindex="-1">
       {lang==="en" && Astro.url.pathname==="/" && <LocaleSuggestion />}
