@@ -11,6 +11,7 @@ import KnowledgePath from "./KnowledgePath.astro";
 import FarmRequest from "./FarmRequest.astro";
 import CatalogAtlas from "./CatalogAtlas.astro";
 import SourceNetwork from "./SourceNetwork.astro";
+import {discoveryText} from "../lib/site-discovery-copy.ts";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {editorialPracticalTools,ADVISOR_DISCOVERY_NOTE} from "../lib/practical-guide-links.ts";
 import {localizedPath,LOCALES,LOCALE_TAGS,type Locale} from "../lib/locales.ts";
@@ -235,7 +236,9 @@ const schema={
     <p>{ADVISOR_DISCOVERY_NOTE[lang]}</p>
     <a href={practical.advisor.href}>{practical.advisor.label}</a>
    </section>
-   <nav aria-label={copy.guides} class="content-tool-jump" style="display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1.5rem">{[{id:"knowledge-path",label:knowledgeLabels[lang].title},{id:"learning-path",label:knowledgeLabels[lang].learn},{id:"catalog-atlas",label:atlasLabels[lang][0]},{id:"model-citation-heading",label:citationLabels[lang][0]},{id:"technical-source-network",label:networkLabels[lang][0]},{id:"test-references",label:testReferenceLabels[lang].title},{id:"service-notes",label:networkLabels[lang][10]},{id:"farm-request",label:requestLabels[lang].title}].map(item=><a style="display:inline-flex;align-items:center;min-height:44px" href={"#"+item.id}>{item.label}</a>)}</nav>
+   <details class="task-contents"><summary>{discoveryText(lang).onPage}</summary>
+    <nav aria-label={copy.guides} class="content-tool-jump" style="display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1.5rem">{[{id:"knowledge-path",label:knowledgeLabels[lang].title},{id:"learning-path",label:knowledgeLabels[lang].learn},{id:"catalog-atlas",label:atlasLabels[lang][0]},{id:"model-citation-heading",label:citationLabels[lang][0]},{id:"technical-source-network",label:networkLabels[lang][0]},{id:"test-references",label:testReferenceLabels[lang].title},{id:"service-notes",label:networkLabels[lang][10]},{id:"farm-request",label:requestLabels[lang].title}].map(item=><a style="display:inline-flex;align-items:center;min-height:44px" href={"#"+item.id}>{item.label}</a>)}</nav>
+  </details>
    <KnowledgePath lang={lang} lessons={articles.map(entry=>({title:titleFor(entry),summary:summaryFor(entry),href:entryHref(entry),language:destinationLanguage(entry)}))} />
    <CatalogAtlas lang={lang} />
    <ModelCitation lang={lang} />

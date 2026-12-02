@@ -113,11 +113,10 @@ const labelsPayload = JSON.stringify({
         <p>{cx(lang,"stepIntro")}</p>
         <p><a data-field-scenario-entry href={localizedPath(lang,"/guides/farm-cost-calculator/")+"#farm-scenarios"}>{farmExtrasText(lang).scenario} <span aria-hidden="true">↗</span></a></p>
       </div>
-      <div class="tc-hero-visual" aria-hidden="true">
-        <div class="tc-visual-card tc-visual-left"><span>01</span><strong>TractorVS</strong><i></i><i></i></div>
-        <span class="tc-visual-switch">⇄</span>
-        <div class="tc-visual-card tc-visual-right"><span>02</span><strong>TractorVS</strong><i></i><i></i></div>
-      </div>
+      {models.length >= 2 && <nav class="task-jumps" aria-label={t(lang,"compareHeading")}>
+        <a href="#tc-picker">{cx(lang,"step")}</a>
+        <a href="#tc-results-heading">{cx(lang,"tableIntro")}</a>
+      </nav>}
     </div>
   </section>
   <section class="tc-section">
@@ -127,12 +126,6 @@ const labelsPayload = JSON.stringify({
           <span class="tc-step-number">01</span>
           <div><h2>{cx(lang,"step")}</h2><p>{cx(lang,"stepIntro")}</p></div>
         </div>
-        {editorialPilotAvailable && <aside class="tc-note" aria-label={lang==="tr"?"Kaynaklı örnek karşılaştırma":"Source-backed comparison example"}>
-          {lang==="tr"?"Kaynaklı örnek: Deutz-Fahr 5090 D GS ile 5100 D GS için aynı üretici belgesine dayalı özgün analiz.":"Evidence-based example: an original same-brochure Deutz-Fahr 5090 D GS versus 5100 D GS analysis."}
-          {" "}<a href={localizedPath(lang,DEUTZ_5D_GS_PILOT.path)}>
-            {lang==="tr"?"Model farklarını ve ölçüm sınırlarını oku":"Read verified differences and measurement limits"} ↗
-          </a>
-        </aside>}
         <div class="tc-picker" id="tc-picker" data-directory={"/comparison-data/"+lang+"/"}>
           <div class="tc-picker-side">
             <label for="tc-left-search">{t(lang,"firstTractor")}</label>
@@ -203,10 +196,16 @@ const labelsPayload = JSON.stringify({
             </a>
           </div>
         </div>
+        {editorialPilotAvailable && <aside class="tc-note" aria-label={lang==="tr"?"Kaynaklı örnek karşılaştırma":"Source-backed comparison example"}>
+          {lang==="tr"?"Kaynaklı örnek: Deutz-Fahr 5090 D GS ile 5100 D GS için aynı üretici belgesine dayalı özgün analiz.":"Evidence-based example: an original same-brochure Deutz-Fahr 5090 D GS versus 5100 D GS analysis."}
+          {" "}<a href={localizedPath(lang,DEUTZ_5D_GS_PILOT.path)}>
+            {lang==="tr"?"Model farklarını ve ölçüm sınırlarını oku":"Read verified differences and measurement limits"} ↗
+          </a>
+        </aside>}
         <div class="tc-table-bar">
           <div class="tc-table-bar-title">
             <span class="tc-step-number">02</span><div>
-              <h2>{cx(lang,"tableIntro")}</h2>
+              <h2 id="tc-results-heading" tabindex="-1">{cx(lang,"tableIntro")}</h2>
               <p id="tc-summary" role="status" aria-live="polite">{initialRows.filter((row)=>row.left.length&&row.right.length).length} {cx(lang,"summary")}</p>
             </div>
           </div>

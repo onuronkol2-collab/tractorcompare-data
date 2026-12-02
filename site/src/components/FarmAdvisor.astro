@@ -54,9 +54,10 @@ const areaUnitOptions = [
       <p class="eyebrow"><span class="eyebrow-mark"></span>TRACTORVS</p>
       <h1>{heading}</h1>
       <p>{tx(lang,"lead")}</p>
-      <a class="advisor-return" href={localizedPath(lang,"/tractors/")}>← {t(lang,"navCatalog")}</a>
-      <p><a href={localizedPath(lang,"/guides/farm-cost-calculator/")}>{farmCostText(lang).nav}</a></p>
-      <p><a href={localizedPath(lang,"/guides/choosing-a-tractor/")}>{t(lang,"guideLink")}</a></p>
+      <nav class="task-jumps" aria-label={heading}>
+        <a href="#advisor-land-title">{tx(lang,"stepLand")}</a>
+        <a href="#advisor-equipment-title">{tx(lang,"stepEquipment")}</a>
+      </nav>
     </div>
   </section>
 
@@ -192,6 +193,11 @@ const areaUnitOptions = [
   </section>
 
   <script type="application/json" id="advisor-data" set:html={bundle}></script>
+  <nav class="container advisor-related task-jumps" aria-label={heading}>
+    <a class="advisor-return" href={localizedPath(lang,"/tractors/")}>{t(lang,"navCatalog")}</a>
+    <a href={localizedPath(lang,"/guides/farm-cost-calculator/")}>{farmCostText(lang).nav}</a>
+    <a href={localizedPath(lang,"/guides/choosing-a-tractor/")}>{t(lang,"guideLink")}</a>
+  </nav>
 </SiteLayout>
 
 

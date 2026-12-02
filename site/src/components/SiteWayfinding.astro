@@ -1,0 +1,26 @@
+---
+import type {Locale} from "../lib/locales.ts";
+import {localizedPath} from "../lib/locales.ts";
+import {discoveryText} from "../lib/site-discovery-copy.ts";
+
+interface Props {lang: Locale; path: string}
+const {lang,path} = Astro.props;
+const copy = discoveryText(lang);
+const explorer = localizedPath(lang,"/explore/");
+const groups = [
+  {key: "models", label: copy.models, current: /^\/(tractors|brands|compare|farm-advisor)\//.test(path)},
+  {key: "work", label: copy.work, current: /^\/(field-lab|fuel-decision|guides\/farm-cost-calculator)\//.test(path)},
+  {key: "learn", label: copy.learn, current: /^\/(articles|forum|reviews|methodology)\//.test(path) || (path.startsWith("/guides/") && !path.startsWith("/guides/farm-cost-calculator/"))}
+];
+---
+<nav class="wayfinding" aria-label={copy.all}>
+  <div class="container wayfinding-inner">
+    <div class="wayfinding-sections">
+      {groups.map(group => <a class:list={["wayfinding-section",{"in-section":group.current}]} href={explorer+"#finder-"+group.key}>{group.label}</a>)}
+    </div>
+    <a class="wayfinding-find" href={explorer} aria-current={path==="/explore/"?"page":undefined}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5" stroke-linecap="round"/></svg>
+      <strong>{copy.find}</strong><span>{copy.hint}</span>
+    </a>
+  </div>
+</nav>
