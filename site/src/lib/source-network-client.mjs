@@ -5,6 +5,7 @@ import {downloadLocalText} from "./local-text-download.mjs";
 export function mountSourceNetwork(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),form=q("[data-service-form]"),out=q("[data-service-output]"),wrap=q("[data-service-output-wrap]"),button=q("[data-service-copy]"),saveReport=q("[data-service-download]"),status=q("[data-service-status]");
+ const p=JSON.parse(root.dataset.contentCopy||"{}");
  let revision=0,snapshot=null;
  const values=()=>Object.fromEntries(new FormData(form));
  const clear=()=>{revision++;snapshot=null;out.value="";wrap.hidden=true;button.disabled=saveReport.disabled=true;status.textContent=""};
@@ -12,14 +13,14 @@ export function mountSourceNetwork(root){
  form.addEventListener("invalid",clear,true);
  form.addEventListener("submit",e=>{
   e.preventDefault();clear();if(!form.reportValidity())return;
-  try{const input=values();out.value=serviceReport(input,c);snapshot=JSON.stringify(input);wrap.hidden=false;button.disabled=saveReport.disabled=false}
+  try{const input=values();out.value=serviceReport(input,c,p);snapshot=JSON.stringify(input);wrap.hidden=false;button.disabled=saveReport.disabled=false}
   catch{status.textContent=c[32];form.querySelector("input")?.focus()}
  });
  const current=()=>{if(!out.value||snapshot!==JSON.stringify(values())||!form.checkValidity()){clear();return false}return true};
  button.onclick=async()=>{
   if(!current())return;const ticket=++revision;
-  try{await navigator.clipboard.writeText(out.value);if(ticket===revision)status.textContent=c[25]}
-  catch{if(ticket===revision){out.focus();out.select();status.textContent=c[26]}}
+  try{await navigator.clipboard.writeText(out.value);if(ticket===revision&&current())status.textContent=c[25]}
+  catch{if(ticket===revision&&current()){out.focus();out.select();status.textContent=c[26]}}
  };
  saveReport.onclick=()=>{if(!current())return;revision++;try{downloadLocalText("tractorvs-service-report.txt",out.value);status.textContent=""}catch{status.textContent=c[42]}};
  const download=q("[data-network-export]");

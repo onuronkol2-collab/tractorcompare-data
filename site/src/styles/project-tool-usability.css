@@ -45,3 +45,6 @@
 [data-project-tool-usability] .farm-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.8rem}
 [data-project-tool-usability] .farm-action-grid article{border:1px solid currentColor;border-radius:.5rem;padding:.75rem;min-width:0}
 [data-project-tool-usability] .farm-action-grid a{display:inline-flex;align-items:center;min-height:44px}
+
+[data-project-tool-usability] .project-content-note{grid-column:1/-1;border-inline-start:3px solid currentColor;padding-inline-start:.75rem;max-inline-size:76ch}
+[data-project-tool-usability] .project-content-note p{margin-block:.45rem}
