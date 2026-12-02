@@ -1,14 +1,12 @@
 // Pure exact-candidate and fresh sitemap observation policy. No I/O or writes.
-import {REPO} from "./tractorvs-publication-candidate.mjs";
+import {REPO,SITEMAP_HISTORY_MAX_MS} from "./tractorvs-publication-candidate.mjs";
+export {SITEMAP_HISTORY_MAX_MS} from "./tractorvs-publication-candidate.mjs";
 const bot="tractorvs-secure-publisher[bot]";
 const sha=x=>typeof x==="string"&&/^[a-f0-9]{40}$/.test(x);
 export const SITEMAP_REOBS_CONTEXT="TractorVS / sitemap re-observation";
 export const SITEMAP_REOBS_DESCRIPTION="Exact sitemap re-observed on current main after browser QA";
 export const SITEMAP_REOBS_PATH=".github/workflows/tractorvs-sitemap-reobservation.yml";
 export const SITEMAP_EVIDENCE_TTL_MS=20*60_000;
-// Initial independently verified history is immutable and bounded. This is
-// not an extension of the twenty-minute current-observation window.
-export const SITEMAP_HISTORY_MAX_MS=2*60*60_000;
 export function candidateKind(pr){
  if(pr?.state!=="open"||pr.draft||pr.user?.login!==bot||pr.base?.ref!=="main"||pr.head?.repo?.full_name!==REPO||pr.base?.repo?.full_name!==REPO||!sha(pr.head.sha))return null;
  const m=pr.head.ref?.match(/^ops\/publication-candidate\/(catalog|forum|forum-recovery|sitemap)\/[a-f0-9]{12}-[a-f0-9]{16}$/);
