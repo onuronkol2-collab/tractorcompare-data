@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {inspectMetaDescription,auditBuiltMetaDescriptions,descriptionReuseGroups}
+import {scanHeadTags,inspectMetaDescription,auditBuiltMetaDescriptions,descriptionReuseGroups}
   from "../scripts/verify-sitewide-meta-descriptions.mjs";
 
 const page=(description,robots="index,follow")=>
