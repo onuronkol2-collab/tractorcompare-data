@@ -1,3 +1,4 @@
+import content from "./project-content-copy.json";
 import type { Locale } from "./locales.ts";
 import { localizedPath } from "./locales.ts";
 import { t } from "./ui.ts";
@@ -31,6 +32,8 @@ import { ESTIMATE_TOOLS } from "./farm-estimates.mjs";
 import { farmWorkedExample } from "./farm-worked-example.ts";
 import equipment from "./equipment-reference-copy.json";
 import purchase from "./decision-workbench-copy.json";
+import quote from "./purchase-quote-copy.json";
+import buyer from "./purchase-journey-copy.json";
 import sourceNetwork from "./source-network-copy.json";
 import references from "./test-reference-copy.json";
 import citation from "./model-citation-copy.json";
@@ -55,7 +58,9 @@ export function siteDestinations(lang: Locale) {
       link("/compare/", home(lang,"taskCompare"), home(lang,"compareCardBody")),
       link("/farm-advisor/", home(lang,"taskWork"), home(lang,"advisorCardBody")),
       link("/guides/choosing-a-tractor/", t(lang,"guideLink")),
+      link("/guides/choosing-a-tractor/#guide-buyer-journey",buyer[lang].heading,buyer[lang].intro),
       link(articles+"#catalog-atlas", atlas[lang][0], atlas[lang][1]),
+      link(articles+"#atlas-brands",content[lang].atlasBrandTitle,content[lang].atlasBrandNote),
       link(field+"#passport", lab[lang].passport, lab[lang].pIntro)
     ]},
     {id: "work", label: copy.work, links: [
@@ -65,8 +70,9 @@ export function siteDestinations(lang: Locale) {
       link(field+"#farm", farmLab[lang].make),
       link(field+"#farm-overview", overview[lang][0], overview[lang][1]),
       link(field+"#farm-calendar", overview[lang][11]),
-      link(field+"#field-log", fieldLog[lang][0], fieldLog[lang][1]),
+      link(field+"#field-log", fieldLog[lang][0], fieldLog[lang][1]+" "+content[lang].monthlyFieldTitle),
       link(field+"#machinery", machinery[lang][0], copy.service),
+      link(field+"#machine-context",content[lang].machineWorkTitle,content[lang].machineWorkNote),
       link(field+"#farm-planner", planner[lang][0], planner[lang][1]),
       link(field+"#farm-accounts", accounts[lang][0], accounts[lang][1]),
       link(field+"#farm-backup", backup[lang][0]),
@@ -80,6 +86,7 @@ export function siteDestinations(lang: Locale) {
       link(costs+"#equipment-reference", equipment[lang][0]),
       link(costs+"#field-capacity-reference", farmWorkedExample[lang][0]),
       link(costs+"#purchase-review", purchase[lang][0]),
+      link(costs+"#purchase-quote-comparison",quote[lang].title,quote[lang].intro),
       link(costs+"#farm-used", decisions.used),
       link(costs+"#farm-journal", decisions.journal),
       link(costs+"#farm-estimates", estimates[lang][0]),
@@ -93,7 +100,7 @@ export function siteDestinations(lang: Locale) {
     {id: "learn", label: copy.learn, links: [
       link(articles, editorial?.heading ?? (lang==="tr"?"Makaleler ve teknik rehberler":"Articles and technical guides"), t(lang,"navResources")),
       link(articles+"#incelemeler", t(lang,"reviewedModelAnalysis")),
-      link(articles+"#knowledge-path", knowledge[lang].title, knowledge[lang].intro),
+      link(articles+"#knowledge-path", knowledge[lang].title, knowledge[lang].intro+" "+content[lang].answerCountNote),
       link(articles+"#learning-path", knowledge[lang].learn),
       link(articles+"#technical-source-network", sourceNetwork[lang][0]),
       link(articles+"#service-notes", sourceNetwork[lang][10], copy.service),

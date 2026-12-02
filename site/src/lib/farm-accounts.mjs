@@ -54,3 +54,22 @@ export function accountsCSV(rows){
  const lines=normalized.map(r=>[r.date,r.type,r.label,r.type==="cash"?r.kind:"",r.type==="cash"?r.currency:"",r.type==="cash"?r.amount:"",r.type==="harvest"?r.area:"",r.type==="harvest"?r.kg:""].map(spreadsheetSafeCell).join(","));
  return [header.map(spreadsheetSafeCell).join(","),...lines].join("\r\n");
 }
+
+/** Monthly breakdown of the exact already-filtered records; no currency conversion
+ * or fabricated empty months. Cash amounts stay in integer hundredths. */
+export function accountMonthlySummary(rows){
+ const groups=new Map();
+ for(const row of readRecords(JSON.stringify(rows))){const month=row.date.slice(0,7);if(!groups.has(month))groups.set(month,[]);groups.get(month).push(row)}
+ const cash=[],harvest=[];
+ for(const [month,records] of [...groups].sort(([a],[b])=>b.localeCompare(a))){
+  const summary=accountSummary(records);
+  for(const v of summary.cash.sort((a,b)=>a.currency.localeCompare(b.currency)))cash.push({month,...v});
+  for(const v of summary.harvest.sort((a,b)=>a.crop.localeCompare(b.crop)))harvest.push({month,...v});
+ }
+ return {cash,harvest};
+}
+export function accountMonthlyCsv(rows){
+ const {cash,harvest}=accountMonthlySummary(rows);
+ const header=["month","type","currency","crop","income_hundredths","expense_hundredths","net_hundredths","harvest_area_ha","harvest_weight_kg","yield_kg_per_ha"];
+ return [header,...cash.map(v=>[v.month,"cash",v.currency,"",v.income,v.expense,v.net,"","",""]),...harvest.map(v=>[v.month,"harvest","",v.crop,"","","",v.area,v.kg,v.yield])].map(row=>row.map(spreadsheetSafeCell).join(",")).join("\r\n");
+}

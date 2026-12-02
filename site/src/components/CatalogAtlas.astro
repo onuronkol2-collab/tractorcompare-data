@@ -1,31 +1,43 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
+import projectToolCopy from "../lib/project-tool-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/catalog-atlas-copy.json";
-import {ATLAS_GROUPS,catalogAtlas,atlasCsv,atlasCoverage} from "../lib/catalog-atlas.mjs";
+import {ATLAS_GROUPS,catalogAtlas,atlasCsv,atlasCoverage,atlasBrandCoverage} from "../lib/catalog-atlas.mjs";
 import {getPublicCatalog} from "../lib/catalog.ts";
 import {passport} from "../lib/tractor-intelligence.ts";
 import {LOCALE_TAGS,localizedPath,type Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang],fmt=new Intl.NumberFormat(LOCALE_TAGS[lang]);
+const c=labels[lang],p=contentCopy[lang],fmt=new Intl.NumberFormat(LOCALE_TAGS[lang]);
 const catalog=await getPublicCatalog();
-const atlas=catalogAtlas([...catalog.tractors].sort((a,b)=>a.slug.localeCompare(b.slug)).map(t=>({
+const records=[...catalog.tractors].sort((a,b)=>a.slug.localeCompare(b.slug)).map(t=>({
  id:t.tractor_id,slug:t.slug,name:[t.brand_name,t.model_name,t.variant,t.market,t.model_year].filter(Boolean).join(" · "),
- market:t.market,year:t.model_year,engineLabels:passport(t).filter(e=>e.key==="engine_model").map(e=>e.value)
-})));
+ brand:t.brand_name,market:t.market,year:t.model_year,engineLabels:passport(t).filter(e=>e.key==="engine_model").map(e=>e.value)
+}));
+const atlas=catalogAtlas(records),brands=atlasBrandCoverage(records);
 const coverage=atlasCoverage(atlas),percentFmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumFractionDigits:1});
 ---
-<section id="catalog-atlas" class="catalog-atlas" data-catalog-atlas data-csv={atlasCsv(atlas)} data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="catalog-atlas-heading">
+<section data-project-tool-usability id="catalog-atlas" class="catalog-atlas" data-catalog-atlas data-brand-count-copy={p.atlasVisibleBrandCount} data-csv={atlasCsv(atlas)} data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="catalog-atlas-heading">
  <h2 id="catalog-atlas-heading">{c[0]}</h2><p>{c[1]}</p><p>{c[9]}</p>
  {atlas.count>0?<><p><strong>{c[6]}: {fmt.format(atlas.count)}</strong></p>
  <dl class="atlas-coverage">{ATLAS_GROUPS.map((kind,i)=><div><dt>{c[i+2]}</dt><dd>{c[12]}: {fmt.format(coverage[kind].documented)} / {fmt.format(atlas.count)} ({percentFmt.format(coverage[kind].percent!)}%)</dd><dd>{c[5]}: {fmt.format(coverage[kind].unknown)}</dd></div>)}</dl>
  <div class="atlas-filters"><label>{c[13]}<select data-atlas-group-filter disabled><option value="">{c[14]}</option>{ATLAS_GROUPS.map((kind,i)=><option value={kind}>{c[i+2]}</option>)}</select></label><label>{c[15]}<select data-atlas-state-filter disabled><option value="">{c[16]}</option><option value="known">{c[12]}</option><option value="unknown">{c[5]}</option></select></label><label>{c[17]}<input type="search" data-atlas-query maxlength="160" autocomplete="off" disabled/></label></div>
+ <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <p role="status" data-atlas-status></p>
- {ATLAS_GROUPS.map((kind,i)=><details id={"atlas-"+kind} data-atlas-section={kind}><summary>{c[i+2]} ({fmt.format(atlas.groups[kind].length)})</summary>
+ {ATLAS_GROUPS.map((kind,i)=><details data-project-disclosure id={"atlas-"+kind} data-atlas-section={kind}><summary>{c[i+2]} ({fmt.format(atlas.groups[kind].length)})</summary>
   <div class="atlas-scroll" role="region" tabindex="0" aria-label={c[i+2]}><table><thead><tr><th scope="col">{c[i+2]}</th><th scope="col">{c[6]}</th><th scope="col">{c[7]}</th></tr></thead>
   <tbody>{atlas.groups[kind].map(r=><tr data-atlas-group={kind} data-atlas-value={r.value??""} data-atlas-known={r.value===null?"false":"true"} data-atlas-count={r.count}><th scope="row">{r.value??c[5]}</th><td>{fmt.format(r.count)}</td><td>{r.examples.map(e=><a href={localizedPath(lang,"/tractors/"+e.slug+"/")}>{e.name}</a>)}</td></tr>)}</tbody>
   </table></div>
  </details>)}
  <button type="button" data-atlas-export disabled>{c[8]}</button><button type="button" data-atlas-filtered-export disabled>{c[20]}</button></>:<p>{c[10]}</p>}
- <p><a href={localizedPath(lang,"/tractors/")}>{c[11]} ↗</a></p>
+ <details data-project-disclosure id="atlas-brands"><summary>{p.atlasBrandTitle}</summary><p>{p.atlasBrandNote}</p>
+ {brands.length>0?<>
+ <label class="atlas-brand-search">{p.atlasBrandSearch}<input type="search" data-atlas-brand-query maxlength="160" autocomplete="off" disabled/></label>
+ <button type="button" data-atlas-brand-clear data-project-input-reset disabled>{projectToolCopy[lang].filters}</button><p role="status" data-atlas-brand-status></p>
+ <div class="atlas-scroll" tabindex="0" role="region" aria-label={p.atlasBrandTitle}><table><caption>{p.atlasBrandTitle}</caption><thead><tr>{[p.brand,c[6],p.atlasKnownMarket,p.atlasKnownYear,p.atlasKnownEngine].map(label=><th scope="col">{label}</th>)}</tr></thead><tbody>
+ {brands.map(row=><tr data-atlas-brand={row.brand??""} data-atlas-brand-total={row.total} data-atlas-brand-market={row.market} data-atlas-brand-year={row.year} data-atlas-brand-engine={row.engine}><th scope="row">{row.brand??p.atlasUnknownBrand}</th><td>{fmt.format(row.total)}</td>{ATLAS_GROUPS.map(key=><td>{fmt.format(row[key])} / {fmt.format(row.total)}</td>)}</tr>)}
+ </tbody></table></div><button type="button" data-atlas-brand-export disabled>{p.atlasBrandExport}</button></>:<p>{c[10]}</p>}</details>
+ <p><a href={localizedPath(lang,"/brands/")}>{p.brand}</a> · <a href={localizedPath(lang,"/tractors/")}>{c[11]} ↗</a></p>
 </section>
 <style>
  .catalog-atlas{margin:2rem 0;padding:1rem;border:1px solid #708478;border-radius:.8rem;min-width:0}
@@ -40,9 +52,11 @@ const coverage=atlasCoverage(atlas),percentFmt=new Intl.NumberFormat(LOCALE_TAGS
  .atlas-coverage,.atlas-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem}
  .atlas-coverage div{border:1px solid currentColor;border-radius:.5rem;padding:.6rem;min-width:0}
  .atlas-coverage dt{font-weight:700}.atlas-coverage dd{margin:.3rem 0}
+ .atlas-brand-search{display:grid;gap:.4rem;max-width:40rem;min-width:0}.atlas-brand-search input{font:inherit;min-height:44px;padding:.5rem;width:100%;box-sizing:border-box}
  .atlas-filters label{display:grid;gap:.4rem;min-width:0}.atlas-filters :is(input,select){font:inherit;min-height:44px;padding:.5rem;width:100%}
 </style>
 <script>
+ import {mountProjectDisclosures} from "../lib/project-tool-disclosure.mjs";
  import {mountCatalogAtlas} from "../lib/catalog-atlas-client.mjs";
- for(const root of document.querySelectorAll("[data-catalog-atlas]"))mountCatalogAtlas(root);
+ for(const root of document.querySelectorAll("[data-catalog-atlas]")){mountCatalogAtlas(root);mountProjectDisclosures(root);}
 </script>

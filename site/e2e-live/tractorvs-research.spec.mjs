@@ -55,6 +55,7 @@ for(const lang of LANGUAGES){
     await expect(page.locator("html")).toHaveAttribute("lang",lang.html);
     await expect(page.locator(".finder-group:visible")).toHaveCount(3);
     await expect(page.locator("#finder-query")).toBeVisible();
+    for(const target of ["articles/#atlas-brands","field-lab/#machine-context","guides/farm-cost-calculator/#purchase-quote-comparison","guides/choosing-a-tractor/#guide-buyer-journey"])await expect(page.locator('.finder-group a[href="'+root+target+'"]')).toHaveCount(1);
     if(lang.code==="tr"){
       const input=page.locator("#finder-query");
       await input.fill("mazot");
@@ -176,6 +177,48 @@ for(const lang of LANGUAGES){
     expect(await page.locator("[data-editorial-card] h3 a[href]").count()).toBe(links);
     await expect(page.locator('link[rel="canonical"]'))
       .toHaveAttribute("href","https://tractorvs.com"+root+"articles/");
+
+    // Production must actually contain published rows: offline empty-state
+    // acceptance is not evidence of a populated catalogue.
+    const atlas=page.locator("#atlas-brands");
+    await atlas.locator("summary").click();
+    const brandRows=atlas.locator("[data-atlas-brand]");
+    expect(await brandRows.count(),"live brand coverage").toBeGreaterThan(0);
+    const brand=await brandRows.first().getAttribute("data-atlas-brand");
+    expect(brand).toBeTruthy();
+    await atlas.locator("[data-atlas-brand-query]").fill(brand);
+    expect(await atlas.locator("[data-atlas-brand]:visible").count()).toBeGreaterThan(0);
+    await expect(atlas.locator("[data-atlas-brand-export]")).toBeEnabled();
+    await atlas.locator("[data-atlas-brand-clear]").click();
+    const answers=page.locator("#knowledge-path");
+    const index=JSON.parse(await answers.getAttribute("data-models"));
+    expect(index.length,"live reviewed answer index").toBeGreaterThan(0);
+    const manufacturers=index.filter(r=>r.sources?.manufacturer>0);
+    expect(manufacturers.length).toBeGreaterThan(0);
+    await answers.locator("[data-knowledge-source]").selectOption("manufacturer");
+    await expect(answers.locator("[data-knowledge-results] a")).toHaveCount(Math.min(20,manufacturers.length));
+    await answers.locator("[data-project-filter-reset]").click();
+    const costPage=await page.goto(root+"guides/farm-cost-calculator/#purchase-review",{waitUntil:"domcontentloaded"});
+    expect(costPage?.status()).toBe(200);await assertRelease();
+    const modelSelect=page.locator("[data-equipment-model]"),review=page.locator("#purchase-review");
+    await expect(modelSelect).toBeEnabled();
+    const exact=await modelSelect.locator("option").evaluateAll(nodes=>nodes.map(n=>({slug:n.value,facts:JSON.parse(n.dataset.reviewFacts||"[]")})).find(m=>m.slug&&m.facts.some(f=>f.value>0&&f.value<999999999)));
+    expect(exact,"real reviewed numeric measurement").toBeTruthy();
+    await modelSelect.selectOption(exact.slug);
+    await expect(review.locator('[data-review-question="identity"]')).toBeVisible();
+    await review.locator("[data-review-check]").first().check();
+    await expect(review.locator('[data-review-question="identity"]')).toBeHidden();
+    const factIndex=exact.facts.findIndex(f=>f.value>0&&f.value<999999999);
+    await review.locator("[data-screen-fact]").selectOption(String(factIndex));
+    await review.locator("[data-screen-min]").fill(String(exact.facts[factIndex].value+1));
+    await review.locator("[data-screen-run]").click();
+    await expect(review.locator("[data-selected-screen]")).toBeVisible();
+    await expect(review.locator("[data-screen-coverage-rows] tr")).toHaveCount(1);
+    const coverage=page.locator("#equipment-reference [data-coverage-search]");
+    expect(await coverage.locator("[data-coverage-brand]").count()).toBeGreaterThan(0);
+    await expect(coverage.locator("[data-coverage-filtered-export]")).toBeEnabled();
+    await expect(page.locator("#purchase-quote-comparison [data-quote-controls]")).toBeEnabled();
+    await assertRelease();
 
     const advisor=await page.goto(root+"farm-advisor/",{waitUntil:"domcontentloaded"});
     expect(advisor?.status(),"research advisor").toBe(200);

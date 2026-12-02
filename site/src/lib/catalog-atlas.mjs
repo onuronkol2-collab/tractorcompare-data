@@ -2,21 +2,28 @@ import {spreadsheetSafeCell as cell} from "./spreadsheet-safe-cell.mjs";
 import {normalizeModelSearch} from "./farm-model-search.mjs";
 export const ATLAS_GROUPS=["market","year","engine"];
 const textValue=v=>typeof v==="string"&&v.trim()&&v.length<=400?v.trim():null;
-export function catalogAtlas(records){
- const seen=new Set(),groups=Object.fromEntries(ATLAS_GROUPS.map(k=>[k,new Map()]));
+function* distinctAtlasRecords(records){
+ const seen=new Set();
  for(const r of records){
   if(!r||typeof r.id!=="string"||!r.id||seen.has(r.id)||typeof r.slug!=="string"||!(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).test(r.slug)||!textValue(r.name))continue;
   seen.add(r.id);
   const year=Number.isInteger(r.year)&&r.year>=1800&&r.year<=2100?String(r.year):null;
   const engines=[...new Set((Array.isArray(r.engineLabels)?r.engineLabels:[]).map(textValue).filter(Boolean))];
-  for(const [kind,value] of [["market",textValue(r.market)],["year",year],["engine",engines.length===1?engines[0]:null]]){
+  yield {slug:r.slug,name:r.name,brand:textValue(r.brand),market:textValue(r.market),year,engine:engines.length===1?engines[0]:null};
+ }
+}
+export function catalogAtlas(records){
+ const groups=Object.fromEntries(ATLAS_GROUPS.map(k=>[k,new Map()]));let count=0;
+ for(const r of distinctAtlasRecords(records)){
+  count++;
+  for(const [kind,value] of ATLAS_GROUPS.map(k=>[k,r[k]])){
    const rows=groups[kind],entry=rows.get(value)||{value,count:0,examples:[]};
    entry.count++;
    if(entry.examples.length<3)entry.examples.push({slug:r.slug,name:r.name});
    rows.set(value,entry);
   }
  }
- return {count:seen.size,groups:Object.fromEntries(ATLAS_GROUPS.map(k=>[k,[...groups[k].values()].sort((a,b)=>a.value===null?1:b.value===null?-1:k==="year"?Number(b.value)-Number(a.value):b.count-a.count||a.value.localeCompare(b.value,"en"))]))};
+ return {count,groups:Object.fromEntries(ATLAS_GROUPS.map(k=>[k,[...groups[k].values()].sort((a,b)=>a.value===null?1:b.value===null?-1:k==="year"?Number(b.value)-Number(a.value):b.count-a.count||a.value.localeCompare(b.value,"en"))]))};
 }
 
 export function atlasRows(atlas){
@@ -38,3 +45,23 @@ export function atlasRowsCsv(rows){
 }
 export function atlasCsv(atlas){return atlasRowsCsv(atlasRows(atlas))}
 
+
+/** Each row uses the same identity and documented-value rules as the atlas. */
+export function atlasBrandCoverage(records){
+ const groups=new Map();
+ for(const r of distinctAtlasRecords(records)){
+  const row=groups.get(r.brand)??{brand:r.brand,total:0,market:0,year:0,engine:0};
+  row.total++;
+  for(const key of ATLAS_GROUPS)if(r[key]!==null)row[key]++;
+  groups.set(r.brand,row);
+ }
+ return [...groups.values()].sort((a,b)=>a.brand===null?1:b.brand===null?-1:a.brand.localeCompare(b.brand,"en"));
+}
+export function filterAtlasBrands(rows,query=""){
+ if(typeof query!=="string"||query.length>160)throw Error("invalid brand query");
+ const terms=normalizeModelSearch(query).split(" ").filter(Boolean);
+ return rows.filter(r=>!terms.length||r.brand!==null&&terms.every(t=>normalizeModelSearch(r.brand).includes(t)));
+}
+export function atlasBrandCsv(rows){
+ return ["brand,model_records,recorded_market,recorded_model_year,unambiguous_engine_label",...rows.map(r=>[cell(r.brand??""),r.total,r.market,r.year,r.engine].join(","))].join("\r\n");
+}

@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import type {Locale} from "../lib/locales.ts";
 import {GUIDE_RESEARCH_COPY} from "../lib/guide-research-copy.ts";
 interface Props{lang:Locale;questions:{question:string;href:string}[]}
@@ -7,7 +8,7 @@ const c=GUIDE_RESEARCH_COPY[lang];
 const number=new Intl.NumberFormat(lang);
 const initial=c[2].replace("{done}",number.format(0)).replace("{total}",number.format(questions.length));
 ---
-{questions.length>0&&<section class="guide-research" data-guide-research hidden aria-labelledby="guide-research-heading">
+{questions.length>0&&<section data-project-tool-usability class="guide-research" data-guide-research hidden aria-labelledby="guide-research-heading">
  <h2 id="guide-research-heading" tabindex="-1">{c[0]}</h2>
  <p>{c[1]}</p>
  <p data-research-status role="status" aria-atomic="true" data-template={c[2]}>{initial}</p>
@@ -37,7 +38,7 @@ const initial=c[2].replace("{done}",number.format(0)).replace("{total}",number.f
   checks.forEach(check=>{check.checked=false;check.addEventListener("change",update);});
   // Browser back/forward caching may restore control state: keep the visible count in sync.
   window.addEventListener("pageshow",update);
-  reset.addEventListener("click",()=>{checks.forEach(check=>check.checked=false);update();});
+  reset.addEventListener("click",()=>{checks.forEach(check=>check.checked=false);update();checks[0]?.focus();});
   // No cookies, local storage, server requests or personal data persistence.
   root.hidden=false;update();
   const entry=document.querySelector<HTMLElement>("[data-guide-research-entry]");

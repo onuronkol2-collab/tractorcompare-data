@@ -1,0 +1,53 @@
+---
+import requestCopy from "../lib/farm-request-copy.json";
+import labels from "../lib/purchase-quote-copy.json";
+import project from "../lib/project-tool-copy.json";
+import {QUOTE_MAX} from "../lib/purchase-quote.mjs";
+import {LOCALE_TAGS,localizedPath,type Locale} from "../lib/locales";
+import "../styles/project-tool-usability.css";
+const {lang}=Astro.props as {lang:Locale};
+const c=labels[lang],p=project[lang];
+---
+<section id="purchase-quote-comparison" data-project-tool-usability data-purchase-quotes data-clarity-mask="true" data-copy={JSON.stringify(c)} data-project-copy={JSON.stringify({reportUnavailable:p.reportUnavailable,downloadFailed:p.downloadFailed})} data-locale={LOCALE_TAGS[lang]} aria-labelledby="purchase-quote-heading">
+ <h3 id="purchase-quote-heading">{c.title}</h3><p>{c.intro}</p><p>{c.privateNote}</p><p><a href={localizedPath(lang,"/articles/")+"#farm-request"}>{requestCopy[lang].title}</a></p>
+ <form autocomplete="off"><fieldset data-quote-controls disabled>
+  <div class="quote-grid">
+   <label>{c.context}<input name="context" maxlength="160" required/></label>
+   <label>{c.currency}<input name="currency" maxlength="3" minlength="3" pattern="[A-Za-z]{3}" autocapitalize="characters" spellcheck="false" required/></label>
+  </div>
+  <label class="quote-check"><input name="sameScope" type="checkbox" required/> {c.sameScope}</label>
+  <p>{c.zeroNote}</p>
+  <div class="quote-grid">{(["a","b"] as const).map((side,i)=><fieldset class="quote-offer"><legend>{i===0?c.offerA:c.offerB}</legend>
+   <label>{c.offerDate}<input name={side+"-date"} type="date" min="1900-01-01" max="2100-12-31" required/></label>
+   <label>{c.expiry}<input name={side+"-expiry"} type="date" min="1900-01-01" max="2100-12-31"/></label>
+   {(["price","charges","credit"] as const).map(key=><label>{c[key]}<input name={side+"-"+key} type="number" min={key==="price"?"0.01":"0"} max={QUOTE_MAX} step=".01" inputmode="decimal" required/></label>)}
+  </fieldset>)}</div>
+  <fieldset class="quote-offer"><legend>{c.cashHeading}</legend><p>{c.cashNote}</p><div class="quote-grid"><label>{c.cashBudget}<input name="budget" type="number" min="0" max={QUOTE_MAX} step=".01" inputmode="decimal"/></label><label>{c.reserve}<input name="reserve" type="number" min="0" max={QUOTE_MAX} step=".01" inputmode="decimal"/></label></div></fieldset>
+  <label>{c.checkDate}<input name="checkDate" type="date" min="1900-01-01" max="2100-12-31"/></label><p>{c.dateNote}</p>
+  <button type="button" data-quote-clear-planning>{p.filters} · {c.cashHeading}</button>
+  <div data-project-actions><button type="submit">{c.compare}</button><button type="reset" data-project-input-reset>{p.inputs}</button></div>
+ </fieldset></form>
+ <p role="status" data-quote-status></p>
+ <div data-quote-results hidden aria-live="polite"><div class="project-comparison-scroll" tabindex="0" role="region" aria-label={c.title}><table><thead><tr><th scope="col">{p.calculatedResults}</th><th scope="col">{c.offerA}</th><th scope="col">{c.offerB}</th><th scope="col">{c.difference}</th></tr></thead><tbody>
+  {(["date","expiry"] as const).map(key=><tr><th scope="row">{key==="date"?c.offerDate:c.validUntil}</th><td data-quote-date={key+":a"}>—</td><td data-quote-date={key+":b"}>—</td><td>—</td></tr>)}
+  {(["gross","net"] as const).map(key=><tr><th scope="row">{c[key]}</th>{["a","b","difference"].map(side=><td data-quote-result={key+":"+side}>—</td>)}</tr>)}
+  <tr data-quote-date-status hidden><th scope="row">{c.dateStatus}</th><td data-quote-date-state="a">—</td><td data-quote-date-state="b">—</td><td>—</td></tr>
+  <tr data-quote-cash-row hidden><th scope="row">{c.cashAvailable}</th><td colspan="2" data-quote-cash-available>—</td><td>—</td></tr>
+  <tr data-quote-cash-row hidden><th scope="row">{c.cashMargin}</th><td data-quote-cash-margin="a">—</td><td data-quote-cash-margin="b">—</td><td>—</td></tr>
+ </tbody></table></div><p>{c.note}</p><p data-quote-cash-note hidden>{c.cashNote}</p><p data-quote-date-note hidden>{c.dateNote}</p><p>{c.checkTerms}</p>
+ <button type="button" data-quote-download disabled>{p.downloadReport}</button><details data-project-report-preview hidden><summary>{p.viewReport}</summary><label>{p.reportText}<textarea rows="12" readonly data-project-report-text></textarea></label></details></div>
+</section>
+<style>
+ [data-purchase-quotes]{border:1px solid currentColor;border-radius:.7rem;padding:clamp(.8rem,3vw,1.25rem);margin-block:1rem;min-width:0;overflow-wrap:anywhere}
+ [data-purchase-quotes] .quote-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+ [data-purchase-quotes] .quote-offer{border:1px solid currentColor;padding:.75rem;min-inline-size:0}
+ [data-purchase-quotes] label:not(.quote-check){display:grid;gap:.3rem;margin-block:.5rem;min-width:0}
+ [data-purchase-quotes] .quote-check{display:flex;align-items:flex-start;gap:.6rem;margin-block:.8rem}
+ [data-purchase-quotes] .quote-check input{flex:none;width:1.25rem;height:1.25rem;min-height:1.25rem}
+ [data-purchase-quotes] :is(input,button,textarea){box-sizing:border-box;max-width:100%;min-width:0;font:inherit;padding:.45rem}
+ [data-purchase-quotes] [hidden]{display:none!important}
+</style>
+<script>
+ import {mountPurchaseQuotes} from "../lib/purchase-quote-client.mjs";
+ for(const root of document.querySelectorAll("[data-purchase-quotes]"))mountPurchaseQuotes(root);
+</script>

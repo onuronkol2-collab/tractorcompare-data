@@ -1,4 +1,6 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
+import "../styles/project-tool-usability.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import ForumComposer from "./ForumComposer.astro";
 import ForumRichText from "./ForumRichText.astro";
@@ -71,7 +73,7 @@ const schema=eligible?{
 ---
 <SiteLayout lang={lang} title={sourceAwareForumSeoTitle(topic.topic_id,lang,topic.title)} description={seoDescription}
   indexable={eligible} structuredData={schema} availableLocales={availableLocales} indexableLocales={indexableLocales}>
- <div class="forum-thread" data-thread-tools-lang={lang} data-thread-canonical={new URL(publicPath,origin).href}>
+ <div data-project-tool-usability class="forum-thread" data-thread-tools-lang={lang} data-thread-canonical={new URL(publicPath,origin).href}>
   <div class="container">
    <nav class="thread-breadcrumb" aria-label={threadNav.navigation}>
     <a href={forumUrl} class="forum-home-button"><span class="forum-home-icon" aria-hidden="true">←</span><span>{threadNav.home}</span></a>
@@ -167,6 +169,7 @@ const schema=eligible?{
     </div>
    </section>
    <ForumReporting lang={lang} config={engagementCfg} topicId={topic.topic_id}/>
+   <aside class="project-content-note"><h3>{contentCopy[lang].forumGuide}</h3><p>{contentCopy[lang].forumGuideNote}</p></aside>
    <ForumComposer lang={lang} mode="reply" topicId={topic.topic_id}/>
    {related.length>0&&<section class="forum-related" aria-labelledby="forum-related-heading">
      <h2 id="forum-related-heading">{relatedLabel[lang]}</h2>

@@ -24,3 +24,26 @@ export function farmEstimateReport(kind,input,c,format=String){
   {title:c[35],entries:tool.outputs.map((label,i)=>[c[label],format(values[i])])}
  ]);
 }
+
+/** One-assumption comparison. Never recommends an alternative or assumes a measured value. */
+export const ESTIMATE_SCENARIOS=Object.freeze({
+ irrigation:{field:"efficiency",input:{area:2,depth:10,efficiency:80},alternative:60},
+ pricing:{field:"markup",input:{hours:5,hourly:100,other:100,markup:20},alternative:10},
+ energy:{field:"load",input:{power:50,hours:4,load:50},alternative:75},
+ emissions:{field:"litres",input:{litres:100,factor:2},alternative:80}
+});
+export function farmEstimateScenario(kind,input,alternative){
+ if(!Object.hasOwn(ESTIMATE_SCENARIOS,kind))throw Error("unknown scenario");
+ const field=ESTIMATE_SCENARIOS[kind].field;
+ const baseline=farmEstimate(kind,input),compared=farmEstimate(kind,{...input,[field]:alternative});
+ return {field,baseline,compared,difference:compared.map((value,i)=>value-baseline[i])};
+}
+export function farmEstimateScenarioReport(kind,input,alternative,c,copy,format=String){
+ const result=farmEstimateScenario(kind,input,alternative),tool=ESTIMATE_TOOLS[kind],label=tool.fields.find(row=>row[0]===result.field)[1];
+ return buildPlanningReport(c[tool.title],c[1]+" "+c[tool.note]+" "+copy.scenarioNote,[
+  {title:c[34],entries:tool.fields.map(([key,i])=>[c[i],format(input[key])])},
+  {title:copy.baseline,entries:tool.outputs.map((i,j)=>[c[i],format(result.baseline[j])])},
+  {title:copy.alternative,entries:[[c[label],format(alternative)],...tool.outputs.map((i,j)=>[c[i],format(result.compared[j])])]},
+  {title:copy.difference,entries:tool.outputs.map((i,j)=>[c[i],format(result.difference[j])])}
+ ]);
+}

@@ -8,3 +8,10 @@ export function partialBudgetSensitivity(input, percent){
   return {...base, adverse:base.net-swing, favorable:base.net+swing,
     breakEvenAdversePercent:total>0&&base.net>=0?100*(base.net/total):null};
 }
+
+/** One-variable economic break-even targets. No cash-flow or financing inference. */
+export function partialBudgetTargets(input){
+ const out=partialBudget(input);
+ const max=out.benefits-input.reducedReturns;
+ return {minAddedReturns:Math.max(0,out.costs-input.reducedCosts),minReducedCosts:Math.max(0,out.costs-input.addedReturns),maxAddedCosts:max<0?null:max};
+}
