@@ -96,7 +96,10 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
     }
     if(["script","style","title","textarea","noscript","iframe","xmp","noembed","noframes"].includes(name)){
       // Raw text/RCDATA and inert head noscript: do not count embedded markup.
-      const closing=new RegExp("</"+name+"(?=[\\s>])[^>]*>","gi");
+      // HTML raw-text end-tag names may be followed by ASCII whitespace,
+      // slash or >. Respect quoted closing-tag attributes, including >.
+      // A lookalike such as </script-other> is NOT an end tag.
+      const closing=new RegExp("</"+name+"(?=[\\t\\n\\f\\r />])(?:[^\"'>]|\"[^\"]*\"|'[^']*')*>","gi");
       closing.lastIndex=cursor;
       const endTag=closing.exec(head);
       if(!endTag)break;

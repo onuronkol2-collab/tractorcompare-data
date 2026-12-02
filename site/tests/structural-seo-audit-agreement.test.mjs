@@ -41,7 +41,12 @@ test("comment or template cannot supply title, model heading, description or exp
  assert.throws(()=>verifyModelDiscoveryMarkup({...options,html:html(head.replace(robots,"<!--"+robots+"-->"))}),/not explicitly indexable/);
 });
 test("real catalogue anchor extraction is not satisfied by comments, scripts, or inert templates",()=>{
- const anchor='<a class="tractor-card-main" href="'+path+'">Model A</a>';
- const scan=scanHeadTags("<html><body><!--"+anchor+"--><template>"+anchor+"</template><script>const markup='"+anchor+"';</script>"+anchor+"</body></html>",{document:true,includeAnchors:true});
- assert.deepEqual(scan.anchors,[anchor]);
+ // The scanner returns original opening tags, not complete elements.
+ const opening='<a class="tractor-card-main" href="'+path+'">';
+ const anchor=opening+"Model A</a>";
+ const inert="<!--"+anchor+"--><template>"+anchor+"</template><script>const markup='"+anchor+"';</script>";
+ const source=body=>"<html><body>"+body+"</body></html>";
+ assert.deepEqual(scanHeadTags(source(inert),{document:true,includeAnchors:true}).anchors,[]);
+ assert.deepEqual(scanHeadTags(source(inert+anchor),{document:true,includeAnchors:true}).anchors,[opening]);
+ assert.deepEqual(scanHeadTags(source(inert+anchor+anchor),{document:true,includeAnchors:true}).anchors,[opening,opening]);
 });

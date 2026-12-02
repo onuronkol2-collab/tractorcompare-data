@@ -160,3 +160,19 @@ test("inert templates, nested templates and noscript cannot supply canonical or 
  assert.equal(inspectMetaDescription(page(hidden+'<meta name="description" content="Real evidence">')).description,"Real evidence");
  assert.equal(inspectMetaDescription('<html><head><template><link rel="canonical" href="https://tractorvs.com/"></template><meta name="description" content="fake"></head></html>'),null);
 });
+
+test("raw text end-tag delimiter and quoted attributes match actual HTML tag boundaries",()=>{
+ const real='<a href="/tractors/real/">Real</a>',opening='<a href="/tractors/real/">';
+ const fake='<a href="/fake/">Fake</a>';
+ for(const close of ["</script>","</script >","</SCRIPT/>","</script/>","</script data-extra=\"a > b\">"]){
+  const html="<html><head><title>Real</title></head><body><main><script>const x='"+fake+"';"+close+real+"</main></body></html>";
+  const scan=scanHeadTags(html,{document:true,includeAnchors:true,includeMainRange:true});
+  assert.deepEqual(scan.anchors,[opening],close);
+  assert.deepEqual(scan.mainAnchors,[opening],close);
+  assert.ok(scan.mainRange,close);
+ }
+ const unclosed="<html><body><main><script></script-other>"+fake+"</main></body></html>";
+ const scan=scanHeadTags(unclosed,{document:true,includeAnchors:true,includeMainRange:true});
+ assert.deepEqual(scan.anchors,[]);
+ assert.equal(scan.mainRange,null);
+});

@@ -195,7 +195,9 @@ test("live comparison locale links keep the latest selected IDs without modifyin
   assert.match(layout,/if\(lastSyncedLocation===current\)return/);
   assert.doesNotMatch(layout,/destination\.search = window\.location\.search/);
   assert.match(layout,/link\.addEventListener\(eventName, syncLanguageLinks\)/);
-  assert.match(compare,/window\.history\.replaceState\(null,"",url\.pathname\+url\.search\)/);
+  assert.match(compare,/const next=url\.pathname\+url\.search\+url\.hash;/);
+  assert.match(compare,/if\(next===location\.pathname\+location\.search\+location\.hash\)return;/);
+  assert.match(compare,/window\.history\.replaceState\(window\.history\.state,"",next\);/);
   assert.match(compare,/window\.dispatchEvent\(new Event\("tractorvs:route-state-changed"\)\)/);
   assert.match(layout,/const canonicalUrl = indexingEnabled\s*\? new URL\(Astro\.url\.pathname, Astro\.site!\)\.toString\(\)/);
   assert.match(layout,/href: new URL\(localizedPath\(locale, plainPath\), Astro\.site!\)\.toString\(\)/);

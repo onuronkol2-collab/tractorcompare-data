@@ -398,10 +398,15 @@ test("digest-only script normalization covers browser-tolerated closing tags wit
   assert.equal(significantContentDigest(html,b),significantContentDigest(updated,b),ending);
   assert.notEqual(significantContentDigest(html,b,{legacy:true}),significantContentDigest(updated,b,{legacy:true}),ending);
  }
- // Nonempty scripts and lookalike tag names must not be normalized.
- for(const [ending,body] of [["</script>","importantPayload()"],["</script-other>",""]]){
-  assert.notEqual(significantContentDigest(sample(b,module("Db5Sr4d7",ending,body)),b),
-   significantContentDigest(sample(b,module("B7Ok9FpF",ending,body)),b));
+ // Nonempty scripts remain significant. An unclosed real script with
+ // only a lookalike ending consumes the subsequent main closing tag in
+ // HTML; it cannot supply a trustworthy digest, in either hash mode.
+ assert.notEqual(significantContentDigest(sample(b,module("Db5Sr4d7","</script>","importantPayload()")),b),
+  significantContentDigest(sample(b,module("B7Ok9FpF","</script>","importantPayload()")),b));
+ for(const hash of ["Db5Sr4d7","B7Ok9FpF"])for(const legacy of [false,true]){
+  assert.throws(()=>significantContentDigest(sample(b,module(hash,"</script-other>")),b,{legacy}),/Ambiguous significant content markup/);
+  assert.notEqual(significantContentDigest(sample(b,module(hash,"</script-other></script>")),b,{legacy}),
+   significantContentDigest(sample(b,module(hash,"</script>")),b,{legacy}));
  }
  assert.notEqual(significantContentDigest(sample(b,module("Db5Sr4d7","</script>")),b),
   significantContentDigest(sample(b,module("Db5Sr4d7","</script data-extra=\"kept\">")),b));

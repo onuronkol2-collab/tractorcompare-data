@@ -54,11 +54,23 @@ test("thread tools retain drafts, search replies, share exact links and include 
  const search=page.locator("[data-thread-reply-search]");
  await expect(search).toBeVisible();
  await search.fill("pompa");
- await search.dispatchEvent("compositionstart");
- await search.fill("lastik");
  await expect(page.locator("[data-static-reply-id]").nth(0)).toBeVisible();
  await expect(page.locator("[data-static-reply-id]").nth(1)).toBeHidden();
- await search.dispatchEvent("compositionend");
+ // fill() is an ordinary replacement operation, not an IME input API.
+ // Firefox may end composition as part of that operation. Dispatch an
+ // explicit composition transaction using DOM events in every browser.
+ await search.evaluate(input=>{
+  input.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true,data:""}));
+  input.value="lastik";
+  input.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertCompositionText",data:"lastik",isComposing:true}));
+ });
+ await expect(search).toHaveValue("lastik");
+ await expect(page.locator("[data-static-reply-id]").nth(0)).toBeVisible();
+ await expect(page.locator("[data-static-reply-id]").nth(1)).toBeHidden();
+ await search.evaluate(input=>{
+  input.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true,data:input.value}));
+  input.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:input.value,isComposing:false}));
+ });
  await expect(page.locator("[data-static-reply-id]").nth(0)).toBeHidden();
  await expect(page.locator("[data-static-reply-id]").nth(1)).toBeVisible();
  await search.fill("pompa");
