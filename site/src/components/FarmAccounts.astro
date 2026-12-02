@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import overviewLabels from "../lib/farm-overview-copy.json";
 import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-accounts-copy.json";
@@ -32,6 +33,7 @@ const defaultCurrency=({tr:"TRY",zh:"CNY",hi:"INR","pt-br":"BRL",ru:"RUB",ja:"JP
  <label>{c[35]}<select data-account-month disabled><option value="">{c[36]}</option></select></label>
  <label>{c[37]}<select data-account-type disabled><option value="">{c[38]}</option><option value="cash">{c[2]}</option><option value="harvest">{c[10]}</option></select></label>
  </div>
+ <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <div data-account-summary aria-live="polite"></div><ul data-account-list></ul>
  <button type="button" data-account-export disabled>{c[30]}</button>
  <button type="button" data-account-csv disabled>{c[39]}</button>

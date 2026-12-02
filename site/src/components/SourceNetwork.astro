@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import labels from "../lib/source-network-copy.json";
 import {sourceNetwork,networkCsv,SYMPTOMS} from "../lib/source-network.mjs";
@@ -16,7 +17,7 @@ const rows=sourceNetwork([...catalog.tractors].sort((a,b)=>a.slug.localeCompare(
 <section data-project-tool-usability class="source-network" id="technical-source-network" data-source-network data-copy={JSON.stringify(c)} data-csv={networkCsv(rows)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="source-network-title">
  <h2 id="source-network-title">{c[0]}</h2><p>{c[1]}</p><p>{c[31]}</p>
  <nav data-project-tool-nav aria-label={c[0]}><a href="#service-notes">{c[10]}</a></nav>
- {rows.length?<><div class="network-filters"><label>{c[33]}<input type="search" data-network-query maxlength="160" autocomplete="off" disabled/></label><label>{c[34]}<select data-network-kind disabled><option value="">{c[35]}</option><option value="manufacturer">{c[5]}</option><option value="independent">{c[6]}</option><option value="both">{c[36]}</option></select></label><label>{c[37]}<select data-network-sort disabled><option value="models">{c[3]}</option><option value="linked">{c[4]}</option><option value="domain">{c[2]}</option></select></label></div><p data-network-status role="status"></p><div class="source-table" role="region" tabindex="0" aria-label={c[0]}>
+ {rows.length?<><div class="network-filters"><label>{c[33]}<input type="search" data-network-query maxlength="160" autocomplete="off" disabled/></label><label>{c[34]}<select data-network-kind disabled><option value="">{c[35]}</option><option value="manufacturer">{c[5]}</option><option value="independent">{c[6]}</option><option value="both">{c[36]}</option></select></label><label>{c[37]}<select data-network-sort disabled><option value="models">{c[3]}</option><option value="linked">{c[4]}</option><option value="domain">{c[2]}</option></select></label></div><button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button><p data-network-status role="status"></p><div class="source-table" role="region" tabindex="0" aria-label={c[0]}>
  <table><thead><tr>{[2,3,4,5,6,7].map(i=><th scope="col">{c[i]}</th>)}</tr></thead>
  <tbody data-network-body>{rows.map(r=><tr data-network-domain={r.domain} data-models={r.models} data-linked={r.linked} data-manufacturer={r.manufacturer} data-independent={r.independent}><th scope="row">{r.domain}</th><td>{fmt.format(r.models)}</td><td>{fmt.format(r.linked)}</td><td>{fmt.format(r.manufacturer)}</td><td>{fmt.format(r.independent)}</td><td>{r.examples.map(e=><a href={localizedPath(lang,"/tractors/"+e.slug+"/")+"#model-source-index-title"}>{e.name}</a>)}</td></tr>)}</tbody></table>
  </div><button type="button" data-network-export disabled>{c[9]}</button><button type="button" data-network-filtered-export disabled>{c[40]}</button></>:<p>{c[8]}</p>}

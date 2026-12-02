@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import overviewLabels from "../lib/farm-overview-copy.json";
 import "../styles/project-tool-usability.css";
 import WorkCard from "./WorkCard.astro";
@@ -31,6 +32,7 @@ const c=labels[lang];
  <label>{c[36]}<select data-log-machine-filter disabled><option value="">{c[35]}</option></select></label>
  <label>{c[15]}<select data-log-operation-filter disabled><option value="">{editLabels[lang][5]}</option>{["plough","harrow","seed","other"].map((k,i)=><option value={k}>{c[16+i]}</option>)}</select></label>
  </div>
+ <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <dl data-log-totals></dl>
  <fieldset id="field-log-fuel-cost" data-log-cost-controls disabled><legend>{c[27]}</legend>
  <p>{c[31]}</p><label>{c[28]}<input data-log-price autocomplete="off" type="number" min="0" max="1000000000" step="any" inputmode="decimal" /></label>

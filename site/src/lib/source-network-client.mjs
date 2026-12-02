@@ -1,3 +1,4 @@
+import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {serviceReport,filterNetworkRows,networkCsv} from "./source-network.mjs";
 import {bindCommittedSearch} from "./committed-search.mjs";
 import {downloadLocalText} from "./local-text-download.mjs";
@@ -34,6 +35,7 @@ export function mountSourceNetwork(root){
   const exportCsv=(content,name)=>{const url=URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"}));try{const a=document.createElement("a");a.href=url;a.download=name;a.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}};
   for(const el of [download,input,kind,sort])el.disabled=false;
   kind.addEventListener("change",render);sort.addEventListener("change",render);
+ const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[kind,sort,input],render,{binding,defaults:["","models",""]});
   download.onclick=()=>exportCsv(root.dataset.csv||"","tractorvs-technical-source-network.csv");
   filtered.onclick=()=>{render();if(selected.length)exportCsv(networkCsv(selected),"tractorvs-technical-source-network-filtered.csv")};
   render();

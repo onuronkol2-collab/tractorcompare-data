@@ -1,3 +1,4 @@
+import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {wrapCardText,modelCitation} from "./model-citation.mjs";
 import {catalogueSearchIndex,matchesCatalogueSearch,normalizeTractorQuery} from "./search.ts";
 import {bindCommittedSearch} from "./committed-search.mjs";
@@ -18,7 +19,8 @@ export function mountCitation(root){
   refresh();
  }
  search.disabled=!choices.length;select.disabled=!choices.length;
- bindCommittedSearch(search,filter);
+ const binding=bindCommittedSearch(search,filter);
+ const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[search],()=>filter(binding.value()),{binding});
  select.addEventListener("change",refresh);if(choices.length)count.textContent=c[13]+": "+fmt.format(choices.length);
  if(card){card.onclick=async()=>{if(!citation)return;const chosen=citation;
   card.disabled=true;const ticket=++revision;status.textContent="";

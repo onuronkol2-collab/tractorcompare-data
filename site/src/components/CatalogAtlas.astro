@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import labels from "../lib/catalog-atlas-copy.json";
 import {ATLAS_GROUPS,catalogAtlas,atlasCsv,atlasCoverage} from "../lib/catalog-atlas.mjs";
@@ -19,6 +20,7 @@ const coverage=atlasCoverage(atlas),percentFmt=new Intl.NumberFormat(LOCALE_TAGS
  {atlas.count>0?<><p><strong>{c[6]}: {fmt.format(atlas.count)}</strong></p>
  <dl class="atlas-coverage">{ATLAS_GROUPS.map((kind,i)=><div><dt>{c[i+2]}</dt><dd>{c[12]}: {fmt.format(coverage[kind].documented)} / {fmt.format(atlas.count)} ({percentFmt.format(coverage[kind].percent!)}%)</dd><dd>{c[5]}: {fmt.format(coverage[kind].unknown)}</dd></div>)}</dl>
  <div class="atlas-filters"><label>{c[13]}<select data-atlas-group-filter disabled><option value="">{c[14]}</option>{ATLAS_GROUPS.map((kind,i)=><option value={kind}>{c[i+2]}</option>)}</select></label><label>{c[15]}<select data-atlas-state-filter disabled><option value="">{c[16]}</option><option value="known">{c[12]}</option><option value="unknown">{c[5]}</option></select></label><label>{c[17]}<input type="search" data-atlas-query maxlength="160" autocomplete="off" disabled/></label></div>
+ <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <p role="status" data-atlas-status></p>
  {ATLAS_GROUPS.map((kind,i)=><details data-project-disclosure id={"atlas-"+kind} data-atlas-section={kind}><summary>{c[i+2]} ({fmt.format(atlas.groups[kind].length)})</summary>
   <div class="atlas-scroll" role="region" tabindex="0" aria-label={c[i+2]}><table><thead><tr><th scope="col">{c[i+2]}</th><th scope="col">{c[6]}</th><th scope="col">{c[7]}</th></tr></thead>

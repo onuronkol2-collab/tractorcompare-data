@@ -1,3 +1,4 @@
+import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {SECTIONS} from "./farm-backup.mjs";
 import {readOverview,dailyOverview,monthTasks,calendarCSV} from "./farm-overview.mjs";
 import {localDate,validDate} from "./farm-planner.mjs";
@@ -24,6 +25,7 @@ export function mountFarmOverview(root){
   for(const entry of entries){const li=document.createElement("li");li.textContent=[displayDate(entry.due),c[entry.kind==="task"?22:23],entry.title,c[entry.done?20:25]].join(" · ");list.append(li)}
  }
  for(const el of [month,kind,state])el.addEventListener("change",render);
+ const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[kind,state],render);
  current.onclick=()=>{month.value=localDate().slice(0,7);render();month.focus()};
  download.onclick=()=>{
   const selected={month:month.value,kind:kind.value,state:state.value};

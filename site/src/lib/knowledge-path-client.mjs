@@ -1,3 +1,4 @@
+import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {knowledgeIndex,findKnowledge} from "./knowledge-path.mjs";
 import {bindCommittedSearch} from "./committed-search.mjs";
 export function mountKnowledgePath(root){
@@ -13,7 +14,8 @@ export function mountKnowledgePath(root){
   for(const r of result.rows){const li=document.createElement("li"),a=document.createElement("a");a.href=prefix+r.slug+"/#model-answers-heading";a.textContent=r.label+" · "+c.open;li.append(a);list.append(li)}
  };
  const updateProgress=()=>progress.textContent=c.progress+": "+fmt.format(checks.filter(x=>x.checked).length)+" / "+fmt.format(checks.length);
- bindCommittedSearch(input,value=>{query=value;page=1;render()});input.disabled=false;
+ const binding=bindCommittedSearch(input,value=>{query=value;page=1;render()});input.disabled=false;
+ const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[input],()=>{query=binding.value();page=1;render()},{binding});
  prev.onclick=()=>{page--;render();if(prev.disabled&&!next.disabled)next.focus()};
  next.onclick=()=>{page++;render();if(next.disabled&&!prev.disabled)prev.focus()};
  for(const check of checks){check.disabled=false;check.addEventListener("change",updateProgress)}

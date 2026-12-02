@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import labels from "../lib/model-citation-copy.json";
 import {modelCitation} from "../lib/model-citation.mjs";
@@ -11,6 +12,7 @@ const options=catalog.tractors.flatMap(t=>{try{const label=[t.brand_name,t.model
 <section data-project-tool-usability class="model-citation" data-model-citation data-copy={JSON.stringify(c)} data-locale={LOCALE_TAGS[lang]} aria-labelledby="model-citation-heading">
  <h2 id="model-citation-heading">{c[0]}</h2><p>{c[5]}</p>
  <label>{c[12]}<input type="search" maxlength="160" data-citation-search autocomplete="off" disabled/></label>
+ <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <p data-citation-count role="status"></p>
  <label>{c[10]}<select data-citation-select disabled><option value="">{c[10]}</option>{options.map(o=><option value={o.path} data-brand={o.brand} data-model={o.model} data-market={o.market??""}>{o.label}</option>)}</select></label>
  {!options.length&&<p data-citation-empty>{c[11]}</p>}

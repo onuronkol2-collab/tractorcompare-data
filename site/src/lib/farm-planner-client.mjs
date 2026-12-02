@@ -1,3 +1,4 @@
+import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {commitLocalRows,retainFilterValues} from "./local-record-write.mjs";
 import {PLANNER_KEY,LIMIT,localDate,validEntry,readEntries,group,orderedEntries,plannerYears,seasonPlan,planCounts,plannerSnapshotMatches,updatePlannedEntry,filterPlanStatus} from "./farm-planner.mjs";
 import {GARAGE_KEY,readMachines} from "./machinery.mjs";
@@ -35,8 +36,8 @@ export function mountPlanner(root){
   if(plannerSnapshotMatches(rows,snapshot))return false;
   render();status.textContent=c[25];return true;
  }
- const fail=()=>{rows=[];status.textContent=c[17];fieldset.disabled=true;year.disabled=kind.disabled=machine.disabled=stateFilter.disabled=true;list.replaceChildren();summary.replaceChildren();};
- const load=()=>{try{raw=localStorage.getItem(PLANNER_KEY);rows=readEntries(raw);fieldset.disabled=false;year.disabled=kind.disabled=machine.disabled=stateFilter.disabled=false;return true}catch{fail();return false}};
+ const fail=()=>{rows=[];status.textContent=c[17];fieldset.disabled=true;year.disabled=kind.disabled=machine.disabled=stateFilter.disabled=true;filterReset.sync();list.replaceChildren();summary.replaceChildren();};
+ const load=()=>{try{raw=localStorage.getItem(PLANNER_KEY);rows=readEntries(raw);fieldset.disabled=false;year.disabled=kind.disabled=machine.disabled=stateFilter.disabled=false;filterReset.sync();return true}catch{fail();return false}};
  const save=next=>{try{const saved=commitLocalRows(localStorage,PLANNER_KEY,raw,next,readEntries);if(!saved){if(load()){render();status.textContent=c[25]}return false}rows=saved.rows;raw=saved.raw;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}};
  fields.due.value=localDate();
  function render(){
@@ -90,6 +91,7 @@ export function mountPlanner(root){
   if(save(next)){if(wasEditing){endEdit();render()}else fields.title.value="";fields.title.focus()}
  });
  year.addEventListener("change",render);kind.addEventListener("change",render);machine.addEventListener("change",render);stateFilter.addEventListener("change",render);
+ const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[year,kind,machine,stateFilter],render);
  window.addEventListener("tractorvs-machinery-changed",()=>{if(load())render()});
  function refresh(){if(load()){render();status.textContent=editing&&!plannerSnapshotMatches(rows,editing)?c[25]:""}}
  window.addEventListener("storage",e=>{if(e.key===PLANNER_KEY||e.key===GARAGE_KEY||e.key===null)refresh()});

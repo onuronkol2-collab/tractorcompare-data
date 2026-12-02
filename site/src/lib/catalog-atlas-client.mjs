@@ -1,3 +1,4 @@
+import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {filterAtlasRows,atlasRowsCsv} from "./catalog-atlas.mjs";
 import {bindCommittedSearch} from "./committed-search.mjs";
 export function mountCatalogAtlas(root){
@@ -18,6 +19,7 @@ export function mountCatalogAtlas(root){
  const binding=bindCommittedSearch(input,render);
  group.addEventListener("change",render);state.addEventListener("change",render);
  for(const el of [group,state,input,full])el.disabled=false;
+ const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[group,state,input],render,{binding});
  full.onclick=()=>save(root.dataset.csv||"","tractorvs-catalog-atlas.csv");
  download.onclick=()=>{render();if(selected.length)save(atlasRowsCsv(selected),"tractorvs-catalog-atlas-filtered.csv")};
  render();

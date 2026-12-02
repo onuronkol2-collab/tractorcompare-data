@@ -1,0 +1,42 @@
+{
+  "en": {
+    "filters": "Clear filters",
+    "inputs": "Clear inputs"
+  },
+  "tr": {
+    "filters": "Filtreleri temizle",
+    "inputs": "Girdileri temizle"
+  },
+  "zh": {
+    "filters": "清除筛选条件",
+    "inputs": "清空输入"
+  },
+  "hi": {
+    "filters": "फ़िल्टर हटाएँ",
+    "inputs": "इनपुट साफ़ करें"
+  },
+  "pt-br": {
+    "filters": "Limpar filtros",
+    "inputs": "Limpar campos"
+  },
+  "fr": {
+    "filters": "Effacer les filtres",
+    "inputs": "Effacer les champs"
+  },
+  "de": {
+    "filters": "Filter zurücksetzen",
+    "inputs": "Eingaben löschen"
+  },
+  "ru": {
+    "filters": "Сбросить фильтры",
+    "inputs": "Очистить поля"
+  },
+  "ja": {
+    "filters": "絞り込みを解除",
+    "inputs": "入力をクリア"
+  },
+  "es": {
+    "filters": "Borrar filtros",
+    "inputs": "Borrar campos"
+  }
+}

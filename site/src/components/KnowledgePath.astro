@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import labels from "../lib/knowledge-path-copy.json";
 import {knowledgeIndex} from "../lib/knowledge-path.mjs";
@@ -20,6 +21,7 @@ const index=knowledgeIndex(catalog.tractors.map(t=>({
  <h2 id="knowledge-path-heading">{c.title}</h2><p>{c.intro}</p>
  <nav data-project-tool-nav aria-label={c.title}><a href="#learning-path">{c.learn}</a></nav>
  <label>{c.search}<input data-knowledge-query type="search" maxlength="160" autocomplete="off" disabled/></label>
+ <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <p data-knowledge-status role="status">{c.minimum}</p><ul data-knowledge-results></ul>
  <nav data-knowledge-pages hidden aria-label={c.pagination}><button type="button" data-knowledge-prev disabled>{c.previous}</button><button type="button" data-knowledge-next disabled>{c.next}</button></nav>
  <h3 id="learning-path">{c.learn}</h3><p>{c.learnIntro}</p><p>{c.session}</p>
