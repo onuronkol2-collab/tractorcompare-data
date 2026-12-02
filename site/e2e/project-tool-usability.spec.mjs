@@ -86,7 +86,8 @@ test("field planning reset restores default slot visibility and bounds",async({p
  await form.locator("[data-project-input-reset]").click();
  await expect(count).toHaveValue("2");
  await expect(form.locator('[data-task-slot="4"]')).toBeHidden();
- await expect(form.locator('[data-task-slot="4"]')).toBeDisabled();
+ await expect(form.locator('[data-task-slot="4"]')).toHaveAttribute("disabled","");
+ await expect(form.locator('[name="4-area"]')).toBeDisabled();
  await expect(form.locator('[name="4-area"]')).toHaveValue("");
  await expect(form.locator("[data-planning-results]")).toBeHidden();
 });
