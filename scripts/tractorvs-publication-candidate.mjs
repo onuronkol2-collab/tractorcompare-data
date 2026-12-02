@@ -38,9 +38,38 @@ function untouched(pr){
 // Cloudflare posts a machine-generated preview receipt on every build.
  // It is not human discussion or approval. Only this exact verified app/bot,
  // association and receipt shape may be ignored; never ignore other comments.
+// Version 2 receipt: only the authenticated Cloudflare App can supply this
+// machine metadata. Treat it solely as a non-human comment, not release proof.
+function isPreviewReceiptV2(body,head){
+ const m=body.match(/^\[cloudflare-bot-data\]: #([A-Za-z0-9+/]+={0,2})\r?\n\r?\nCloudflare builds and deploys previews for this pull request\./);
+ if(!m)return false;
+ const validLink=(value,kind)=>{
+  try{
+   const u=new URL(value);
+   if(u.protocol!=="https:"||u.username||u.password||u.port||u.hash)return false;
+   if(kind==="preview")return u.pathname==="/"&&!u.search&&/^[a-f0-9]{8}-tractorvs-site\.onuronkol2\.workers\.dev$/.test(u.hostname);
+   if(u.origin!=="https://dash.cloudflare.com"||u.pathname!=="/"||u.searchParams.size!==1)return false;
+   const path=u.searchParams.get("to");
+   const root="/42935faed946fdb2a2171156eaa7c221/workers/services/view/tractorvs-site/production";
+   return path===root||typeof path==="string"&&path.startsWith(root+"/previews/")&&/^[-a-z0-9]+(?:\/deployments\/[a-f0-9-]{36})?$/.test(path.slice((root+"/previews/").length));
+  }catch{return false;}
+ };
+ try{
+  const bytes=Buffer.from(m[1],"base64");
+  if(bytes.toString("base64").replace(/=+$/,"")!==m[1].replace(/=+$/,""))return false;
+  const d=JSON.parse(bytes.toString("utf8"));
+  if(d.version!==2||d.worker_name!=="tractorvs-site"||!validLink(d.worker_link,"dashboard")||!Array.isArray(d.rows)||d.rows.length!==1)return false;
+  const row=d.rows[0];
+  if(row.commit_hash!==head||row.status!=="Deployed"||!Number.isFinite(Date.parse(row.modified_at))||!Array.isArray(row.deployment_urls)||row.deployment_urls.length!==1||!validLink(row.deployment_urls[0],"preview")||!validLink(row.logs_link,"dashboard")||!validLink(row.preview_link,"dashboard"))return false;
+  // Bind the visible preview and commit to the signed-in App metadata.
+  return body.includes('href="'+row.deployment_urls[0]+'"')&&body.includes("<td>"+head.slice(0,7)+"</td>")&&body.includes('href="'+row.logs_link+'"');
+ }catch{return false;}
+}
 function isPreviewReceipt(comment,head){
  const user=comment?.user,app=comment?.performed_via_github_app,body=comment?.body;
- if(user?.id!==73139402||user.login!=="cloudflare-workers-and-pages[bot]"||user.type!=="Bot"||comment.author_association!=="NONE"||app?.id!==85455||app.slug!=="cloudflare-workers-and-pages"||app.owner?.login!=="cloudflare"||typeof body!=="string"||body.length>100000||!body.startsWith("## 🚀 Deploying Preview to Cloudflare 🚀\n<!-- Preview URL -->\n")||!body.includes("<!-- Preview Deployments -->"))return false;
+ if(user?.id!==73139402||user.login!=="cloudflare-workers-and-pages[bot]"||user.type!=="Bot"||comment.author_association!=="NONE"||app?.id!==85455||app.slug!=="cloudflare-workers-and-pages"||app.owner?.login!=="cloudflare"||typeof body!=="string"||body.length>100000)return false;
+ if(body.startsWith("[cloudflare-bot-data]: #"))return isPreviewReceiptV2(body,head);
+ if(!body.startsWith("## 🚀 Deploying Preview to Cloudflare 🚀\n<!-- Preview URL -->\n")||!body.includes("<!-- Preview Deployments -->"))return false;
  const heading=body.match(/^### Preview URL: (https:\/\/[^\s]+) \(commit ([a-f0-9]{7})\)$/m);
  if(!heading||heading[2]!==head.slice(0,7))return false;
  try{

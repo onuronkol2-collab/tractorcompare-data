@@ -3,6 +3,14 @@ name: TractorVS browser smoke and accessibility baseline
 on:
   pull_request:
     paths:
+      # Isolated GitHub build/pilot changes require the same full owner TEST evidence.
+      - ".github/workflows/tractorvs-github-pilot-*.yml"
+      - "site/scripts/github-*.mjs"
+      - "site/scripts/github-pilot-*.py"
+      - "site/tests/github-*.test.mjs"
+      - "site/tests/github_pilot_*.py"
+      - "site/docs/github-isolated-pilot-*.md"
+      - ".github/workflows/site-build.yml"
       - "AGENTS.md"
       # Protected owner TEST requires exact-head checks for every Supabase change.
       - "supabase/**"

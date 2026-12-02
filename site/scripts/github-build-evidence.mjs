@@ -8,18 +8,19 @@ import {execFileSync} from "node:child_process";
 import {hasReleaseSha,verifiedReleaseSha} from "../src/lib/release-provenance.mjs";
 const repo="onuronkol2-collab/tractorcompare-data";
 const workflow=repo+"/.github/workflows/tractorvs-production-release-check.yml@";
+const pilotWorkflow=repo+"/.github/workflows/tractorvs-github-pilot-package.yml@refs/heads/main";
 const locales=["","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 export const releasePages=Object.freeze(locales.flatMap(l=>["","tractors","compare"].map(p=>[l,p,"index.html"].filter(Boolean).join("/"))));
 const require=(v,m)=>{if(!v)throw Error("[GitHub shadow] "+m);};
 export function shadowIdentity(env,checkout){
  const sha=verifiedReleaseSha(checkout);
  require(sha&&sha===checkout&&sha===env.GITHUB_SHA,"checkout SHA differs from event SHA");
- require(env.GITHUB_ACTIONS==="true"&&env.GITHUB_REPOSITORY===repo&&env.GITHUB_WORKFLOW_REF?.startsWith(workflow),"unexpected builder identity");
+ require(env.GITHUB_ACTIONS==="true"&&env.GITHUB_REPOSITORY===repo&&(env.GITHUB_WORKFLOW_REF?.startsWith(workflow)||(env.GITHUB_WORKFLOW_REF===pilotWorkflow&&env.GITHUB_EVENT_NAME==="workflow_dispatch"&&env.GITHUB_REF==="refs/heads/main")),"unexpected builder identity");
  require(["push","pull_request","workflow_dispatch"].includes(env.GITHUB_EVENT_NAME),"unsupported event");
  const main=env.GITHUB_REF==="refs/heads/main";
  require(env.GITHUB_EVENT_NAME==="pull_request"?/^refs\/pull\/[1-9][0-9]*\/merge$/.test(env.GITHUB_REF??""):main,"unexpected ref");
  require(/^[1-9][0-9]*$/.test(env.GITHUB_RUN_ID??"")&&/^[1-9][0-9]*$/.test(env.GITHUB_RUN_ATTEMPT??""),"missing run identity");
- return {repository:repo,commit:sha,event:env.GITHUB_EVENT_NAME,ref:env.GITHUB_REF,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,productionEligible:false,kind:"shadow-no-deploy"};
+ return {repository:repo,workflowRef:env.GITHUB_WORKFLOW_REF,commit:sha,event:env.GITHUB_EVENT_NAME,ref:env.GITHUB_REF,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,productionEligible:false,kind:"shadow-no-deploy"};
 }
 async function digest(path){
  const hash=createHash("sha256");let bytes=0;
