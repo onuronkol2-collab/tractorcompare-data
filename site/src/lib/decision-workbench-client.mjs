@@ -1,6 +1,6 @@
 import {downloadLocalText} from "./local-text-download.mjs";
 import {commitLocalRows} from "./local-record-write.mjs";
-import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches,decisionComparisonHref,decisionReviewText,unresolvedInspectionQuestions} from "./decision-workbench.mjs";
+import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches,decisionComparisonHref,decisionReviewText,unresolvedInspectionQuestions,reviewRequirementAssessment} from "./decision-workbench.mjs";
 export function mountDecisionWorkbench(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const host=root.closest("[data-model-context]"),select=host?.querySelector("[data-equipment-model]");if(!select)return;
@@ -21,7 +21,8 @@ export function mountDecisionWorkbench(root){
  }
  for(const el of check)el.addEventListener("change",refreshReview);
  const compareHref=(left,right)=>decisionComparisonHref(host.dataset.comparePath||"",left?.id,right?.id);
- const clearScreen=()=>{results.replaceChildren();screenStatus.textContent="";screenDetails.textContent=""};
+ const selectedPanel=q("[data-selected-screen]"),coveragePanel=q("[data-screen-coverage]"),selectedRows=q("[data-selected-screen-rows]"),selectedState=q("[data-selected-screen-state]"),coverageRows=q("[data-screen-coverage-rows]");
+ const clearScreen=()=>{results.replaceChildren();screenStatus.textContent="";screenDetails.textContent="";if(selectedPanel)selectedPanel.hidden=true;if(coveragePanel)coveragePanel.hidden=true;selectedRows?.replaceChildren();coverageRows?.replaceChildren();if(selectedState)selectedState.textContent=""};
  function syncExtraMinimums(){for(let i=0;i<extraFacts.length;i++)extraMinimums[i].disabled=!extraFacts[i].value}
  function populateFacts(model,changed){
   const facts=model?.facts||[];
@@ -101,6 +102,7 @@ export function mountDecisionWorkbench(root){
  q("[data-screen-run]").onclick=()=>{
   clearScreen();
   try{
+   if(!current||select.value!==current.slug){render();return}
    const requirements=[];
    for(const [i,el] of [fact,...extraFacts].entries()){
     if(i&&!el.value)continue;
@@ -108,7 +110,24 @@ export function mountDecisionWorkbench(root){
     if(el.value===""||!input.validity.valid||!Number.isFinite(n)||!reference)throw Error("invalid");
     requirements.push({reference,minimum:n});
    }
-   const result=screenModelRequirements(models,requirements,current?.slug);
+   const result=screenModelRequirements(models,requirements,current.slug),selectedResult=reviewRequirementAssessment(current.facts,requirements);
+   if(selectedPanel&&selectedRows&&selectedState){
+    selectedState.textContent=buyer.states[selectedResult.state];
+    for(const row of selectedResult.rows){
+     const li=document.createElement("li");li.textContent=[factText(row.reference),buyer.criterionLimit+": "+fmt.format(row.minimum)+" "+row.reference.unit,buyer.criterionObserved+": "+(row.fact?fmt.format(row.fact.value)+" "+row.fact.unit:"—"),buyer.signedMargin+": "+(row.margin===null?"—":fmt.format(row.margin)+" "+row.reference.unit),buyer.states[row.state]].join(" · ");
+     if(row.fact){const link=document.createElement("a");link.href=row.fact.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=c[13];li.append(document.createTextNode(" · "),link)}
+     selectedRows.append(li);
+    }
+    selectedPanel.hidden=false;
+   }
+   if(coveragePanel&&coverageRows){
+    for(const [i,count] of result.coverage.entries()){
+     const row=document.createElement("tr"),label=document.createElement("th");label.scope="row";label.textContent=factText(requirements[i].reference)+" · "+buyer.criterionLimit+": "+fmt.format(requirements[i].minimum)+" "+requirements[i].reference.unit;row.append(label);
+     for(const key of ["matched","insufficient","unknown"]){const cell=document.createElement("td");cell.dataset.coverageState=key;cell.textContent=fmt.format(count[key]);row.append(cell)}
+     coverageRows.append(row);
+    }
+    coveragePanel.hidden=false;
+   }
    screenStatus.textContent=c[25]+": "+fmt.format(result.matches.length);
    screenDetails.textContent=[c[30]+": "+fmt.format(result.missing),c[31]+": "+fmt.format(result.insufficient),...requirements.map(({reference,minimum})=>factText(reference)+" · "+c[7]+": "+fmt.format(minimum)+" "+reference.unit)].join(" · ");
    for(const m of result.matches.slice(0,50)){
@@ -116,9 +135,9 @@ export function mountDecisionWorkbench(root){
     for(const [i,f] of m.facts.entries()){addFact(list,f);const margin=document.createElement("span");margin.textContent=" · "+buyer.margin+": "+fmt.format(m.margins[i])+" "+f.unit;list.lastElementChild.append(margin)}
     li.append(list);const href=compareHref(current,bySlug.get(m.slug));if(href){const a=document.createElement("a");a.href=href;a.textContent=buyer.compareExact;li.append(a)}results.append(li);
    }
-  }catch{screenStatus.textContent=c[14]}
+  }catch{clearScreen();screenStatus.textContent=c[14]}
  };
- for(const el of [fact,minimum,...extraFacts,...extraMinimums])el.addEventListener("input",()=>{syncExtraMinimums();clearScreen()});
+ for(const el of [fact,minimum,...extraFacts,...extraMinimums])for(const event of ["input","change"])el.addEventListener(event,()=>{syncExtraMinimums();clearScreen()});
  exp.onclick=()=>{if(!load())return;try{const url=URL.createObjectURL(new Blob([decisionExport(rows)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="tractorvs-purchase-decisions.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{status.textContent=c[14]}};
  file.onchange=async()=>{
   const ticket=++revision,f=file.files?.[0];if(!f)return;

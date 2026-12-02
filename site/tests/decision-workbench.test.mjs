@@ -105,3 +105,25 @@ test("unresolved inspection questions derive only from unchecked items and stay 
   assert.throws(()=>unresolvedInspectionQuestions([],{...p.questions,mechanic:""}));
  }
 });
+
+test("selected model threshold assessment distinguishes a known shortfall and conflicting or absent measurement",async()=>{
+ const {reviewRequirementAssessment}=await import("../src/lib/decision-workbench.mjs");
+ const pto={...f,key:"pto_power_hp",unit:"hp",context:"Rated PTO",rpm:540,value:45};
+ const req=[{reference:f,minimum:1200},{reference:pto,minimum:40}];
+ const result=reviewRequirementAssessment([f,pto],req);
+ assert.equal(result.state,"insufficient");assert.deepEqual(result.rows.map(x=>[x.state,x.margin]),[["insufficient",-200],["matched",5]]);
+ const mixed=reviewRequirementAssessment([f,{...pto,rpm:1000}],req);
+ assert.equal(mixed.state,"insufficient");assert.deepEqual(mixed.rows.map(x=>x.state),["insufficient","unknown"]);
+ assert.equal(reviewRequirementAssessment([{...f,value:1300},pto,{...pto,value:70}],req).state,"unknown");
+ assert.equal(reviewRequirementAssessment([{...f,value:1300},pto],req).state,"matched");
+ assert.throws(()=>reviewRequirementAssessment([f],[req[0],req[0]]));
+});
+test("per-criterion evidence coverage does not overstate all-requirements matches or include duplicate identities",()=>{
+ const pto={...f,key:"pto_power_hp",unit:"hp",context:"Rated PTO",rpm:540,value:45};
+ const req=[{reference:f,minimum:1200},{reference:pto,minimum:40}];
+ const models=[{slug:"selected",name:"Selected",facts:[f,pto]},{slug:"pass",name:"Pass",facts:[{...f,value:1300},pto]},{slug:"below-missing",name:"Below and missing",facts:[f]},{slug:"missing",name:"Missing",facts:[pto]},{slug:"duplicate",name:"Duplicate",facts:[f,pto]},{slug:"duplicate",name:"Duplicate 2",facts:[{...f,value:1300},pto]}];
+ const result=screenModelRequirements(models,req,"selected");
+ assert.deepEqual(result.matches.map(m=>m.slug),["pass"]);
+ assert.equal(result.missing,2);assert.equal(result.insufficient,0);
+ assert.deepEqual(result.coverage,[{matched:1,insufficient:1,unknown:1},{matched:2,insufficient:0,unknown:1}]);
+});

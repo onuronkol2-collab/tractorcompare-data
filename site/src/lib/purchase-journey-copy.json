@@ -27,7 +27,12 @@
       "hydraulic": "Can a qualified mechanic verify the hydraulic, PTO and linkage condition against the exact variant documentation?",
       "tyres": "Can the inspector document tyre, rim and structural condition and any required repairs?",
       "mechanic": "Can an independent inspection and written estimate of necessary repairs be arranged before payment?"
-    }
+    },
+    "selectedScreen": "Selected model against your requirements",
+    "evidenceCoverage": "Evidence coverage across other models",
+    "coverageNote": "Counts are calculated separately for each requirement. They do not rank reliability or mean that a model meets every requirement.",
+    "signedMargin": "Difference from entered minimum",
+    "coverageScope": "Only distinct eligible catalogue records are counted; missing or conflicting measurements remain unknown."
   },
   "tr": {
     "heading": "Satın almadan önce: altı uygulamalı adım",
@@ -57,7 +62,12 @@
       "hydraulic": "Yetkin bir usta hidrolik, PTO ve bağlantı sistemi durumunu tam varyantın belgelerine göre doğrulayabilir mi?",
       "tyres": "İncelemeci lastik, jant ve yapısal durumu, varsa gereken onarımlarla birlikte belgeleyebilir mi?",
       "mechanic": "Ödeme öncesinde bağımsız inceleme ve gerekli onarımlar için yazılı maliyet tahmini alınabilir mi?"
-    }
+    },
+    "selectedScreen": "Seçili modelin gereksinimlerinize göre durumu",
+    "evidenceCoverage": "Diğer modellerde belgeli ölçüm kapsamı",
+    "coverageNote": "Sayılar her gereksinim için ayrı hesaplanır. Güvenilirlik sıralaması değildir ve bir modelin bütün gereksinimleri karşıladığını göstermez.",
+    "signedMargin": "Girilen asgari değere göre fark",
+    "coverageScope": "Yalnızca benzersiz ve uygun katalog kayıtları sayılır; eksik veya çelişkili ölçümler bilinmiyor olarak kalır."
   },
   "zh": {
     "heading": "购买前的六个实用步骤",
@@ -87,7 +97,12 @@
       "hydraulic": "合格机械师能否依据确切变体资料核实液压、动力输出和悬挂装置状况？",
       "tyres": "检查人员能否记录轮胎、轮辋、结构状况及必要维修？",
       "mechanic": "付款前能否安排独立检查并取得必要维修的书面估价？"
-    }
+    },
+    "selectedScreen": "所选机型与您的要求",
+    "evidenceCoverage": "其他机型的测量证据覆盖",
+    "coverageNote": "每项要求分别统计。数量不代表可靠性排名，也不代表某机型满足所有要求。",
+    "signedMargin": "与输入最低值的差额",
+    "coverageScope": "仅统计符合条件的不同目录记录；缺失或冲突的测量仍为未知。"
   },
   "hi": {
     "heading": "खरीद से पहले छह व्यावहारिक कदम",
@@ -117,7 +132,12 @@
       "hydraulic": "क्या योग्य मैकेनिक सटीक संस्करण के दस्तावेज़ के अनुसार हाइड्रोलिक, PTO और लिंकेज की स्थिति जाँच सकता है?",
       "tyres": "क्या निरीक्षक टायर, रिम, संरचना और आवश्यक मरम्मत दर्ज कर सकता है?",
       "mechanic": "क्या भुगतान से पहले स्वतंत्र निरीक्षण और आवश्यक मरम्मत का लिखित अनुमान मिल सकता है?"
-    }
+    },
+    "selectedScreen": "आपकी आवश्यकताओं के अनुसार चुना मॉडल",
+    "evidenceCoverage": "अन्य मॉडलों में दस्तावेज़ी मापों का कवरेज",
+    "coverageNote": "हर आवश्यकता की गणना अलग होती है। यह विश्वसनीयता की रैंकिंग नहीं है और किसी मॉडल के सभी आवश्यकताएँ पूरी करने का प्रमाण नहीं है।",
+    "signedMargin": "दर्ज न्यूनतम से अंतर",
+    "coverageScope": "केवल अलग और पात्र कैटलॉग रिकॉर्ड गिने जाते हैं; अनुपलब्ध या विरोधी माप अज्ञात रहते हैं।"
   },
   "pt-br": {
     "heading": "Antes de comprar: seis passos práticos",
@@ -147,7 +167,12 @@
       "hydraulic": "Um mecânico qualificado pode verificar hidráulica, TDP e engate com os documentos da versão exata?",
       "tyres": "O inspetor pode documentar pneus, aros, estrutura e reparos necessários?",
       "mechanic": "É possível obter inspeção independente e orçamento escrito dos reparos necessários antes do pagamento?"
-    }
+    },
+    "selectedScreen": "Modelo selecionado perante seus requisitos",
+    "evidenceCoverage": "Cobertura de evidências nos outros modelos",
+    "coverageNote": "As contagens são independentes para cada requisito. Não classificam confiabilidade nem significam que um modelo atenda a todos os requisitos.",
+    "signedMargin": "Diferença em relação ao mínimo informado",
+    "coverageScope": "Contam-se apenas registros distintos e elegíveis do catálogo; medições ausentes ou conflitantes permanecem desconhecidas."
   },
   "fr": {
     "heading": "Avant d’acheter : six étapes pratiques",
@@ -177,7 +202,12 @@
       "hydraulic": "Un mécanicien qualifié peut-il vérifier hydraulique, prise de force et relevage selon les documents de la variante exacte ?",
       "tyres": "L’inspecteur peut-il documenter pneus, jantes, structure et réparations nécessaires ?",
       "mechanic": "Peut-on organiser une inspection indépendante et obtenir un devis écrit des réparations avant paiement ?"
-    }
+    },
+    "selectedScreen": "Modèle sélectionné face à vos exigences",
+    "evidenceCoverage": "Couverture des preuves dans les autres modèles",
+    "coverageNote": "Chaque exigence est comptée séparément. Les nombres ne classent pas la fiabilité et ne signifient pas qu’un modèle satisfait toutes les exigences.",
+    "signedMargin": "Écart par rapport au minimum saisi",
+    "coverageScope": "Seuls les enregistrements distincts et admissibles du catalogue sont comptés ; les mesures absentes ou contradictoires restent inconnues."
   },
   "de": {
     "heading": "Vor dem Kauf: sechs praktische Schritte",
@@ -207,7 +237,12 @@
       "hydraulic": "Kann ein qualifizierter Mechaniker Hydraulik, Zapfwelle und Gestänge anhand der genauen Variantendokumentation prüfen?",
       "tyres": "Kann der Prüfer Reifen, Felgen, Strukturzustand und notwendige Reparaturen dokumentieren?",
       "mechanic": "Sind unabhängige Prüfung und schriftlicher Kostenvoranschlag nötiger Reparaturen vor der Zahlung möglich?"
-    }
+    },
+    "selectedScreen": "Gewähltes Modell gegenüber Ihren Anforderungen",
+    "evidenceCoverage": "Nachweisabdeckung bei anderen Modellen",
+    "coverageNote": "Jede Anforderung wird separat gezählt. Die Zahlen bewerten weder Zuverlässigkeit noch die Erfüllung sämtlicher Anforderungen.",
+    "signedMargin": "Abweichung vom eingegebenen Minimum",
+    "coverageScope": "Nur eindeutige, geeignete Katalogeinträge werden gezählt; fehlende oder widersprüchliche Messwerte bleiben unbekannt."
   },
   "ru": {
     "heading": "Перед покупкой: шесть практических шагов",
@@ -237,7 +272,12 @@
       "hydraulic": "Может ли квалифицированный механик проверить гидравлику, ВОМ и навеску по документам точной модификации?",
       "tyres": "Может ли специалист документировать состояние шин, дисков, конструкции и необходимые ремонты?",
       "mechanic": "Можно ли до оплаты провести независимый осмотр и получить письменную смету ремонта?"
-    }
+    },
+    "selectedScreen": "Выбранная модель и ваши требования",
+    "evidenceCoverage": "Наличие доказательств по другим моделям",
+    "coverageNote": "Подсчёт ведётся отдельно по каждому требованию. Это не рейтинг надёжности и не подтверждение выполнения всех требований моделью.",
+    "signedMargin": "Разница с введённым минимумом",
+    "coverageScope": "Учитываются только отдельные подходящие записи каталога; отсутствующие или противоречивые измерения остаются неизвестными."
   },
   "ja": {
     "heading": "購入前の実践的な6ステップ",
@@ -267,7 +307,12 @@
       "hydraulic": "有資格の整備士が正確な仕様資料に照らして油圧、PTO、連結装置の状態を確認できますか。",
       "tyres": "点検者がタイヤ、リム、構造の状態と必要な修理を記録できますか。",
       "mechanic": "支払い前に独立した点検と必要な修理の書面見積もりを手配できますか。"
-    }
+    },
+    "selectedScreen": "選択機種と入力した要件",
+    "evidenceCoverage": "他機種の測定根拠の網羅状況",
+    "coverageNote": "要件ごとに個別集計します。信頼性順位や、機種が全要件を満たすことを示すものではありません。",
+    "signedMargin": "入力した最低値との差",
+    "coverageScope": "対象となる重複のないカタログ記録だけを集計し、測定値の欠落や矛盾は不明のままにします。"
   },
   "es": {
     "heading": "Antes de comprar: seis pasos prácticos",
@@ -297,6 +342,11 @@
       "hydraulic": "¿Puede un mecánico cualificado verificar hidráulica, TDF y enganche con la documentación de la variante exacta?",
       "tyres": "¿Puede el inspector documentar neumáticos, llantas, estructura y reparaciones necesarias?",
       "mechanic": "¿Se puede organizar una inspección independiente y obtener presupuesto escrito de reparaciones antes de pagar?"
-    }
+    },
+    "selectedScreen": "Modelo seleccionado frente a tus requisitos",
+    "evidenceCoverage": "Cobertura de pruebas en otros modelos",
+    "coverageNote": "Cada requisito se cuenta por separado. Las cifras no clasifican la fiabilidad ni indican que un modelo cumpla todos los requisitos.",
+    "signedMargin": "Diferencia respecto al mínimo introducido",
+    "coverageScope": "Solo se cuentan registros distintos y admisibles del catálogo; las mediciones ausentes o contradictorias siguen siendo desconocidas."
   }
 }

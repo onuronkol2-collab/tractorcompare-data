@@ -70,3 +70,23 @@ test("cash reserve and entered date checks remain optional and use the same writ
  await form.locator("[name=budget]").fill("");await form.locator("[name=checkDate]").fill("");
  await form.locator('button[type="submit"]').click();await expect(result).toBeVisible();await expect(result.locator('[data-quote-cash-row]').first()).toBeHidden();await expect(result.locator("[data-quote-date-status]")).toBeHidden();
 });
+
+test("selected exact model threshold and independent coverage expose numeric shortfall without certification",async({page})=>{
+ await page.goto("/tr/guides/farm-cost-calculator/#purchase-review");
+ const select=page.locator("[data-equipment-model]"),root=page.locator("#purchase-review");
+ await expect(select).toBeEnabled();
+ const model=await select.locator("option").evaluateAll(nodes=>nodes.map(n=>({slug:n.value,facts:JSON.parse(n.dataset.reviewFacts||"[]")})).find(m=>m.slug&&m.facts.some(f=>f.value>0&&f.value<999999999)));
+ expect(model).toBeTruthy();await select.selectOption(model.slug);
+ const index=model.facts.findIndex(f=>f.value>0&&f.value<999999999);
+ await root.locator("[data-screen-fact]").selectOption(String(index));
+ await root.locator("[data-screen-min]").fill(String(model.facts[index].value+1));
+ await root.locator("[data-screen-run]").click();
+ await expect(root.locator("[data-selected-screen]")).toBeVisible();
+ await expect(root.locator("[data-selected-screen-rows] li")).toHaveCount(1);
+ await expect(root.locator("[data-selected-screen-rows] li")).toContainText("-1 "+model.facts[index].unit);
+ await expect(root.locator("[data-screen-coverage-rows] tr")).toHaveCount(1);
+ await expect(root.locator("[data-screen-coverage-rows] [data-coverage-state]")).toHaveCount(3);
+ await root.locator("[data-screen-min]").fill(String(model.facts[index].value));
+ await expect(root.locator("[data-selected-screen]")).toBeHidden();await expect(root.locator("[data-screen-coverage]")).toBeHidden();
+ await root.locator("[data-screen-run]").click();await expect(root.locator("[data-selected-screen-rows] li")).toContainText("0 "+model.facts[index].unit);
+});
