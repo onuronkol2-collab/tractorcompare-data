@@ -520,3 +520,23 @@ test("drift diagnostics distinguish source text, link destinations, JSON-LD and 
  assert.equal(changed.descriptionChanged,false);
  assert.equal(changed.titleChanged,false);
 });
+
+test("sitemap history validates the actual head, title and main without altering legacy digest bytes",()=>{
+ const html=sample(b),digest=significantContentDigest(html,b);
+ const actualMain="<h1>Tractor</h1><p>Authoritative tractor information</p>";
+ const expected=hash(["Real title",'<meta name="description" content="Published evidence-backed page">',actualMain].join("\n"));
+ assert.equal(digest,expected);
+ assert.equal(significantContentDigest(html,b,{legacy:true}),expected);
+ assert.equal(significantContentDigest(html.replace("<head>","<!--<head></head>--><head>"),b),digest);
+ for(const forged of [
+  html.replace("<title>Real title</title>","<!--<title>Fake title</title>--><title>Real title</title>"),
+  html.replace("<main>","<!--<main>Fake content</main>--><main>"),
+  html.replace("<main>","<template><main>Fake content</main></template><main>"),
+  html.replace('<meta name="description" content="Published evidence-backed page">','<!--<meta name="description" content="Fake">--><meta name="description" content="Published evidence-backed page">'),
+  html.replace("</head>","</head><head></head>"),
+  html.replace("</main>","</main><main>Another landmark</main>")
+ ])assert.throws(()=>significantContentDigest(forged,b),/Ambiguous significant content markup|Missing or duplicate published sitemap head/);
+ const canonical='<link rel="canonical" href="'+b+'">';
+ const wrong=html.replace(canonical,"").replace("<head>","<!--<head>"+canonical+"</head>--><head>");
+ assert.throws(()=>significantContentDigest(wrong,b),/Noncanonical/);
+});

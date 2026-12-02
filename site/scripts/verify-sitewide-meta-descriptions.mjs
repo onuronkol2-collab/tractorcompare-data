@@ -20,8 +20,9 @@ import {readOpeningTagAttribute as attribute} from "./seo-html-attributes.mjs";
  * echo into HTML, or mutate any source content; skip comments and rawtext
  * nodes in place, respecting quoted attributes and their embedded '>' signs.
  */
-export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMainText=false}={}){
-  const links=[],metas=[],titles=[],headLinks=[],headMetas=[],htmlTags=[],headJsonLd=[],mainAnchors=[],mainTextChunks=[];
+export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMainText=false,includeMainRange=false}={}){
+  const links=[],metas=[],titles=[],headLinks=[],headMetas=[],htmlTags=[],headTitles=[],headJsonLd=[],mainAnchors=[],mainTextChunks=[];
+  let mainStart=null,mainEnd=null;
   let inHead=false,inMain=false,headCount=0,mainCount=0;
   let templateDepth=0;
   let cursor=0;
@@ -68,7 +69,10 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
     if(match[1]){
       if(name==="template"&&templateDepth)templateDepth--;
       if(document&&!templateDepth&&name==="head")inHead=false;
-      if(document&&!templateDepth&&name==="main")inMain=false;
+      if(document&&!templateDepth&&name==="main"){
+        if(includeMainRange&&inMain)mainEnd=start;
+        inMain=false;
+      }
       continue;
     }
     if(name==="template"){templateDepth++;continue;}
@@ -77,7 +81,7 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
       if(document&&name==="html")htmlTags.push(tag);
       if(document&&name==="head"){headCount++;inHead=true;}
       if(document&&name==="body")inHead=false;
-      if(document&&name==="main"&&!inHead){mainCount++;inMain=true;}
+      if(document&&name==="main"&&!inHead){mainCount++;inMain=true;if(includeMainRange)mainStart=cursor;}
       if(document&&inMain&&name==="a")mainAnchors.push(tag);
       if(name==="link"){links.push(tag);if(document&&inHead)headLinks.push(tag);}
       else if(name==="meta"){metas.push(tag);if(document&&inHead)headMetas.push(tag);}
@@ -88,14 +92,18 @@ export function scanHeadTags(head,{document=false,includeJsonLd=false,includeMai
       closing.lastIndex=cursor;
       const endTag=closing.exec(head);
       if(!endTag)break;
-      if(name==="title"&&!templateDepth)titles.push(head.slice(cursor,endTag.index));
+      if(name==="title"&&!templateDepth){
+        const value=head.slice(cursor,endTag.index);
+        titles.push(value);
+        if(document&&inHead)headTitles.push(value);
+      }
       if((document||includeJsonLd)&&name==="script"&&!templateDepth&&(!document||inHead)&&
         (attribute(tag,"type")||"").trim().toLowerCase()==="application/ld+json"&&attribute(tag,"src")===null)
         headJsonLd.push(head.slice(cursor,endTag.index));
       cursor=closing.lastIndex;
     }
   }
-  return document?{links,metas,titles,headLinks,headMetas,htmlTags,headCount,mainCount,headJsonLd,mainAnchors,...(includeMainText?{mainTextChunks}:{})}:
+  return document?{links,metas,titles,headLinks,headMetas,htmlTags,headTitles,headCount,mainCount,headJsonLd,mainAnchors,...(includeMainText?{mainTextChunks}:{}),...(includeMainRange?{mainRange:mainCount===1&&mainStart!==null&&mainEnd!==null&&mainEnd>=mainStart?[mainStart,mainEnd]:null}:{})}:
     includeJsonLd?{links,metas,titles,headJsonLd}:{links,metas,titles};
 }
 const displayText=value=>value.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#(?:x[0-9a-f]+|[0-9]+));/gi,token=>{

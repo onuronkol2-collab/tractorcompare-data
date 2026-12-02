@@ -12,8 +12,7 @@ import {readFileSync,writeFileSync,existsSync} from "node:fs";
 import {resolve,join,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {scanHeadTags} from "../site/scripts/verify-sitewide-meta-descriptions.mjs";
-import {readOpeningTagAttribute as attr} from "../site/scripts/seo-html-attributes.mjs";
-import {googleIndexingBlockedInHtml} from "../site/scripts/indexing-head.mjs";
+import {readOpeningTagAttribute as attr,googleIndexingBlockedByMeta} from "../site/scripts/seo-html-attributes.mjs";
 import {canonicalSitemapRecords,productionSitemapChildren,SITEMAP_LIMITS} from "../site/scripts/production-sitemap-inventory.mjs";
 
 export const ROOT=resolve(fileURLToPath(new URL("../",import.meta.url)));
@@ -92,16 +91,24 @@ export function significantContentDigest(html,url,{legacy=false}={}){
   // Validate actual HTML tags, not comments, scripts, or arbitrary substrings.
   // Google also respects robots meta outside the head. The parser skips inert
   // markup; a second restrictive directive cannot be hidden by an index tag.
-  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
-  if(!head)reject("Missing published sitemap head: "+url);
-  const parsed=scanHeadTags(head);
-  const canonicals=parsed.links.filter(tag=>(attr(tag,"rel")||"").toLowerCase().trim().split(/\s+/).includes("canonical"));
+  const parsed=scanHeadTags(html,{document:true,includeMainRange:true});
+  if(parsed.headCount!==1)reject("Missing or duplicate published sitemap head: "+url);
+  const canonicals=parsed.headLinks.filter(tag=>(attr(tag,"rel")||"").toLowerCase().trim().split(/\s+/).includes("canonical"));
   if(canonicals.length!==1||attr(canonicals[0],"href")!==url||
      (attr(canonicals[0],"rel")||"").toLowerCase().trim().split(/\s+/).includes("alternate")||
      attr(canonicals[0],"hreflang")!==null)
     reject("Noncanonical published sitemap page: "+url);
-  if(googleIndexingBlockedInHtml(html,parsed.metas))
+  if(googleIndexingBlockedByMeta(parsed.metas))
     reject("Noindex page included in sitemap: "+url);
+  // Preserve the existing digest bytes and migration algorithm exactly. A
+  // regex-selected fragment must coincide with the actual document's main
+  // element, head title and real description tag. If not, fail closed rather
+  // than silently deriving a new lastmod from a comment or malformed markup.
+  const descriptions=parsed.headMetas.filter(tag=>(attr(tag,"name")||"").trim().toLowerCase()==="description");
+  const range=parsed.mainRange;
+  if(!range||html.slice(range[0],range[1])!==main||parsed.headTitles.length!==1||
+     parsed.headTitles[0]!==title||descriptions.length>1||(descriptions[0]??"")!==desc)
+    reject("Ambiguous significant content markup: "+url);
   // HTML data-spec-id is only a source-identity marker for cross-language
   // QA; it is not visible editorial content and cannot justify a new sitemap
   // modification date. Exclude ONLY this precisely scoped, valid UUID added
