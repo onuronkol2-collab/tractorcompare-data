@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import overviewLabels from "../lib/farm-overview-copy.json";
 import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-backup-copy.json";
@@ -6,14 +7,14 @@ import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 ---
-<section data-project-tool-usability id="farm-backup" class="farm-backup" data-farm-backup data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-backup-heading">
+<section data-project-tool-usability data-project-copy={JSON.stringify(projectToolCopy[lang])} id="farm-backup" class="farm-backup" data-farm-backup data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-backup-heading">
  <h2 id="farm-backup-heading">{c[0]}</h2>
  <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-overview">{overviewLabels[lang][0]}</a></nav><p>{c[1]}</p><p>{c[18]}</p>
  <button data-backup-export type="button" disabled>{c[2]}</button>
  <label>{c[3]}<input data-backup-file type="file" accept=".json,application/json" disabled /></label>
  <label>{c[4]}<select data-backup-section disabled>{["field","machines","planner","accounts"].map((v,i)=><option value={v}>{c[5+i]}</option>)}</select></label>
- <button data-backup-preview type="button" disabled>{c[9]}</button><button data-backup-apply type="button" disabled>{c[10]}</button>
- <p role="status" data-backup-status></p>
+ <button data-backup-preview type="button" disabled>{c[9]}</button><button data-backup-apply type="button" disabled>{c[10]}</button><button data-backup-cancel type="button" disabled>{projectToolCopy[lang].cancelBackup}</button>
+ <p role="status" data-backup-status>{projectToolCopy[lang].backupChoose}</p>
 </section>
 <style>
  .farm-backup{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}

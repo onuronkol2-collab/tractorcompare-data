@@ -1,3 +1,4 @@
+import {formatResultCount} from "./committed-search.mjs";
 import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {commitLocalRows,retainFilterValues} from "./local-record-write.mjs";
 import {MAX_JOBS,JOB_TYPES,validJob,readJobsStrict,totals,csv,seasonYears,filterJobs,operationTotals,estimatedFuelCost,machineOperationTotals,filterOperation,jobSnapshotMatches,updateFieldJob} from "./field-log.mjs";
@@ -7,6 +8,9 @@ export function mountFieldLog(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),lang=root.dataset.lang,key="tractorvs-field-log-v1";
  const q=s=>root.querySelector(s),form=q("[data-log-form]"),fields=form.elements,status=q("[data-log-status]"),list=q("[data-log-list]"),summary=q("[data-log-totals]"),download=q("[data-log-export]");
+ const project=JSON.parse(root.dataset.projectCopy||"{}"),recordCount=q("[data-project-record-count]");
+ const showCount=(visible,total)=>{if(recordCount)recordCount.textContent=project.records?formatResultCount(project.records,visible,total,root.dataset.lang):""};
+ const clearCount=()=>{if(recordCount)recordCount.textContent=""};
  let jobs=[],editing=null,raw=null;
  const year=q("[data-log-year]"),operations=q("[data-log-operations]"),price=q("[data-log-price]");
  const breakdown=q("[data-log-machine-breakdown]");
@@ -39,7 +43,7 @@ export function mountFieldLog(root){
   for(const id of ids)machineFilter.add(new Option(machineName(id),"id:"+id));
   machineFilter.value=[...machineFilter.options].some(o=>o.value===filter)?filter:"";
  }
- const fail=()=>{jobs=[];status.textContent=c[13];controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=operation.disabled=download.disabled=true;filterReset.sync();list.replaceChildren();summary.replaceChildren();operations.replaceChildren();breakdown.replaceChildren();renderCost()};
+ const fail=()=>{jobs=[];clearCount();status.textContent=c[13];controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=operation.disabled=download.disabled=true;filterReset.sync();list.replaceChildren();summary.replaceChildren();operations.replaceChildren();breakdown.replaceChildren();renderCost()};
  const load=()=>{try{raw=localStorage.getItem(key);jobs=readJobsStrict(raw);controls.disabled=costControls.disabled=year.disabled=machineFilter.disabled=operation.disabled=false;filterReset.sync();return true}catch{fail();return false}};
  const format=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
  const fmt=(n,u)=>n===null?"—":format.format(n)+" "+u;
@@ -56,7 +60,7 @@ export function mountFieldLog(root){
   year.replaceChildren(new Option(c[25],""));
   for(const y of years)year.add(new Option(y,y));
   year.value=years.includes(selected)?selected:"";
-  const visible=visibleJobs();
+  const visible=visibleJobs();showCount(visible.length,jobs.length);
   const t=totals(visible);summary.replaceChildren();
   operations.replaceChildren();
   for(const op of operationTotals(visible)){
@@ -76,7 +80,7 @@ export function mountFieldLog(root){
   }
   renderCost();
   list.replaceChildren();download.disabled=!visible.length;
-  if(!visible.length){const li=document.createElement("li");li.textContent=c[12];list.append(li)}
+  if(!visible.length){const li=document.createElement("li");li.textContent=jobs.length&&project.noMatches?project.noMatches:c[12];list.append(li)}
   for(const j of [...visible].sort((a,b)=>b.date.localeCompare(a.date))){
    const li=document.createElement("li"),span=document.createElement("span"),btn=document.createElement("button"),edit=document.createElement("button");
    span.textContent=[j.date,...(j.machineId?[machineName(j.machineId)]:[]),c[16+JOB_TYPES.indexOf(j.kind)],fmt(j.area,"ha"),fmt(j.fuel,"L"),fmt(j.hours,"h"),fmt(j.fuel/j.area,"L/ha")].join(" · ");
@@ -93,7 +97,7 @@ export function mountFieldLog(root){
     refreshMachines();if(editing.machineId&&![...machineSelect.options].some(o=>o.value===editing.machineId))machineSelect.add(new Option(machineName(editing.machineId),editing.machineId));
     machineSelect.value=editing.machineId||"";updateEditor();status.textContent="";render();fields.area.focus();
    };
-   btn.onclick=()=>{if(editing?.id===j.id)return;if(load()&&!stale(j)&&save(jobs.filter(x=>x.id!==j.id)))fields.area.focus()};
+   btn.onclick=()=>{if(editing?.id===j.id||!window.confirm(project.deleteJob||c[7]))return;if(load()&&!stale(j)&&save(jobs.filter(x=>x.id!==j.id))){status.textContent=project.deleted||"";fields.area.focus()}};
    li.append(span,edit,btn);list.append(li);
   }
  }
@@ -107,7 +111,7 @@ export function mountFieldLog(root){
   const j={id:editing?.id||crypto.randomUUID(),date:fields.date.value,kind:fields.kind.value,area,fuel:fields.fuel.valueAsNumber,hours:fields.hours.valueAsNumber,...(selectedMachine?{machineId:selectedMachine}:{})};
   if(!validJob(j)){status.textContent=c[13];return}
   let next;try{next=editing?updateFieldJob(jobs,editing,j):[...jobs,j]}catch{status.textContent=c[13];return}
-  if(save(next)){endEdit();render();status.textContent=c[8]+": "+jobs.length;fields.area.focus()}
+  if(save(next)){endEdit();render();status.textContent=project.saved||c[8]+": "+jobs.length;fields.area.focus()}
  });
  function syncAreaBounds(){
   const sqm=AREA_SQM[fields.unit.value];if(!sqm)return;
@@ -122,7 +126,7 @@ export function mountFieldLog(root){
  year.addEventListener("change",render);
  machineFilter.addEventListener("change",render);
  operation.addEventListener("change",render);
- const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[year,machineFilter,operation],render);
+ const filterReset=bindProjectFilterReset(root.querySelector("[data-project-filter-reset]"),[year,machineFilter,operation],()=>operation.dispatchEvent(new Event("change")));
  window.addEventListener("tractorvs-machinery-changed",()=>{if(load())render()});
  download.addEventListener("click",()=>{if(!load())return;render();const visible=visibleJobs();if(!visible.length)return;const url=URL.createObjectURL(new Blob([csv(visible)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="tractorvs-field-log.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  function refresh(){if(load()){render();status.textContent=editing&&!jobSnapshotMatches(jobs,editing)?editCopy[4]:""}}

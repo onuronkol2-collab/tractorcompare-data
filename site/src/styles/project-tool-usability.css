@@ -15,3 +15,7 @@
 [data-project-tool-usability] :is([data-project-filter-reset],[data-project-input-reset]){border:1px solid currentColor;background:transparent;color:inherit;padding:.5rem .8rem;border-radius:.4rem;font:inherit;font-weight:600;cursor:pointer}
 [data-project-tool-usability] [data-project-filter-reset]{margin-block:.4rem .8rem}
 [data-project-tool-usability] :is([data-project-filter-reset],[data-project-input-reset]):disabled{cursor:default;opacity:.55}
+
+[data-project-tool-usability] [data-project-record-count]{font-variant-numeric:tabular-nums;font-weight:600;margin-block:.65rem}
+[data-project-tool-usability] [data-project-record-count]:empty{margin:0}
+[data-project-tool-usability] [data-machinery-edit-notice]:not(:empty){font-weight:600;border-inline-start:3px solid currentColor;padding-inline-start:.65rem}

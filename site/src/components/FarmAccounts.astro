@@ -9,7 +9,7 @@ const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 const defaultCurrency=({tr:"TRY",zh:"CNY",hi:"INR","pt-br":"BRL",ru:"RUB",ja:"JPY",fr:"EUR",de:"EUR",es:"EUR",en:"USD"})[lang];
 ---
-<section data-project-tool-usability id="farm-accounts" class="farm-accounts" data-farm-accounts data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-accounts-heading">
+<section data-project-tool-usability data-project-copy={JSON.stringify(projectToolCopy[lang])} id="farm-accounts" class="farm-accounts" data-farm-accounts data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-accounts-heading">
  <h2 id="farm-accounts-heading">{c[0]}</h2>
  <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-overview">{overviewLabels[lang][0]}</a><a href="#farm-accounts-cash">{c[2]}</a><a href="#farm-accounts-harvest">{c[10]}</a><a href="#farm-accounts-filters">{c[37]}</a></nav><p>{c[1]}</p><p>{c[25]}</p>
  <h3 id="farm-accounts-cash">{c[2]}</h3><p>{c[28]}</p>
@@ -34,6 +34,7 @@ const defaultCurrency=({tr:"TRY",zh:"CNY",hi:"INR","pt-br":"BRL",ru:"RUB",ja:"JP
  <label>{c[37]}<select data-account-type disabled><option value="">{c[38]}</option><option value="cash">{c[2]}</option><option value="harvest">{c[10]}</option></select></label>
  </div>
  <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
+ <p data-project-record-count role="status"></p>
  <div data-account-summary aria-live="polite"></div><ul data-account-list></ul>
  <button type="button" data-account-export disabled>{c[30]}</button>
  <button type="button" data-account-csv disabled>{c[39]}</button>

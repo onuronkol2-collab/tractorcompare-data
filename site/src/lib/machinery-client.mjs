@@ -1,17 +1,23 @@
+import {formatResultCount} from "./committed-search.mjs";
 import {commitLocalRows} from "./local-record-write.mjs";
 import {GARAGE_KEY,MAX_MACHINES,validMachine,readMachines,serviceRemaining,replaceMachine,machineSnapshotMatches} from "./machinery.mjs";
 export function mountMachinery(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),form=q("form"),f=form.elements,controls=q("fieldset"),list=q("[data-machinery-list]"),status=q("[data-machinery-status]"),cancel=q("[data-machinery-cancel]");
  const fmt=new Intl.NumberFormat(root.dataset.lang,{maximumFractionDigits:2});
- const nameInput=f.namedItem("name");
+ const nameInput=f.namedItem("name"),submit=form.querySelector('button[type="submit"]'),editNotice=q("[data-machinery-edit-notice]");
+ const project=JSON.parse(root.dataset.projectCopy||"{}"),recordCount=q("[data-project-record-count]");
+ const showCount=(visible,total)=>{if(recordCount)recordCount.textContent=project.records?formatResultCount(project.records,visible,total,root.dataset.lang):""};
+ const clearCount=()=>{if(recordCount)recordCount.textContent=""};
  let rows=[],editing=null,raw=null;
- function fail(){rows=[];status.textContent=c[14];controls.disabled=true;list.replaceChildren()}
+ function fail(){rows=[];clearCount();status.textContent=c[14];controls.disabled=true;list.replaceChildren()}
  function load(){try{raw=localStorage.getItem(GARAGE_KEY);rows=readMachines(raw);controls.disabled=false;return true}catch{fail();return false}}
  function reset(){editing=null;form.reset();cancel.hidden=true;if(load())render();nameInput.focus()}
  function save(next){try{const saved=commitLocalRows(localStorage,GARAGE_KEY,raw,next,readMachines);if(!saved){if(load()){render();status.textContent=c[14]}return false}rows=saved.rows;raw=saved.raw;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-machinery-changed"));window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}}
  function render(){
-  list.replaceChildren();
+  list.replaceChildren();showCount(rows.length,rows.length);
+  submit.textContent=editing?(project.saveChanges||c[6]):c[5];
+  if(editNotice)editNotice.textContent=editing?(project.editing||c[6])+": "+editing.name:"";
   if(!rows.length){const li=document.createElement("li");li.textContent=c[11];list.append(li);return}
   for(const m of rows){
    const li=document.createElement("li"),span=document.createElement("span"),edit=document.createElement("button"),remove=document.createElement("button");
@@ -24,7 +30,7 @@ export function mountMachinery(root){
    remove.onclick=()=>{
     if(editing?.id===m.id||!window.confirm(c[16])||!load())return;
     if(!machineSnapshotMatches(rows,m)){render();status.textContent=c[14];return}
-    if(save(rows.filter(x=>x.id!==m.id))){if(editing?.id===m.id)reset();else nameInput.focus()}
+    if(save(rows.filter(x=>x.id!==m.id))){if(editing?.id===m.id)reset();else nameInput.focus();status.textContent=project.deleted||""}
    };
    li.append(span,edit,remove);list.append(li);
   }
@@ -38,7 +44,7 @@ export function mountMachinery(root){
   if(!editing&&rows.length>=MAX_MACHINES){status.textContent=c[15];return}
   const m={id:editing?.id||crypto.randomUUID(),name:nameInput.value.trim(),meter:f.meter.valueAsNumber,target:f.target.value===""?null:f.target.valueAsNumber};
   if(!validMachine(m)){status.textContent=c[14];return}
-  if(save(replaceMachine(rows,m)))reset();
+  if(save(replaceMachine(rows,m))){reset();if(!controls.disabled)status.textContent=project.saved||"";}
  });
  function refresh(){if(load()){render();status.textContent=editing&&!machineSnapshotMatches(rows,editing)?c[14]:""}}
  window.addEventListener("storage",e=>{if(e.key===GARAGE_KEY||e.key===null)refresh()});

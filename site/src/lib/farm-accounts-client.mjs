@@ -1,3 +1,4 @@
+import {formatResultCount} from "./committed-search.mjs";
 import {bindProjectFilterReset} from "./project-tool-filter-reset.mjs";
 import {commitLocalRows,retainFilterValues} from "./local-record-write.mjs";
 import {ACCOUNTS_KEY,MAX_RECORDS,amountHundredths,validRecord,readRecords,accountSummary,selectAccountRows,accountSnapshotMatches,updateAccountRecord,accountsCSV} from "./farm-accounts.mjs";
@@ -10,8 +11,11 @@ export function mountFarmAccounts(root){
  const fmt=n=>nf.format(n);
  const monthFmt=new Intl.DateTimeFormat(root.dataset.lang,{month:"long",timeZone:"UTC",calendar:"gregory"});
  for(let m=1;m<=12;m++)month.add(new Option(monthFmt.format(new Date(Date.UTC(2020,m-1,1))),String(m).padStart(2,"0")));
+ const project=JSON.parse(root.dataset.projectCopy||"{}"),recordCount=q("[data-project-record-count]");
+ const showCount=(visible,total)=>{if(recordCount)recordCount.textContent=project.records?formatResultCount(project.records,visible,total,root.dataset.lang):""};
+ const clearCount=()=>{if(recordCount)recordCount.textContent=""};
  let rows=[],raw=null,editing=null;
- function fail(){rows=[];status.textContent=c[24];controls.forEach(x=>x.disabled=true);year.disabled=month.disabled=typeFilter.disabled=download.disabled=csv.disabled=true;filterReset.sync();list.replaceChildren();summary.replaceChildren()}
+ function fail(){rows=[];clearCount();status.textContent=c[24];controls.forEach(x=>x.disabled=true);year.disabled=month.disabled=typeFilter.disabled=download.disabled=csv.disabled=true;filterReset.sync();list.replaceChildren();summary.replaceChildren()}
  function load(){try{raw=localStorage.getItem(ACCOUNTS_KEY);rows=readRecords(raw);controls.forEach(x=>x.disabled=false);year.disabled=month.disabled=typeFilter.disabled=false;filterReset.sync();return true}catch{fail();return false}}
  function conflict(){if(load()){render();status.textContent=c[34]}return false}
  function save(next){try{const saved=commitLocalRows(localStorage,ACCOUNTS_KEY,raw,next,readRecords);if(!saved)return conflict();rows=saved.rows;raw=saved.raw;status.textContent="";render();window.dispatchEvent(new Event("tractorvs-farm-records-changed"));return true}catch{fail();return false}}
@@ -36,16 +40,16 @@ export function mountFarmAccounts(root){
  function render(){
   const selected=year.value,years=retainFilterValues(rows.map(r=>r.date.slice(0,4)),/^\d{4}$/.test(selected)&&Number(selected)>=1900&&Number(selected)<=2100?selected:"").sort().reverse();
   year.replaceChildren(new Option(c[26],""));for(const y of years)year.add(new Option(y,y));year.value=years.includes(selected)?selected:"";
-  const view=viewRows(),result=accountSummary(view);summary.replaceChildren();list.replaceChildren();download.disabled=!rows.length;csv.disabled=!view.length;editButtons();
+  const view=viewRows(),result=accountSummary(view);showCount(view.length,rows.length);summary.replaceChildren();list.replaceChildren();download.disabled=!rows.length;csv.disabled=!view.length;editButtons();
   for(const v of result.cash)paragraph([v.currency,c[15]+": "+fmt(v.income/100),c[16]+": "+fmt(v.expense/100),c[17]+": "+fmt(v.net/100)].join(" · "));
   for(const v of result.harvest)paragraph([v.crop,c[18]+": "+fmt(v.kg)+" kg",c[19]+": "+fmt(v.area)+" ha",c[20]+": "+fmt(v.yield)].join(" · "));
-  if(!view.length){const li=document.createElement("li");li.textContent=c[23];list.append(li)}
+  if(!view.length){const li=document.createElement("li");li.textContent=rows.length&&project.noMatches?project.noMatches:c[23];list.append(li)}
   for(const r of [...view].sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))){
    const li=document.createElement("li"),label=document.createElement("span"),edit=document.createElement("button"),remove=document.createElement("button");
    label.textContent=[r.date,r.label,...(r.type==="cash"?[c[r.kind==="income"?3:4],fmt(r.amount/100)+" "+r.currency]:[fmt(r.area)+" ha",fmt(r.kg)+" kg"])].join(" · ");
    edit.type="button";edit.dataset.accountEdit=r.id;edit.textContent=c[32];edit.disabled=!!editing;edit.setAttribute("aria-label",c[32]+" "+label.textContent);edit.onclick=()=>beginEdit(r);
    remove.type="button";remove.dataset.accountDelete=r.id;remove.textContent=c[21];remove.disabled=editing?.id===r.id;remove.setAttribute("aria-label",c[21]+" "+label.textContent);
-   remove.onclick=()=>{if(!window.confirm(c[22])||!load())return;if(!accountSnapshotMatches(rows,r)){conflict();return}if(save(rows.filter(x=>x.id!==r.id)))year.focus()};
+   remove.onclick=()=>{if(!window.confirm(c[22])||!load())return;if(!accountSnapshotMatches(rows,r)){conflict();return}if(save(rows.filter(x=>x.id!==r.id))){status.textContent=project.deleted||"";year.focus()}};
    li.append(label,edit,remove);list.append(li);
   }
  }
@@ -64,7 +68,7 @@ export function mountFarmAccounts(root){
     if(!validRecord(record))throw Error("invalid record");
     next=snapshot?updateAccountRecord(rows,snapshot,record):[...rows,record];
    }catch{status.textContent=c[24];return}
-   if(save(next)){if(snapshot){editing=null;f.namedItem("date").value=localDate()}status.textContent="";clearEntry(form);render();f.namedItem("label").focus()}
+   if(save(next)){if(snapshot){editing=null;f.namedItem("date").value=localDate()}clearEntry(form);render();status.textContent=project.saved||"";f.namedItem("label").focus()}
   });
  }
  for(const el of [year,month,typeFilter])el.addEventListener("change",render);

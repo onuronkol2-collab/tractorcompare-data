@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import overviewLabels from "../lib/farm-overview-copy.json";
 import "../styles/project-tool-usability.css";
 import labels from "../lib/machinery-copy.json";
@@ -6,7 +7,7 @@ import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 ---
-<section data-project-tool-usability class="machinery" id="machinery" data-machinery data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="machinery-heading">
+<section data-project-tool-usability data-project-copy={JSON.stringify(projectToolCopy[lang])} class="machinery" id="machinery" data-machinery data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="machinery-heading">
  <h2 id="machinery-heading">{c[0]}</h2>
  <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-overview">{overviewLabels[lang][0]}</a><a href="#farm-planner">{c[19]}</a></nav><p>{c[1]}</p><p>{c[12]}</p><p>{c[13]}</p>
  <form><fieldset disabled>
@@ -15,7 +16,8 @@ const c=labels[lang];
   <label>{c[4]}<input name="target" type="number" min="0" max="1000000" step="any" inputmode="decimal" /></label>
   <button type="submit">{c[5]}</button><button type="button" data-machinery-cancel hidden>{c[17]}</button>
  </fieldset></form>
- <p role="status" data-machinery-status></p><h3>{c[18]}</h3><ul data-machinery-list></ul>
+ <p data-machinery-edit-notice aria-live="polite"></p>
+ <p role="status" data-machinery-status></p><p data-project-record-count role="status"></p><h3>{c[18]}</h3><ul data-machinery-list></ul>
  <p><a href="#farm-planner">{c[19]} ↗</a></p>
 </section>
 <style>

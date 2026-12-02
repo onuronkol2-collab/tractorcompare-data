@@ -10,7 +10,7 @@ import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 const c=labels[lang];
 ---
-<section data-project-tool-usability id="field-log" class="field-log" data-field-log data-lang={lang} data-copy={JSON.stringify(c)} data-edit-copy={JSON.stringify(editLabels[lang])} data-clarity-mask="true" aria-labelledby="field-log-heading">
+<section data-project-tool-usability data-project-copy={JSON.stringify(projectToolCopy[lang])} id="field-log" class="field-log" data-field-log data-lang={lang} data-copy={JSON.stringify(c)} data-edit-copy={JSON.stringify(editLabels[lang])} data-clarity-mask="true" aria-labelledby="field-log-heading">
  <h2 id="field-log-heading">{c[0]}</h2>
  <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-overview">{overviewLabels[lang][0]}</a><a href="#field-log-fuel-cost">{c[27]}</a><a href="#field-log-records">{c[8]}</a></nav><p>{c[1]}</p><p>{c[11]}</p>
  <form data-log-form>
@@ -33,6 +33,7 @@ const c=labels[lang];
  <label>{c[15]}<select data-log-operation-filter disabled><option value="">{editLabels[lang][5]}</option>{["plough","harrow","seed","other"].map((k,i)=><option value={k}>{c[16+i]}</option>)}</select></label>
  </div>
  <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
+ <p data-project-record-count role="status"></p>
  <dl data-log-totals></dl>
  <fieldset id="field-log-fuel-cost" data-log-cost-controls disabled><legend>{c[27]}</legend>
  <p>{c[31]}</p><label>{c[28]}<input data-log-price autocomplete="off" type="number" min="0" max="1000000000" step="any" inputmode="decimal" /></label>
