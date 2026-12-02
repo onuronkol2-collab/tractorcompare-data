@@ -204,6 +204,7 @@ const pricePayload = JSON.stringify({
         </article>)}
       </div>
       <p class="catalog-no-results" id="catalog-no-results" role="status" hidden>{t(lang,"noMatches")}</p>
+      <a class="catalog-site-search" data-catalog-site-search href={localizedPath(lang,"/explore/")} hidden>{discoveryText(lang).find} →</a>
       <button type="button" id="catalog-empty-reset" class="catalog-empty-reset" hidden>{facetsCopy.reset}</button>
       </div>
       </div>
@@ -313,6 +314,7 @@ const pricePayload = JSON.stringify({
     card.dataset.search || "",card.dataset.brand || "",card.dataset.model || "",card.dataset.market || null
   ));
   const noResults = document.querySelector<HTMLElement>("#catalog-no-results");
+  const siteSearch = document.querySelector<HTMLAnchorElement>("[data-catalog-site-search]");
   const emptyReset = document.querySelector<HTMLButtonElement>("#catalog-empty-reset");
   const visibleCount = document.querySelector<HTMLElement>("#catalog-visible-count");
   const clearSearch = document.querySelector<HTMLButtonElement>("#catalog-search-clear");
@@ -375,6 +377,15 @@ const pricePayload = JSON.stringify({
     const empty = visible === 0;
     if (noResults && noResults.hidden === empty) noResults.hidden = !empty;
     if (emptyReset && emptyReset.hidden === empty) emptyReset.hidden = !empty;
+    if (siteSearch) {
+      siteSearch.hidden = !empty || !normalized;
+      if (!siteSearch.hidden) {
+        const destination = new URL(siteSearch.pathname, location.origin);
+        destination.searchParams.set("q", cleanPublicSearchQuery(query));
+        siteSearch.href = destination.href;
+        siteSearch.rel = "nofollow";
+      }
+    }
     if (visibleCount) {
       const countText=formatResultCount(visibleCount.dataset.countTemplate||"",visible,cards.length,document.documentElement.lang);
       if(visibleCount.textContent!==countText) visibleCount.textContent=countText;

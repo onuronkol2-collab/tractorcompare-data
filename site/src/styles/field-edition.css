@@ -1,0 +1,203 @@
+/* Shared surfaces and type for the multilingual field catalogue. */
+.field-edition {
+  --field-ink: #182d28;
+  --field-forest: #193e34;
+  --field-paper: #faf9f4;
+  --field-line: #d6dbd1;
+  --field-yellow: #e6ef81;
+  --field-type: "Inter", system-ui, sans-serif;
+  background: var(--field-paper);
+}
+.field-edition .site-header {
+  position: relative;
+  z-index: 30;
+  background: #fff;
+  color: var(--field-ink);
+  border-bottom: 1px solid var(--field-line);
+}
+.field-edition .site-header .header-inner { min-height: 68px; gap: clamp(.65rem,1.3vw,1.4rem); }
+.field-edition .site-header .brand-lockup { min-width: 0; flex: none; gap: .5rem; color: var(--field-ink); }
+.field-edition .brand-symbol { background: var(--field-forest); border: none; color: #eff6b3; border-radius: 9px; }
+/* Header is light, footer is dark. Keep typography shared, surface colors local. */
+.field-edition .brand-words strong { font: 820 1.29rem/1.05 var(--field-type); letter-spacing: -.055em; }
+.field-edition .site-header .brand-words strong { color: var(--field-ink); }
+.field-edition .site-header .brand-words small { color: #46564c; }
+.field-edition .site-footer .brand-words strong { color: #fff; }
+.field-edition .site-footer .brand-words small { color: #c4d2c7; }
+.field-edition .desktop-nav > a, .field-edition .resource-nav-menu > summary,
+.field-edition .language-switch, .field-edition .mobile-nav > summary,
+.field-edition .header-search-menu > summary { color: var(--field-ink); }
+.field-edition .desktop-nav a:hover, .field-edition .resource-nav-menu > summary:hover,
+.field-edition .header-search-menu > summary:hover { color: #18492c; background: #eef2e9; }
+.field-edition .desktop-nav { gap: 1.35rem; }
+.field-edition .site-header .language-switch, .field-edition .header-search-menu > summary,
+.field-edition .mobile-nav > summary { background: white; border: 1px solid var(--field-line); border-radius: 8px; }
+.field-edition .mobile-menu-bars span { background: var(--field-ink); }
+.field-edition .site-header .header-signup { color: white; background: var(--field-forest); border: 1px solid var(--field-forest); border-radius: 8px; }
+.field-edition .site-header .wayfinding { background: transparent; border: 0; padding: 0; flex: 0 1 18rem; min-width: 0; }
+.field-edition .site-header .wayfinding-find {
+  display: grid; grid-template-columns: auto minmax(0,1fr); gap: 0 .65rem;
+  align-content: center; border: 1px solid #c5cfc1; border-radius: 9px; padding: .32rem .85rem;
+  min-height: 44px; background: #f4f6ef; color: var(--field-ink); text-decoration: none;
+}
+.field-edition .wayfinding-find svg { grid-row: 1 / 3; align-self: center; }
+.field-edition .wayfinding-find :is(strong, span) { grid-column: 2; line-height: 1.25; overflow-wrap: anywhere; }
+.field-edition .wayfinding-find strong { font-size: .9375rem; }
+.field-edition .wayfinding-find span { font-size: .8125rem; color: #465548; }
+.field-edition .site-header :focus-visible, .field-edition #main .finder-more summary:focus-visible { outline: 3px solid #1a775b; outline-offset: 2px; }
+.field-edition .resource-nav-links a { color: var(--field-ink); }
+.field-edition #main h1 { font-family: var(--field-type); font-weight: 780; line-height: 1.08; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.field-edition #main :is(h2,h3) { text-wrap: pretty; }
+.field-edition #main :is(input,select,textarea) { max-inline-size: 100%; }
+.field-edition #main :is(summary,label,a,button) { overflow-wrap: anywhere; }
+.field-edition #main [id] { scroll-margin-top: 1.25rem; }
+
+/* The cover includes a real working tractor, a single search and four concrete tasks. */
+.field-edition #main .home-hero { padding: 0; background: var(--field-paper); color: var(--field-ink); }
+.field-edition #main .home-hero .home-hero-inner {
+  display: grid; width: 100%; max-width: none; padding: 0; gap: 0;
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+  grid-template-areas: "intro photo" "tasks tasks"; align-items: stretch;
+}
+.field-edition #main .home-hero .home-intro {
+  isolation: auto; z-index: 2; min-width: 0; max-width: none; margin: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(2.1rem,4.2vw,4.8rem) clamp(1.25rem,4.3vw,5rem);
+  background: var(--field-forest); color: white;
+}
+.field-edition #main .home-hero .home-intro h1 {
+  font: 780 clamp(2.45rem,4.4vw,4.65rem)/1.04 var(--field-type);
+  max-inline-size: 19ch; margin: .4rem 0 0; color: #fff; letter-spacing: -.052em;
+}
+.field-edition #main .home-hero .home-intro h1 em { color: var(--field-yellow); }
+.field-edition #main .home-hero .home-catalog-size { color: #ecf0cd; align-self: start; font-size: .94rem; }
+.field-edition #main .home-hero .home-intro-lede { color: #f0f3ed; max-inline-size: 52ch; margin-top: .8rem; line-height: 1.55; }
+.field-edition #main .home-hero .home-find { padding: 0; margin-top: 1.1rem; border: none; border-radius: 0; box-shadow: none; background: transparent; }
+.field-edition #main .home-find > label { color: #fff; font-size: 1rem; padding: 0; }
+.field-edition #main .home-find .home-search-row {
+  background: white; color: var(--field-ink); border: 0; border-radius: 9px; gap: .35rem; padding: .32rem; min-height: 3.45rem;
+}
+.field-edition #main .home-search-row input { color: var(--field-ink); min-width: 0; background: white; }
+.field-edition #main .home-search-row button { color: #193028; background: var(--field-yellow); border-radius: 6px; font-weight: 760; }
+.field-edition #main .home-search-row:focus-within { outline: 3px solid var(--field-yellow); outline-offset: 3px; }
+.field-edition #main .home-find .home-search-empty { background: white; color: var(--field-ink); padding: .8rem; }
+.field-edition #main .home-hero .home-field-photo {
+  position: relative; display: flex; min-width: 0; margin: 0; padding: 0; border-radius: 0; background: #324d39;
+}
+.field-edition #main .home-field-photo picture { display: block; width: 100%; }
+.field-edition #main .home-field-photo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; max-block-size: none; aspect-ratio: auto; object-fit: cover; object-position: 47% 53%; }
+.field-edition #main .home-field-photo figcaption {
+  position: absolute; inset: auto 0 0; display: flex; align-items: baseline; justify-content: space-between;
+  padding: .55rem 1rem; gap: .3rem .8rem; color: white; background: #142a23ed;
+}
+.field-edition #main .home-field-photo figcaption :is(a,strong,span) { color: white; }
+.field-edition #main .home-task-shelf { width: min(1280px, 94%); margin: auto; padding: 1.4rem 0; border: 0; }
+.field-edition #main .home-task-shelf .home-action-card {
+  color: var(--field-ink); background: white; border: 1px solid var(--field-line);
+  box-shadow: inset 0 3px 0 #6c866d; border-radius: 14px; padding: .85rem 1rem; gap: .65rem;
+}
+.field-edition #main .home-task-shelf .home-action-card:hover { border-color: var(--field-forest); box-shadow: inset 0 3px 0 var(--field-forest); }
+.field-edition #main .home-task-shelf .home-action-symbol { background: #f0f2cf; color: #283e2e; }
+.field-edition #main .home-tool-option { color: var(--field-ink); align-items: center; }
+.field-edition #main .home-tool-option small { color: #4d6152; }
+.field-edition #main .home-hero-links a { color: #254a37; }
+
+/* Result directories, the model factsheet and side-by-side comparison. */
+.field-edition #main :is(.catalog-hero,.tc-hero,.advisor-hero,.editorial-hero,.model-hero) {
+  background: #eef1e7; color: var(--field-ink); border-top: 5px solid var(--field-forest); border-bottom: 1px solid var(--field-line);
+  padding-block: clamp(1.15rem,2.7vw,2.4rem);
+}
+.field-edition #main :is(.catalog-hero,.tc-hero,.advisor-hero,.editorial-hero,.model-hero) :is(h1,h2,p,.catalog-breadcrumb,.tool-breadcrumb a) { color: var(--field-ink); }
+.field-edition #main :is(.catalog-hero,.tc-hero,.advisor-hero,.editorial-hero,.model-hero) h1 { font-size: clamp(2rem,4.2vw,3.85rem); }
+/* The editorial hero now uses paper, not the original dark component surface. */
+.field-edition #main .editorial-hero .editorial-crumb,
+.field-edition #main .editorial-hero .editorial-crumb :is(a,span) { color: #344f42; }
+.field-edition #main .editorial-hero .editorial-start-secondary { color: var(--field-forest); background: transparent; border-color: #526e5b; }
+.field-edition #main .editorial-hero .editorial-start-secondary:hover { color: var(--field-forest); background: #dce6d8; }
+.field-edition #main .editorial-hero a:focus-visible { outline: 3px solid #245d46; outline-offset: 3px; }
+.field-edition #main .catalog-facet-panel { background: #f4f4eb; border: 1px solid var(--field-line); border-radius: 12px; }
+.field-edition #main .catalog-results-panel { min-width: 0; }
+.field-edition #main .catalog-search input { border: 2px solid #748a78; background: white; }
+.field-edition #main .brand-directory { padding-block: clamp(1.5rem,4vw,4rem); }
+.field-edition #main .directory-grid { gap: 0 1.6rem; }
+.field-edition #main .directory-grid > li { border: 0; border-top: 1px solid #9bac9d; padding: 1.2rem .35rem; border-radius: 0; box-shadow: none; background: transparent; }
+.field-edition #main .directory-controls { padding: 1rem; background: #edf1e6; border-radius: 10px; }
+.field-edition #main .model-summary-grid { gap: 1px; padding: 1px; background: #b9c9ba; }
+.field-edition #main .model-summary-grid > * { border-radius: 0; background: white; color: var(--field-ink); }
+.field-edition #main .model-spec-section { background: var(--field-paper); }
+.field-edition #main .tc-picker { gap: .9rem; align-items: start; }
+.field-edition #main .tc-picker-side { border-top: 4px solid var(--field-forest); border-radius: 0 0 12px 12px; background: #fff; padding: clamp(.8rem,2vw,1.4rem); min-width: 0; }
+.field-edition #main .tc-picker-side:last-child { border-top-color: #917322; }
+.field-edition #main .tc-table-bar { border-top: 2px solid var(--field-ink); }
+.field-edition #main .tc-combo-input { font-size: 1rem; }
+.field-edition #main .finder-head { max-width: none; padding: clamp(1.15rem,3.5vw,3rem); border-radius: 14px; background: var(--field-forest); color: white; }
+.field-edition #main .finder-head h1, .field-edition #main .finder-head label { color: white; }
+.field-edition #main .finder-head h1 { margin-bottom: 1rem; }
+.field-edition #main .finder-form { max-width: 48rem; }
+.field-edition #main .finder-input button { background: var(--field-yellow); color: var(--field-ink); }
+.field-edition #main .finder-group { background: white; border: 1px solid var(--field-line); border-top: 4px solid var(--field-forest); border-radius: 0 0 12px 12px; padding: 1rem; }
+.field-edition #main .finder-group h2 { color: var(--field-ink); }
+.field-edition #main .finder-more summary { cursor: pointer; padding: .8rem .25rem; font-weight: 720; min-height: 44px; }
+.field-edition #main [data-searching] .finder-more > summary { display: none; }
+
+/* Work surfaces bring the inputs, results and section chooser to the front. */
+.field-edition #main #discovery .lab-head, .field-edition #main #fuel-lab .fuel-heading { padding: clamp(1rem,3vw,2rem); border-radius: 0; border-inline-start: 5px solid #749247; background: #eaf0e3; color: var(--field-ink); }
+.field-edition #main #discovery .lab-head h1, .field-edition #main #fuel-lab .fuel-heading h1 { color: var(--field-ink); font: 780 clamp(2rem,4vw,3.7rem)/1.1 var(--field-type); }
+.field-edition #main #discovery .lab-head a, .field-edition #main #fuel-lab .fuel-heading :is(p,span) { color: #2a4537; }
+.field-edition #main .lab-section-menu summary { width: fit-content; cursor: pointer; padding: .6rem .85rem; min-height: 44px; border: 1px solid #95a899; border-radius: 7px; font-weight: 720; background: white; }
+.field-edition #main #discovery .lab-section-menu nav { margin-top: .45rem; }
+.field-edition #main #discovery .lab-section, .field-edition #main .advisor-step { border-radius: 12px; background: white; border: 1px solid var(--field-line); }
+.field-edition #main #discovery .lab-game { border-inline-start: 4px solid #607c48; background: #edf3e4; }
+.field-edition #main .cost-page { border-top: 5px solid var(--field-forest); }
+.field-edition #main .fuel-result { border-top: 4px solid #7b8e35; }
+.field-edition #main .finder-hits { border-color: var(--field-forest); }
+
+/* Reading pages and conversations use a quieter measure and a distinct contents rail. */
+.field-edition #main :is(.learn-article,.method-page,.review-page,.glossary-page,.tractor-guide,.e5-wrap,.tv-privacy-page,.not-found-section) { background-color: var(--field-paper); }
+.field-edition #main :is(.learn-chapter,.method-section,.guide-direct-answer,.method-in-brief,.review-facts) { border-top: 2px solid #748878; border-radius: 0; }
+.field-edition #main :is(.learn-chapter,.method-section,.review-page,.guide-body,.glossary-page,.tv-privacy-content,.e5-wrap) p { max-inline-size: 74ch; line-height: 1.65; }
+.field-edition #main :is(.article-contents,.method-toc,.learn-toc,.glossary-quick-nav) { border: 0; border-inline-start: 4px solid #7a8a4b; background: #edf1e6; border-radius: 0; padding: 1rem 1.3rem; }
+.field-edition #main :is(.article-contents,.method-toc,.learn-toc,.glossary-quick-nav) :is(a,h2) { color: #244b39; }
+.field-edition #main .community-hero { background: var(--field-forest); color: white; }
+.field-edition #main .community-hero-copy :is(h1,p) { color: white; }
+.field-edition #main .community-topic-grid { gap: .6rem; }
+.field-edition #main :is(.community-list,.community-composer,.forum-replies) { border-top: 3px solid var(--field-forest); }
+.field-edition #main .not-found-section { border-top: 5px solid var(--field-forest); }
+.field-edition .site-footer { border-top: 4px solid #a3b16a; }
+@media (max-width: 820px) {
+  .field-edition .site-header .header-inner { flex-wrap: wrap; padding-block: .45rem; min-height: 0; row-gap: .4rem; }
+  .field-edition .site-header .header-actions { margin-inline-start: auto; }
+  .field-edition .site-header .wayfinding { order: 3; flex: 1 0 100%; }
+  .field-edition .site-header .wayfinding-find { min-height: 44px; }
+  .field-edition #main .home-hero .home-hero-inner { grid-template-columns: minmax(0,1fr); grid-template-areas: "intro" "photo" "tasks"; }
+  .field-edition #main .home-hero .home-intro { padding: 1.35rem max(4vw,1rem) 1.4rem; }
+  .field-edition #main .home-hero .home-intro h1 { font-size: clamp(2.05rem,7vw,3.4rem); }
+  .field-edition #main .home-hero .home-field-photo { height: clamp(10rem,30vw,15rem); }
+  .field-edition #main .home-field-photo img { object-position: 50% 52%; }
+  .field-edition #main .home-field-photo figcaption { padding: .24rem .8rem; }
+  .field-edition #main .home-task-shelf { width: 92%; }
+}
+@media (max-width: 480px) {
+  .field-edition .site-header .container.header-inner { width: calc(100% - 20px); column-gap: .25rem; }
+  .field-edition .site-header .brand-words strong { font-size: 1rem; }
+  .field-edition .site-header .header-actions { gap: .25rem; }
+  .field-edition .site-header .language-switch { padding-inline: .3rem; }
+  .field-edition #main .home-hero .home-find .home-search-row { display: grid; grid-template-columns: 1.4rem minmax(0,1fr) auto; align-items: center; }
+  .field-edition #main .home-hero .home-search-row button { grid-column: auto; width: auto; max-width: 9ch; }
+  .field-edition #main .home-task-shelf .home-action-grid { gap: .45rem; }
+  .field-edition #main .home-task-shelf .home-action-card { padding: .75rem; }
+  .field-edition #main .finder-grid { gap: .8rem; }
+}
+@media print {
+  .field-edition .site-header .wayfinding, .field-edition .lab-section-menu { display: none; }
+}
+@media (forced-colors: active) {
+  .field-edition #main .editorial-hero a:focus-visible,
+  .field-edition .site-header :focus-visible,
+  .field-edition #main .finder-more summary:focus-visible { outline-color: Highlight; }
+}
+.field-edition #main .home-directory-link { display: inline-block; color: white; padding: .65rem 0; text-decoration: underline; }
+.field-edition #main .catalog-site-search:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 1rem; text-decoration: underline; font-weight: 720; }
+.field-edition #main .brand-heading { border-inline-start: 5px solid var(--field-forest); padding-inline-start: clamp(1rem,2vw,2rem); }
+.field-edition #main .brand-facts { display: flex; flex-wrap: wrap; gap: .65rem 2rem; border-block: 1px solid var(--field-line); padding-block: 1rem; }
+.field-edition #main .brand-model-grid { gap: .65rem 1.4rem; }
