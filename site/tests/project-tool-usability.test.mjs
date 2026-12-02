@@ -45,3 +45,15 @@ test("reset controls have explicit localized labels for every supported locale",
  assert.deepEqual(Object.keys(copy).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());
  for(const item of Object.values(copy)){assert.ok(item.filters.trim());assert.ok(item.inputs.trim());assert.notEqual(item.filters,item.inputs);}
 });
+
+test("record feedback and backup action labels are complete in every locale",async()=>{
+ const {formatResultCount}=await import("../src/lib/committed-search.mjs");
+ const copy=JSON.parse(readFileSync(new URL("../src/lib/project-tool-copy.json",import.meta.url),"utf8"));
+ for(const [lang,item] of Object.entries(copy)){
+  for(const k of ["records","noMatches","saved","deleted","deleteJob","editing","saveChanges","cancelBackup","backupPending","backupChoose"])assert.equal(typeof item[k],"string");
+  assert.equal(item.records.split("{visible}").length,2);
+  assert.equal(item.records.split("{total}").length,2);
+  const result=formatResultCount(item.records,0,2,lang);
+  assert.doesNotMatch(result,/\{(?:visible|total)\}/);
+ }
+});
