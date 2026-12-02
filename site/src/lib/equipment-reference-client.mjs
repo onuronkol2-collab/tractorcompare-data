@@ -38,8 +38,10 @@ export function mountEquipmentReference(root){
  };
  const coverageScope=q("[data-coverage-search]"),filtered=q("[data-coverage-filtered-export]"),search=coverageScope?mountProjectPublicSearch(coverageScope):null;
  if(search&&filtered){
-  const sync=()=>{filtered.disabled=!search.visibleRows().length};coverageScope.addEventListener("project-public-search-change",sync);sync();
-  filtered.onclick=()=>{const rows=search.visibleRows().map(el=>({brand:el.dataset.coverageBrand,total:Number(el.dataset.coverageTotal),covered:Number(el.dataset.coverageCovered)}));if(rows.length){const href=URL.createObjectURL(new Blob([coverageCsv(rows)],{type:"text/csv;charset=utf-8"}));try{const a=document.createElement("a");a.href=href;a.download="tractorvs-equipment-evidence-coverage-filtered.csv";a.click()}finally{setTimeout(()=>URL.revokeObjectURL(href),1000)}}};
+  const visibleRows=()=>search.visibleRows().map(el=>({brand:el.dataset.coverageBrand,total:Number(el.dataset.coverageTotal),covered:Number(el.dataset.coverageCovered)}));
+  const footer=coverageScope.querySelector("[data-coverage-footer]"),fmt=new Intl.NumberFormat(coverageScope.dataset.coverageLocale,{maximumFractionDigits:2});
+  const sync=()=>{const rows=visibleRows();filtered.disabled=!rows.length;if(!footer)return;footer.hidden=!rows.length;const total=rows.reduce((acc,row)=>({total:acc.total+row.total,covered:acc.covered+row.covered}),{total:0,covered:0});footer.querySelector("[data-coverage-sum]").textContent=fmt.format(total.total);footer.querySelector("[data-coverage-covered-sum]").textContent=fmt.format(total.covered);footer.querySelector("[data-coverage-percent]").textContent=total.total?fmt.format(total.covered/total.total*100)+"%":"—"};coverageScope.addEventListener("project-public-search-change",sync);sync();
+  filtered.onclick=()=>{const rows=visibleRows();if(rows.length){const href=URL.createObjectURL(new Blob([coverageCsv(rows)],{type:"text/csv;charset=utf-8"}));try{const a=document.createElement("a");a.href=href;a.download="tractorvs-equipment-evidence-coverage-filtered.csv";a.click()}finally{setTimeout(()=>URL.revokeObjectURL(href),1000)}}};
  }
  const exportButton=q("[data-coverage-export]");
  if(exportButton){exportButton.disabled=false;exportButton.onclick=()=>{

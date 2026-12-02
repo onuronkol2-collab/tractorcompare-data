@@ -24,7 +24,7 @@ const metrics=[["total",c.total],["loanBalance",c.balance],["interestPaid",c.int
 const taskMetrics=[["workedAreaHa",c.workedArea],["hours",f.time],["litres",c.fleetFuel],["operatingCost",c.operating]] as const;
 const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],["width",f.width,.01,100],["speed",f.speed,.01,100],["efficiency",f.efficiency,.01,100],["fuel",f.fuel,0,10000],["price",f.price,0,1e9],["other",f.other,0,1e12]] as const;
 ---
-<section data-project-tool-usability id="farm-investment-planning" class="planning" data-investment-planning data-locale={LOCALE_TAGS[lang]} data-unknown={c.unknown} data-copied={d.copied} data-copy-failed={d.copyFailed} data-export-failed={c.exportFailed} data-entered-values={projectToolCopy[lang].enteredValues}>
+<section data-project-tool-usability id="farm-investment-planning" class="planning" data-investment-planning data-locale={LOCALE_TAGS[lang]} data-unknown={c.unknown} data-copied={d.copied} data-copy-failed={d.copyFailed} data-export-failed={c.exportFailed} data-entered-values={projectToolCopy[lang].enteredValues} data-report-unavailable={projectToolCopy[lang].reportUnavailable}>
  <h2>{c.title}</h2>
  <nav data-project-tool-nav aria-label={c.title}><a data-project-disclosure-link href="#farm-ownership-plan">{c.ownership}</a><a data-project-disclosure-link href="#farm-field-plan">{c.fleet}</a></nav>
  <noscript><p>{d.enableJs}</p></noscript>
@@ -81,10 +81,11 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
    const actions=form.querySelector<HTMLElement>("[data-report-actions]");
    const status=form.querySelector<HTMLElement>("[data-report-status]");
    if(!result||!error||!controls||!actions||!status)continue;
+   const reportButtons=[...actions.querySelectorAll<HTMLButtonElement>("button")];
    let revision=0,snapshot:string|null=null,reportText="";
    const currentReport=()=>{try{return !!reportText&&form.checkValidity()&&projectFormSnapshot(form)===snapshot&&!result.hidden&&!actions.hidden}catch{return false}};
    const preview=mountProjectReportPreview(form,()=>{if(currentReport())return true;clear();return false});
-   const clear=()=>{revision++;snapshot=null;reportText="";preview.clear();actions.hidden=true;status.textContent="";result.hidden=true;error.hidden=true;for(const node of result.querySelectorAll("[data-payment],[data-metric],[data-total],[data-task-metric],[data-workdays],[data-window]"))node.textContent="—";};
+   const clear=()=>{revision++;snapshot=null;reportText="";preview.clear();reportButtons.forEach(button=>button.disabled=true);actions.hidden=true;status.textContent="";result.hidden=true;error.hidden=true;for(const node of result.querySelectorAll("[data-payment],[data-metric],[data-total],[data-task-metric],[data-workdays],[data-window]"))node.textContent="—";};
    form.addEventListener("input",clear);form.addEventListener("change",clear);form.addEventListener("reset",clear);form.addEventListener("invalid",()=>{clear();error.hidden=false;},true);
    const buildReport=()=>{
     const blocks=projectInputReportBlocks(form,root.dataset.enteredValues||"");
@@ -108,8 +109,8 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
    form.querySelector<HTMLButtonElement>("[data-report-copy]")?.addEventListener("click",async()=>{
     if(!currentReport()){clear();return}
     const current=++revision;
-    try{await navigator.clipboard.writeText(reportText);if(current===revision&&currentReport())status.textContent=root.dataset.copied||"";}
-    catch{if(current===revision&&currentReport()){status.textContent=root.dataset.copyFailed||"";preview.reveal();}}
+    try{await navigator.clipboard.writeText(reportText);if(current===revision){if(currentReport())status.textContent=root.dataset.copied||"";else clear();}}
+    catch{if(current===revision){if(currentReport()){status.textContent=root.dataset.copyFailed||"";preview.reveal();}else clear();}}
    });
    form.querySelector<HTMLButtonElement>("[data-report-download]")?.addEventListener("click",()=>{
     if(!currentReport()){clear();return}
@@ -145,7 +146,9 @@ const taskFields=[["area",m.fieldArea,0.0001,1000000],["passes",c.passes,1,100],
        for(const el of card.querySelectorAll<HTMLElement>("[data-task-metric]"))el.textContent=render(row[el.dataset.taskMetric as keyof typeof row]);
       }
      }
-     result.hidden=false;actions.hidden=false;reportText=buildReport();snapshot=projectFormSnapshot(form);preview.show(reportText);window.dispatchEvent(new Event(FARM_TOOL_DONE_EVENT));
+     result.hidden=false;actions.hidden=false;
+     try{reportText=buildReport();snapshot=projectFormSnapshot(form);preview.show(reportText);reportButtons.forEach(button=>button.disabled=false)}catch{snapshot=null;reportText="";preview.clear();status.textContent=root.dataset.reportUnavailable||"";}
+     window.dispatchEvent(new Event(FARM_TOOL_DONE_EVENT));
     }catch{clear();error.hidden=false;}
    });
    if(form.dataset.planning==="fleet"){

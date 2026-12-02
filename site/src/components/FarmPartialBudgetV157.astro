@@ -9,7 +9,7 @@ interface Props{lang:Locale}
 const {lang}=Astro.props;
 const c=copy[lang];
 ---
-<section data-project-tool-usability id="farm-partial-budget" aria-labelledby="farm-partial-budget-heading" data-partial-budget data-locale={LOCALE_TAGS[lang]} data-labels={JSON.stringify(c)} data-download-failed={projectToolCopy[lang].downloadFailed} data-clarity-mask="true">
+<section data-project-tool-usability id="farm-partial-budget" aria-labelledby="farm-partial-budget-heading" data-partial-budget data-locale={LOCALE_TAGS[lang]} data-labels={JSON.stringify(c)} data-download-failed={projectToolCopy[lang].downloadFailed} data-report-unavailable={projectToolCopy[lang].reportUnavailable} data-clarity-mask="true">
  <h2 id="farm-partial-budget-heading">{c[0]}</h2><p>{c[1]}</p>
  <p>{c[12]}</p>
  <form autocomplete="off"><fieldset disabled data-budget-controls>
@@ -43,8 +43,8 @@ const c=copy[lang];
   form.addEventListener("submit",event=>{event.preventDefault();clear();try{
    const current=read();const result=partialBudgetSensitivity(current.input,current.percent);const fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:10});
    for(const out of outputs){const k=out.dataset.budgetResult as keyof typeof result;const value=result[k];out.textContent=value===null?labels[20]:fmt.format(value)+(k==="breakEvenAdversePercent"?" %":"");}
-   report=buildPartialBudgetReport(current.input,current.percent,labels,root.dataset.locale);
-   snapshot=JSON.stringify(current);results.hidden=false;actions.hidden=false;download.disabled=false;preview.show(report);
+   results.hidden=false;actions.hidden=false;
+   try{report=buildPartialBudgetReport(current.input,current.percent,labels,root.dataset.locale);snapshot=JSON.stringify(current);download.disabled=false;preview.show(report)}catch{snapshot=null;report="";preview.clear();error.textContent=root.dataset.reportUnavailable||labels[10];error.hidden=false;}
   }catch{clear();error.textContent=labels[10];error.hidden=false;}});
   download.addEventListener("click",()=>{
    if(!current()){clear();return}

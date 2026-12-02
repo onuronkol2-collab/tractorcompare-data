@@ -27,7 +27,10 @@
     "openModel": "Open selected model",
     "searchBrands": "Search brands",
     "downloadBrands": "Download matching brands (CSV)",
-    "downloadFailed": "Download failed. You can copy the report manually."
+    "downloadFailed": "Download failed. You can copy the report manually.",
+    "downloadReport": "Download report (.txt)",
+    "reportUnavailable": "Report unavailable; the calculation is unchanged.",
+    "calculatedResults": "Calculated results"
   },
   "tr": {
     "filters": "Filtreleri temizle",
@@ -57,7 +60,10 @@
     "openModel": "Seçilen modeli aç",
     "searchBrands": "Markalarda ara",
     "downloadBrands": "Eşleşen markaları indir (CSV)",
-    "downloadFailed": "İndirme başarısız oldu. Raporu elle kopyalayabilirsiniz."
+    "downloadFailed": "İndirme başarısız oldu. Raporu elle kopyalayabilirsiniz.",
+    "downloadReport": "Raporu indir (.txt)",
+    "reportUnavailable": "Rapor oluşturulamadı; hesaplama sonucu değişmedi.",
+    "calculatedResults": "Hesaplanan sonuçlar"
   },
   "zh": {
     "filters": "清除筛选条件",
@@ -87,7 +93,10 @@
     "openModel": "打开所选型号",
     "searchBrands": "搜索品牌",
     "downloadBrands": "下载匹配品牌 (CSV)",
-    "downloadFailed": "下载失败。您可以手动复制报告。"
+    "downloadFailed": "下载失败。您可以手动复制报告。",
+    "downloadReport": "下载报告 (.txt)",
+    "reportUnavailable": "报告无法生成；计算结果不变。",
+    "calculatedResults": "计算结果"
   },
   "hi": {
     "filters": "फ़िल्टर हटाएँ",
@@ -117,7 +126,10 @@
     "openModel": "चुना गया मॉडल खोलें",
     "searchBrands": "ब्रांड खोजें",
     "downloadBrands": "मेल खाने वाले ब्रांड डाउनलोड करें (CSV)",
-    "downloadFailed": "डाउनलोड नहीं हुआ। आप रिपोर्ट को मैन्युअल रूप से कॉपी कर सकते हैं।"
+    "downloadFailed": "डाउनलोड नहीं हुआ। आप रिपोर्ट को मैन्युअल रूप से कॉपी कर सकते हैं।",
+    "downloadReport": "रिपोर्ट डाउनलोड करें (.txt)",
+    "reportUnavailable": "रिपोर्ट उपलब्ध नहीं है; गणना का परिणाम नहीं बदला है।",
+    "calculatedResults": "गणना के परिणाम"
   },
   "pt-br": {
     "filters": "Limpar filtros",
@@ -147,7 +159,10 @@
     "openModel": "Abrir modelo selecionado",
     "searchBrands": "Pesquisar marcas",
     "downloadBrands": "Baixar marcas correspondentes (CSV)",
-    "downloadFailed": "Falha no download. Você pode copiar o relatório manualmente."
+    "downloadFailed": "Falha no download. Você pode copiar o relatório manualmente.",
+    "downloadReport": "Baixar relatório (.txt)",
+    "reportUnavailable": "Relatório indisponível; o resultado do cálculo não mudou.",
+    "calculatedResults": "Resultados calculados"
   },
   "fr": {
     "filters": "Effacer les filtres",
@@ -177,7 +192,10 @@
     "openModel": "Ouvrir le modèle sélectionné",
     "searchBrands": "Rechercher des marques",
     "downloadBrands": "Télécharger les marques correspondantes (CSV)",
-    "downloadFailed": "Échec du téléchargement. Vous pouvez copier le rapport manuellement."
+    "downloadFailed": "Échec du téléchargement. Vous pouvez copier le rapport manuellement.",
+    "downloadReport": "Télécharger le rapport (.txt)",
+    "reportUnavailable": "Rapport indisponible ; le résultat du calcul reste inchangé.",
+    "calculatedResults": "Résultats calculés"
   },
   "de": {
     "filters": "Filter zurücksetzen",
@@ -207,7 +225,10 @@
     "openModel": "Ausgewähltes Modell öffnen",
     "searchBrands": "Marken suchen",
     "downloadBrands": "Passende Marken herunterladen (CSV)",
-    "downloadFailed": "Download fehlgeschlagen. Sie können den Bericht manuell kopieren."
+    "downloadFailed": "Download fehlgeschlagen. Sie können den Bericht manuell kopieren.",
+    "downloadReport": "Bericht herunterladen (.txt)",
+    "reportUnavailable": "Bericht nicht verfügbar; das Berechnungsergebnis bleibt unverändert.",
+    "calculatedResults": "Berechnete Ergebnisse"
   },
   "ru": {
     "filters": "Сбросить фильтры",
@@ -237,7 +258,10 @@
     "openModel": "Открыть выбранную модель",
     "searchBrands": "Поиск марок",
     "downloadBrands": "Скачать найденные марки (CSV)",
-    "downloadFailed": "Не удалось скачать. Вы можете скопировать отчёт вручную."
+    "downloadFailed": "Не удалось скачать. Вы можете скопировать отчёт вручную.",
+    "downloadReport": "Скачать отчёт (.txt)",
+    "reportUnavailable": "Отчёт недоступен; результат расчёта не изменился.",
+    "calculatedResults": "Результаты расчёта"
   },
   "ja": {
     "filters": "絞り込みを解除",
@@ -267,7 +291,10 @@
     "openModel": "選択したモデルを開く",
     "searchBrands": "ブランドを検索",
     "downloadBrands": "該当ブランドをダウンロード (CSV)",
-    "downloadFailed": "ダウンロードできませんでした。レポートを手動でコピーできます。"
+    "downloadFailed": "ダウンロードできませんでした。レポートを手動でコピーできます。",
+    "downloadReport": "レポートをダウンロード (.txt)",
+    "reportUnavailable": "レポートを作成できません。計算結果は変更されていません。",
+    "calculatedResults": "計算結果"
   },
   "es": {
     "filters": "Borrar filtros",
@@ -297,6 +324,9 @@
     "openModel": "Abrir el modelo seleccionado",
     "searchBrands": "Buscar marcas",
     "downloadBrands": "Descargar marcas coincidentes (CSV)",
-    "downloadFailed": "La descarga falló. Puedes copiar el informe manualmente."
+    "downloadFailed": "La descarga falló. Puedes copiar el informe manualmente.",
+    "downloadReport": "Descargar informe (.txt)",
+    "reportUnavailable": "Informe no disponible; el resultado del cálculo no ha cambiado.",
+    "calculatedResults": "Resultados calculados"
   }
 }

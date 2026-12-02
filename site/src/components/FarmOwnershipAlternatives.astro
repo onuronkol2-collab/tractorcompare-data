@@ -1,4 +1,5 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
 import "../styles/project-tool-usability.css";
 import {LOCALE_TAGS,type Locale} from "../lib/locales";
 import {farmCostText} from "../lib/farm-cost-i18n";
@@ -9,7 +10,7 @@ const {lang}=Astro.props;
 const c=farmCostText(lang),d=farmDecisionText(lang),u=copy[lang];
 const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annualFixed",c.fixed,0,1e12],["annualHours",c.annualHours,.01,8760],["fuelPerHour",c.fuel,0,10000],["fuelPrice",c.price,0,1e9],["otherPerHour",c.other,0,1e9]] as const;
 ---
-<section data-project-tool-usability id="farm-ownership-alternatives" class="alternatives" data-ownership-alternatives data-clarity-mask="true" data-locale={LOCALE_TAGS[lang]} data-missing={d.unknown} data-none={u[8]} data-equal={u[9]} data-outside={u[10]} data-infeasible={u[11]} data-resale={u[16]}>
+<section data-project-tool-usability id="farm-ownership-alternatives" class="alternatives" data-ownership-alternatives data-clarity-mask="true" data-locale={LOCALE_TAGS[lang]} data-missing={d.unknown} data-none={u[8]} data-equal={u[9]} data-outside={u[10]} data-infeasible={u[11]} data-resale={u[16]} data-alt-report-title={u[0]} data-alt-report-note={[u[1],u[3],u[12],u[16]].join(" ")} data-alt-report-inputs={projectToolCopy[lang].enteredValues} data-alt-report-results={projectToolCopy[lang].calculatedResults} data-alt-report-unavailable={projectToolCopy[lang].reportUnavailable} data-alt-download-failed={projectToolCopy[lang].downloadFailed}>
  <h2 id="alt-heading">{u[0]}</h2><p>{u[1]} {u[3]}</p><p>{u[12]}</p><p>{u[16]}</p>
  <noscript><p>{d.enableJs}</p></noscript>
  <form data-alt-form autocomplete="off" novalidate>
@@ -32,18 +33,28 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
   <div class="alt-table" tabindex="0" role="region" aria-labelledby="alt-heading">
    <table><caption>{c.annualTotal} · {u[6]}</caption><thead><tr><th scope="col">{u[4]} / {u[5]}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">{u[6]}</th><th scope="col">A · {u[14]}</th><th scope="col">B · {u[14]}</th></tr></thead><tbody>{[0,1,2].map(i=><tr data-alt-row={i}><th scope="row" data-alt-factor>—</th><td data-alt-left>—</td><td data-alt-right>—</td><td data-alt-difference>—</td><td data-alt-per-left>—</td><td data-alt-per-right>—</td></tr>)}</tbody></table>
   </div>
-  <p><strong>{u[7]}: </strong><span data-alt-crossing>—</span></p>
+  <p><strong data-alt-crossing-label>{u[7]}: </strong><span data-alt-crossing>—</span></p>
+  <button type="button" data-alt-download disabled>{projectToolCopy[lang].downloadReport}</button><details data-project-report-preview hidden><summary>{projectToolCopy[lang].viewReport}</summary><label>{projectToolCopy[lang].reportText}<textarea rows="10" readonly data-project-report-text></textarea></label></details>
  </div>
  <p><a lang="en" href="https://www.ontario.ca/page/budgeting-farm-machinery-costs">Ontario — Budgeting farm machinery costs</a></p>
 </section>
 <script>
  import {compareOwnershipAlternatives} from "../lib/ownership-alternatives.mjs";
+ import {buildPlanningReport} from "../lib/farm-planning-report.mjs";
+ import {mountProjectReportPreview} from "../lib/project-report-preview.mjs";
+ import {downloadLocalText} from "../lib/local-text-download.mjs";
  for(const root of document.querySelectorAll<HTMLElement>("[data-ownership-alternatives]")){
   const form=root.querySelector<HTMLFormElement>("[data-alt-form]"),controls=root.querySelector<HTMLFieldSetElement>("[data-alt-controls]"),results=root.querySelector<HTMLElement>("[data-alt-results]"),status=root.querySelector<HTMLElement>("[data-alt-status]"),crossing=root.querySelector<HTMLElement>("[data-alt-crossing]");
   if(!form||!controls||!results||!status||!crossing)continue;
   const fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:12}),percent=new Intl.NumberFormat(root.dataset.locale,{style:"percent",maximumFractionDigits:3});
   const show=(n:number|null)=>n===null?"—":fmt.format(n);
-  const clear=()=>{results.hidden=true;status.textContent="";crossing.textContent="—";for(const row of results.querySelectorAll("tbody th,tbody td"))row.textContent="—";};
+  const download=root.querySelector<HTMLButtonElement>("[data-alt-download]");
+  let snapshot="",report="";
+  const inputs=[...form.querySelectorAll<HTMLInputElement>("[data-alt-input]")];
+  const state=()=>JSON.stringify(inputs.map(input=>[input.dataset.altInput,input.type==="checkbox"?input.checked:input.value]));
+  const current=()=>!!report&&form.checkValidity()&&state()===snapshot;
+  const preview=mountProjectReportPreview(root,()=>{if(current())return true;clear();return false});
+  const clear=()=>{snapshot=report="";preview.clear();if(download)download.disabled=true;results.hidden=true;status.textContent="";crossing.textContent="—";for(const row of results.querySelectorAll("tbody th,tbody td"))row.textContent="—";};
   form.addEventListener("input",clear);form.addEventListener("change",clear);form.addEventListener("reset",clear);
   form.addEventListener("submit",event=>{
    event.preventDefault();clear();
@@ -65,8 +76,21 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
     });
     crossing.textContent=out.crossing!==null?percent.format(out.crossing):out.crossingState==="equal-all"?root.dataset.equal||"":out.crossingState==="outside-range"?root.dataset.outside||"":root.dataset.none||"";
     results.hidden=false;status.textContent=results.querySelector("caption")?.textContent||"";
+    // Reporting must not invalidate a successful calculation if report generation fails.
+    try{
+     const entries=inputs.map(input=>{
+      const label=input.closest("label")?.textContent?.trim()||"";
+      const group=input.closest(".alt-machine")?.querySelector("legend")?.textContent?.trim();
+      return [(group?group+" — ":"")+label,input.type==="checkbox"?(input.checked?"✓":"—"):input.value||"—"];
+     });
+     const headings=[...results.querySelectorAll("thead th")].map(cell=>cell.textContent?.trim()||"");
+     const blocks=[{title:root.dataset.altReportInputs||"",entries},...Array.from(results.querySelectorAll("tbody tr"),row=>({title:root.dataset.altReportResults||"",entries:[...row.querySelectorAll("th,td")].map((cell,index)=>[headings[index],cell.textContent?.trim()||"—"])})),{title:"",entries:[[results.querySelector("[data-alt-crossing-label]")?.textContent?.trim().replace(/:$/,"")||"",crossing.textContent||"—"]]}];
+     report=buildPlanningReport(root.dataset.altReportTitle||"",root.dataset.altReportNote||"",blocks);snapshot=state();
+     preview.show(report);if(download)download.disabled=false;
+    }catch{snapshot=report="";preview.clear();status.textContent=root.dataset.altReportUnavailable||"";}
    }catch{clear();status.textContent=root.dataset.missing||"";}
   });
+  if(download)download.onclick=()=>{if(!current()){clear();return}try{downloadLocalText("tractorvs-ownership-alternatives.txt",report)}catch{status.textContent=root.dataset.altDownloadFailed||"";preview.reveal()}};
   controls.disabled=false;
  }
 </script>
