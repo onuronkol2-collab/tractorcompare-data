@@ -4,7 +4,7 @@ import {buildPlanningReport} from "./farm-planning-report.mjs";
 // No exchange rates, market prices, financing, automatic recommendation or storage.
 export const QUOTE_MAX=999999999999.99;
 export function quoteHundredths(raw){
- if(typeof raw!=="string"||!/^(?:\d{1,12}(?:\.\d{1,2})?|\.\d{1,2})$/.test(raw))throw Error("invalid amount");
+ if(typeof raw!=="string"||/[^0-9.]/.test(raw)||!/^(?:\d{1,12}(?:\.\d{1,2})?|\.\d{1,2})$/.test(raw))throw Error("invalid amount");
  const [whole,fraction=""]=raw.split(".");
  const cents=Number(whole)*100+Number(fraction.padEnd(2,"0"));
  if(!Number.isSafeInteger(cents)||cents<0||cents>99999999999999)throw Error("invalid amount");
@@ -12,7 +12,7 @@ export function quoteHundredths(raw){
 }
 const contextOk=s=>typeof s==="string"&&s.trim().length>0&&s.length<=160&&!/[\u0000-\u001f\u007f]/.test(s);
 export function comparePurchaseQuotes(x){
- if(!x||x.sameScope!==true||!contextOk(x.context)||typeof x.currency!=="string"||!/^[A-Z]{3}$/.test(x.currency))throw Error("invalid scope");
+ if(!x||x.sameScope!==true||!contextOk(x.context)||typeof x.currency!=="string"||x.currency.length!==3||!/^[A-Z]{3}$/.test(x.currency))throw Error("invalid scope");
  const offers=[x.a,x.b].map(o=>{
   if(!o||!validDate(o.date)||typeof o.expiry!=="string"||o.expiry!==""&&(!validDate(o.expiry)||o.expiry<o.date))throw Error("invalid quote dates");
   const price=quoteHundredths(o.price),charges=quoteHundredths(o.charges),credit=quoteHundredths(o.credit),gross=price+charges;

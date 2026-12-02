@@ -1,3 +1,4 @@
+import {spreadsheetSafeCell as csvCell} from "./spreadsheet-safe-cell.mjs";
 export function testReferences(records){
  const docs=new Map(),seen=new Set();
  for(const r of records){
@@ -16,7 +17,6 @@ export function testReferences(records){
  }
  return [...docs.values()].sort((a,b)=>a.hostname.localeCompare(b.hostname,"en")||a.url.localeCompare(b.url,"en"));
 }
-const csvCell=v=>'"'+(/^[\s]*[=+@-]|^[\t\r\n]/.test(String(v))?"'"+v:String(v)).replaceAll('"','""')+'"';
 export function testReferenceCsv(rows){
  return ["source_url,model_records,linked_technical_entries",...rows.map(r=>[csvCell(r.url),r.models.length,r.count].join(","))].join("\r\n");
 }

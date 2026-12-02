@@ -1,5 +1,5 @@
 import {mountProjectPublicSearch} from "./project-public-search.mjs";
-import {EQUIPMENT_EXAMPLES,EQUIPMENT_KEYS,EQUIPMENT_UNITS,validReportPairs,coverageCsv} from "./equipment-reference.mjs";
+import {EQUIPMENT_EXAMPLES,EQUIPMENT_KEYS,EQUIPMENT_UNITS,validReportPairs,coverageCsv,NUMERIC_COVERAGE_KEYS} from "./equipment-reference.mjs";
 import {implementScreenDetails} from "./farm-decision.mjs";
 export function mountEquipmentReference(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
@@ -38,9 +38,9 @@ export function mountEquipmentReference(root){
  };
  const coverageScope=q("[data-coverage-search]"),filtered=q("[data-coverage-filtered-export]"),search=coverageScope?mountProjectPublicSearch(coverageScope):null;
  if(search&&filtered){
-  const visibleRows=()=>search.visibleRows().map(el=>({brand:el.dataset.coverageBrand,total:Number(el.dataset.coverageTotal),covered:Number(el.dataset.coverageCovered)}));
+  const visibleRows=()=>search.visibleRows().map(el=>({brand:el.dataset.coverageBrand,total:Number(el.dataset.coverageTotal),covered:Number(el.dataset.coverageCovered),pto:Number(el.dataset.coveragePto),flow:Number(el.dataset.coverageFlow),lift:Number(el.dataset.coverageLift),allThree:Number(el.dataset.coverageAllThree)}));
   const footer=coverageScope.querySelector("[data-coverage-footer]"),fmt=new Intl.NumberFormat(coverageScope.dataset.coverageLocale,{maximumFractionDigits:2});
-  const sync=()=>{const rows=visibleRows();filtered.disabled=!rows.length;if(!footer)return;footer.hidden=!rows.length;const total=rows.reduce((acc,row)=>({total:acc.total+row.total,covered:acc.covered+row.covered}),{total:0,covered:0});footer.querySelector("[data-coverage-sum]").textContent=fmt.format(total.total);footer.querySelector("[data-coverage-covered-sum]").textContent=fmt.format(total.covered);footer.querySelector("[data-coverage-percent]").textContent=total.total?fmt.format(total.covered/total.total*100)+"%":"—"};coverageScope.addEventListener("project-public-search-change",sync);sync();
+  const sync=()=>{const rows=visibleRows();filtered.disabled=!rows.length;if(!footer)return;footer.hidden=!rows.length;const total=rows.reduce((acc,row)=>({total:acc.total+row.total,covered:acc.covered+row.covered}),{total:0,covered:0});footer.querySelector("[data-coverage-sum]").textContent=fmt.format(total.total);footer.querySelector("[data-coverage-covered-sum]").textContent=fmt.format(total.covered);footer.querySelector("[data-coverage-percent]").textContent=total.total?fmt.format(total.covered/total.total*100)+"%":"—";for(const key of NUMERIC_COVERAGE_KEYS){const cell=footer.querySelector('[data-numeric-total="'+key+'"]');if(cell)cell.textContent=fmt.format(rows.reduce((n,r)=>n+r[key],0))}};coverageScope.addEventListener("project-public-search-change",sync);sync();
   filtered.onclick=()=>{const rows=visibleRows();if(rows.length){const href=URL.createObjectURL(new Blob([coverageCsv(rows)],{type:"text/csv;charset=utf-8"}));try{const a=document.createElement("a");a.href=href;a.download="tractorvs-equipment-evidence-coverage-filtered.csv";a.click()}finally{setTimeout(()=>URL.revokeObjectURL(href),1000)}}};
  }
  const exportButton=q("[data-coverage-export]");

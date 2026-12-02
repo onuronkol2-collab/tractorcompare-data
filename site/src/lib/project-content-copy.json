@@ -117,7 +117,17 @@
     "independentAnswers": "Independent source",
     "answerCountNote": "The numbers count reviewed answers of each source type, not distinct tests or reliability. Select a source to browse matching models, or combine it with a model search.",
     "nextLesson": "Find the next unmarked lesson",
-    "learningComplete": "All lessons are marked as read; this is not certification."
+    "learningComplete": "All lessons are marked as read; this is not certification.",
+    "numericCoverageNote": "Numeric columns count exact reviewed measurements with an accepted unit and documented conditions, separately by category. All three means at least one measurement in each category, not compatible conditions or fitment approval.",
+    "numericPto": "PTO power measurements",
+    "numericFlow": "Hydraulic flow measurements",
+    "numericLift": "Lift measurements",
+    "numericAllThree": "All three categories",
+    "budgetTargets": "Break-even targets with other inputs unchanged",
+    "budgetTargetNote": "Each target changes only its named amount. A dash for the maximum means no non-negative amount can reach break-even with the other inputs fixed. These targets are not forecasts.",
+    "minAddedReturns": "Minimum additional annual revenue",
+    "minReducedCosts": "Minimum annual costs avoided",
+    "maxAddedCosts": "Maximum additional annual costs at break-even"
   },
   "tr": {
     "scenarioTitle": "İkinci senaryoyu karşılaştır",
@@ -237,7 +247,17 @@
     "independentAnswers": "Bağımsız kaynak",
     "answerCountNote": "Sayılar her kaynak türündeki incelenmiş cevapları gösterir; farklı test sayısı veya güvenilirlik ölçüsü değildir. Eşleşen modelleri görmek için kaynak seçin veya model aramasıyla birlikte kullanın.",
     "nextLesson": "Sonraki işaretlenmemiş dersi bul",
-    "learningComplete": "Bütün dersleri okundu olarak işaretlediniz; bu bir yeterlilik belgesi değildir."
+    "learningComplete": "Bütün dersleri okundu olarak işaretlediniz; bu bir yeterlilik belgesi değildir.",
+    "numericCoverageNote": "Sayısal sütunlar, kabul edilen birim ve belgeli koşullara sahip incelenmiş tam ölçümleri her kategori için ayrı sayar. Üçü de, her kategoride en az bir ölçüm demektir; ölçüm koşullarının eşdeğerliği veya ekipman uyum onayı değildir.",
+    "numericPto": "PTO güç ölçümleri",
+    "numericFlow": "Hidrolik debi ölçümleri",
+    "numericLift": "Kaldırma ölçümleri",
+    "numericAllThree": "Üç kategorinin tamamı",
+    "budgetTargets": "Diğer girdiler sabitken başabaş hedefleri",
+    "budgetTargetNote": "Her hedef yalnızca adındaki tutarı değiştirir. Azami değer için çizgi, diğer girdiler sabitken negatif olmayan hiçbir tutarın başabaş sağlayamayacağı anlamına gelir. Bunlar tahmin değildir.",
+    "minAddedReturns": "Gereken asgari ek yıllık gelir",
+    "minReducedCosts": "Gereken asgari yıllık gider tasarrufu",
+    "maxAddedCosts": "Başabaş için azami ek yıllık gider"
   },
   "zh": {
     "scenarioTitle": "比较第二种情景",
@@ -357,7 +377,17 @@
     "independentAnswers": "独立来源",
     "answerCountNote": "数字统计各来源类型的已审核答案，不是不同测试数量或可靠性。选择来源浏览相符机型，也可结合型号搜索。",
     "nextLesson": "查找下一项未标记课程",
-    "learningComplete": "所有课程已标记为已读；这并非认证。"
+    "learningComplete": "所有课程已标记为已读；这并非认证。",
+    "numericCoverageNote": "数值列按类别统计采用认可单位并有明确测量条件的已审核精确测量。三类均有表示每类至少一项测量，不代表条件相同或农具适配通过。",
+    "numericPto": "动力输出功率测量",
+    "numericFlow": "液压流量测量",
+    "numericLift": "提升能力测量",
+    "numericAllThree": "全部三个类别",
+    "budgetTargets": "其他输入不变的盈亏平衡目标",
+    "budgetTargetNote": "每个目标仅改变对应金额。最大值为横线表示其他输入固定时，任何非负金额均无法实现盈亏平衡。这些目标不是预测。",
+    "minAddedReturns": "最低新增年收入",
+    "minReducedCosts": "最低年度节约成本",
+    "maxAddedCosts": "盈亏平衡时最高新增年成本"
   },
   "hi": {
     "scenarioTitle": "दूसरे परिदृश्य की तुलना करें",
@@ -477,7 +507,17 @@
     "independentAnswers": "स्वतंत्र स्रोत",
     "answerCountNote": "संख्याएँ हर स्रोत प्रकार के समीक्षित उत्तर गिनती हैं, अलग परीक्षण या विश्वसनीयता नहीं। मेल खाते मॉडल देखने के लिए स्रोत चुनें या मॉडल खोज के साथ प्रयोग करें।",
     "nextLesson": "अगला बिना चिह्न वाला पाठ खोजें",
-    "learningComplete": "सभी पाठ पढ़े हुए चिह्नित हैं; यह प्रमाणन नहीं है।"
+    "learningComplete": "सभी पाठ पढ़े हुए चिह्नित हैं; यह प्रमाणन नहीं है।",
+    "numericCoverageNote": "संख्यात्मक स्तंभ स्वीकृत इकाई और दर्ज मापन शर्तों वाले समीक्षित सटीक माप अलग-अलग श्रेणी में गिनते हैं। तीनों का अर्थ हर श्रेणी में कम से कम एक माप है, समान शर्तें या उपकरण अनुकूलता की स्वीकृति नहीं।",
+    "numericPto": "PTO शक्ति माप",
+    "numericFlow": "हाइड्रोलिक प्रवाह माप",
+    "numericLift": "उठाने की क्षमता के माप",
+    "numericAllThree": "तीनों श्रेणियाँ",
+    "budgetTargets": "अन्य इनपुट स्थिर रखकर बराबरी के लक्ष्य",
+    "budgetTargetNote": "हर लक्ष्य केवल नामित रकम बदलता है। अधिकतम पर डैश का मतलब है कि अन्य इनपुट स्थिर रहने पर कोई गैर-ऋणात्मक रकम बराबरी नहीं ला सकती। ये पूर्वानुमान नहीं हैं।",
+    "minAddedReturns": "न्यूनतम अतिरिक्त वार्षिक आय",
+    "minReducedCosts": "न्यूनतम वार्षिक बचाए खर्च",
+    "maxAddedCosts": "बराबरी पर अधिकतम अतिरिक्त वार्षिक खर्च"
   },
   "pt-br": {
     "scenarioTitle": "Comparar um segundo cenário",
@@ -597,7 +637,17 @@
     "independentAnswers": "Fonte independente",
     "answerCountNote": "Os números contam respostas revisadas de cada tipo de fonte, não testes distintos nem confiabilidade. Selecione a fonte para ver modelos correspondentes ou combine com a busca por modelo.",
     "nextLesson": "Encontrar a próxima lição não marcada",
-    "learningComplete": "Todas as lições estão marcadas como lidas; isso não é certificação."
+    "learningComplete": "Todas as lições estão marcadas como lidas; isso não é certificação.",
+    "numericCoverageNote": "As colunas numéricas contam medições exatas revisadas com unidade aceita e condições documentadas, por categoria. As três categorias significa pelo menos uma medição em cada, não condições equivalentes nem aprovação de compatibilidade.",
+    "numericPto": "Medições de potência na TDP",
+    "numericFlow": "Medições de vazão hidráulica",
+    "numericLift": "Medições de capacidade de levante",
+    "numericAllThree": "As três categorias",
+    "budgetTargets": "Metas de equilíbrio com demais entradas fixas",
+    "budgetTargetNote": "Cada meta altera apenas o valor indicado. Um traço no máximo significa que nenhum valor não negativo atinge o equilíbrio com as demais entradas fixas. Não são previsões.",
+    "minAddedReturns": "Receita anual adicional mínima",
+    "minReducedCosts": "Economia anual mínima de custos",
+    "maxAddedCosts": "Custos anuais adicionais máximos no equilíbrio"
   },
   "fr": {
     "scenarioTitle": "Comparer un deuxième scénario",
@@ -717,7 +767,17 @@
     "independentAnswers": "Source indépendante",
     "answerCountNote": "Les nombres comptent les réponses examinées par type de source, pas des essais distincts ni la fiabilité. Choisissez une source pour parcourir les modèles correspondants ou combinez avec une recherche de modèle.",
     "nextLesson": "Trouver la prochaine leçon non cochée",
-    "learningComplete": "Toutes les leçons sont marquées comme lues ; ce n’est pas une certification."
+    "learningComplete": "Toutes les leçons sont marquées comme lues ; ce n’est pas une certification.",
+    "numericCoverageNote": "Les colonnes numériques comptent les mesures exactes examinées, avec unité acceptée et conditions documentées, par catégorie. Les trois signifie au moins une mesure dans chacune, pas des conditions équivalentes ni une approbation de compatibilité.",
+    "numericPto": "Mesures de puissance à la prise de force",
+    "numericFlow": "Mesures de débit hydraulique",
+    "numericLift": "Mesures de capacité de relevage",
+    "numericAllThree": "Les trois catégories",
+    "budgetTargets": "Objectifs d’équilibre à autres entrées constantes",
+    "budgetTargetNote": "Chaque objectif ne modifie que le montant indiqué. Un tiret pour le maximum signifie qu’aucun montant non négatif n’atteint l’équilibre à autres entrées fixes. Ce ne sont pas des prévisions.",
+    "minAddedReturns": "Recette annuelle supplémentaire minimale",
+    "minReducedCosts": "Coûts annuels évités minimaux",
+    "maxAddedCosts": "Coûts annuels supplémentaires maximaux à l’équilibre"
   },
   "de": {
     "scenarioTitle": "Ein zweites Szenario vergleichen",
@@ -837,7 +897,17 @@
     "independentAnswers": "Unabhängige Quelle",
     "answerCountNote": "Die Zahlen zählen geprüfte Antworten je Quelltyp, nicht unterschiedliche Tests oder Zuverlässigkeit. Wählen Sie eine Quelle zum Durchsuchen passender Modelle oder kombinieren Sie sie mit der Modellsuche.",
     "nextLesson": "Nächste nicht markierte Lektion finden",
-    "learningComplete": "Alle Lektionen sind als gelesen markiert; dies ist keine Zertifizierung."
+    "learningComplete": "Alle Lektionen sind als gelesen markiert; dies ist keine Zertifizierung.",
+    "numericCoverageNote": "Die numerischen Spalten zählen geprüfte genaue Messwerte mit zulässiger Einheit und dokumentierten Bedingungen je Kategorie. Alle drei bedeutet mindestens eine Messung je Kategorie, nicht gleichwertige Bedingungen oder Anbauzulassung.",
+    "numericPto": "Zapfwellenleistungsmessungen",
+    "numericFlow": "Hydraulikdurchflussmessungen",
+    "numericLift": "Hubkraftmessungen",
+    "numericAllThree": "Alle drei Kategorien",
+    "budgetTargets": "Kostendeckungsziele bei sonst gleichen Eingaben",
+    "budgetTargetNote": "Jedes Ziel ändert nur den benannten Betrag. Ein Strich beim Maximum bedeutet, dass kein nichtnegativer Betrag bei festen übrigen Eingaben Kostendeckung erreicht. Keine Prognosen.",
+    "minAddedReturns": "Mindestens zusätzlicher Jahresertrag",
+    "minReducedCosts": "Mindestens vermiedene Jahreskosten",
+    "maxAddedCosts": "Maximal zusätzliche Jahreskosten bei Kostendeckung"
   },
   "ru": {
     "scenarioTitle": "Сравнить второй сценарий",
@@ -957,7 +1027,17 @@
     "independentAnswers": "Независимый источник",
     "answerCountNote": "Числа показывают рассмотренные ответы по типу источника, а не отдельные испытания или надёжность. Выберите источник для просмотра моделей или совместите с поиском модели.",
     "nextLesson": "Найти следующий неотмеченный урок",
-    "learningComplete": "Все уроки отмечены прочитанными; это не сертификация."
+    "learningComplete": "Все уроки отмечены прочитанными; это не сертификация.",
+    "numericCoverageNote": "Числовые столбцы учитывают точные рассмотренные измерения с допустимой единицей и документированными условиями по каждой категории. Все три — хотя бы одно измерение каждой категории, а не равенство условий или одобрение совместимости.",
+    "numericPto": "Измерения мощности ВОМ",
+    "numericFlow": "Измерения потока гидравлики",
+    "numericLift": "Измерения подъёмной способности",
+    "numericAllThree": "Все три категории",
+    "budgetTargets": "Цели безубыточности при прочих неизменных вводных",
+    "budgetTargetNote": "Каждая цель изменяет только названную сумму. Прочерк для максимума означает, что при фиксированных остальных вводных никакая неотрицательная сумма не обеспечит безубыточность. Это не прогнозы.",
+    "minAddedReturns": "Минимальная дополнительная годовая выручка",
+    "minReducedCosts": "Минимальные годовые предотвращённые затраты",
+    "maxAddedCosts": "Максимальные дополнительные годовые затраты при безубыточности"
   },
   "ja": {
     "scenarioTitle": "別のシナリオと比較する",
@@ -1077,7 +1157,17 @@
     "independentAnswers": "独立資料",
     "answerCountNote": "件数は出典の種類ごとの確認済み回答数であり、異なる試験数や信頼性ではありません。出典を選んで該当機種を閲覧するか、機種検索と組み合わせてください。",
     "nextLesson": "次の未チェックの学習項目を探す",
-    "learningComplete": "すべて既読とマークされていますが、認定ではありません。"
+    "learningComplete": "すべて既読とマークされていますが、認定ではありません。",
+    "numericCoverageNote": "数値列は承認された単位と記録された測定条件を持つ確認済みの正確な測定値をカテゴリ別に集計します。全3種は各カテゴリに1件以上の測定があることを示し、条件の同等性や適合承認を意味しません。",
+    "numericPto": "PTO出力測定",
+    "numericFlow": "油圧流量測定",
+    "numericLift": "揚力測定",
+    "numericAllThree": "全3カテゴリ",
+    "budgetTargets": "他の入力を固定した損益分岐目標",
+    "budgetTargetNote": "各目標では指定の金額だけを変えます。最大値がダッシュの場合、他の入力を固定すると非負の金額では損益分岐に達しません。予測ではありません。",
+    "minAddedReturns": "必要な最低年間追加収入",
+    "minReducedCosts": "必要な最低年間削減費用",
+    "maxAddedCosts": "損益分岐での最大年間追加費用"
   },
   "es": {
     "scenarioTitle": "Comparar un segundo escenario",
@@ -1197,6 +1287,16 @@
     "independentAnswers": "Fuente independiente",
     "answerCountNote": "Las cifras cuentan respuestas revisadas por tipo de fuente, no ensayos distintos ni fiabilidad. Selecciona una fuente para explorar modelos coincidentes o combínala con una búsqueda de modelo.",
     "nextLesson": "Buscar la siguiente lección sin marcar",
-    "learningComplete": "Todas las lecciones están marcadas como leídas; no es una certificación."
+    "learningComplete": "Todas las lecciones están marcadas como leídas; no es una certificación.",
+    "numericCoverageNote": "Las columnas numéricas cuentan mediciones exactas revisadas con unidad aceptada y condiciones documentadas, por categoría. Las tres significa al menos una medición en cada categoría, no condiciones equivalentes ni aprobación de compatibilidad.",
+    "numericPto": "Mediciones de potencia en la TDF",
+    "numericFlow": "Mediciones de caudal hidráulico",
+    "numericLift": "Mediciones de elevación",
+    "numericAllThree": "Las tres categorías",
+    "budgetTargets": "Objetivos de equilibrio con las demás entradas fijas",
+    "budgetTargetNote": "Cada objetivo cambia solo el importe indicado. Un guion para el máximo significa que ningún importe no negativo alcanza el equilibrio manteniendo las demás entradas fijas. No son previsiones.",
+    "minAddedReturns": "Ingresos anuales adicionales mínimos",
+    "minReducedCosts": "Costes anuales evitados mínimos",
+    "maxAddedCosts": "Costes anuales adicionales máximos en equilibrio"
   }
 }
