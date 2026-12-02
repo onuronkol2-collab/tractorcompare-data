@@ -110,7 +110,14 @@
     "atlasBrandExport": "Download matching brand coverage (CSV)",
     "atlasVisibleBrandCount": "Showing {visible} of {total} brands or unlabelled groups",
     "atlasUnknownBrand": "Brand not recorded",
-    "atlasBrandSearch": "Search brand names"
+    "atlasBrandSearch": "Search brand names",
+    "answerSources": "Documented answer source",
+    "allAnswerSources": "All sources",
+    "manufacturerAnswers": "Manufacturer",
+    "independentAnswers": "Independent source",
+    "answerCountNote": "The numbers count reviewed answers of each source type, not distinct tests or reliability. Select a source to browse matching models, or combine it with a model search.",
+    "nextLesson": "Find the next unmarked lesson",
+    "learningComplete": "All lessons are marked as read; this is not certification."
   },
   "tr": {
     "scenarioTitle": "İkinci senaryoyu karşılaştır",
@@ -223,7 +230,14 @@
     "atlasBrandExport": "Eşleşen marka kapsamını indir (CSV)",
     "atlasVisibleBrandCount": "{total} marka veya etiketsiz gruptan {visible} tanesi gösteriliyor",
     "atlasUnknownBrand": "Marka kayıtlı değil",
-    "atlasBrandSearch": "Marka adlarını ara"
+    "atlasBrandSearch": "Marka adlarını ara",
+    "answerSources": "Belgeli cevap kaynağı",
+    "allAnswerSources": "Tüm kaynaklar",
+    "manufacturerAnswers": "Üretici",
+    "independentAnswers": "Bağımsız kaynak",
+    "answerCountNote": "Sayılar her kaynak türündeki incelenmiş cevapları gösterir; farklı test sayısı veya güvenilirlik ölçüsü değildir. Eşleşen modelleri görmek için kaynak seçin veya model aramasıyla birlikte kullanın.",
+    "nextLesson": "Sonraki işaretlenmemiş dersi bul",
+    "learningComplete": "Bütün dersleri okundu olarak işaretlediniz; bu bir yeterlilik belgesi değildir."
   },
   "zh": {
     "scenarioTitle": "比较第二种情景",
@@ -336,7 +350,14 @@
     "atlasBrandExport": "下载匹配的品牌覆盖（CSV）",
     "atlasVisibleBrandCount": "显示 {visible} 个，共 {total} 个品牌或无标签组",
     "atlasUnknownBrand": "未记录品牌",
-    "atlasBrandSearch": "搜索品牌名称"
+    "atlasBrandSearch": "搜索品牌名称",
+    "answerSources": "有资料依据的答案来源",
+    "allAnswerSources": "所有来源",
+    "manufacturerAnswers": "制造商",
+    "independentAnswers": "独立来源",
+    "answerCountNote": "数字统计各来源类型的已审核答案，不是不同测试数量或可靠性。选择来源浏览相符机型，也可结合型号搜索。",
+    "nextLesson": "查找下一项未标记课程",
+    "learningComplete": "所有课程已标记为已读；这并非认证。"
   },
   "hi": {
     "scenarioTitle": "दूसरे परिदृश्य की तुलना करें",
@@ -449,7 +470,14 @@
     "atlasBrandExport": "मेल खाते ब्रांड कवरेज डाउनलोड करें (CSV)",
     "atlasVisibleBrandCount": "{total} ब्रांड या बिना लेबल समूहों में {visible} दिखाए गए",
     "atlasUnknownBrand": "ब्रांड दर्ज नहीं",
-    "atlasBrandSearch": "ब्रांड नाम खोजें"
+    "atlasBrandSearch": "ब्रांड नाम खोजें",
+    "answerSources": "दस्तावेज़ी उत्तर का स्रोत",
+    "allAnswerSources": "सभी स्रोत",
+    "manufacturerAnswers": "निर्माता",
+    "independentAnswers": "स्वतंत्र स्रोत",
+    "answerCountNote": "संख्याएँ हर स्रोत प्रकार के समीक्षित उत्तर गिनती हैं, अलग परीक्षण या विश्वसनीयता नहीं। मेल खाते मॉडल देखने के लिए स्रोत चुनें या मॉडल खोज के साथ प्रयोग करें।",
+    "nextLesson": "अगला बिना चिह्न वाला पाठ खोजें",
+    "learningComplete": "सभी पाठ पढ़े हुए चिह्नित हैं; यह प्रमाणन नहीं है।"
   },
   "pt-br": {
     "scenarioTitle": "Comparar um segundo cenário",
@@ -562,7 +590,14 @@
     "atlasBrandExport": "Baixar cobertura de marcas correspondentes (CSV)",
     "atlasVisibleBrandCount": "Exibindo {visible} de {total} marcas ou grupos sem rótulo",
     "atlasUnknownBrand": "Marca não registrada",
-    "atlasBrandSearch": "Buscar nomes de marcas"
+    "atlasBrandSearch": "Buscar nomes de marcas",
+    "answerSources": "Fonte da resposta documentada",
+    "allAnswerSources": "Todas as fontes",
+    "manufacturerAnswers": "Fabricante",
+    "independentAnswers": "Fonte independente",
+    "answerCountNote": "Os números contam respostas revisadas de cada tipo de fonte, não testes distintos nem confiabilidade. Selecione a fonte para ver modelos correspondentes ou combine com a busca por modelo.",
+    "nextLesson": "Encontrar a próxima lição não marcada",
+    "learningComplete": "Todas as lições estão marcadas como lidas; isso não é certificação."
   },
   "fr": {
     "scenarioTitle": "Comparer un deuxième scénario",
@@ -675,7 +710,14 @@
     "atlasBrandExport": "Télécharger la couverture des marques correspondantes (CSV)",
     "atlasVisibleBrandCount": "{visible} sur {total} marques ou groupes sans libellé",
     "atlasUnknownBrand": "Marque non renseignée",
-    "atlasBrandSearch": "Rechercher des marques"
+    "atlasBrandSearch": "Rechercher des marques",
+    "answerSources": "Source de la réponse documentée",
+    "allAnswerSources": "Toutes les sources",
+    "manufacturerAnswers": "Constructeur",
+    "independentAnswers": "Source indépendante",
+    "answerCountNote": "Les nombres comptent les réponses examinées par type de source, pas des essais distincts ni la fiabilité. Choisissez une source pour parcourir les modèles correspondants ou combinez avec une recherche de modèle.",
+    "nextLesson": "Trouver la prochaine leçon non cochée",
+    "learningComplete": "Toutes les leçons sont marquées comme lues ; ce n’est pas une certification."
   },
   "de": {
     "scenarioTitle": "Ein zweites Szenario vergleichen",
@@ -788,7 +830,14 @@
     "atlasBrandExport": "Passende Markenabdeckung herunterladen (CSV)",
     "atlasVisibleBrandCount": "{visible} von {total} Marken oder unbenannten Gruppen angezeigt",
     "atlasUnknownBrand": "Marke nicht erfasst",
-    "atlasBrandSearch": "Markennamen suchen"
+    "atlasBrandSearch": "Markennamen suchen",
+    "answerSources": "Quelle der dokumentierten Antwort",
+    "allAnswerSources": "Alle Quellen",
+    "manufacturerAnswers": "Hersteller",
+    "independentAnswers": "Unabhängige Quelle",
+    "answerCountNote": "Die Zahlen zählen geprüfte Antworten je Quelltyp, nicht unterschiedliche Tests oder Zuverlässigkeit. Wählen Sie eine Quelle zum Durchsuchen passender Modelle oder kombinieren Sie sie mit der Modellsuche.",
+    "nextLesson": "Nächste nicht markierte Lektion finden",
+    "learningComplete": "Alle Lektionen sind als gelesen markiert; dies ist keine Zertifizierung."
   },
   "ru": {
     "scenarioTitle": "Сравнить второй сценарий",
@@ -901,7 +950,14 @@
     "atlasBrandExport": "Скачать данные по подходящим маркам (CSV)",
     "atlasVisibleBrandCount": "Показано {visible} из {total} марок или групп без названия",
     "atlasUnknownBrand": "Марка не записана",
-    "atlasBrandSearch": "Поиск по названиям марок"
+    "atlasBrandSearch": "Поиск по названиям марок",
+    "answerSources": "Источник документированного ответа",
+    "allAnswerSources": "Все источники",
+    "manufacturerAnswers": "Производитель",
+    "independentAnswers": "Независимый источник",
+    "answerCountNote": "Числа показывают рассмотренные ответы по типу источника, а не отдельные испытания или надёжность. Выберите источник для просмотра моделей или совместите с поиском модели.",
+    "nextLesson": "Найти следующий неотмеченный урок",
+    "learningComplete": "Все уроки отмечены прочитанными; это не сертификация."
   },
   "ja": {
     "scenarioTitle": "別のシナリオと比較する",
@@ -1014,7 +1070,14 @@
     "atlasBrandExport": "一致するブランドの記録状況をダウンロード（CSV）",
     "atlasVisibleBrandCount": "{total} ブランドまたは未記録グループ中 {visible} 件を表示",
     "atlasUnknownBrand": "ブランド未記録",
-    "atlasBrandSearch": "ブランド名を検索"
+    "atlasBrandSearch": "ブランド名を検索",
+    "answerSources": "資料に基づく回答の出典",
+    "allAnswerSources": "すべての出典",
+    "manufacturerAnswers": "メーカー",
+    "independentAnswers": "独立資料",
+    "answerCountNote": "件数は出典の種類ごとの確認済み回答数であり、異なる試験数や信頼性ではありません。出典を選んで該当機種を閲覧するか、機種検索と組み合わせてください。",
+    "nextLesson": "次の未チェックの学習項目を探す",
+    "learningComplete": "すべて既読とマークされていますが、認定ではありません。"
   },
   "es": {
     "scenarioTitle": "Comparar un segundo escenario",
@@ -1127,6 +1190,13 @@
     "atlasBrandExport": "Descargar cobertura de marcas coincidentes (CSV)",
     "atlasVisibleBrandCount": "Mostrando {visible} de {total} marcas o grupos sin etiqueta",
     "atlasUnknownBrand": "Marca no registrada",
-    "atlasBrandSearch": "Buscar nombres de marcas"
+    "atlasBrandSearch": "Buscar nombres de marcas",
+    "answerSources": "Fuente de la respuesta documentada",
+    "allAnswerSources": "Todas las fuentes",
+    "manufacturerAnswers": "Fabricante",
+    "independentAnswers": "Fuente independiente",
+    "answerCountNote": "Las cifras cuentan respuestas revisadas por tipo de fuente, no ensayos distintos ni fiabilidad. Selecciona una fuente para explorar modelos coincidentes o combínala con una búsqueda de modelo.",
+    "nextLesson": "Buscar la siguiente lección sin marcar",
+    "learningComplete": "Todas las lecciones están marcadas como leídas; no es una certificación."
   }
 }

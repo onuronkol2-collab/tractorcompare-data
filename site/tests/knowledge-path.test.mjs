@@ -30,3 +30,21 @@ test("pagination exposes every matching identity without duplicates",()=>{
  assert.equal(new Set(pages.flatMap(p=>p.rows.map(r=>r.slug))).size,45);
  assert.equal(findKnowledge(rows,"model",99).page,3);assert.equal(findKnowledge(rows,"model",-1).page,1);
 });
+
+test("source-specific answer browsing preserves exact search, reviewed counts, pagination and unknown data",()=>{
+ const rows=knowledgeIndex([
+  {slug:"model-a",label:"Model A",count:3,sources:{manufacturer:2,independent:1}},
+  {slug:"model-b",label:"Model B",count:1,sources:{manufacturer:1,independent:0}},
+  {slug:"model-c",label:"Model C",count:1,sources:{manufacturer:0,independent:1}},
+  {slug:"model-d",label:"Model D",count:2,sources:{manufacturer:0,independent:1}},
+  {slug:"model-e",label:"Model E",count:1}
+ ]);
+ assert.deepEqual(findKnowledge(rows,"",1,"manufacturer").rows.map(r=>r.slug),["model-a","model-b"]);
+ assert.deepEqual(findKnowledge(rows,"model",1,"independent").rows.map(r=>r.slug),["model-a","model-c"]);
+ assert.equal(findKnowledge(rows,"model b",1,"independent").count,0);
+ assert.equal(findKnowledge(rows,"",1,"").state,"minimum");
+ assert.equal(findKnowledge(rows,"m",1,"independent").state,"minimum");
+ assert.equal(findKnowledge(rows,"model",1,"unknown").state,"minimum");
+ assert.equal(rows.find(r=>r.slug==="model-d").sources,undefined);
+ assert.equal(findKnowledge(rows,"model").count,5);
+});
