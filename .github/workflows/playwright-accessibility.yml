@@ -71,6 +71,8 @@ on:
       - "site/tests/browser-ci-job-profile.test.mjs"
       - "site/scripts/browser-ci-ubuntu-mirror.mjs"
       - "site/tests/browser-ci-ubuntu-mirror.test.mjs"
+      - "site/scripts/browser-ci-benchmark-context.mjs"
+      - "site/tests/browser-ci-benchmark-context.test.mjs"
       - "site/scripts/browser-benchmark-evidence.mjs"
       - "site/tests/browser-benchmark-evidence.test.mjs"
       - "site/package.json"
@@ -199,6 +201,16 @@ jobs:
             *) exit 1 ;;
           esac
           printf 'Browser dependency mode: %s; installation seconds: %s\n' "$BROWSER_DEPENDENCY_MODE" "$((SECONDS-start))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record actual manual benchmark environment
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          BROWSER_PROJECT: ${{ matrix.project }}
+          BROWSER_ENGINE: ${{ matrix.engine }}
+          BROWSER_SHARD: ${{ matrix.shard }}
+          BROWSER_WORKERS: ${{ inputs.benchmark_workers }}
+          BROWSER_DEPENDENCY_MODE: ${{ inputs.benchmark_dependency_mode }}
+          CACHE_HIT: ${{ steps.node_setup.outputs.cache-hit }}
+        run: node site/scripts/browser-ci-benchmark-context.mjs "$RUNNER_TEMP/tractorvs-browser-context.json"
       - name: Build inert local TractorVS pages
         env:
           PUBLIC_INDEXING_ENABLED: "false"
@@ -239,6 +251,7 @@ jobs:
             site/test-results
             ${{ runner.temp }}/tractorvs-browser-timing.json
             ${{ runner.temp }}/tractorvs-browser-duration.json
+            ${{ runner.temp }}/tractorvs-browser-context.json
           if-no-files-found: ignore
           retention-days: 7
 

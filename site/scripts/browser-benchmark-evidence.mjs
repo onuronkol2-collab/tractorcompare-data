@@ -3,6 +3,7 @@ import {pathToFileURL} from "node:url";
 import {mergeBrowserEvidence} from "./browser-duration-evidence.mjs";
 import {verifiedContainerReference} from "./browser-ci-container.mjs";
 import {MIRROR_POLICY} from "./browser-ci-ubuntu-mirror.mjs";
+import {buildBrowserBenchmarkSample} from "./browser-ci-benchmark-context.mjs";
 
 const projects=new Map([["chromium",1],["firefox",1],["webkit",2],["mobile-chromium",1]]);
 const sha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
@@ -64,6 +65,8 @@ export function compareBrowserBenchmark({headSha,workers,dimension="workers",bas
  if(!sha(headSha)||(!workerExperiment&&!dependencyExperiment&&!containerExperiment&&!mirrorExperiment)||!Array.isArray(baseline)||!Array.isArray(candidate)||
    baseline.length<3||candidate.length<3||baseline.length>20||candidate.length>20)throw Error("At least three comparable runs per variant are required");
  const ids=new Set();
+ const toolchains=[...baseline,...candidate].map(r=>r?.toolchainFingerprint);
+ if(toolchains.some(v=>v!=null)&&(!toolchains.every(v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v))||new Set(toolchains).size!==1))throw Error("Mixed or incomplete actual toolchain fingerprints");
  for(const r of [...baseline,...candidate]){
   if(!r||ids.has(r.runId))throw Error("Duplicate benchmark run");
   ids.add(r.runId);
@@ -83,9 +86,11 @@ export function compareBrowserBenchmark({headSha,workers,dimension="workers",bas
    // A pilot must improve both typical and tail latency without increasing
    // runner consumption. Project-level regressions remain visible.
    allProjectP95NotWorse:Object.keys(before.jobs).every(key=>after.jobs[key].test.p95Ms<=before.jobs[key].test.p95Ms),
-   advisoryOnly:true,note:"Caller must verify genuine successful Actions run metadata, runner image, actual timestamps and artifact provenance. No release or worker promotion is authorized."};
+   actualToolchainMatched:toolchains.every(v=>v!=null),advisoryOnly:true,note:"Caller must verify genuine successful Actions run metadata, runner image, actual timestamps and artifact provenance. No release or worker promotion is authorized."};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  if(!process.argv[2])throw Error("Usage: node site/scripts/browser-benchmark-evidence.mjs benchmark.json");
- console.log(JSON.stringify(compareBrowserBenchmark(JSON.parse(readFileSync(process.argv[2],"utf8"))),null,2));
+ const raw=JSON.parse(readFileSync(process.argv[2],"utf8"));
+ const input=raw.actualRuns?{...raw,baseline:raw.actualRuns.baseline.map(buildBrowserBenchmarkSample),candidate:raw.actualRuns.candidate.map(buildBrowserBenchmarkSample)}:raw;
+ console.log(JSON.stringify(compareBrowserBenchmark(input),null,2));
 }

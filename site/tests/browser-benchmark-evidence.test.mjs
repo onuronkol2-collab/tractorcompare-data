@@ -66,3 +66,11 @@ test("native canonical mirror comparison requires exact complete per-shard polic
  delete m.candidate[0].parts[0].mirrorPolicy;assert.throws(()=>compareBrowserBenchmark(m),/mirror policy/);m.candidate[0].parts[0].mirrorPolicy="ubuntu-canonical-first-v1";
  m.baseline[0].parts[0].mirrorPolicy="ubuntu-canonical-first-v1";assert.throws(()=>compareBrowserBenchmark(m),/mirror policy/);
 });
+
+test("actual toolchain fingerprints must all match across both benchmark arms",()=>{
+ const m=manifest();assert.equal(compareBrowserBenchmark(m).actualToolchainMatched,false);
+ for(const r of [...m.baseline,...m.candidate])r.toolchainFingerprint="a".repeat(64);
+ assert.equal(compareBrowserBenchmark(m).actualToolchainMatched,true);
+ m.candidate[0].toolchainFingerprint="b".repeat(64);assert.throws(()=>compareBrowserBenchmark(m),/toolchain/);
+ delete m.candidate[0].toolchainFingerprint;assert.throws(()=>compareBrowserBenchmark(m),/toolchain/);
+});
