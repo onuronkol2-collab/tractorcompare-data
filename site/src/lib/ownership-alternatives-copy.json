@@ -9,14 +9,15 @@
     "Annual cost difference (B minus A)",
     "Workload multiplier at equal annual costs",
     "No equal-cost point in the selected feasible range.",
-    "Annual costs are equal at every workload.",
+    "Annual costs are equal throughout the feasible workload range.",
     "The equal-cost point is outside the selected feasible range.",
     "The workload exceeds 8,760 machine hours per year.",
     "Illustrative estimate, not a recommendation or market price. Actual work capacity and timing may differ.",
     "Annual workload (optional; same unit for both)",
     "Cost per workload unit",
     "Clear inputs",
-    "Expected resale above purchase price is not supported by this form."
+    "Expected resale above purchase price is not supported by this form.",
+    "Maximum workload multiplier within the annual machine-hour limit"
   ],
   "tr": [
     "Eşdeğer iş için yıllık sahip olma maliyetlerini karşılaştır",
@@ -28,14 +29,15 @@
     "Yıllık maliyet farkı (B eksi A)",
     "Yıllık maliyetlerin eşitlendiği iş yükü çarpanı",
     "Seçilen uygulanabilir aralıkta eşit maliyet noktası yok.",
-    "Her iş yükünde yıllık maliyetler eşit.",
+    "Uygulanabilir iş yükü aralığının tamamında yıllık maliyetler eşit.",
     "Eşit maliyet noktası seçilen uygulanabilir aralığın dışında.",
     "İş yükü yılda 8.760 makine saatini aşıyor.",
     "Örnek tahmindir, tavsiye veya piyasa fiyatı değildir. Gerçek iş kapasitesi ve zamanlama farklı olabilir.",
     "Yıllık iş miktarı (isteğe bağlı; ikisi için aynı birim)",
     "İş birimi başına maliyet",
     "Girişleri temizle",
-    "Bu form alış fiyatından yüksek satış değeri tahminini desteklemez."
+    "Bu form alış fiyatından yüksek satış değeri tahminini desteklemez.",
+    "Yıllık makine saati sınırını aşmayan en yüksek iş yükü çarpanı"
   ],
   "de": [
     "Jährliche Besitz- und Betriebskosten bei gleichwertiger Arbeit vergleichen",
@@ -47,14 +49,15 @@
     "Jährliche Kostendifferenz (B minus A)",
     "Arbeitslastfaktor bei gleichen Jahreskosten",
     "Kein Gleichkostenpunkt im ausgewählten realisierbaren Bereich.",
-    "Die Jahreskosten sind bei jeder Arbeitslast gleich.",
+    "Die Jahreskosten sind im gesamten machbaren Arbeitsumfang gleich.",
     "Der Gleichkostenpunkt liegt außerhalb des gewählten realisierbaren Bereichs.",
     "Die Arbeitslast übersteigt 8.760 Maschinenstunden pro Jahr.",
     "Orientierende Schätzung, keine Empfehlung oder Marktpreisangabe. Tatsächliche Arbeitsleistung und Zeitbedarf können abweichen.",
     "Jährlicher Arbeitsumfang (optional; gleiche Einheit für beide)",
     "Kosten pro Arbeitseinheit",
     "Eingaben löschen",
-    "Ein erwarteter Wiederverkaufswert über dem Kaufpreis wird in diesem Formular nicht unterstützt."
+    "Ein erwarteter Wiederverkaufswert über dem Kaufpreis wird in diesem Formular nicht unterstützt.",
+    "Maximaler Arbeitslastfaktor innerhalb der jährlichen Maschinenstundengrenze"
   ],
   "fr": [
     "Comparer les coûts annuels de possession pour des travaux équivalents",
@@ -66,14 +69,15 @@
     "Différence de coût annuel (B moins A)",
     "Facteur de charge de travail à coûts annuels égaux",
     "Aucun point de coût égal dans l'intervalle réalisable sélectionné.",
-    "Les coûts annuels sont identiques pour toute charge de travail.",
+    "Les coûts annuels sont égaux sur toute la plage de charge de travail réalisable.",
     "Le point de coût égal est hors de l'intervalle réalisable sélectionné.",
     "La charge de travail dépasse 8 760 heures-machine par an.",
     "Estimation indicative, ni recommandation ni prix du marché. La capacité de travail et les délais réels peuvent varier.",
     "Volume annuel de travail (facultatif ; même unité pour les deux)",
     "Coût par unité de travail",
     "Effacer les données saisies",
-    "Ce formulaire ne prend pas en charge une valeur de revente estimée supérieure au prix d'achat."
+    "Ce formulaire ne prend pas en charge une valeur de revente estimée supérieure au prix d'achat.",
+    "Multiplicateur maximal de charge compatible avec la limite annuelle d’heures machine"
   ],
   "es": [
     "Compara los costes anuales de propiedad y uso para trabajos equivalentes",
@@ -85,14 +89,15 @@
     "Diferencia de coste anual (B menos A)",
     "Factor de carga de trabajo con costes anuales iguales",
     "No hay un punto de coste igual en el intervalo factible seleccionado.",
-    "Los costes anuales son iguales para cualquier carga de trabajo.",
+    "Los costes anuales son iguales en todo el intervalo de trabajo viable.",
     "El punto de coste igual está fuera del intervalo factible seleccionado.",
     "La carga de trabajo supera las 8.760 horas de máquina al año.",
     "Estimación orientativa, no una recomendación ni un precio de mercado. La capacidad de trabajo y los plazos reales pueden variar.",
     "Volumen de trabajo anual (opcional; misma unidad para ambos)",
     "Coste por unidad de trabajo",
     "Borrar datos",
-    "Este formulario no admite un valor de reventa previsto superior al precio de compra."
+    "Este formulario no admite un valor de reventa previsto superior al precio de compra.",
+    "Multiplicador máximo de trabajo dentro del límite anual de horas de la máquina"
   ],
   "pt-br": [
     "Compare os custos anuais de propriedade e uso para trabalhos equivalentes",
@@ -104,14 +109,15 @@
     "Diferença de custo anual (B menos A)",
     "Fator de carga de trabalho com custos anuais iguais",
     "Não há ponto de custo igual no intervalo viável selecionado.",
-    "Os custos anuais são iguais para qualquer carga de trabalho.",
+    "Os custos anuais são iguais em toda a faixa de trabalho viável.",
     "O ponto de custo igual está fora do intervalo viável selecionado.",
     "A carga de trabalho ultrapassa 8.760 horas-máquina por ano.",
     "Estimativa ilustrativa, não é recomendação nem preço de mercado. A capacidade de trabalho e os prazos reais podem variar.",
     "Volume anual de trabalho (opcional; mesma unidade para ambos)",
     "Custo por unidade de trabalho",
     "Limpar dados",
-    "Este formulário não aceita valor de revenda estimado superior ao preço de compra."
+    "Este formulário não aceita valor de revenda estimado superior ao preço de compra.",
+    "Multiplicador máximo de trabalho dentro do limite anual de horas da máquina"
   ],
   "ru": [
     "Сравните годовые затраты на владение и эксплуатацию при одинаковой работе",
@@ -123,14 +129,15 @@
     "Разница годовых затрат (B минус A)",
     "Коэффициент нагрузки при равных годовых затратах",
     "В выбранном допустимом диапазоне нет точки равных затрат.",
-    "Годовые затраты равны при любой нагрузке.",
+    "Годовые затраты равны во всём допустимом диапазоне нагрузки.",
     "Точка равных затрат вне выбранного допустимого диапазона.",
     "Нагрузка превышает 8 760 машино-часов в год.",
     "Примерная оценка, не рекомендация и не рыночная цена. Фактическая производительность и сроки могут отличаться.",
     "Годовой объём работ (необязательно; одна единица для обоих)",
     "Затраты на единицу работы",
     "Очистить данные",
-    "Форма не поддерживает ожидаемую цену перепродажи выше цены покупки."
+    "Форма не поддерживает ожидаемую цену перепродажи выше цены покупки.",
+    "Максимальный множитель нагрузки в пределах годового лимита машино-часов"
   ],
   "zh": [
     "比较同等作业的年度持有与使用成本",
@@ -142,14 +149,15 @@
     "年度成本差额（B 减 A）",
     "年度成本相等时的工作量系数",
     "所选可行范围内没有等成本点。",
-    "所有工作量下年度成本均相等。",
+    "在可行工作量范围内，年成本始终相同。",
     "等成本点在所选可行范围之外。",
     "工作量超过每年 8,760 台时。",
     "仅为示例估算，并非建议或市场价格。实际作业能力和时间可能不同。",
     "年度工作量（可选；两者采用相同单位）",
     "单位工作量成本",
     "清除输入",
-    "此表单不支持预计转售价格高于购置价格。"
+    "此表单不支持预计转售价格高于购置价格。",
+    "不超过年度机器工时上限的最大工作量倍数"
   ],
   "ja": [
     "同等の作業に対する年間保有・使用コストを比較する",
@@ -161,14 +169,15 @@
     "年間コストの差（B－A）",
     "年間コストが等しくなる作業量係数",
     "選択した実行可能範囲内に等コスト点はありません。",
-    "どの作業量でも年間コストは等しくなります。",
+    "実行可能な作業量の範囲では年間費用が常に等しくなります。",
     "等コスト点は選択した実行可能範囲外です。",
     "作業量は年間8,760稼働時間を超えます。",
     "参考用の概算であり、推奨や市場価格ではありません。実際の作業能力や所要時間は異なる場合があります。",
     "年間作業量（任意、両方で同じ単位）",
     "作業単位あたりのコスト",
     "入力をクリア",
-    "購入価格を上回る予想売却額には対応していません。"
+    "購入価格を上回る予想売却額には対応していません。",
+    "年間機械稼働時間の上限内での最大作業量倍率"
   ],
   "hi": [
     "समान कार्य के लिए वार्षिक स्वामित्व और उपयोग लागत की तुलना करें",
@@ -180,13 +189,14 @@
     "वार्षिक लागत का अंतर (B घटा A)",
     "समान वार्षिक लागत पर कार्यभार गुणक",
     "चयनित व्यवहार्य सीमा में समान लागत का बिंदु नहीं है।",
-    "हर कार्यभार पर वार्षिक लागत समान है।",
+    "संभव कार्यभार की पूरी सीमा में वार्षिक लागत समान है।",
     "समान लागत का बिंदु चयनित व्यवहार्य सीमा से बाहर है।",
     "कार्यभार प्रति वर्ष 8,760 मशीन घंटे से अधिक है।",
     "यह उदाहरणात्मक अनुमान है, सिफारिश या बाजार मूल्य नहीं। वास्तविक कार्य क्षमता और समय भिन्न हो सकते हैं।",
     "वार्षिक कार्यभार (वैकल्पिक; दोनों के लिए एक ही इकाई)",
     "प्रति कार्य इकाई लागत",
     "इनपुट साफ़ करें",
-    "यह फ़ॉर्म खरीद मूल्य से अधिक अनुमानित पुनर्विक्रय मूल्य स्वीकार नहीं करता।"
+    "यह फ़ॉर्म खरीद मूल्य से अधिक अनुमानित पुनर्विक्रय मूल्य स्वीकार नहीं करता।",
+    "वार्षिक मशीन-घंटे की सीमा के भीतर अधिकतम कार्यभार गुणक"
   ]
 }
