@@ -63,6 +63,8 @@ on:
       - "site/tests/browser-runner-contract.test.mjs"
       - "site/scripts/browser-ci-workers.mjs"
       - "site/tests/browser-ci-workers.test.mjs"
+      - "site/scripts/browser-ci-install.mjs"
+      - "site/tests/browser-ci-install.test.mjs"
       - "site/package.json"
       - "package-lock.json"
       - "site/package-lock.json"
@@ -84,6 +86,11 @@ on:
         type: choice
         options: ['2', '3', '4']
         default: '2'
+      benchmark_dependency_mode:
+        description: "Manual QA experiment; baseline always installs required system packages."
+        type: choice
+        options: ['baseline', 'verified-preflight']
+        default: 'baseline'
   schedule:
     - cron: "23 5 * * 3"
 
@@ -159,7 +166,15 @@ jobs:
       - name: Install only the required engine
         env:
           BROWSER_ENGINE: ${{ matrix.engine }}
-        run: npx playwright install --with-deps "$BROWSER_ENGINE"
+          BROWSER_DEPENDENCY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline' }}
+        run: |
+          start=$SECONDS
+          case "$BROWSER_DEPENDENCY_MODE" in
+            baseline) npx playwright install --with-deps "$BROWSER_ENGINE" ;;
+            verified-preflight) node site/scripts/browser-ci-install.mjs "$BROWSER_ENGINE" "$BROWSER_DEPENDENCY_MODE" ;;
+            *) exit 1 ;;
+          esac
+          printf 'Browser dependency mode: %s; installation seconds: %s\n' "$BROWSER_DEPENDENCY_MODE" "$((SECONDS-start))" >> "$GITHUB_STEP_SUMMARY"
       - name: Build inert local TractorVS pages
         env:
           PUBLIC_INDEXING_ENABLED: "false"

@@ -8,10 +8,10 @@ const positive=n=>Number.isSafeInteger(n)&&n>0;
 const metric=n=>Number.isFinite(n)&&n>0;
 const percentile=(a,p)=>[...a].sort((x,y)=>x-y)[Math.ceil(a.length*p)-1];
 const distribution=a=>({samples:a.length,medianMs:percentile(a,.5),p95Ms:percentile(a,.95)});
-function normalize(sample,expectedWorkers,expectedHead){
+function normalize(sample,expectedWorkers,expectedHead,expectedMode){
  if(!sample||sample.headSha!==expectedHead||sample.event!=="workflow_dispatch"||
     sample.workflow!==".github/workflows/playwright-accessibility.yml"||
-    sample.workers!==expectedWorkers||!positive(sample.runId)||!positive(sample.attempt)||
+    sample.workers!==expectedWorkers||sample.dependencyMode!==expectedMode||!positive(sample.runId)||!positive(sample.attempt)||
     sample.runner!=="ubuntu-24.04"||sample.conclusion!=="success"||
     !metric(sample.wallMs)||!Array.isArray(sample.parts)||sample.parts.length!==5)throw Error("Invalid or unsuccessful benchmark sample");
  const byProject=new Map(),inventory=new Map();
@@ -37,15 +37,17 @@ function normalize(sample,expectedWorkers,expectedHead){
  const cachePattern=sample.parts.map(row=>[row.evidence.project,row.evidence.index,row.cache].join(":")).sort().join("|");
  return {inventory,cachePattern,wall:sample.wallMs,runner:sample.parts.reduce((sum,p)=>sum+p.jobMs,0),install:Math.max(...sample.parts.map(p=>p.installMs))};
 }
-export function compareBrowserBenchmark({headSha,workers,baseline,candidate}={}){
- if(!sha(headSha)||![3,4].includes(workers)||!Array.isArray(baseline)||!Array.isArray(candidate)||
+export function compareBrowserBenchmark({headSha,workers,dimension="workers",baseline,candidate}={}){
+ const workerExperiment=dimension==="workers"&&[3,4].includes(workers);
+ const dependencyExperiment=dimension==="dependencies"&&workers===2;
+ if(!sha(headSha)||(!workerExperiment&&!dependencyExperiment)||!Array.isArray(baseline)||!Array.isArray(candidate)||
    baseline.length<3||candidate.length<3||baseline.length>20||candidate.length>20)throw Error("At least three comparable runs per variant are required");
  const ids=new Set();
  for(const r of [...baseline,...candidate]){
   if(!r||ids.has(r.runId))throw Error("Duplicate benchmark run");
   ids.add(r.runId);
  }
- const a=baseline.map(r=>normalize(r,2,headSha)),b=candidate.map(r=>normalize(r,workers,headSha));
+ const a=baseline.map(r=>normalize(r,2,headSha,"baseline")),b=candidate.map(r=>normalize(r,workers,headSha,dependencyExperiment?"verified-preflight":"baseline"));
  const reference=a[0];
  for(const row of [...a,...b]){
   if(row.cachePattern!==reference.cachePattern)throw Error("Mixed cache conditions");
@@ -53,7 +55,7 @@ export function compareBrowserBenchmark({headSha,workers,baseline,candidate}={})
  }
  const summarize=rows=>({wall:distribution(rows.map(x=>x.wall)),runner:distribution(rows.map(x=>x.runner)),maxInstall:distribution(rows.map(x=>x.install))});
  const before=summarize(a),after=summarize(b);
- return {headSha,workers,exactCaseCount:reference.inventory.size,baseline:before,candidate:after,
+ return {headSha,workers,dimension,exactCaseCount:reference.inventory.size,baseline:before,candidate:after,
    lowerMedian:after.wall.medianMs<before.wall.medianMs,lowerP95:after.wall.p95Ms<before.wall.p95Ms,
    runnerCostNotIncreased:after.runner.medianMs<=before.runner.medianMs,
    advisoryOnly:true,note:"Caller must verify genuine successful Actions run metadata, runner image, actual timestamps and artifact provenance. No release or worker promotion is authorized."};

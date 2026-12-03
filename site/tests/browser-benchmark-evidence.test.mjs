@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {compareBrowserBenchmark} from "../scripts/browser-benchmark-evidence.mjs";
 const head="a".repeat(40),matrix=[["chromium",1,1],["firefox",1,1],["webkit",1,2],["webkit",2,2],["mobile-chromium",1,1]];
-const sample=(runId,workers,wallMs)=>({headSha:head,event:"workflow_dispatch",workflow:".github/workflows/playwright-accessibility.yml",workers,runId,attempt:1,runner:"ubuntu-24.04",conclusion:"success",wallMs,parts:matrix.map(([project,index,total])=>({jobMs:wallMs-1000,installMs:1000,cache:"warm",evidence:{version:1,runId,attempt:1,headSha:head,project,index,total,successful:true,cases:[{id:"case"+index,file:"e2e/a.spec.mjs",ms:2000,status:"passed"}]}}))});
+const sample=(runId,workers,wallMs)=>({headSha:head,event:"workflow_dispatch",workflow:".github/workflows/playwright-accessibility.yml",workers,dependencyMode:"baseline",runId,attempt:1,runner:"ubuntu-24.04",conclusion:"success",wallMs,parts:matrix.map(([project,index,total])=>({jobMs:wallMs-1000,installMs:1000,cache:"warm",evidence:{version:1,runId,attempt:1,headSha:head,project,index,total,successful:true,cases:[{id:"case"+index,file:"e2e/a.spec.mjs",ms:2000,status:"passed"}]}}))});
 const manifest=()=>({headSha:head,workers:3,baseline:[sample(1,2,12000),sample(2,2,11000),sample(3,2,13000)],candidate:[sample(4,3,9000),sample(5,3,8000),sample(6,3,10000)]});
 test("exact complete equivalent run sets compare actual wall and runner durations separately",()=>{
  const r=compareBrowserBenchmark(manifest());
@@ -22,4 +22,13 @@ test("no apparent speed gain may come from missing, changed, flaky, skipped or m
   x=>x.candidate[0].runId=1,
   x=>x.candidate.pop()
  ]){const m=manifest();change(m);assert.throws(()=>compareBrowserBenchmark(m));}
+});
+
+
+test("worker and system dependency experiments cannot be mixed",()=>{
+ const m=manifest();m.candidate[0].dependencyMode="verified-preflight";assert.throws(()=>compareBrowserBenchmark(m),/benchmark sample/);
+ const d=manifest();d.dimension="dependencies";d.workers=2;
+ for(const row of d.candidate){row.workers=2;row.dependencyMode="verified-preflight";}
+ assert.equal(compareBrowserBenchmark(d).dimension,"dependencies");
+ d.candidate[0].workers=3;assert.throws(()=>compareBrowserBenchmark(d),/benchmark sample/);
 });

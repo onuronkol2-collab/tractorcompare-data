@@ -60,3 +60,13 @@ test("standalone npm download cache is bound to its own lockfile without droppin
  assert.match(parity,/npm ci --workspaces=false --prefer-offline --no-audit --no-fund/);
  assert.match(parity,/npm run test\n\s+npm run build\n\s+npx --no-install wrangler deploy --dry-run/);
 });
+
+
+test("system dependency fast path is manual-only and default retains full installation",()=>{
+ const source=readFileSync(new URL("../../.github/workflows/playwright-accessibility.yml",import.meta.url),"utf8");
+ assert.ok(source.includes("github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline'"));
+ assert.ok(source.includes('baseline) npx playwright install --with-deps "$BROWSER_ENGINE"'));
+ assert.ok(source.includes('verified-preflight) node site/scripts/browser-ci-install.mjs "$BROWSER_ENGINE" "$BROWSER_DEPENDENCY_MODE"'));
+ assert.ok(source.includes("options: ['baseline', 'verified-preflight']"));
+ assert.match(source,/\*\) exit 1/);
+});
