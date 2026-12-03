@@ -464,50 +464,78 @@ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://tractorvs.com"+route);
   const root=page.locator("[data-farm-cost]"),locale=await root.getAttribute("data-locale");
   expect(locale).toBeTruthy();
-  const format=(value,digits=7)=>page.evaluate(({locale,value,digits})=>new Intl.NumberFormat(locale,{maximumSignificantDigits:digits}).format(value),{locale,value,digits});
+  // Compute the same expected numbers using the real browser's Intl once.
+  // Never replace the visitor's actual inputs/actions or the DOM assertions.
+  const formatCases=[[1.35,6],[10/1.35*8,6],[3000,7],[200,7],[31200,7],[31600,7],[7.5,7],[12,7],[40,7],[-20,7],[20,7],[1,7]];
+  const formatted=await page.evaluate(({locale,cases})=>cases.map(([value,digits])=>new Intl.NumberFormat(locale,{maximumSignificantDigits:digits}).format(value)),{locale,cases:formatCases});
+  const format=(value,digits=7)=>{
+   const index=formatCases.findIndex(([v,d])=>v===value&&d===digits);
+   if(index<0||typeof formatted[index]!=="string")throw Error("Missing browser-derived expected number");
+   return formatted[index];
+  };
+  // Parallelize only independent read-only checks of an unchanged page state.
+  // Settle every assertion before the next click, fill or navigation.
+  const verifyTogether=async(...checks)=>{
+   const results=await Promise.allSettled(checks);
+   const failure=results.find(result=>result.status==="rejected");
+   if(failure)throw failure.reason;
+  };
   const fuel=page.locator("#farm-cost-form");
   await fuel.locator('[name="area"]').fill("100");await fuel.locator('[name="areaUnit"]').selectOption("decare");await fuel.locator('button[type="submit"]').click();
-  await expect(page.locator('[data-cost-result="capacity"]')).toHaveText(await format(1.35,6));
-  await expect(page.locator('[data-cost-result="litres"]')).toHaveText(await format(10/1.35*8,6));
+  await verifyTogether(
+   expect(page.locator('[data-cost-result="capacity"]')).toHaveText(format(1.35,6)),
+   expect(page.locator('[data-cost-result="litres"]')).toHaveText(format(10/1.35*8,6))
+  );
   const finance=page.locator('[data-decision="finance"]');await finance.locator('button[type="submit"]').click();
-  await expect(finance.locator('[data-finance-result="depreciation"]')).toHaveText(await format(3000));
+  await expect(finance.locator('[data-finance-result="depreciation"]')).toHaveText(format(3000));
   const units=page.locator('[data-decision="units"]');await units.locator('[name="unit"]').selectOption("ha");await units.locator('button[type="submit"]').click();await expect(units.locator("[data-unit-result]")).toContainText("decare");
   const equipment=page.locator('[data-decision="equipment"]');await equipment.locator('[name="ptoAvailable"]').fill("20");await equipment.locator('[name="ptoRequired"]').fill("30");await equipment.locator('button[type="submit"]').click();
   const eq=equipment.locator("[data-equipment-result]");await expect(eq).toHaveText(await eq.getAttribute("data-insufficient"));
   await page.locator('[data-extra-form="scenario"] button[type="submit"]').click();await expect(page.locator('[data-scenario-result="left-time"]')).not.toHaveText("—");
-  await page.locator('[data-extra-form="service"] button[type="submit"]').click();await expect(page.locator('[data-service-result="remaining"]')).toHaveText(await format(200));
+  await page.locator('[data-extra-form="service"] button[type="submit"]').click();await expect(page.locator('[data-service-result="remaining"]')).toHaveText(format(200));
   // #793 release regression: same ten public locale cases, no remote writes.
   const ownership=page.locator("#farm-ownership-plan");await ownership.locator(":scope > summary").click();
   const investment=ownership.locator("form");
   for(const [name,value] of Object.entries({price:"120000",down:"0",annualRate:"0",termMonths:"24",annualHours:"100",annualHectares:"50",fuelPerHour:"5",fuelPrice:"2",maintenancePerHour:"3",otherPerHour:"0",annualFixed:"100",rentalPerHour:"100",resale1:"90000",resale3:"70000",resale10:"30000"}))await investment.locator('[name="'+name+'"]').fill(value);
   await investment.locator('button[type="submit"]').click();
-  await expect(investment.locator('[data-year="1"] [data-metric="fuelPriceLow"]')).toHaveText(await format(31200));
-  await expect(investment.locator('[data-year="1"] [data-metric="fuelPriceHigh"]')).toHaveText(await format(31600));
-  await expect(investment.locator('[data-year="5"] [data-metric="fuelPriceHigh"]')).toHaveText(await page.locator("[data-investment-planning]").getAttribute("data-unknown"));
-  await expect(investment.locator("[data-report-actions]")).toBeVisible();
+  const unknownInvestment=await page.locator("[data-investment-planning]").getAttribute("data-unknown");
+  await verifyTogether(
+   expect(investment.locator('[data-year="1"] [data-metric="fuelPriceLow"]')).toHaveText(format(31200)),
+   expect(investment.locator('[data-year="1"] [data-metric="fuelPriceHigh"]')).toHaveText(format(31600)),
+   expect(investment.locator('[data-year="5"] [data-metric="fuelPriceHigh"]')).toHaveText(unknownInvestment),
+   expect(investment.locator("[data-report-actions]")).toBeVisible()
+  );
   await investment.locator('[name="fuelPrice"]').fill("3");await expect(investment.locator("[data-report-actions]")).toBeHidden();
   const field=page.locator("#farm-field-plan");await field.locator(":scope > summary").click();
   const fleet=field.locator("form");await fleet.locator('[name="operationCount"]').selectOption("1");
   for(const [name,value] of Object.entries({dailyHours:"8",availableDays:"5","1-area":"60","1-passes":"1","1-width":"2","1-speed":"5","1-efficiency":"100","1-fuel":"4","1-price":"2","1-other":"1"}))await fleet.locator('[name="'+name+'"]').fill(value);
   await fleet.locator('[name="1-unit"]').selectOption("ha");await fleet.locator('button[type="submit"]').click();
-  await expect(fleet.locator("[data-workdays]")).toHaveText(await format(7.5));
-  await expect(fleet.locator('[data-window="requiredDailyHours"]')).toHaveText(await format(12));
-  await expect(fleet.locator('[data-window="availableHours"]')).toHaveText(await format(40));
-  await expect(fleet.locator('[data-window="remainingHours"]')).toHaveText(await format(-20));
-  await expect(fleet.locator("[data-report-actions]")).toBeVisible();
+  await verifyTogether(
+   expect(fleet.locator("[data-workdays]")).toHaveText(format(7.5)),
+   expect(fleet.locator('[data-window="requiredDailyHours"]')).toHaveText(format(12)),
+   expect(fleet.locator('[data-window="availableHours"]')).toHaveText(format(40)),
+   expect(fleet.locator('[data-window="remainingHours"]')).toHaveText(format(-20)),
+   expect(fleet.locator("[data-report-actions]")).toBeVisible()
+  );
   await fleet.locator('[name="availableDays"]').fill("10");
-  await expect(fleet.locator("[data-planning-results]")).toBeHidden();
-  await expect(fleet.locator("[data-report-actions]")).toBeHidden();
+  await verifyTogether(
+   expect(fleet.locator("[data-planning-results]")).toBeHidden(),
+   expect(fleet.locator("[data-report-actions]")).toBeHidden()
+  );
   await fleet.locator('button[type="submit"]').click();
-  await expect(fleet.locator('[data-window="remainingHours"]')).toHaveText(await format(20));
+  await expect(fleet.locator('[data-window="remainingHours"]')).toHaveText(format(20));
   const journal=page.locator('[data-decision="journal"]');
   for(const [name,value] of [["model","QA local only"],["meter","100"],["fuel","10"],["cost","50"]])await journal.locator('[name="'+name+'"]').fill(value);
-  await journal.locator('button[type="submit"]').click();await expect(page.locator('[data-history-total="count"]')).toHaveText(await format(1));
+  await journal.locator('button[type="submit"]').click();await expect(page.locator('[data-history-total="count"]')).toHaveText(format(1));
   const select=page.locator("[data-equipment-model]");await expect(select).toBeEnabled();
   const options=await select.locator("option[data-model-id]").evaluateAll(rows=>rows.slice(0,2).map(o=>({slug:o.value,id:o.dataset.modelId})));
   expect(options).toHaveLength(2);
   for(const option of options){expect(option.id).toMatch(/^[0-9a-f-]{36}$/i);await select.selectOption(option.slug);await page.locator("[data-shortlist-add]").click();}
-  await page.reload({waitUntil:"domcontentloaded"});await expect(page.locator("[data-shortlist-rows] li")).toHaveCount(2);await expect(page.locator('[data-history-total="count"]')).toHaveText(await format(1));
+  await page.reload({waitUntil:"domcontentloaded"});
+  await verifyTogether(
+   expect(page.locator("[data-shortlist-rows] li")).toHaveCount(2),
+   expect(page.locator('[data-history-total="count"]')).toHaveText(format(1))
+  );
   await page.locator("[data-shortlist-rows] input").nth(0).check();await page.locator("[data-shortlist-rows] input").nth(1).check();await expect(page.locator("[data-shortlist-compare]")).toBeEnabled();
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   // Comparison is a read-only navigation, not a submitted database mutation.
