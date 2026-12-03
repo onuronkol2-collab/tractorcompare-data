@@ -2,16 +2,16 @@
   "version": 1,
   "pages": {
     "https://tractorvs.com/": {
-      "digest": "a96e7e9452202550ee8915b35ab98c5082d215a1235073c964847ff8918a6ae6",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "e8451d38e255aeee81a7e7e00040da4d072ccb1b29c927137197f0d2c14e1b4b",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/articles/": {
-      "digest": "bd204f312735fb44dd2f02d6f30975f809716572de5275e7d71dc046d65ef9dc",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "f4d5496495faec9802563fd6531ec3494d9e474819f4887017f2397a41e06fb3",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/brands/": {
-      "digest": "e50bfae027e7285ed964750c0491d2cb791339ef0e368494d7e5e34c832d0a25",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "736cb296718d86cb03fd05d147426770e1e9ec97573f67812266649b1fb30b80",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/brands/antonio-carraro/": {
       "digest": "f706c5c964ad514d1914ad5210d32b0eab92e30d9702546fafae903351b80fbf",
@@ -82,24 +82,24 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/compare/": {
-      "digest": "23c2a0f822fc59b2e2dc115de2d7d51498718a389a8bcb78cc68c5153dc039b6",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "d584f5223b92c49f541350bade2280a2f99a420b27805136b9c3d3019811c657",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/compare/deutz-fahr-5090-d-gs-vs-5100-d-gs/": {
       "digest": "922999b9696029c032d6b1c71856522e23db46cc43479dd85fbb929909556a66",
       "modified": "2026-11-23T16:20:24.281Z"
     },
     "https://tractorvs.com/de/": {
-      "digest": "1aef82a9503b13098963c461a4603d6b0af89fc2c0411c794f1fbc2aa0af88df",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "d9613322fcded968f82b6069a55d46cfa0dad6f24b9f4dfdd12acd70705ab536",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/articles/": {
-      "digest": "9ce3d0c6779e8f2e7f083b271657150fea19fb9cadc0f64ccdceeb1cd147465a",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "1996547f99e0792996decc6068308de9afd959805d569ad7e7cab2df6483cdb5",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/brands/": {
-      "digest": "8bf5c05893cd24b0f84829ecf6999957e42148d71d75ecf3dbeda146dd1639bd",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "31915256e8ff23239661e0ee99cc4addd1962855700f512be81e0fa0e885d94c",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/brands/antonio-carraro/": {
       "digest": "65e2565ddc8d8b3603ae3d95ee96e40ea14002289265a9340e8a35623e9a92c0",
@@ -170,28 +170,28 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/de/compare/": {
-      "digest": "718bfe8996b51b4609a68c73f4dd47831729cb99dd60f0228a3e47afd2b26d45",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "6f6b4e75d1e3099001516c6f4a72f31bcea24a4c0f0defa10d54e9b68f0d3695",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/farm-advisor/": {
-      "digest": "41b747163b7365e35319ed493f48dda4e1ad97d36dc7a287e49ecbffa549dc28",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "059c6844febb2ec4dfeef7acb1c8314b133ee4d47ed5f2f9a41186544ba493a3",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/field-lab/": {
-      "digest": "893ddfa273382413acb8f6f49c56484ddfb3f46d63f209833516f61a882d7b8c",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "5b9703105308007eae06f9d9ed25bdc0960b508c29d10582f0912b17d04d5e1e",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/fuel-decision/": {
-      "digest": "8c46da0367e219b083aee1582341b7b3a3f2a77b8cf95f90df170e1d30ce6ce3",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "d4f9d7066a73263bcf7dacafea829f6fd6e7a7521420c667fe074ba9889902eb",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/guides/choosing-a-tractor/": {
-      "digest": "5ae172a62fab33018ee2837fb9b53139f2a95da34a1a8c6f17cd859df448d523",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "7e997421ebf62e704d35094094900c13e0ad9e870cdebee99c17d1a91f74f6da",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/guides/farm-cost-calculator/": {
-      "digest": "ace86873c31694f6e9b8496fcff8e41e529b115ccdd80eab4936fa7ae17974c0",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "fa79d86b70df02096a35fd43089e965bf2972387210543a3dc0bd09f6c0e6d09",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/privacy/": {
       "digest": "660593ca17b0e847574893ae1908672d0700c273495554fac54f13e168621030",
@@ -202,8 +202,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/de/tractors/": {
-      "digest": "e54b2defde1a915e9b5f23c8d08e4b068ff3a743a87ce9ab51bb1eb4b156a152",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "d9f9e05fb53d48a4df321162602b4050d0c8fc8e1808a2153497ff07acda6b65",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/de/tractors/agrale-4125-0b53e944/": {
       "digest": "8b7a115ac2f1a373ad18d26c21684b4cc9f30b634b097f04816a5bfc5727dc03",
@@ -2186,16 +2186,16 @@
       "modified": "2026-12-02T14:17:12.531Z"
     },
     "https://tractorvs.com/es/": {
-      "digest": "eb06cc6a6e3d0e369a95129fc3d0bfa2d2b2dc7832772dbdef194f1d7a7047d8",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "a1045e2c172e6cc5299bf5726f771d78e6ce95e2bf12c0339b0e2df99dfe4a15",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/articles/": {
-      "digest": "43bb34f429729e6fe1bc0e9d5cc2467115b7d693326c7410ef5533465f192178",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "83ce8d264e99be0df46b16ae27f1f79f0c2f3090294de8c4b4da8c6f26217fe3",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/brands/": {
-      "digest": "bcb2b26bb089b26a7bd70e309fdef56d3d5902861a6a69754260af61d199821e",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "51e6b6cd1f7295ac0e0bf73c9825f316787c9444823c6da9bacb96b0459679e2",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/brands/antonio-carraro/": {
       "digest": "4f07f1058253e3ecc8e0aa7ad8804390724799de20cd47bc0d085c95e0447131",
@@ -2266,28 +2266,28 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/es/compare/": {
-      "digest": "6d46af5987505dd31d59ba8773bdb81d33fa0849ad0f7900da5a840e48689b24",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "e9a1364b78e1f4270e32858191c1d27c7cede2e074bed51af724b773d2455b36",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/farm-advisor/": {
-      "digest": "d2967dfd675afa728bc02f631613be51f49825335aff9624f53d12992cae8803",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "01713a64e8e72d02bf9f50b319789d90dafa909e712157d290befe47723de636",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/field-lab/": {
-      "digest": "c545069f6ec91862fe783c044fa3c5190a5a1bffa7e5a88c00a47c30683172db",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "0bf590557bc308b39b5cc5ebf3fa076153b16c4e98ee40d1dcba7ccae6cfbf4d",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/fuel-decision/": {
-      "digest": "c65f922b06553be99f4a9d6cbb26d1993f4122c3573c762bdaf5a6063989a47b",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "74437656e05fa8344692ad83b82ede6c2fffc616660289e209e50b57a8883e28",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/guides/choosing-a-tractor/": {
-      "digest": "4c1ab6859b3cd42270bb2bb15f55bf3a8d290b096973d66f15d3165f7a736ecd",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "98df90a291d4593dd9ec121a2adffa59e6494aeef8f7d3ffe140d38e50a9eb64",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/guides/farm-cost-calculator/": {
-      "digest": "05a594bd4c36094cd07d80cf787485544e1d2a113f9fb5c948b7c238cf5a7d16",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "0974e38d4c1061b01090717a7a04b4d46646d150d2ab61a0a0ba329978501559",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/privacy/": {
       "digest": "5280a3acb4d9d32f3870a0fb917d9f22aafeb501c2c28aeec0b0a5c04849fc25",
@@ -2298,8 +2298,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/es/tractors/": {
-      "digest": "23acd83f65ae317727618432e7b026c5da89e62d4f46c57b26b8dff37f4df1b1",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "fb51f5be2fe97620b23b2e61ebec563fc7d458f679daaa1a2666fe3dc2f3110c",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/es/tractors/agrale-4125-0b53e944/": {
       "digest": "bd45cc2840c11f1d4e3d272695c4f349a6e622ecb33f126d46d3429c4f6e4539",
@@ -4282,24 +4282,24 @@
       "modified": "2026-12-02T14:17:12.531Z"
     },
     "https://tractorvs.com/farm-advisor/": {
-      "digest": "aea4b351c748a4a7f28a5c97ba60e3e0b4870c783fa5be830922ed317158d858",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "dede398297e8070761170b8033ac127a2142db1ec94a36e1a2d2c02f4135028e",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/field-lab/": {
-      "digest": "ad5ab811ff9b5e7835415b7228b453441fe67ffddcdfb0983dbaa3373124309c",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "d833b7b634478c6cb0b95919d111532d76af86dd3124ce4649ff768c827fb24b",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/": {
-      "digest": "9090947697a8abbb7b83f2f0e5c47efbd9ec9948ca5b2382d5471564a4387500",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "78f8f45bd3a535b25dd97dbcda24c74b58d6bcc79a7dbe8e5c3ae0834b07841e",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/articles/": {
-      "digest": "82e86af2247b8eadbcfec065d388544ad92251057441241a3c43bcc37c0bc1c5",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "4cdbf4414d8dc90f0748f55079bff57c9d2af345aa4cbcca5fe12858854dac70",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/brands/": {
-      "digest": "8959349566d9d5350c162e23e2b89eadd152805146778ddea5465d4330296e3f",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "f42b7326e93173f67147c57c88c6112296bcac54f3a4aa3a2d29de0a8cf3ba2e",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/brands/antonio-carraro/": {
       "digest": "4fe23a99684e36c9ad90e428dd2c0bfe3e7533ee606a363dd70f1f35ba740da2",
@@ -4370,28 +4370,28 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/fr/compare/": {
-      "digest": "6c0910c5d9593d1600c7c781c4b35bed38e23dc415401f157a5bd296b475cc9b",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "0c216c7877efda51a1ab10a71ea8dbe0895c2e7970e087ceec4c5334daeeba1f",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/farm-advisor/": {
-      "digest": "cd4db6312eddc14f0f443c0d1b9dda8f2b9f0f47a28c6387e575b9b3ebfcec03",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "01d166ee1cd53ec9cf16a895a41578e77457427cc7f0f8aa94f69d2be116538c",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/field-lab/": {
-      "digest": "fb5d45bc87e06502e136a811e09314683b41656490e9ffd98d4a111dfb0a64a5",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "7aaeaac950b1d6418fde2e3f02b4e89a17b04770b80fbaa85106fa2f7303a210",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/fuel-decision/": {
-      "digest": "8b599bb973199b79d54b1de624375776a83c3cceb9a70869d5495e7cf3c50239",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "4f1bb879143fb7c9b0886e709cecb03e56e9f45956dfefbabe1d0917ee5c645d",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/guides/choosing-a-tractor/": {
-      "digest": "5d49722826b542844a89bcf1c3d49bada61b826689b573d2ef62f8b0d52b6c23",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "37ecbea9350c559c902b4d269afa0891549b1a0646c29dd444f2f0eb01a4397d",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/guides/farm-cost-calculator/": {
-      "digest": "52f4eed0c6a3f3a010d5c112e5aaa3e46a440d640c02c262a52c51f790091d64",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "993f0bf0e284491d22bb385b10b75edff2edbf29d4a58f5ac17a0548f9cfbb76",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/privacy/": {
       "digest": "ac13ad482ddb61ddbb8489fe87da2f0909beee0bfc866a87c6413abd84754362",
@@ -4402,8 +4402,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/fr/tractors/": {
-      "digest": "a344361ee9fb4818de982ff4bd8a034e444086d906df5d798627f9a05ea4688d",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "5999bba787485036bf0003b359c311eb5948b161c7a9c91262f73cd45d2e1592",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/fr/tractors/agrale-4125-0b53e944/": {
       "digest": "87835e90860c5dd655a3faeea36c028c0e82e78d634726e9107255a190303d22",
@@ -6386,16 +6386,16 @@
       "modified": "2026-12-02T14:17:12.531Z"
     },
     "https://tractorvs.com/fuel-decision/": {
-      "digest": "241b9e053968dc16517e0b0bcde7bc9b2e37d58168c9e9eaa5921b273c099b02",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "80f4fa10a6193ce4d17c9a2a10effccb87ddf40ccac4987d03de2d8feafe256a",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/guides/choosing-a-tractor/": {
-      "digest": "4c1edbb69e6051e92a73985f99cb48ef1cd9dda355dcec05e34c634e3dbdf043",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "5bce63508e2e93a619304ac25c937a9c718c46b480294a58f2a37e4802c826e1",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/guides/farm-cost-calculator/": {
-      "digest": "3fc28cab655ce9c254e741d3040633e9a2db7d5f1c80e8bd1a6f1ed43735c3a9",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "739a8c7510ef1f7125819a18b5f659ad74dac44de504edc2fd43196e456259c3",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/guides/pto-and-power-take-off/": {
       "digest": "62ddc7894a3874f009da3cca3449460a13c7def85c9b0a0a2bbb4f4f112fb604",
@@ -6410,20 +6410,20 @@
       "modified": "2026-12-02T14:17:12.531Z"
     },
     "https://tractorvs.com/guides/tractor-technical-terms/": {
-      "digest": "03661102e2fa9701556cfb080d3be6508c414ba28bcabc59808d78073a129069",
-      "modified": "2026-11-24T16:20:05.453Z"
+      "digest": "e6c2ed568084a6e76ca75437871ad88d7ac1a32c7beb62ef8792056bac5eed66",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/": {
-      "digest": "81a3059285e6f6927b49ec7f5b8c75cf773b1b277f1df76030250a9717669ba0",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "485fed6318b1deba6ce722beb4c0083e98b4f024cd19c04802133ba49534a89f",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/articles/": {
-      "digest": "29bf70d40e9ae1c5ad9f34aa4b1379a366be8aa80fd4d463de18d9995f79a3bb",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "e64a471a3cd6dc7f8f7845d7f5c34b3ecfbe782be081bdff1d6d477e8c7b583f",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/brands/": {
-      "digest": "f868fa128ad824a97d27e88205180e741c1d76a870b5e0f0c9d690e5de8249f4",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "5ae683e40a99cf99bce31024de2a822e0ae5ad10758cc5d60347de69ff0b9428",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/brands/antonio-carraro/": {
       "digest": "87a3422b81972d36ea9889b5049aa3b124eab0bcc00ea0fd5544dbccaf4ca1fc",
@@ -6494,28 +6494,28 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/hi/compare/": {
-      "digest": "2a7ecc838fdafac0ea985b25c840e7001d4b2cb64a881776f9bb03edb1a53a11",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "cbcddebae22117e29f890bc90130ca3a91667b2efa9ed53eb875f89f2f92e8f7",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/farm-advisor/": {
-      "digest": "e30fa513584a03637364ba73a4454e1e5062a64ddad5330aeba392dbe13378ca",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "6affaabe425d795bbf3f06954447a7be1fb7d166d78600ee6113095056624d2d",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/field-lab/": {
-      "digest": "6803a022a164b587885222777f4c3ab6675b4d1fedd5301437aaea5087527230",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "a01b40ac7eec460508834c53b49350c3493069009a8cfb13fbd18f0414ea5af5",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/fuel-decision/": {
-      "digest": "8e2128ea8415d1f4b858e2db74c32d7903ea7630ac3a56fa37ecfe2b6abd0fd7",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "58ac36de9bb2748997613a0898e4fdb3ff933497ad80915c2bb5ddfa70e02458",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/guides/choosing-a-tractor/": {
-      "digest": "c3cf786baa7d2e28b0b71dd790d6b06e7765fa982850fd9f3fbab88d534add44",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "dc388b75b63bc6814ccc66bf456364dabf3197372188c7f165af8ea603a78c75",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/guides/farm-cost-calculator/": {
-      "digest": "ff208fd3aabf3a8c8e87f44fcd9ac134bfef57be4d10db6d675ea06f79a63735",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "629fd065ea6464272049ff23275488fca05e66e18cc94221eb9e3335b3124228",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/privacy/": {
       "digest": "38509a1765fbdf74b8bf0cd356e2dbd66f0de4efb4a13a2cd445bdefcba40929",
@@ -6526,8 +6526,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/hi/tractors/": {
-      "digest": "9845aab20ba7fe24ca3f1ae2b25d63b06a28f24249be519d8ab75475b4281392",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "180ea64e6e2008f12b6037e4157b166b711ea23aaa49d8ec702a9032dda7a41a",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/hi/tractors/agrale-4125-0b53e944/": {
       "digest": "94f76ab8ac2ae6e42f5fdac91fe55102b951d797d2cec8b909d36dd3cc6ce5e8",
@@ -8510,16 +8510,16 @@
       "modified": "2026-12-02T14:17:12.531Z"
     },
     "https://tractorvs.com/ja/": {
-      "digest": "b4d54ebe40c2bbb514c102fa2853fba47bb967ebdc0604a1d89b25902732929d",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "796aa8925848e8b3280dff46a2e23463c57feb62086ef8dd36a9d14817462c5e",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/articles/": {
-      "digest": "e63249a66d87b7c7a48dea03e32eba0e5ea114dd0044ef9772ff751f61cbdff6",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "1bd8eb26a0f0fa0202c1cc2939f9ec514db74e0bddfd46e7e8a403de608fa0c7",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/brands/": {
-      "digest": "7de34f8b3dec4c9b796105becfdfc74cdc46dafb4b053c3195555624e305a9d3",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "8d87175abd9714177e9c05ffeee1bc1863cdca8ac7227ebd0b5880801f815b79",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/brands/antonio-carraro/": {
       "digest": "e81c0fd32261eb2c94fc6200eba13f4709cab806934475e9a3e6805f14ba046f",
@@ -8590,28 +8590,28 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/ja/compare/": {
-      "digest": "dcaeb8be5e2d52f49c7ed8775a92ef7a88d66e839a469ead370227dde4ad83ce",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "d91fe424b8d65c60d0cf7e04883555a9bf0cafa1c2a091af70d7339f0457799f",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/farm-advisor/": {
-      "digest": "3813b8124305e079aa5b299561efe69c83c29d5710228625e7d39854b8a34b6c",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "41a5a44a5500f45e84c6e05e1a00b064136173ac8cec4ef7ebb63c8cff04f39e",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/field-lab/": {
-      "digest": "2d350c60e1ee2092caaf5e4c021bc50f67608e46a655f83e2f56957c1fb1e358",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "4162e3fd4ff9c0819ba39ca33669644636033f266c7b8fc5721857404dfe3fcb",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/fuel-decision/": {
-      "digest": "06eb82d33303f05b57730fd35e851da30749674acf714aa7f501a232fbb9da70",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "e84246ff4534872e3dc414d4293c385f7e40b9f3d38468fb233154cece8a5c27",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/guides/choosing-a-tractor/": {
-      "digest": "5453df87a84de59f7a5802081160d886584a86b50c7b7ce5281429d815a746aa",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "6f1dcc4fb49962af01f1affd4c8d2f8e2b34a3cd3299afa5ab6e41d7f4cb86d2",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/guides/farm-cost-calculator/": {
-      "digest": "d2123c08ec63a970c26c8449a15ddd72fdb8063deea9eb52d68455c43fdafe5e",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "2758d29a22c1474aab0b42c96db294b8a04299a8aa4f2dc429fc5a8405607393",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/privacy/": {
       "digest": "5591a7b83eb7457a571db02782b42cbb67044984e644775425efeb8a1ff5e737",
@@ -8622,8 +8622,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/ja/tractors/": {
-      "digest": "2e4332e06197b8a00658ec94a3374dc99f6fe4c4a92e931f167828548e367640",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "2cf6bc7e58f574932fc67329d78c24c2af913704f1fa2b8f217b7efb97708b16",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ja/tractors/agrale-4125-0b53e944/": {
       "digest": "fa202359619b9bdcbebe8bc9682796d2cd4c1dbbffe8c01e24be038cce7f7d2b",
@@ -10614,16 +10614,16 @@
       "modified": null
     },
     "https://tractorvs.com/pt-br/": {
-      "digest": "dc43e406359c41a10b572f6146e5dee90e38bfe035a8e562b377d0205d72b7db",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "643c253876b69ee86eef09d8dbc379afeb5d4be2288e949c6ddc03f377b35201",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/articles/": {
-      "digest": "6eeefd97b3e2d6a3eb27efa714250b7e35c20cce19cd88052084d67c5686a0a1",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "a60f441d69cd562ea883622bae15f20e5e1177aff03131fd53d5a90a0449865f",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/brands/": {
-      "digest": "de7766549c02d12b3ed5639126af5478c28ebbd948c727b4fdc8aabaf60d06cc",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "a70f5740478f45fa79bb7f777f06b676d45adb11b5aac214f425190c431163d9",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/brands/antonio-carraro/": {
       "digest": "375b7a9b0e3cf84e335475df29aca4db341c9c97eb05d3601fd068ee6870049f",
@@ -10694,28 +10694,28 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/pt-br/compare/": {
-      "digest": "f7a1c48188e93a86b6037b88924df7c345f961f7119ac2304212ae0a50e62f7a",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "6ba243ba8b6850d70eee93e26d738278b0389d6a82e65c635e673d995354f823",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/farm-advisor/": {
-      "digest": "e9c014656da607da1a52f4733f1fcc3c0cdc538f5704fcef5e51a35d2fa676b0",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "ead2b6555f8fd8d6d675a8fd04b1b2e8e7e10aeca5ad328e1aef54074cd14839",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/field-lab/": {
-      "digest": "663671906b118364a4f52d24a0a74acf87313895ff9835bbb7c635b9fb0ff464",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "d058db7679d1a5a06082cc75cdc2d803776af6165f978233399d6f4050df2319",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/fuel-decision/": {
-      "digest": "24547c4fd45e087cf418cb5fc53b437914836804c790d842b9f5b37e93cd382a",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "85f4a507a49f908e696a02fd560476030d3f98def50568d0ff2d8ec52c001157",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/guides/choosing-a-tractor/": {
-      "digest": "7a06bade7c8e78309241ea79e3257df8446b259c9f75822e95c715039782012e",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "c8ef1c1b7b568df2a91061c0fc7464896067006cf68d846f995d37cc9a6aa653",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/guides/farm-cost-calculator/": {
-      "digest": "0e8e1c236fcb9f7fdd9543b92e572d9437a4990eeb9e69db384b5c79809522c9",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "5486d67995f7e22deb13bd6960c23cbe4902d3a181875245d0b9b9dae849821a",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/privacy/": {
       "digest": "ad7a15fea0d6ddbefc64a27466458ebe4dab4dc780fd07706bac4dd5ccc99617",
@@ -10726,8 +10726,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/pt-br/tractors/": {
-      "digest": "5984bb33ccc8c66b9e3686f5907401e5d7454ef8d5fb7ebba6681822baf507e3",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "416dce7bd561066800b0b750485887065fe73a0b49c3369e0e876c49bd6b9f94",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/pt-br/tractors/agrale-4125-0b53e944/": {
       "digest": "14f420613bc7b3c87b8d307897bba6c42ecd476977aa4c30e65423e030af5cb4",
@@ -12714,16 +12714,16 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/ru/": {
-      "digest": "96b8beae2ccd0fb59a85a1884bab870f615c10468623ef852d328c1fa14bcca6",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "b5f2def067b23ef2398723bf08797f2ad6625fd3a2a48167d386496ff13b11cd",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/articles/": {
-      "digest": "d427f2412c9c7ec8a8f732fab6dedc43adbe514b8963be0d1aaa8ece9a0e84d8",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "82c4465bd5c835553f60a5ce3c77ea94726282d559c015fae1066a86223d2f0a",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/brands/": {
-      "digest": "3aeb6e6a26280529e7ecf2b5d73f5c8b9638c88a35a11852378df2a52039e284",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "b9c0b14f9b12adaf7dbc2ffcabca4963af552513ae485857b2515bfab3a41ffd",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/brands/antonio-carraro/": {
       "digest": "548093ace7777ceaeadbba8116da2fe4753075c7949227024ec0392027df706d",
@@ -12794,28 +12794,28 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/ru/compare/": {
-      "digest": "352d111e1de978860db5407f27d25c9762911369cd5d201ff76d8c1ecdc172e6",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "91e69b3227917bb9d5fc0cf2aa3676a4c5710310c4dd7bbf1034774acb135801",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/farm-advisor/": {
-      "digest": "97beb65798adcf466134faaf7b4b11f3efdccdaad3de23a4d56c97bca8f40630",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "f04745e208231739c978389e66ab5ac4c0b265e7cb014400b388ee6a4b91df29",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/field-lab/": {
-      "digest": "690f8a4cb8108757a16e4e11ab8196a99587772dd5e40f7091749bda45a45b5f",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "1f9642a49289a715f1b8d8d474d4fc62f1c188baed00a2d9a00e2d6db74c6567",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/fuel-decision/": {
-      "digest": "77f31b26f5bbc8a71f7097ea0bc269f0150c974656fad36789f93458d43d283d",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "0589a93070456a7955a7c3990afa8227989176dd0c92467da403912735801409",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/guides/choosing-a-tractor/": {
-      "digest": "866f97e87edc2ae96e9dad76a14b7bbd4cf3e9129960f66a3713515753e677f9",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "a0564d9e7e37b51befa9f5f2f7d8dabe47cb4283474dc24843b133fc5687505b",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/guides/farm-cost-calculator/": {
-      "digest": "625e3c2f63e02ff646d6ed7b0f4f3aa47df3f8a386d3c0101ff8abf432cb825e",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "80fd5a2790a5a10a3eef257753cb17fdf76ab7c21c7a6585dafabf83eedbc767",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/privacy/": {
       "digest": "fdcf1dd126b62af7f2d6da6793752eb70d5cf774a7e887b983a816425b569fe8",
@@ -12826,8 +12826,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/ru/tractors/": {
-      "digest": "0a5652227c241ce7f508db2d182483f26d2398ae103d7a61a13307affe9dfd90",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "2db4b75dad2148c230890667bdf0041dd5b63af8d9fbc107a497ba75628200fe",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/ru/tractors/agrale-4125-0b53e944/": {
       "digest": "64b6fc2a248b8231fe7b79b88b01ac4340b787a7dd2f0b8b2574d24214b5e93c",
@@ -14810,16 +14810,16 @@
       "modified": "2026-12-02T14:17:12.531Z"
     },
     "https://tractorvs.com/tr/": {
-      "digest": "e1913dcc13a82bb20945a9a4f85dc026dc572d421feef7eab0da4fd9c0245ad4",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "b5bd43b19eda0378bb12c27e3b5f84091117b6923cdfbcc80ce80ee1f7556563",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/articles/": {
-      "digest": "a2f213e425f5f13af9b2f7c9e70ec075bd312ae6776f9076f9b72b18d874a458",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "d4ba7abbe8f2f8435284e70dd526538580e6eefcc7da21c0f508b3e116b979dd",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/brands/": {
-      "digest": "6ede44009dfa50a3ff565c4f1c6a539553482900f6c463d44435654fa057975f",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "6f05a3cd1752b502e2d01e46b479d69d3b82577c2307278acee2c324fc82336e",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/brands/antonio-carraro/": {
       "digest": "319a9ea553d0584252d378e27da3cc98d254be1540e4be499c8959ad0d94b245",
@@ -14890,32 +14890,32 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/tr/compare/": {
-      "digest": "d13c39493440f3926310121daa0189f09f21af3694293b3b9f985336f416c41e",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "d02ed73c104439ef5443533d8bf9f6a42c450292f80fe18968706afc0ee151a3",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/compare/deutz-fahr-5090-d-gs-vs-5100-d-gs/": {
       "digest": "ce1066b0d980635b8e9a6995aea0d3169a746d9c11d13fbea25c66f0c90a29bc",
       "modified": "2026-11-26T17:52:34.761Z"
     },
     "https://tractorvs.com/tr/farm-advisor/": {
-      "digest": "bf755cd37897fa6f23dbcfb526a19d29d6f9951bd9f5d8c9619b7ebacf61a116",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "cbdd52bd199320473110e85ad262c2cb5b815dc76f10a8b18ca50a461965c87d",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/field-lab/": {
-      "digest": "214c50434a27acdbb439e0b435b2b4e5808f66bf69f8528ba977a8569ade2bf1",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "677412a2c825b4d789810240dfb02c3b2bfb4705116cc7ace2067d0cf88389fe",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/fuel-decision/": {
-      "digest": "c810d68316e8016afc5ea1c29910282929a2a8a351b6b4b03080b789bae16099",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "e992102f62573c0b8890319af9ec00bf26b6861b9873aefc5e04d25d7d1825c9",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/guides/choosing-a-tractor/": {
-      "digest": "c68dfee7cb296137262697a3b802ff148beaccccccb4f5f1377d52d28c1c0843",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "e0239895f2bff52045ddf707b1d87c0eda592dd5ffb45f63d5737b79d245f0b7",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/guides/farm-cost-calculator/": {
-      "digest": "1f46eff6889b2ef9d9c83b7a610630af3f4839dde5a122b593941bfec858629e",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "9fd4768936990578eda3bac18dc5ab8f6f3aff9e3955e8bd60c48b90dd1c9622",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/guides/pto-and-power-take-off/": {
       "digest": "7fbc6be31ee3a821985dc681af2ec6f4495537f6045ffa8b8fe3756a85b325c1",
@@ -14930,8 +14930,8 @@
       "modified": "2026-12-02T14:17:12.531Z"
     },
     "https://tractorvs.com/tr/guides/tractor-technical-terms/": {
-      "digest": "ba261ca32c207211882949b1d3d20e31689d902ab3e8fc9d1fb39fe9dcc94963",
-      "modified": "2026-11-24T16:20:05.453Z"
+      "digest": "5e1655923ac646b9d5829b71834297815b3a4161c22a9be6ae0a9984d5b1907b",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/methodology/": {
       "digest": "81339f6d34d19e6ccc45b0f6fd400225f629019c73b1de25ef0d123be83975b7",
@@ -14946,8 +14946,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/tr/tractors/": {
-      "digest": "322b4574ed99f879728617d8199b50276fa5a8aa91782f09d71bf200dbff5c0e",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "cdd7b17839b2ec5b02cb66dc281b1eace53908e0092603a7d84ae7fb4a92a1de",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tr/tractors/agrale-4125-0b53e944/": {
       "digest": "500a48101e768cd44f0942c885ce02ba76cedaf69d92967ad56fbb16c62601d0",
@@ -16930,8 +16930,8 @@
       "modified": "2026-12-02T14:17:12.531Z"
     },
     "https://tractorvs.com/tractors/": {
-      "digest": "4a7a60d717b52f0523fdc5174a94ff3b3c290693e051befd4d154692f6d8ef0c",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "adec53a980136a46802181f3699eafc4c5f3f632a4f3e33b19ffd751101a7c8d",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/tractors/agrale-4125-0b53e944/": {
       "digest": "e2fc8407518f82f35bfa55c32a738729dc88bfac0c4b599e252aadfdd6c0dc07",
@@ -18914,16 +18914,16 @@
       "modified": "2026-12-02T14:17:12.531Z"
     },
     "https://tractorvs.com/zh/": {
-      "digest": "0448ec81fcd11acc9fb078a2b8e63f013f80b6a85be5a3e46cb052e578a12875",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "75475dff8b802351b2a7d25845c734b7b0fe9a22b1b183d752a755202175281e",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/articles/": {
-      "digest": "0ff833f8564036b07a48691754a08db3d52989cb4786ef6e837bd20649245bc6",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "de7c102982b1c9e1b2b80ff29ce6641888ef87bcf30f729f39ae2848cf3e80ae",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/brands/": {
-      "digest": "3c798dc5a23741626ad3c93b2f05cdad2d77ebf26f0a9c12736dbecf9303078c",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "e508dec7006c1ffafbeeb9dbdf68a0f66cceeba3dd9fe402ec0e3afc8f0d6314",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/brands/antonio-carraro/": {
       "digest": "2c730567bc90fed5d1f7e4ce6e1fe7f7f3789a3edb512d12948f86c537b2fecb",
@@ -18994,28 +18994,28 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/zh/compare/": {
-      "digest": "a0c294df6fc5c233908ad8518e39efadab5b90fe34446c09fa02a7349fded7ba",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "83a5a2c5cf389a65f543522c1f9a0e3c9de17aa95362a1095e2d7c1dae364c8d",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/farm-advisor/": {
-      "digest": "1c4e63b38da585b5f3cebaf6d319a362b33fd4b240ebc1dc221f767757a7da30",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "6135d0c886e6458a8c0e3cb6416c463439286796eab00b7658a9be349d70015c",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/field-lab/": {
-      "digest": "90ab216357997c724ef0d9e70783ccfff76383fa01de32419b76c9b523b2942c",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "40ccc33aa62ecf0ecb75dc91fe542bef1d0cdb2aa1855320ecfa48bf01e70d1b",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/fuel-decision/": {
-      "digest": "08e013c2a16b1d4aa31e4527c217cd8052b3a27f9436cc15e7bd62419fc1eefa",
-      "modified": "2026-12-01T08:31:39.507Z"
+      "digest": "74fef38000d7b9589e285fdfc2fb35e16cfff20c843fdea10bc697615f9ce4aa",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/guides/choosing-a-tractor/": {
-      "digest": "f6fa31f85d710e5e03cf70929e9356602ffa5dba94ec080aab482eb99a315f9a",
-      "modified": "2026-11-30T15:40:00.958Z"
+      "digest": "4fa571f180617658bd3511ac72c7fdcd33d70867ec648539dea43c94898970c7",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/guides/farm-cost-calculator/": {
-      "digest": "a87da099299292724441981e2e2a33514231e87d54a21f32fdccff50500dda01",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "3356a1e0f7ab5711a08cdbd5e3183a6cd464f499a9bdacc07c32d8f4639e738d",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/privacy/": {
       "digest": "b7d88e8d5ea7a79e44d7acb696a9705b4aae023b855267c0a3a325731119207d",
@@ -19026,8 +19026,8 @@
       "modified": "2026-11-30T15:40:00.958Z"
     },
     "https://tractorvs.com/zh/tractors/": {
-      "digest": "f609e027a5d67903c3184e9433a5bf862b867770ac65cdde9bb25c941e2d2623",
-      "modified": "2026-12-02T14:17:12.531Z"
+      "digest": "03e387dbd57946e9d46556c4b03eeaa3565f96877091b95af469ea34e53e29f0",
+      "modified": "2026-12-03T02:27:50.891Z"
     },
     "https://tractorvs.com/zh/tractors/agrale-4125-0b53e944/": {
       "digest": "f6178b155b25860ce52118776c630334a0201f625f1b3c1958a84e9cd6a63182",
