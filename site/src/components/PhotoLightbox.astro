@@ -1,5 +1,6 @@
 ---
 import {photoText} from "../lib/tractor-photos";
+import {photoLoadErrorText} from "../lib/photo-lightbox.mjs";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
 ---
@@ -7,6 +8,7 @@ const {lang}=Astro.props as {lang:Locale};
   <div class="tractor-photo-dialog-content">
     <button type="button" data-photo-close class="tractor-photo-close" aria-label={photoText(lang,"close")}>×</button>
     <img id="tractor-photo-dialog-img" alt="" width="1600" height="1000"/>
+    <p id="tractor-photo-dialog-error" role="status" hidden>{photoLoadErrorText(lang)}</p>
     <p class="tractor-photo-dialog-caption"><span id="tractor-photo-dialog-name"></span>
       <span><span id="tractor-photo-dialog-credit"></span> ·
       <span id="tractor-photo-dialog-license"></span></span>
@@ -14,18 +16,15 @@ const {lang}=Astro.props as {lang:Locale};
   </div>
 </dialog>
 <script>
+  import {photoDialogUrl} from "../lib/photo-lightbox.mjs";
   const dialog=document.querySelector<HTMLDialogElement>("#tractor-photo-dialog");
   const img=document.querySelector<HTMLImageElement>("#tractor-photo-dialog-img");
   const name=document.querySelector<HTMLElement>("#tractor-photo-dialog-name");
   const credit=document.querySelector<HTMLSpanElement>("#tractor-photo-dialog-credit");
   const license=document.querySelector<HTMLSpanElement>("#tractor-photo-dialog-license");
   const close=document.querySelector<HTMLButtonElement>("[data-photo-close]");
-  const safe=(value:string)=>{
-    // Empty or whitespace-only metadata is missing evidence, not the current page URL.
-    if(!value.trim())return null;
-    try{const u=new URL(value,location.href);return ["http:","https:"].includes(u.protocol)?u.href:null;}
-    catch{return null;}
-  };
+  const error=document.querySelector<HTMLElement>("#tractor-photo-dialog-error");
+  let opener:HTMLElement|null=null;
   // A copyright/source link is created only after the original URL is verified.
   // Static pages should never contain placeholder <a> elements without href.
   const sourceAnchor=(destination:HTMLSpanElement,url:string,label:string)=>{
@@ -39,20 +38,37 @@ const {lang}=Astro.props as {lang:Locale};
   document.addEventListener("click",e=>{
     if(!(e.target instanceof Element))return;
     const button=e.target.closest<HTMLElement>("[data-tractor-photo]");
-    if(!button||!dialog||!img||!name||!credit||!license)return;
-    const src=safe(button.dataset.photoUrl||"");
-    const source=safe(button.dataset.photoSource||"");
-    const rights=safe(button.dataset.photoLicense||"");
+    if(!button||!dialog||dialog.open||!img||!name||!credit||!license)return;
+    const src=photoDialogUrl(button.dataset.photoUrl||"",location.origin,true);
+    const source=photoDialogUrl(button.dataset.photoSource||"",location.origin);
+    const rights=photoDialogUrl(button.dataset.photoLicense||"",location.origin);
     if(!src||!source||!rights)return;
     e.preventDefault();
-    img.src=src;img.alt=button.dataset.photoLabel||"";
+    opener=button;
+    if(error)error.hidden=true;
+    img.hidden=false;img.alt=button.dataset.photoLabel||"";
     name.textContent=button.dataset.photoLabel||"";
-    sourceAnchor(credit,source,button.dataset.photoCredit||"");
-    sourceAnchor(license,rights,button.dataset.photoLicenseName||"");
+    sourceAnchor(credit,source,button.dataset.photoCredit?.trim()||source);
+    sourceAnchor(license,rights,button.dataset.photoLicenseName?.trim()||rights);
     dialog.showModal();
+    img.src=src;
   });
-  const hide=()=>{dialog?.close();if(img)img.removeAttribute("src");};
+  const hide=()=>{if(dialog?.open)dialog.close();};
   close?.addEventListener("click",hide);
   dialog?.addEventListener("click",e=>{if(e.target===dialog)hide();});
-  dialog?.addEventListener("close",()=>{if(img)img.removeAttribute("src");});
+  img?.addEventListener("error",()=>{
+    // A failed full-size request does not invalidate the approved thumbnail or
+    // the source/license. Ignore a stale event after closing or a new load.
+    if(!dialog?.open||!img||!img.hasAttribute("src")||!img.complete||img.naturalWidth!==0)return;
+    img.hidden=true;if(error)error.hidden=false;
+  });
+  dialog?.addEventListener("close",()=>{
+    // Native focus restoration takes precedence. Do not steal focus from a
+    // later action or clear a newly reopened dialog on a queued close event.
+    if(!dialog||dialog.open)return;
+    if(img){img.removeAttribute("src");img.alt="";img.hidden=false;}
+    if(error)error.hidden=true;
+    if(opener?.isConnected&&(document.activeElement===document.body||dialog.contains(document.activeElement)))opener.focus({preventScroll:true});
+    opener=null;
+  });
 </script>

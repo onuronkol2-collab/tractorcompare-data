@@ -8,9 +8,12 @@ export function compactModelCode(normalized){
 }
 /** Brand and model must be separate normalized catalogue fields.
  * Caller keeps original literal matching and ranking as the first choice. */
-export function matchesModelCode(normalizedQuery,normalizedBrand,modelCode){
- if(typeof normalizedQuery!=="string"||normalizedQuery.length>100||typeof normalizedBrand!=="string"||!modelCode)return false;
+export function modelCodeForQuery(normalizedQuery,normalizedBrand){
+ if(typeof normalizedQuery!=="string"||normalizedQuery.length>100||typeof normalizedBrand!=="string")return null;
  const prefix=normalizedBrand?normalizedBrand+" ":null;
  const candidate=prefix&&normalizedQuery.startsWith(prefix)?normalizedQuery.slice(prefix.length):normalizedQuery;
- return compactModelCode(candidate)===modelCode;
+ return compactModelCode(candidate);
+}
+export function matchesModelCode(normalizedQuery,normalizedBrand,modelCode){
+ return Boolean(modelCode)&&modelCodeForQuery(normalizedQuery,normalizedBrand)===modelCode;
 }

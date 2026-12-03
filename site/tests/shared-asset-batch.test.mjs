@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import {readdirSync,readFileSync} from "node:fs";
 import {join,relative} from "node:path";
 import {fileURLToPath} from "node:url";
-import {stripTypeScriptTypes} from "node:module";
-import vm from "node:vm";
+import {photoDialogUrl} from "../src/lib/photo-lightbox.mjs";
 
 const root=fileURLToPath(new URL("../src/",import.meta.url));
 const retired=["hero-art","art-topline","art-bottomline","live-indicator","tractor-illustration",
@@ -50,13 +49,20 @@ test("glossary image hints preserve current grid and priority without changing p
 });
 test("photo lightbox never treats absent metadata as the page URL; normal licensed URLs still resolve",()=>{
  const source=readFileSync(join(root,"components/PhotoLightbox.astro"),"utf8");
- const start=source.indexOf("const safe=");
- const end=source.indexOf("// A copyright/source link",start);
- assert.ok(start>=0&&end>start);
- const safe=vm.runInNewContext(stripTypeScriptTypes(source.slice(start,end)+"\nsafe;"),{URL,location:{href:"https://tractorvs.com/tr/tractors/example/"}});
- for(const value of [""," ","\t","javascript:alert(1)","data:text/html,x"])assert.equal(safe(value),null);
- assert.equal(safe("/images/tractors/example-1920.jpg"),"https://tractorvs.com/images/tractors/example-1920.jpg");
- assert.equal(safe("https://commons.wikimedia.org/wiki/File:Example.jpg"),"https://commons.wikimedia.org/wiki/File:Example.jpg");
- assert.equal(safe("https://creativecommons.org/licenses/by/4.0/"),"https://creativecommons.org/licenses/by/4.0/");
+ const origin="https://tractorvs.com";
+ // Exercise the actual exported URL boundary used by the component, not a
+ // source substring evaluated in a synthetic location context.
+ for(const value of [""," ","\t","javascript:alert(1)","data:text/html,x","//example.org/photo.jpg","https://user:pass@example.org/photo.jpg"]){
+  assert.equal(photoDialogUrl(value,origin,true),null,value);
+  assert.equal(photoDialogUrl(value,origin),null,value);
+ }
+ for(const value of ["/source","relative-source","#source"])assert.equal(photoDialogUrl(value,origin),null,value);
+ assert.equal(photoDialogUrl("/images/tractors/example-1920.jpg",origin,true),origin+"/images/tractors/example-1920.jpg");
+ assert.equal(photoDialogUrl("https://commons.wikimedia.org/wiki/File:Example.jpg",origin),"https://commons.wikimedia.org/wiki/File:Example.jpg");
+ assert.equal(photoDialogUrl("https://creativecommons.org/licenses/by/4.0/",origin),"https://creativecommons.org/licenses/by/4.0/");
+ assert.match(source,/import \{photoDialogUrl\} from "\.\.\/lib\/photo-lightbox\.mjs"/);
+ assert.match(source,/const src=photoDialogUrl\(button\.dataset\.photoUrl\|\|"",location\.origin,true\);/);
+ assert.match(source,/const source=photoDialogUrl\(button\.dataset\.photoSource\|\|"",location\.origin\);/);
+ assert.match(source,/const rights=photoDialogUrl\(button\.dataset\.photoLicense\|\|"",location\.origin\);/);
  assert.match(source,/if\(!src\|\|!source\|\|!rights\)return/);
 });

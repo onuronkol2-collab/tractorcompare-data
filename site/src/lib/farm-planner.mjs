@@ -17,22 +17,36 @@ export function readEntries(raw){
  if(!Array.isArray(a)||a.length>LIMIT||!a.every(validEntry)||new Set(a.map(e=>e.id)).size!==a.length)throw new Error("invalid storage");
  return a.map(({id,kind,title,due,done,machineId})=>({id,kind,title,due,done,...(machineId?{machineId}:{})}));
 }
+const entryGroup=(e,today)=>e.done?"completed":e.due<today?"overdue":e.due===today?"today":"upcoming";
 export function group(e,today){
  if(!validEntry(e)||!validDate(today))throw new Error("invalid entry/date");
- return e.done?"completed":e.due<today?"overdue":e.due===today?"today":"upcoming";
+ return entryGroup(e,today);
 }
 export function orderedEntries(rows,today){
+ if(!validDate(today)||!Array.isArray(rows))throw Error("invalid entry/date");
  const rank={overdue:0,today:1,upcoming:2,completed:3};
- return [...rows].sort((a,b)=>rank[group(a,today)]-rank[group(b,today)]||a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
+ // Validate even zero/one-row inputs, and compute each rank once before sorting.
+ return Array.from(rows,row=>{
+  if(!validEntry(row))throw Error("invalid entry/date");
+  return {row,rank:rank[entryGroup(row,today)]};
+ }).sort((a,b)=>a.rank-b.rank||a.row.due.localeCompare(b.row.due)||a.row.id.localeCompare(b.row.id)).map(item=>item.row);
 }
 
 /** Calendar-year plan from user-entered deadlines, never predicted work. */
 export function plannerYears(rows){return [...new Set(rows.filter(validEntry).map(e=>e.due.slice(0,4)))].sort().reverse()}
 export function seasonPlan(rows,year="",kind="",machine=""){
- if(year!==""&&(!/^\d{4}$/.test(year)||Number(year)<1900||Number(year)>2100)||!["","task","maintenance"].includes(kind)||typeof machine!=="string"||machine!==""&&machine!=="unassigned"&&!/^id:[a-z0-9-]{1,80}$/i.test(machine))throw Error("invalid planner filter");
+ if(typeof year!=="string"||year!==""&&(!/^\d{4}$/.test(year)||Number(year)<1900||Number(year)>2100)||!["","task","maintenance"].includes(kind)||typeof machine!=="string"||machine!==""&&machine!=="unassigned"&&!/^id:[a-z0-9-]{1,80}$/i.test(machine))throw Error("invalid planner filter");
  return rows.filter(e=>validEntry(e)&&(!year||e.due.slice(0,4)===year)&&(!kind||e.kind===kind)&&(!machine||(machine==="unassigned"?!e.machineId:e.machineId===machine.slice(3))));
 }
-export function planCounts(rows,today){const counts={today:0,overdue:0,upcoming:0,completed:0};for(const e of rows)counts[group(e,today)]++;return counts}
+export function planCounts(rows,today){
+ if(!validDate(today)||!Array.isArray(rows))throw Error("invalid entry/date");
+ const counts={today:0,overdue:0,upcoming:0,completed:0};
+ for(const e of rows){
+  if(!validEntry(e))throw Error("invalid entry/date");
+  counts[entryGroup(e,today)]++;
+ }
+ return counts;
+}
 
 
 /** Compare normalized task fields, not unrelated rows. */

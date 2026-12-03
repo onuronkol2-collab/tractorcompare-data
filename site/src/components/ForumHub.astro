@@ -646,6 +646,7 @@ const schema=indexable?{
 </style>
 <script>
  import {initForumLive} from "../lib/forum-live-client.ts";
+ import {bindCommittedSearch} from "../lib/committed-search.mjs";
  import {forumSearchTerms,matchesForumTerms} from "../lib/forum-discovery.mjs";
  import {FORUM_PAGE_SIZE,forumBrowseOrder,forumBrowseWindow,forumModelOptions} from "../lib/forum-browse.mjs";
  import {readForumSession} from "../lib/forum-session-store.mjs";
@@ -704,6 +705,7 @@ const schema=indexable?{
  let followRequest=0;
  const lang=document.documentElement.lang.toLowerCase()==="pt-br"?"pt-br":document.documentElement.lang.slice(0,2);
  const countFormatter=new Intl.NumberFormat(lang==="pt-br"?"pt-BR":lang);
+ const brandCollator=new Intl.Collator(lang,{numeric:true,sensitivity:"base"});
  const countTargets={total:document.querySelector<HTMLElement>("[data-forum-published-topic-total]"),categories:[...document.querySelectorAll<HTMLElement>("[data-forum-category-count]")],tags:[...document.querySelectorAll<HTMLElement>("[data-forum-tag-count]")]};
  const setText=(el:HTMLElement|null,value:string)=>{if(el&&el.textContent!==value)el.textContent=value;};
  const setHidden=(el:HTMLElement|null,value:boolean)=>{if(el&&el.hidden!==value)el.hidden=value;};
@@ -720,16 +722,17 @@ const schema=indexable?{
     setPressed(button,active);
    }
  };
- const sortPublicRows=()=>{
+ const sortPublicRows=(terms:string[]=[])=>{
   // Rankings are derived ONLY from real published reply counts. No synthetic
   // views, activity, author identity, likes, or rating data are generated.
   for(const grid of document.querySelectorAll<HTMLElement>(".community-topic-grid")){
    const rows=[...grid.querySelectorAll<HTMLElement>(":scope > [data-forum-topic]")];
    const facts=(el:HTMLElement)=>({publishedAt:el.dataset.forumPublishedAt,activityAt:el.dataset.forumActivityAt,replies:el.hasAttribute("data-forum-reply-count")?replyCount(el):null});
    const mode=view==="popular"?"popular":sortSelect?.value==="activity"?"activity":"newest";
-   const terms=sortSelect?.value==="relevance"&&view!=="popular"?forumSearchTerms(input?.value||"",lang):[];
-   const score=(el:HTMLElement)=>forumSearchRank(el.dataset.forumTitleSearch,el.dataset.forumSearch,terms);
-   const ordered=[...rows].sort((a,b)=>(terms.length?score(b)-score(a):0)||forumBrowseOrder(facts(a),facts(b),mode));
+   const rankTerms=sortSelect?.value==="relevance"&&view!=="popular"?terms:[];
+   // Prepare each row once per filter pass; sort never repeats term scoring or reads DOM facts.
+   const ranked=rows.map(row=>({row,facts:facts(row),score:rankTerms.length?forumSearchRank(row.dataset.forumTitleSearch,row.dataset.forumSearch,rankTerms):0}));
+   const ordered=ranked.sort((a,b)=>b.score-a.score||forumBrowseOrder(a.facts,b.facts,mode)).map(item=>item.row);
    // Avoid reparenting every card on each search keystroke. Keep focus and open details intact when already ordered.
    if(ordered.some((row,index)=>row!==rows[index]))for(const row of ordered)grid.append(row);
   }
@@ -758,7 +761,7 @@ const schema=indexable?{
  };
  const updateBrands=(items:HTMLElement[])=>{
   if(!brandFilter)return;
-  const brands=[...new Set(items.map(card=>card.dataset.forumBrand||"").filter(Boolean))].sort(new Intl.Collator(lang,{numeric:true,sensitivity:"base"}).compare);
+  const brands=[...new Set(items.map(card=>card.dataset.forumBrand||"").filter(Boolean))].sort(brandCollator.compare);
   if(brandChoice&&!brands.includes(brandChoice))brands.push(brandChoice);
   const signature=JSON.stringify(brands);
   if(brandFilter.dataset.optionsSignature!==signature){
@@ -781,8 +784,8 @@ const schema=indexable?{
   modelFilter.disabled=options.length===0;
  };
  const filter=()=>{
-   const q=forumSearchTerms(input?.value||"",lang);
-   sortPublicRows();
+   const q=forumSearchTerms(searchBinding?.value()||"",lang);
+   sortPublicRows(q);
    const items=cards(),hasTopics=items.length>0;
    updateBrands(items);
    updateModels(items);
@@ -821,7 +824,7 @@ const schema=indexable?{
    for(const card of items)setHidden(card,!displayed.has(card));
    const count=window.total;
    if(pagination)pagination.hidden=!visibleList||(!window.more&&count<=FORUM_PAGE_SIZE);
-   if(pageCount)pageCount.textContent=(pagination?.dataset.forumShownLabel||"")+": "+countFormatter.format(displayed.size)+"/"+countFormatter.format(count);
+   setText(pageCount,(pagination?.dataset.forumShownLabel||"")+": "+countFormatter.format(displayed.size)+"/"+countFormatter.format(count));
    if(showMore)showMore.hidden=!window.more;
    if(liveRoot&&canList&&liveRoot.querySelector("[data-forum-topic]")){
     const visibleLive=Boolean(liveRoot.querySelector("[data-forum-topic]:not([hidden])"));
@@ -840,7 +843,7 @@ const schema=indexable?{
    }
    if(countLabel){
     countLabel.hidden=!visibleList||!allFiltered;
-    if(!countLabel.hidden)countLabel.textContent=String(count)+" "+(filters?.dataset.matchingLabel||"");
+    if(!countLabel.hidden)setText(countLabel,countFormatter.format(count)+" "+(filters?.dataset.matchingLabel||""));
    }
    if(clear)clear.hidden=!visibleList||!allFiltered;
    setText(viewHint,view==="popular"?copy.popularNote:(copy[view+"Hint"]||""));
@@ -896,7 +899,7 @@ const schema=indexable?{
   if(isPrivateView())void loadFollowing();
  }
  const resetFilters=()=>{
-  if(input)input.value="";
+  if(input){input.value="";searchBinding?.reset();}
   modelChoice="";brandChoice="";pageLimit=FORUM_PAGE_SIZE;
   selected="all";
   filter();input?.focus();
@@ -907,7 +910,7 @@ const schema=indexable?{
   view="latest";
   resetFilters();
  });
- input?.addEventListener("input",()=>{pageLimit=FORUM_PAGE_SIZE;filter()});
+ const searchBinding=input?bindCommittedSearch(input,()=>{pageLimit=FORUM_PAGE_SIZE;filter()}):null;
  brandFilter?.addEventListener("change",()=>{brandChoice=brandFilter.value;modelChoice="";pageLimit=FORUM_PAGE_SIZE;filter()});
  modelFilter?.addEventListener("change",()=>{modelChoice=modelFilter.value;pageLimit=FORUM_PAGE_SIZE;filter()});
  sortSelect?.addEventListener("change",()=>{pageLimit=FORUM_PAGE_SIZE;filter()});

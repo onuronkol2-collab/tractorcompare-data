@@ -26,7 +26,11 @@ export function seasonJobs(rows,year){
  return rows.filter(j=>validJob(j)&&(!year||j.date.slice(0,4)===year));
 }
 export function operationTotals(rows){
- return JOB_TYPES.map(kind=>({kind,...totals(rows.filter(j=>validJob(j)&&j.kind===kind)),count:rows.filter(j=>validJob(j)&&j.kind===kind).length})).filter(x=>x.count>0);
+ // Partition valid jobs once; retain the existing operation order and
+ // weighted totals, never count an invalid record as a completed operation.
+ const groups=new Map(JOB_TYPES.map(kind=>[kind,[]]));
+ for(const job of rows)if(validJob(job))groups.get(job.kind).push(job);
+ return [...groups].filter(([,jobs])=>jobs.length>0).map(([kind,jobs])=>({kind,...totals(jobs),count:jobs.length}));
 }
 
 /** Single-price scenario over recorded valid jobs, never a historical expense claim. */

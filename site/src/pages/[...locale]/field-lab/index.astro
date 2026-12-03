@@ -12,6 +12,7 @@ import { LOCALES, localizedPath, type Locale } from "../../../lib/locales";
 import labels from "../../../lib/field-lab/copy.json";
 import farmLabels from "../../../lib/field-lab/farm-copy.json";
 import { labView } from "../../../lib/field-lab/view.mjs";
+import {fieldLabSearchDescription} from "../../../lib/field-lab/seo.mjs";
 import {farmDecisionText} from "../../../lib/farm-decision-i18n";
 import "../../../lib/field-lab/lab.css";
 
@@ -24,7 +25,7 @@ const copy=discoveryText(lang);
 const fieldPath=localizedPath(lang,"/field-lab/");
 const farmLinks=siteDestinations(lang).flatMap(group=>group.links).filter(item=>item.href.startsWith(fieldPath+"#") && ![fieldPath+"#farm",fieldPath+"#passport"].includes(item.href));
 ---
-<SiteLayout lang={lang} title={c.title} description={c.intro+" "+c.pIntro}>
+<SiteLayout lang={lang} title={c.title} description={fieldLabSearchDescription(lang,c)}>
   <noscript><p class="container">{farmDecisionText(lang).enableJs}</p></noscript>
   <div data-field-lab data-lang={lang} data-labels={JSON.stringify(c)} data-farm={JSON.stringify(farmLabels[lang])} data-cost={localizedPath(lang,"/fuel-decision/")} set:html={labView(c,farmLabels[lang],lang,copy.other,copy.onPage)} />
   <section class="container field-tools" aria-labelledby="field-tools">

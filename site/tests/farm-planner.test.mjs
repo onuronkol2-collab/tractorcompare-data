@@ -52,3 +52,20 @@ test("status filter composes with year, machine and kind",()=>{
  assert.deepEqual(filterPlanStatus(rows,e.due,"completed").map(r=>r.id),["done"]);
  assert.throws(()=>filterPlanStatus(rows,e.due,"invalid"));
 });
+
+
+test("planner validates even a single malformed record and empty invalid-date summaries",()=>{
+ for(const rows of [[{...e,due:"2026-02-30"}],Array(1),[null]]){
+  assert.throws(()=>orderedEntries(rows,e.due));assert.throws(()=>planCounts(rows,e.due));
+ }
+ for(const fn of [orderedEntries,planCounts])assert.throws(()=>fn([],"2026-02-30"));
+ for(const year of [2026,null,[],{}])assert.throws(()=>seasonPlan([e],year));
+ assert.deepEqual(orderedEntries([e],e.due),[e]);
+ assert.deepEqual(planCounts([],e.due),{today:0,overdue:0,upcoming:0,completed:0});
+});
+test("precomputed task ordering retains the original group/date/id contract at capacity",()=>{
+ const rows=Array.from({length:LIMIT},(_,i)=>({...e,id:String(i),done:i%5===0,due:["2026-11-30","2026-12-01","2026-12-02"][i%3]}));
+ const rank={overdue:0,today:1,upcoming:2,completed:3};
+ const expected=rows.slice().sort((a,b)=>rank[group(a,e.due)]-rank[group(b,e.due)]||a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
+ assert.deepEqual(orderedEntries(rows,e.due),expected);assert.equal(rows[0].id,"0");
+});
