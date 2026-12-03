@@ -44,3 +44,19 @@ test("cache summary shell commands use YAML block scalars",()=>{
   assert.doesNotMatch(source,/run: printf[^\n]*cache hit:/);
  }
 });
+
+
+test("worker tuning is manual only, retains all test shards and baseline default",()=>{
+ const source=readFileSync(new URL("../../.github/workflows/playwright-accessibility.yml",import.meta.url),"utf8");
+ assert.ok(source.includes("github.event_name == 'workflow_dispatch' && inputs.benchmark_workers || '2'"));
+ assert.ok(source.includes('node site/scripts/browser-ci-workers.mjs "$BROWSER_WORKERS"'));
+ assert.ok(source.includes('--shard="$BROWSER_SHARD" --workers="$BROWSER_WORKERS"'));
+ assert.ok(source.includes("options: ['2', '3', '4']"));
+});
+test("standalone npm download cache is bound to its own lockfile without dropping parity tests",()=>{
+ const source=readFileSync(new URL("../../.github/workflows/site-build.yml",import.meta.url),"utf8");
+ const parity=source.slice(source.indexOf("  cloudflare-runtime-parity:"));
+ assert.match(parity,/cache: npm\n\s+cache-dependency-path: site\/package-lock.json/);
+ assert.match(parity,/npm ci --workspaces=false --prefer-offline --no-audit --no-fund/);
+ assert.match(parity,/npm run test\n\s+npm run build\n\s+npx --no-install wrangler deploy --dry-run/);
+});
