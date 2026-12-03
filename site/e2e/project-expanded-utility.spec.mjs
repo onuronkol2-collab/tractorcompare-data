@@ -72,7 +72,7 @@ test("numeric equipment coverage filtered export and aggregate counts reconcile"
  const csv=await download(page,scope.locator("[data-coverage-filtered-export]"));expect(csv).toContain("numeric_pto,numeric_flow,numeric_lift,all_three_categories");
 });
 
-test("expanded machine, brand and budget controls fit narrow screens in representative locales",async({page})=>{
+for(const lang of ["tr","de","ja"])test("expanded machine, brand and budget controls fit narrow screens in representative locales: "+lang,async({page})=>{
  test.setTimeout(180000);await page.setViewportSize({width:320,height:800});
  await page.addInitScript(()=>{if(localStorage.getItem("tractorvs-machinery-v1")===null)localStorage.setItem("tractorvs-machinery-v1",JSON.stringify([{id:"mobile-qa",name:"QA machine",meter:100,target:150}]))});
  const fits=async(locator,context)=>{
@@ -85,7 +85,7 @@ test("expanded machine, brand and budget controls fit narrow screens in represen
   }));
   expect(failed,context).toEqual([]);
  };
- for(const lang of ["tr","de","ja"]){
+ {
   await page.goto("/"+lang+"/field-lab/#machine-context");
   const machine=page.locator("#machine-context");await machine.locator("[data-machine-context-select]").selectOption("mobile-qa");await machine.locator("[data-machine-plan-hours]").fill("60");
   await expect(machine.locator("[data-machine-context-result]")).toBeVisible();

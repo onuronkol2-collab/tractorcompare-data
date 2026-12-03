@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {partitionTenLocales} from "./support/locale-test-cohorts.mjs";
 import {readFile} from "node:fs/promises";
 test.beforeEach(async({page})=>{
  await page.addInitScript(()=>{try{localStorage.setItem("tractorvs_analytics_choice_v3","rejected")}catch{}});
@@ -43,9 +44,9 @@ test("model review direct fragment preselects exact catalog entry and report con
   await expect(select).toHaveValue(options[1].slug);await expect(root.locator("[data-review-progress]")).toContainText("0/8");await expect(root.locator("[data-review-report-preview]")).toBeHidden();
  }
 });
-test("all ten selection guides link their actual buying journey and quote tool",async({page})=>{
+for(const cohort of partitionTenLocales(["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]))test("all ten selection guides link their actual buying journey and quote tool: "+cohort.join(","),async({page})=>{
  test.setTimeout(120000);
- for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+ for(const lang of cohort){
   const prefix=lang==="en"?"":"/"+lang;
   await page.goto(prefix+"/guides/choosing-a-tractor/#guide-buyer-journey");
   await expect(page.locator('section[aria-labelledby="guide-buyer-journey"] ol a')).toHaveCount(6);

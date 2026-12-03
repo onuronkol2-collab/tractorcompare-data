@@ -1,9 +1,10 @@
 import {test,expect} from "@playwright/test";
+import {partitionTenLocales} from "./support/locale-test-cohorts.mjs";
 const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 const path=lang=>(lang==="en"?"":"/"+lang)+"/guides/farm-cost-calculator/";
-test("ten locale investment tools render and calculate from private local inputs",async({page})=>{
+for(const cohort of partitionTenLocales(locales))test("ten locale investment tools render and calculate from private local inputs: "+cohort.join(","),async({page})=>{
  test.setTimeout(120000);
- for(const lang of locales){
+ for(const lang of cohort){
   await page.goto(path(lang));
   const form=page.locator("[data-investment]");
   await expect(form).toHaveCount(1);
