@@ -86,7 +86,7 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
     out.scenarios.forEach((s,i)=>{
      const row=results.querySelector('[data-alt-row="'+i+'"]');if(!row)throw new Error("Missing row");
      const set=(key:string,value:string)=>{const cell=row.querySelector("[data-alt-"+key+"]");if(!cell)throw new Error("Missing cell");cell.textContent=value;};
-     set("factor",percent.format(s.factor));for(const side of ["left","right"] as const)set(side,s.infeasibleSides.includes(side)?root.dataset.infeasible||"—":show(s[side]));set("difference",show(s.difference));set("per-left",show(s.perWorkloadLeft));set("per-right",show(s.perWorkloadRight));
+     set("factor",percent.format(s.factor));for(const side of ["left","right"] as const)set(side,s.infeasibleSides.some(value=>value===side)?root.dataset.infeasible||"—":show(s[side]));set("difference",show(s.difference));set("per-left",show(s.perWorkloadLeft));set("per-right",show(s.perWorkloadRight));
     });
     const breakdown=ownershipCostBreakdown(submitted);
     if(!breakdown)throw Error("Missing cost breakdown");
