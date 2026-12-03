@@ -21,7 +21,7 @@ const scopeOk=tractors.length>0&&tractors.length<=80&&new Set(tractors.map(t=>t.
 const rows=mode==='thresholds'&&scopeOk?researchRows(tractors):[];
 const numberFormat=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDigits:15});
 ---
-<section data-project-tool-usability class="tractor-research-tools" data-research-root data-criteria-copy={JSON.stringify({limit:p.criterionLimit,observed:p.criterionObserved,labels:Object.fromEntries(keys.map(key=>[key,notice.metrics[key]]))})} data-pass={c.pass} data-fail={c.fail} data-unknown={c.unknownEvidence} data-no-payback={c.noPayback} data-locale={LOCALE_TAGS[lang]} data-invalid={common.invalid}>
+<section data-project-tool-usability class="tractor-research-tools" data-research-root data-criteria-copy={JSON.stringify({limit:p.criterionLimit,observed:p.criterionObserved,labels:Object.fromEntries(keys.map(key=>[key,c[key]]))})} data-pass={c.pass} data-fail={c.fail} data-unknown={c.unknownEvidence} data-no-payback={c.noPayback} data-locale={LOCALE_TAGS[lang]} data-invalid={common.invalid}>
   <noscript><p>{d.enableJs}</p></noscript>
   {mode==='thresholds' && <><h2>{c.thresholds}</h2>
   <p>{c.researchNotice}</p><p>{notice.original}</p>
@@ -60,6 +60,10 @@ const numberFormat=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDi
       const rows=[...root.querySelectorAll<HTMLElement>('[data-research-row]')];
       const summary=root.querySelector<HTMLElement>('[data-summary]');
       const fmt=new Intl.NumberFormat(root.dataset.locale||'en',{maximumFractionDigits:2});
+      // Compare and explain the same numeric values. Keep the separate
+      // investment display unchanged; arbitrary threshold decimals must
+      // not be rounded to two fraction digits in the reason text.
+      const thresholdFmt=new Intl.NumberFormat(root.dataset.locale||'en',{maximumSignificantDigits:17});
       const refresh=()=>{
         const limits:Thresholds={};let invalid=false;
         for(const input of inputs){if(input.validity.badInput||!input.validity.valid){invalid=true;break;}if(input.value.trim())limits[input.dataset.threshold as ThresholdKey]=input.valueAsNumber;}
@@ -71,7 +75,7 @@ const numberFormat=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDi
           if(!active){cell.textContent='—';row.hidden=false;continue;}
           const metrics=Object.fromEntries(keys.map(k=>{const raw=row.dataset[k];return [k,raw&&Number.isFinite(Number(raw))?{value:Number(raw)}:null];})) as Record<ThresholdKey,{value:number}|null>;
           const status=classify(metrics,limits);counts[status]++;cell.textContent=labels[status];
-          if(reasons)for(const key of keys){const limit=limits[key];if(limit===undefined)continue;const result=classify(metrics,{[key]:limit}),metric=metrics[key];const li=document.createElement('li');li.textContent=[criteria.labels?.[key],criteria.limit+': '+fmt.format(limit),criteria.observed+': '+(metric?fmt.format(metric.value):'—'),labels[result]].join(' · ');reasons.append(li);}
+          if(reasons)for(const key of keys){const limit=limits[key];if(limit===undefined)continue;const result=classify(metrics,{[key]:limit}),metric=metrics[key];const li=document.createElement('li');li.textContent=[criteria.labels?.[key],criteria.limit+': '+thresholdFmt.format(limit),criteria.observed+': '+(metric?thresholdFmt.format(metric.value):'—'),labels[result]].join(' · ');reasons.append(li);}
           // Keep all outcomes visible; do not conceal failed or unknown candidates.
           row.hidden=false;
         }
