@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {mkdtempSync,mkdirSync,writeFileSync,unlinkSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,dirname} from "node:path";
-import {safePublishedModelFloor,verifyPublishedSiteInventory,PUBLIC_LOCALES,PUBLIC_LOCALE_TAGS,inspectLocaleAnnotations,verifyModelDiscoveryMarkup} from "../scripts/verify-published-site-inventory.mjs";
+import {safePublishedModelFloor,verifyPublishedSiteInventory,PUBLIC_LOCALES,PUBLIC_LOCALE_TAGS,inspectLocaleAnnotations,verifyModelDiscoveryMarkup,verifyHomeDiscoveryModelLinks} from "../scripts/verify-published-site-inventory.mjs";
 
 const snapshot={
  source:"anon_public_view",published_models:2,public_rows:6,fingerprint:"a".repeat(64)
@@ -134,5 +134,22 @@ test("duplicate published model URL across sitemap shards is not hidden by dedup
   assert.throws(()=>verifyPublishedSiteInventory({projectRoot:root,configuredMinimum:1}),/Duplicate published model URL in sitemap/);
   unlinkSync(join(root,"dist/sitemap-1.xml"));
   assert.equal(verifyPublishedSiteInventory({projectRoot:root,configuredMinimum:1}).models,2);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+
+test("homepage model discovery uses followable, existing canonical model URLs in its locale",()=>{
+ const origin="https://tractorvs.com",locale="tr",url=origin+"/tr/tractors/tractor-a/";
+ const run=anchors=>verifyHomeDiscoveryModelLinks({anchors,locale,expectedModelUrls:new Set([url]),origin});
+ assert.equal(run(['<a href="/tr/tractors/tractor-a/">','<a rel="nofollow" href="/tr/compare/?left=a">']),1);
+ assert.equal(run([]),0);
+ for(const href of ["/de/tractors/tractor-a/","/tr/tractors/unknown/","/tr/tractors/tractor-a/?q=x"])
+  assert.throws(()=>run(['<a href="'+href+'">']),/noncanonical or unpublished model/);
+ assert.throws(()=>run(['<a href="/tr/tractors/tractor-a/" rel="nofollow">']),/model link is nofollow/);
+});
+test("published inventory detects a wrong localized homepage model anchor",()=>{
+ const root=fixture();
+ try{
+  put(root,"dist/tr/index.html",'<html><head><meta name="robots" content="index,follow"></head><body><main><a href="/de/tractors/tractor-a/">A</a></main></body></html>');
+  assert.throws(()=>verifyPublishedSiteInventory({projectRoot:root,configuredMinimum:1}),/Homepage links to a noncanonical or unpublished model/);
  }finally{rmSync(root,{recursive:true,force:true});}
 });
