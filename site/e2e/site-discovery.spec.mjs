@@ -8,6 +8,7 @@ for (const [prefix,term] of [["/tr","mazot"],["","diesel"],["/de","Kraftstoff"],
     await expect(entry).toBeVisible();
     await entry.click();
     const query=page.locator("#finder-query");
+    await expect(page.locator("[data-site-finder]")).toHaveAttribute("data-finder-ready", "true");
     await query.fill(term);
     const cost=page.locator('.finder-group li:visible a[href$="/guides/farm-cost-calculator/#farm-cost-form"]');
     await expect(cost).toBeVisible();
@@ -92,4 +93,61 @@ test("the updated directory reaches the farm calendar and preserves its section 
   await expect(page).toHaveURL(/\/tr\/field-lab\/#farm-calendar$/);
   await expect(page.locator("#farm-calendar")).toHaveText(label);
   await expect(page.locator("#farm-calendar")).toBeInViewport();
+});
+
+
+test("finder preserves input entered before its deferred scripts initialize", async ({page}) => {
+  let releaseScripts;
+  const scriptsReady = new Promise(resolve => { releaseScripts = resolve; });
+  // Delay external scripts, not the static HTML or the native GET form.
+  await page.route("**/*", async route => {
+    if (route.request().resourceType() === "script") await scriptsReady;
+    await route.continue();
+  });
+  const host = page.locator("[data-site-finder]");
+  const query = page.locator("#finder-query");
+  try {
+    await page.goto("/tr/explore/?q=previous", {waitUntil:"commit"});
+    await expect(query).toBeVisible();
+    await expect(host).not.toHaveAttribute("data-finder-ready", "true");
+    await query.fill("mazot");
+    await expect(query).toHaveValue("mazot");
+  } finally {
+    releaseScripts();
+  }
+  await expect(host).toHaveAttribute("data-finder-ready", "true");
+  await page.waitForLoadState("load");
+  await expect(query).toHaveValue("mazot");
+  // Mount and initial pageshow render local text without publishing it.
+  await expect(page).toHaveURL(/\/tr\/explore\/\?q=previous$/);
+  const cost = page.locator('.finder-group li:visible a[href$="/guides/farm-cost-calculator/#farm-cost-form"]');
+  await expect(cost).toBeVisible();
+  // Explicit submission retains the existing shareable/reloadable URL behavior.
+  await query.press("Enter");
+  await expect(page).toHaveURL(/\/tr\/explore\/\?q=mazot$/);
+  await cost.click();
+  await expect(page.locator("#farm-cost-form")).toBeInViewport();
+  await page.goBack();
+  await expect(query).toHaveValue("mazot");
+});
+
+
+test("finder never commits unfinished composition text even if compositionstart preceded initialization",async({page})=>{
+ await page.goto("/tr/explore/?q=mazot");
+ const host=page.locator("[data-site-finder]"),input=page.locator("#finder-query");
+ await expect(host).toHaveAttribute("data-finder-ready","true");
+ const cost=page.locator('.finder-group li:visible a[href$="/guides/farm-cost-calculator/#farm-cost-form"]');
+ await expect(cost).toBeVisible();
+ await input.evaluate(el=>{
+  el.value="未確定";el.dispatchEvent(new InputEvent("input",{bubbles:true,isComposing:true}));
+  el.form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+ });
+ await expect(page).toHaveURL(/\/tr\/explore\/\?q=mazot$/);
+ await expect(cost).toBeVisible();
+ await input.evaluate(el=>{el.value="zz-no-finder-900003";el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));});
+ await expect(page).toHaveURL(/q=zz-no-finder-900003$/);
+ await expect(page.locator("[data-finder-empty]")).toBeVisible();
+ await page.locator("[data-finder-reset]").click();
+ await expect(input).toHaveValue("");await expect(input).toBeFocused();
+ await expect(page).toHaveURL(/\/tr\/explore\/$/);
 });

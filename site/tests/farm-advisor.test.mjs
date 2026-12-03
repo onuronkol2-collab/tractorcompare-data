@@ -237,3 +237,27 @@ test("published market provenance aliases remain country-bound and never imply s
     assert.equal(choose(market,"TR").length,0,market);
   }
 });
+
+
+test("bounded recommendations preserve the full ranking, exact observations and ties",()=>{
+ const many=Array.from({length:1200},(_,i)=>({
+  ...tractors[0],tractor_id:"fixture-"+i,slug:"fixture-"+i,
+  brand_name:["New Holland","Başak","Example","Swaraj"][i%4],
+  model_name:i%4===0?"T5.110":"Fixture "+i,
+  horsepower:i%23===0?null:45+i%90,
+  market:["Turkey","global","India","Europe / Turkey (manufacturer 09/2023)",null,"South Africa"][i%6]
+ }));
+ many.push(...tractors);
+ const before=JSON.stringify(many);
+ for(const country of ["TR","IN","US","FR","JP"])for(const condition of ["either","new","used"]){
+  const input={...farm,country,condition,budget:6500000};
+  const all=recommendTractors(many,input,Infinity);
+  for(const k of [1,5,8,16,32,33,5.8,0,-2,NaN]){
+   assert.deepEqual(recommendTractors(many,input,k),all.slice(0,Math.max(0,k)),country+" "+condition+" "+k);
+  }
+ }
+ assert.equal(JSON.stringify(many),before);
+ const ties=Array.from({length:50},(_,i)=>({...tractors[2],tractor_id:"tie-"+i}));
+ assert.deepEqual(recommendTractors(ties,farm,5).map(x=>x.tractor),ties.slice(0,5));
+ assert.throws(()=>recommendTractors(many,{...farm,hectares:0},0));
+});

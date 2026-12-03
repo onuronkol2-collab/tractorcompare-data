@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import {validateCandidateIdentity,verifyPublicSnapshot,verifySitemapTransition} from "../../scripts/tractorvs-publication-evidence.mjs";
+import {validateCandidateIdentity,verifyPublicSnapshot,verifySitemapTransition,verifySitemapReobservation} from "../../scripts/tractorvs-publication-evidence.mjs";
 import {candidatePlan,REPO} from "../../scripts/tractorvs-publication-candidate.mjs";
 import {deriveHistory,DIGEST_ALGORITHM,ORIGIN} from "../../scripts/tractor-sitemap-history.mjs";
+import {SITEMAP_EVIDENCE_TTL_MS,RELEASE_SCAN_RESERVE_MS,sitemapReobservationHasScanBudget} from "../../scripts/tractorvs-sitemap-reobservation-policy.mjs";
 const main="a".repeat(40),head="b".repeat(40),now=Date.parse("2026-11-27T15:00:00.000Z"),timestamp=new Date(now).toISOString(),old=new Date(now-3600000).toISOString();
 const catalog={fingerprint:"c".repeat(64),scope:"aaufxtcvnzgavtlintiv",source:"anon_public_view",published_models:400,public_rows:1000};
 const previous={...catalog,generated_at:old},observed={...catalog,fingerprint:"d".repeat(64),public_rows:1001},submitted={...observed,generated_at:timestamp};
@@ -38,4 +39,32 @@ test("sitemap rederives dates from trusted base and render, not candidate ledger
  assert.throws(()=>verifySitemapTransition({...args,renderedPages:pages}));
  assert.throws(()=>verifySitemapTransition({...args,renderedPages:[...renderedPages,renderedPages[0]]}));
  assert.throws(()=>verifySitemapTransition({...args,renderedPages:renderedPages.slice(0,90)}));
+});
+
+test("expired initial sitemap transition requires a fresh exact render rather than a new lastmod",()=>{
+ const pages=Array.from({length:100},(_,i)=>[ORIGIN+"/page-"+i+"/","c".repeat(64)]);
+ const previous={...deriveHistory({pages,previous:{version:1,pages:{}},now:new Date(old)}).history,digestAlgorithm:DIGEST_ALGORITHM};
+ const renderedPages=pages.map((p,i)=>i===0?[p[0],"d".repeat(64)]:p),expected=deriveHistory({pages:renderedPages,previous,now:new Date(now)});
+ const later=now+35*60_000,initialAt=new Date(now+60_000).toISOString(),observationStartedAt=new Date(later-60_000).toISOString();
+ const args={previous,history:expected.history,lastmod:expected.lastmod,renderedPages,generatedAt:timestamp,initialAt,observationStartedAt,now:later};
+ assert.throws(()=>verifySitemapTransition(args));
+ assert.equal(verifySitemapReobservation(args).significant_changes,1);
+ for(const bad of [{initialAt:undefined},{initialAt:new Date(now+21*60_000).toISOString()},{observationStartedAt:new Date(later-21*60_000).toISOString()},{now:now+3*60*60_000},{renderedPages:pages},{lastmod:{version:1,dates:{}}},{generatedAt:new Date(later).toISOString()}])assert.throws(()=>verifySitemapReobservation({...args,...bad}));
+});
+
+test("re-observation refuses late success before status write, including immutable history boundary",()=>{
+ const iso=t=>new Date(t).toISOString();
+ const source=now,initial=source+60_000,start=source+35*60_000;
+ const args={sourceAt:iso(source),initialAt:iso(initial),observationStartedAt:iso(start)};
+ assert.equal(RELEASE_SCAN_RESERVE_MS,4*60_000);
+ const limit=start+SITEMAP_EVIDENCE_TTL_MS-RELEASE_SCAN_RESERVE_MS;
+ assert.equal(sitemapReobservationHasScanBudget({...args,now:limit}),true);
+ assert.equal(sitemapReobservationHasScanBudget({...args,now:limit+1}),false);
+ assert.equal(sitemapReobservationHasScanBudget({...args,now:start+18*60_000}),false);
+ assert.equal(sitemapReobservationHasScanBudget({...args,now:NaN}),false);
+ assert.equal(sitemapReobservationHasScanBudget({...args,now:Number.MAX_VALUE}),false);
+ assert.equal(sitemapReobservationHasScanBudget({...args,initialAt:undefined,now:limit}),false);
+ const lateStart=source+115*60_000,historyArgs={...args,observationStartedAt:iso(lateStart)};
+ assert.equal(sitemapReobservationHasScanBudget({...historyArgs,now:source+116*60_000}),true);
+ assert.equal(sitemapReobservationHasScanBudget({...historyArgs,now:source+116*60_000+1}),false);
 });

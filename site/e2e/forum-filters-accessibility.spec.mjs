@@ -81,3 +81,22 @@ test("public members REST outage is not falsely shown as an empty community; ret
  await expect(retryLeaders).toBeHidden();
  await expect(recentError).not.toContainText("yüklenemedi");
 });
+
+
+test("forum IME retains committed search when another filter changes",async({page})=>{
+ await page.route("**/forum-test-api/rest/v1/tc_forum_localized_topics?**",route=>route.fulfill({json:records}));
+ await page.goto("/tr/forum/?live-forum-test=1");
+ const cards=page.locator("[data-forum-live-grid] [data-forum-topic]");
+ await expect(cards).toHaveCount(2);
+ const search=page.locator("#forum-filter");
+ const machine=cards.filter({hasText:"İŞ MAKİNELERİ"}),news=cards.filter({hasText:"Traktör Haberleri"});
+ await search.fill("is makineleri");await expect(machine).toBeVisible();await expect(news).toBeHidden();
+ await search.evaluate(el=>{el.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));el.value="未確定";el.dispatchEvent(new InputEvent("input",{bubbles:true,isComposing:true}));});
+ await page.locator('[data-forum-category="maintenance"]').click();
+ await expect(machine).toBeVisible();await expect(news).toBeHidden();
+ await search.evaluate(el=>{el.value="zz-no-forum-900004";el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));});
+ await expect(machine).toBeHidden();await expect(page.locator("#forum-no-results")).toBeVisible();
+ await page.locator("[data-forum-clear]").click();
+ await expect(search).toHaveValue("");await expect(search).toBeFocused();
+ await expect(machine).toBeVisible();await expect(news).toBeVisible();
+});

@@ -172,3 +172,25 @@ test("all ten locale share imports preserve numeric conditions and omit costs",a
   await expect(page.locator("script[data-tractorvs-ga4],script[data-tractorvs-clarity],script[data-tractorvs-cloudflare]")).toHaveCount(0);
  }
 });
+
+
+test("duplicate share marker never imports physical conditions and remains unmeasured",async({page})=>{
+ const hash="#field-scenario-v1=area=25&unit=ha&dailyHours=8&a-width=3&a-speed=6&a-efficiency=75&a-fuel=8&b-width=4&b-speed=6&b-efficiency=75&b-fuel=10";
+ await page.goto("/tr/guides/farm-cost-calculator/?field-share=1&field-share=0"+hash);
+ await page.evaluate(()=>localStorage.setItem("tractorvs_analytics_choice_v3","accepted"));
+ await page.reload();
+ const form=page.locator('[data-extra-form="scenario"]');
+ await expect(form.locator('[name="area"]')).toHaveValue("10");
+ await expect(page.locator("script[data-tractorvs-ga4],script[data-tractorvs-clarity],script[data-tractorvs-cloudflare]")).toHaveCount(0);
+});
+test("native sharing refuses a generated link after an eventless physical form edit",async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(navigator,"share",{configurable:true,value:async()=>{window.__staleShareCalled=true;}}));
+ await page.goto("/tr/guides/farm-cost-calculator/");
+ const form=page.locator('[data-extra-form="scenario"]'),link=page.locator("[data-field-share-link]"),native=page.locator("[data-field-share-native]");
+ await page.locator("[data-field-share-create]").click();await expect(link).toBeVisible();await expect(native).toBeVisible();
+ await form.locator('[name="area"]').evaluate(el=>el.value="30");
+ await native.click();await expect(link).toBeHidden();
+ expect(await page.evaluate(()=>window.__staleShareCalled||false)).toBe(false);
+ await page.locator("[data-field-share-create]").click();await expect(link).toBeVisible();
+ await form.evaluate(el=>el.reset());await expect(link).toBeHidden();
+});

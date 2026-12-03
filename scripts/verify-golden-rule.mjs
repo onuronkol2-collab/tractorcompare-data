@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 const checks = new Map([
   ["AGENTS.md", [
     "ALTIN KURAL", "TAM ENTEGRASYON", "GitHub", "Supabase",
+    "KALICI CODERABBIT VE ARAÇ ENTEGRASYONU", "@coderabbitai review", "(docs/TRACTORVS_CODERABBIT_INTEGRATION_TR.md)",
     "BAĞLAYICI KULLANICI KOMUT DÜZENİ", "ayrı YAYINLA komutu veya rutin kullanıcı onayı beklemeden",
     "### Katalog verisini toplu doğrulama ve canlıya aktarma",
     "Kanıta dayalı otomatik katalog yayın kontrolü", "automated_evidence_review",
@@ -27,6 +28,8 @@ const checks = new Map([
   ["site/docs/research-qa-execution-evidence-20261124.md", ["45341843641", "TRACTORVS_RESEARCH_QA_EVIDENCE", "predeployment", "skipped"]],
   ["site/scripts/verify-research-qa-report.mjs", ["verifyResearchReport", "stats.skipped !== 0", "stats.flaky !== 0"]],
   [".github/workflows/tractorvs-nonforum-research-qa.yml", ["Test execution evidence gate (offline)", "Require actual passing evidence for every language and browser", "site/playwright-research-evidence.json"]],
+  [".coderabbit.yaml", ["auto_approvals:", "enabled: false", "auto_incremental_review: false", "resolve_merge_conflict:\n      enabled: false", "drafts: false", "Publication candidate:", "path_instructions:", "docs/TRACTORVS_CODERABBIT_INTEGRATION_TR.md"]],
+  ["docs/TRACTORVS_CODERABBIT_INTEGRATION_TR.md", ["@coderabbitai review", "Review rate limited", "exact head/base", "AGENTS.md", "ücretsiz"]],
   ["README.md", ["AGENTS.md"]],
   [".github/copilot-instructions.md", ["AGENTS.md", "Altın Entegrasyon Kuralı"]],
   ["CLAUDE.md", ["AGENTS.md", "ALTIN KURAL"]],
@@ -54,6 +57,12 @@ for (const [path, required] of checks) {
   }
   for (const phrase of required) {
     if (!text.includes(phrase)) problems.push(`missing in ${path}: ${phrase}`);
+  }
+  if (path === ".coderabbit.yaml") {
+    const finishing = text.match(/^  finishing_touches:\r?\n((?: {4,}[^\n]*\r?\n)*)/m)?.[1] ?? "";
+    for (const name of ["unit_tests","autofix","fix_ci","simplify","resolve_merge_conflict"]) {
+      if (!finishing.includes("    "+name+":\n      enabled: false\n")) problems.push("CodeRabbit write feature must be disabled: "+name);
+    }
   }
   if (path === "AGENTS.md") {
     const section = text.split(/^#{1,3} /m).find(part => /^SEO ve GEO\r?\n/.test(part));

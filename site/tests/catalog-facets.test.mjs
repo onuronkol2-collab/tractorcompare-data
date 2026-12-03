@@ -126,3 +126,16 @@ test("empty catalogue recovery shares the filter reset and normalizes stale inco
   assert.match(source,/emptyReset\?\.addEventListener\("click",resetFilters\)/);
   assert.match(source,/if\(search && facetPanel && cards.length\) syncSearchURL\(search.value\)/);
 });
+
+
+test("shared collation keeps the previous catalogue order, numeric ties and unknown values",()=>{
+ const names=["Başak 2075","Basak 2075","Valtra N175","TYM T25","John Deere 5075E","三菱 MT","МТЗ 80","Sonalika 26",""];const rows=names.map((name,i)=>({name,power:i%3===0?null:80,year:i%3===0?null:2026}));
+ for(const a of rows)for(const b of rows){
+  const former=String(a.name||"").localeCompare(String(b.name||""),"en",{sensitivity:"base"});
+  assert.equal(Math.sign(compareCatalogueRows(a,b,"brand")),Math.sign(former));
+  if(a.power===b.power)assert.equal(Math.sign(compareCatalogueRows(a,b,"powerAsc")),Math.sign(former));
+  if(a.year===b.year)assert.equal(Math.sign(compareCatalogueRows(a,b,"newest")),Math.sign(former));
+ }
+ const ordered=rows.slice().sort((a,b)=>compareCatalogueRows(a,b,"powerAsc"));
+ assert.ok(ordered.slice(0,6).every(x=>x.power===80));assert.ok(ordered.slice(6).every(x=>x.power===null));
+});

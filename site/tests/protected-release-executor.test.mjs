@@ -100,3 +100,105 @@ test("browser completion wakes only the API-associated exact current sitemap can
  assert.throws(()=>validateEnvironment({...wake,PILOT_PROTECTED_EXECUTOR:"false"},"publish"));
  assert.throws(()=>validateEnvironment(wake,"verify"));
 });
+
+// This is a deliberately narrow, indentation-scoped contract for the checked-in
+// workflow layout, not a general YAML parser. An unexpected layout fails closed.
+function scopedMapping(source,indent,key,header=""){
+ const prefix=" ".repeat(indent),expected=prefix+key+":"+header;
+ const lines=source.split("\n");
+ const matches=lines.flatMap((line,i)=>line===expected?[i]:[]);
+ assert.equal(matches.length,1,"Expected one scoped YAML mapping: "+key);
+ const start=matches[0]+1;
+ let end=start;
+ while(end<lines.length){
+  const line=lines[end];
+  if(line.trim()&&!line.trimStart().startsWith("#")&&line.length-line.trimStart().length<=indent)break;
+  end++;
+ }
+ return lines.slice(start,end).join("\n");
+}
+function scopedLine(source,indent,field){
+ assert.equal(source.split("\n").filter(line=>line===" ".repeat(indent)+field).length,1,"Missing or duplicate scoped field: "+field);
+}
+function validateReobservationWorkflow(r,e){
+ const triggers=scopedMapping(r,0,"on");
+ const run=scopedMapping(triggers,2,"workflow_run");
+ scopedLine(run,4,'workflows: ["TractorVS browser smoke and accessibility baseline"]');
+ scopedLine(run,4,"types: [completed]");
+ scopedLine(run,4,'branches: ["ops/publication-candidate/sitemap/**"]');
+ const dispatch=scopedMapping(triggers,2,"workflow_dispatch");
+ const inputs=scopedMapping(dispatch,4,"inputs");
+ const input=scopedMapping(inputs,6,"browser_run_id");
+ scopedLine(input,8,"required: true");scopedLine(input,8,"type: string");
+ scopedLine(r,0,"permissions: {}");
+ const concurrency=scopedMapping(r,0,"concurrency");
+ scopedLine(concurrency,2,"group: tractorvs-sitemap-reobservation");
+ scopedLine(concurrency,2,"cancel-in-progress: false");
+ const jobs=scopedMapping(r,0,"jobs");
+ const job=scopedMapping(jobs,2,"reobserve");
+ // The workflow may not acquire an extra job or another write-capable identity.
+ assert.deepEqual(jobs.split("\n").filter(line=>/^  \S[^:]*:/.test(line)),["  reobserve:"]);
+ const condition=scopedMapping(job,4,"if"," >-");
+ assert.match(condition,/github\.ref == 'refs\/heads\/main'/);
+ assert.match(condition,/github\.actor_id == '356616554'/);
+ assert.match(condition,/github\.actor == 'onuronkol2-collab'/);
+ assert.match(condition,/github\.triggering_actor == 'onuronkol2-collab'/);
+ const permissions=scopedMapping(job,4,"permissions");
+ assert.deepEqual(permissions.split("\n").filter(line=>line.trim()&&!line.trimStart().startsWith("#")).map(line=>line.trim()).sort(),
+  ["actions: read","contents: read","pull-requests: read","statuses: write"]);
+ const steps=scopedMapping(job,4,"steps");
+ // Check every declared checkout occurrence, not a matching ref elsewhere.
+ const stepBlocks=steps.split(/(?=^      - )/m).filter(s=>s.trim());
+ const checkouts=stepBlocks.filter(s=>/uses:\s*['"]?actions\/checkout@/.test(s));
+ assert.equal(checkouts.length,1,"Expected one trusted checkout");
+ assert.match(checkouts[0],/^      - uses: actions\/checkout@[a-f0-9]{40}(?:\s+#.*)?$/m);
+ const checkout=scopedMapping(checkouts[0],8,"with");
+ scopedLine(checkout,10,"ref: ${{ github.sha }}");
+ scopedLine(checkout,10,"persist-credentials: false");
+ assert.doesNotMatch(r,/APP_PRIVATE_KEY|secure-publisher|contents:\s*write|pull-requests:\s*write|permissions:\s*write-all/);
+ const executorRun=scopedMapping(scopedMapping(e,0,"on"),2,"workflow_run");
+ scopedLine(executorRun,4,'workflows: ["TractorVS sitemap re-observation after browser QA"]');
+ scopedLine(executorRun,4,"branches: [main]");
+ const scan=scopedMapping(scopedMapping(e,0,"jobs"),2,"scan");
+ assert.match(scopedMapping(scan,4,"if"," >-"),/github\.event\.workflow_run\.event == 'workflow_run'/);
+}
+test("post-browser observation workflow uses scoped trusted main checkout and least privilege",()=>{
+ const r=readFileSync(new URL("../../.github/workflows/tractorvs-sitemap-reobservation.yml",import.meta.url),"utf8");
+ const e=readFileSync(new URL("../../.github/workflows/tractorvs-protected-release-executor.yml",import.meta.url),"utf8");
+ validateReobservationWorkflow(r,e);
+ // Mutation regressions: matching text elsewhere must not conceal wrong scope.
+ for(const bad of [
+  r.replace("permissions: {}","permissions:\n  statuses: write"),
+  r.replace("      statuses: write","      statuses: read"),
+  r.replace('    branches: ["ops/publication-candidate/sitemap/**"]','    branches: [main]'),
+  r.replace("          ref: ${{ github.sha }}","          ref: refs/heads/untrusted"),
+  r.replace("          persist-credentials: false","          persist-credentials: true"),
+  r.replace("      - name: Verify trusted revision","      - uses: actions/checkout@1234567890123456789012345678901234567890\n        with:\n          ref: ${{ github.sha }}\n      - name: Verify trusted revision"),
+  r.replace("  cancel-in-progress: false","  cancel-in-progress: true"),
+  r.replace("github.actor_id == '356616554'","github.actor_id == '1'"),
+  r.replace("jobs:\n","jobs:\n  additional:\n    runs-on: ubuntu-24.04\n")
+ ])assert.throws(()=>validateReobservationWorkflow(bad,e));
+ assert.throws(()=>validateReobservationWorkflow(r,e.replace("    branches: [main]","    branches: [untrusted]")));
+});
+
+test("sitemap event wake remains pinned through all three merge evidence reads",async()=>{
+ const sitemap={...selection,kind:"sitemap"},p={...pr,title:"Publication candidate: sitemap",head:{...pr.head,ref:"ops/publication-candidate/sitemap/"+base.slice(0,12)+"-"+head.slice(0,16)}};
+ function scenario(ids){
+  const m=mock();let i=0;
+  const api=async(path,method="GET",body)=>path==="/pulls/42"&&!m.writes.length?{data:p}:m.api(path,method,body);
+  const check=async()=>({state:"ready",...sitemap,freshUntil:m.now+120_000,reobservationRunId:ids[i++]});
+  return {...m,api,writeApi:api,check,count:()=>i};
+ }
+ const valid=scenario([123,123,123]);
+ assert.equal((await mergeExact({...valid,selection:sitemap,reobservationRunId:123})).mergedSha,merged);
+ assert.equal(valid.count(),3);assert.equal(valid.writes.length,1);
+ for(const ids of [[124,123,123],[123,124,123],[123,123,124],[undefined,123,123],[123,undefined,123],[123,123,undefined]]){
+  const m=scenario(ids);await assert.rejects(mergeExact({...m,selection:sitemap,reobservationRunId:123}),/RELEASE_EXACT_EVIDENCE_UNAVAILABLE/);assert.equal(m.writes.length,0);
+ }
+ for(const id of [0,-1,NaN,"123",null]){
+  const m=scenario([123,123,123]);await assert.rejects(mergeExact({...m,selection:sitemap,reobservationRunId:id}),/RELEASE_EXACT_EVIDENCE_UNAVAILABLE/);assert.equal(m.writes.length,0);
+ }
+ // Existing scheduled scan has no wake ID; it may consume a newer valid proof.
+ const scheduled=scenario([123,124,125]);assert.equal((await mergeExact({...scheduled,selection:sitemap})).mergedSha,merged);
+ const catalog=mock();await assert.rejects(mergeExact({...catalog,selection,reobservationRunId:123}),/RELEASE_EXACT_EVIDENCE_UNAVAILABLE/);assert.equal(catalog.writes.length,0);
+});

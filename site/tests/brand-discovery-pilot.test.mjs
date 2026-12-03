@@ -143,3 +143,14 @@ test("single-brand backlink and full catalogue share the same eligibility and or
  const all=listedBrandCollections(models);
  for(const row of models){const expected=all.find(x=>x.name===row.brand_name)||null;assert.deepEqual(brandCollectionForModel(row,models),expected);}
 });
+
+
+test("brand model filtering uses committed composition and stable localized count updates",()=>{
+ const sourceText=source("src/components/BrandDiscovery.astro");
+ assert.match(sourceText,/bindCommittedSearch\(query,update\)/);
+ assert.match(sourceText,/normalizeTractorQuery\(binding\.value\(\)\)/);
+ assert.match(sourceText,/query\.value="";binding\.reset\(\)/);
+ assert.match(sourceText,/market\?\.addEventListener\("change",update\)/);
+ assert.match(sourceText,/if\(record\.hidden===match\)record\.hidden=!match/);
+ assert.match(sourceText,/if\(status\.textContent!==message\)status\.textContent=message/);
+});

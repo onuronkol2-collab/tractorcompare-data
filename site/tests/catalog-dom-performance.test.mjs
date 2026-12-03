@@ -43,7 +43,10 @@ test("published-only mobile search caches normalized card text and avoids redund
  assert.match(catalog,/const cardSearchKeys = cards\.map\(card => catalogueSearchIndex\(/);
  assert.match(catalog,/card\.dataset\.search \|\| "",card\.dataset\.brand \|\| "",card\.dataset\.model \|\| "",card\.dataset\.market \|\| null/);
  assert.match(catalog,/data-model=\{tractor\.model_name\}/);
- assert.match(catalog,/const match = matchesCatalogueSearch\(cardSearchKeys\[i\], normalized, terms\) && matchesCatalogueFacet\(rows\[i\],state\)/);
+ assert.match(catalog,/const match = matchesCatalogueSearch\(cardSearchKeys\[i\], normalized, terms, alternatives\) && matchesCatalogueFacet\(rows\[i\],state\)/);
+ const compiled=catalog.indexOf("const alternatives=compileAlternativeModelSearch(normalized)");
+ assert.ok(compiled>=0&&compiled<catalog.indexOf("for (let i = 0; i < cards.length; i++)",compiled));
+ assert.equal((catalog.match(/compileAlternativeModelSearch\(normalized\)/g)||[]).length,1);
  assert.match(catalog,/if \(card\.hidden !== !match\) card\.hidden = !match/);
  assert.doesNotMatch(catalog,/const match = normalizeTractorQuery\(card\.dataset\.search/);
  assert.equal((catalog.match(/catalogueSearchIndex\(/g)||[]).length,1,"Build the public card index only once");

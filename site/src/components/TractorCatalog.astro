@@ -226,6 +226,7 @@ const pricePayload = JSON.stringify({
 <script>
   import type { MarketCountry } from "../lib/market-prices";
   import { catalogueSearchIndex, matchesCatalogueSearch, normalizeTractorQuery } from "../lib/search";
+  import {compileAlternativeModelSearch} from "../lib/model-search-alternatives.mjs";
   import {bindCommittedSearch,formatResultCount} from "../lib/committed-search.mjs";
   import {normalizedFacetState,matchesCatalogueFacet,compareCatalogueRows} from "../lib/catalog-facets.mjs";
   import { countryAwareCatalogUrl } from "../lib/catalog-country-url.mjs";
@@ -365,11 +366,12 @@ const pricePayload = JSON.stringify({
   const filterCatalog = (query: string) => {
     const normalized = normalizeTractorQuery(cleanPublicSearchQuery(query));
     const terms = normalized.split(/\s+/).filter(Boolean);
+    const alternatives=compileAlternativeModelSearch(normalized);
     const state=facetState();
     let visible = 0;
     for (let i = 0; i < cards.length; i++) {
       const card = cards[i];
-      const match = matchesCatalogueSearch(cardSearchKeys[i], normalized, terms) && matchesCatalogueFacet(rows[i],state);
+      const match = matchesCatalogueSearch(cardSearchKeys[i], normalized, terms, alternatives) && matchesCatalogueFacet(rows[i],state);
       // Avoid invalidating styles/layout for unaffected cards on each input.
       if (card.hidden !== !match) card.hidden = !match;
       if (match) visible++;

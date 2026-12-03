@@ -68,7 +68,7 @@ export async function withAppToken(env,work,{fetchFn=fetch,mask=()=>{}}={}){
   return await work(token);
  }finally{await scoped("/installation/token","DELETE");}
 }
-function renderedPages(){
+export function renderedPages(){
  const dist=join(ROOT,"site/dist");
  return extractPublishedUrls(dist).map(url=>[url,significantContentDigest(readFileSync(join(dist,new URL(url).pathname.slice(1),"index.html"),"utf8"),url)]);
 }

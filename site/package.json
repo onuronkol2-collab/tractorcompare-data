@@ -20,11 +20,16 @@
     "prepare:latest": "node scripts/prepare-latest-lockfiles.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.6",
-    "astro": "7.4.13"
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.4.14"
   },
   "devDependencies": {
     "wrangler": "4.170.0"
   },
-  "packageManager": "npm@12.2.3"
+  "packageManager": "npm@12.2.3",
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.1"
+    }
+  }
 }

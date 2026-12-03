@@ -385,3 +385,28 @@ test("answer record date and fragment belong to the selected source row, never a
  }
  assert.deepEqual(modelEvidenceAnswers({...base,specifications:[first,{...other,spec_id:"vol-1"}]},"en"),[]);
 });
+
+
+test("shared per-call anchor maps preserve the full-record duplicate gate, even for unrelated fields",async()=>{
+ const {matchedHeadlinePowerSource,nominalManufacturerSnippet}=await import("../src/lib/model-evidence-answers.ts");
+ const power=spec("engine_rated_power","114","hp",{spec_id:"power-record"});
+ const tank=spec("fuel_tank_capacity","150","L",{spec_id:"tank-record"});
+ const unrelated=spec("unknown_fixture_field","X",null,{spec_id:"unrelated-record"});
+ const model={...base,horsepower:114,specifications:[power,tank,unrelated]};
+ for(const lang of LOCALES){
+  assert.deepEqual(modelEvidenceAnswers(model,lang).map(a=>a.id),["rated-power","fuel"]);
+  assert.ok(nominalManufacturerSnippet(model,lang));
+ }
+ assert.ok(matchedHeadlinePowerSource(model));
+ unrelated.spec_id=power.spec_id;
+ assert.equal(matchedHeadlinePowerSource(model),null);
+ for(const lang of LOCALES)assert.deepEqual(modelEvidenceAnswers(model,lang).map(a=>a.id),["fuel"]);
+ unrelated.spec_id=tank.spec_id;
+ for(const lang of LOCALES){
+  assert.deepEqual(modelEvidenceAnswers(model,lang).map(a=>a.id),["rated-power"]);
+  assert.equal(nominalManufacturerSnippet(model,lang),null);
+ }
+ unrelated.spec_id="unrelated-record";
+ assert.ok(matchedHeadlinePowerSource(model));
+ for(const lang of LOCALES)assert.equal(modelEvidenceAnswers(model,lang).length,2);
+});

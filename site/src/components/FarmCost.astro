@@ -102,6 +102,7 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
 <script>
  import {farmCost,farmAreaInHectares} from "../lib/farm-cost.mjs";
  import {bindFarmAreaInputBounds} from "../lib/farm-area-input.mjs";
+ import {projectFormSnapshot} from "../lib/project-report-preview.mjs";
  import {FARM_TOOL_DONE_EVENT} from "../lib/analytics-product-actions";
  const root=document.querySelector<HTMLElement>("[data-farm-cost]");
  const form=document.querySelector<HTMLFormElement>("#farm-cost-form");
@@ -109,33 +110,57 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
  if(root&&form&&error){
   const format=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:6});
   const copy=root.querySelector<HTMLButtonElement>("[data-copy-cost]");
-  form.addEventListener("submit",event=>{
-   event.preventDefault();
+  const status=root.querySelector<HTMLElement>("[data-cost-copy-status]");
+  const entries=[...root.querySelectorAll<HTMLOutputElement>("[data-cost-result]")];
+  let snapshot:string|null=null,revision=0,copyAttempt=0;
+  const clear=()=>{
+   revision++;snapshot=null;error.hidden=true;if(copy)copy.disabled=true;
+   if(status)status.textContent="";
+   for(const node of entries)node.textContent="—";
+  };
+  const current=()=>{
+   try{return snapshot!==null&&form.checkValidity()&&projectFormSnapshot(form)===snapshot;}
+   catch{return false;}
+  };
+  const calculate=(notify:boolean)=>{
+   clear();
    try{
     if(!form.checkValidity())throw new Error("Invalid form");
-    const values=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,String(value).trim()===""?NaN:Number(value)]));
-    values.area=farmAreaInHectares(values.area,String(new FormData(form).get("areaUnit")));
+    const data=new FormData(form);
+    const values=Object.fromEntries([...data].map(([key,value])=>[key,String(value).trim()===""?NaN:Number(value)]));
+    values.area=farmAreaInHectares(values.area,String(data.get("areaUnit")));
     const result=farmCost(values);
-    for(const node of root.querySelectorAll<HTMLOutputElement>("[data-cost-result]")){
+    for(const node of entries){
      const key=node.dataset.costResult as keyof typeof result;
      const value=result[key];if(typeof value!=="number"||!Number.isFinite(value))throw new Error("Invalid result");
      node.textContent=format.format(value);
     }
+    snapshot=projectFormSnapshot(form);
     error.hidden=true;if(copy)copy.disabled=false;
-    window.dispatchEvent(new Event(FARM_TOOL_DONE_EVENT));
-   }catch{
-    error.hidden=false;if(copy)copy.disabled=true;
-    for(const node of root.querySelectorAll("[data-cost-result]"))node.textContent="—";
-   }
-  });
-  form.addEventListener("input",()=>{
-   error.hidden=true;if(copy)copy.disabled=true;
-   const status=root.querySelector("[data-cost-copy-status]");if(status)status.textContent="";
-   for(const node of root.querySelectorAll("[data-cost-result]"))node.textContent="—";
-  });
+    if(notify)window.dispatchEvent(new Event(FARM_TOOL_DONE_EVENT));
+   }catch{clear();error.hidden=false;}
+  };
+  form.addEventListener("submit",event=>{event.preventDefault();calculate(true);});
+  for(const event of ["input","change","reset"])form.addEventListener(event,clear);
+  form.addEventListener("invalid",()=>{clear();error.hidden=false;},true);
   bindFarmAreaInputBounds(form,"areaUnit");
   const controls=form.querySelector<HTMLFieldSetElement>("[data-cost-controls]");if(controls)controls.disabled=false;
-  if(copy){copy.disabled=false;copy.addEventListener("click",async()=>{const status=root.querySelector("[data-cost-copy-status]");const entries=[...root.querySelectorAll("[data-cost-result]")];if(!status||entries.some(el=>el.textContent==="—"))return;const text=entries.map(el=>(el.parentElement?.previousElementSibling?.textContent||"")+": "+el.textContent).join("\n");try{await navigator.clipboard.writeText(text);status.textContent=root.dataset.copied||"";}catch{status.textContent=root.dataset.copyFailed||"";}});}
+  // SSR retains the worked example without JavaScript. On hydration calculate
+  // from actual browser-restored fields without recording a user conversion.
+  calculate(false);
+  window.addEventListener("pageshow",()=>{if(snapshot!==null&&!current())clear();});
+  if(copy)copy.addEventListener("click",async()=>{
+   if(!status||!current()||entries.some(el=>el.textContent==="—")){clear();return;}
+   const ticket=++copyAttempt,version=revision;
+   const text=entries.map(el=>(el.parentElement?.previousElementSibling?.textContent||"")+": "+el.textContent).join("\n");
+   status.textContent="";
+   try{
+    await navigator.clipboard.writeText(text);
+    if(ticket===copyAttempt&&version===revision&&current())status.textContent=root.dataset.copied||"";
+   }catch{
+    if(ticket===copyAttempt&&version===revision&&current())status.textContent=root.dataset.copyFailed||"";
+   }
+  });
  }
 </script>
 <style>

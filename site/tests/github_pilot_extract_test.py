@@ -5,6 +5,7 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "github-pilot-extract.py"
 spec = importlib.util.spec_from_file_location("pilot_extract", SCRIPT)
@@ -50,6 +51,19 @@ class ArchiveTests(unittest.TestCase):
                            ("secret.txt", tarfile.REGTYPE)]:
             with self.subTest(name=name, kind=kind):
                 self.attempt([(name, kind, b"x")])
+
+    def test_total_and_component_budget(self):
+        fixtures = [("dist/index.html", tarfile.REGTYPE, b"html"),
+                    ("bundle/index.js", tarfile.REGTYPE, b"worker")] + [
+                    (name, tarfile.REGTYPE, b"{}") for name in sorted(mod.FILES)]
+        with patch.object(mod, "LIMIT", 15):
+            self.attempt(fixtures)
+        with patch.object(mod, "DIST_LIMIT", 3):
+            self.attempt(fixtures)
+        with patch.object(mod, "BUNDLE_LIMIT", 5):
+            self.attempt(fixtures)
+        with patch.object(mod, "LIMIT", 16):
+            self.attempt(fixtures, False)
 
     def test_duplicates(self):
         self.attempt([("dist/index.html", tarfile.REGTYPE, b"one"),

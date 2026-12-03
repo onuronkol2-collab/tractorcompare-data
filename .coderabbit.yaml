@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# TractorVS advisory review only. Read AGENTS.md and the integration protocol.
+version: 2
+language: tr
+early_access: false
+enable_free_tier: true
+reviews:
+  profile: assertive
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  review_status: true
+  review_info: true
+  review_details: true
+  review_progress: true
+  auto_approvals:
+    enabled: false
+    approve_on_skipped_review: false
+  auto_review:
+    enabled: true
+    auto_incremental_review: false
+    drafts: false
+    ignore_title_keywords:
+      - "QA ONLY"
+      - "Research only"
+      - "Publication candidate:"
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    simplify:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+  merge_risk_instructions: >-
+    Changes to trusted publication workflows, branch protection, authorization,
+    evidence provenance, RLS, secrets, analytics consent, catalogue identity,
+    licenses or broad sitemap content are high risk. A green AI check does not
+    authorize a merge or replace genuine independent review.
+  path_instructions:
+    - path: "**/*"
+      instructions: >-
+        Follow AGENTS.md and docs/TRACTORVS_CODERABBIT_INTEGRATION_TR.md.
+        Prioritize concrete defects, regressions, privacy, security, data
+        integrity and measurable user benefit. Explain the exact source line,
+        affected behavior, risk and a practical test. Never propose bypassing
+        protected release checks or fabricating evidence. Report uncertainty.
+    - path: ".github/workflows/**"
+      instructions: >-
+        Check least privilege, pinned actions, trusted branch and event identity,
+        exact commit binding, secret isolation, bounded retries, concurrency,
+        failure handling and stale evidence. Flag any path to untrusted code
+        execution or approval, merge, publication or credentials.
+    - path: "scripts/**"
+      instructions: >-
+        Review publication and evidence scripts for exact provenance, negative
+        cases, ambiguous or incomplete inventories, stale revisions, time limits,
+        failure recovery, idempotence and no unauthorized writes.
+    - path: "supabase/**"
+      instructions: >-
+        Review RLS, role grants, authentication, JWT handling, migration safety,
+        least privilege, input validation, public/private boundaries and
+        rollback. Never suggest exposing secrets or weakening RLS.
+    - path: "site/src/**"
+      instructions: >-
+        Review real functionality, accessibility, mobile usability, all ten
+        locales, privacy and consent, safe DOM rendering, source identity,
+        photo rights, canonical and hreflang, structured data, sitemap and
+        performance. Preserve existing behavior and avoid fabricated claims.
+    - path: "site/tests/**"
+      instructions: >-
+        Review meaningful regression coverage, negative cases, exact assertions,
+        no silent skips, no weakening of failure signals and test determinism.
+    - path: "site/e2e*/**"
+      instructions: >-
+        Check real user behavior, direct and unique locators, browser and locale
+        coverage, no false positives, no silent skips, no writes to live data.
+    - path: "**/package-lock.json"
+      instructions: >-
+        Check lockfile consistency, unneeded package changes, security,
+        exact runtime compatibility and unexpected supply-chain risk.
+    - path: "seo/**"
+      instructions: >-
+        Preserve real content provenance, exact page identity, genuine lastmod,
+        canonical and indexability. Never reset dates or weaken the bulk gate.
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+      - "docs/TRACTORVS_CODERABBIT_INTEGRATION_TR.md"
+  learnings:
+    scope: local
