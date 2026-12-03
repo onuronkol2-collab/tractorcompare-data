@@ -9,6 +9,11 @@ export function effectiveResources({cpu,memory,cpuMax,memoryMax}){
  if(/^\d+$/.test(String(memoryMax??"").trim()))memory=Math.min(memory,Number(memoryMax));
  return {cpu,memory};
 }
+export function validateBenchmarkSelection(raw,mode,event){
+ if(!["2","3","4"].includes(raw)||!["baseline","verified-preflight"].includes(mode))throw Error("Invalid benchmark selection");
+ if(event!=="workflow_dispatch"&&(raw!=="2"||mode!=="baseline"))throw Error("Benchmark is manual only");
+ if(raw!=="2"&&mode!=="baseline")throw Error("Change only one benchmark variable at a time");
+}
 export function validateBrowserWorkers(raw,resources){
  if(!["2","3","4"].includes(raw))throw Error("Unsupported browser worker count");
  const n=Number(raw);
@@ -21,6 +26,7 @@ export function validateBrowserWorkers(raw,resources){
 function optional(path){try{return readFileSync(path,"utf8")}catch{return null}}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const r=effectiveResources({cpu:availableParallelism(),memory:totalmem(),cpuMax:optional("/sys/fs/cgroup/cpu.max"),memoryMax:optional("/sys/fs/cgroup/memory.max")});
+ validateBenchmarkSelection(process.argv[2],process.argv[3]??"baseline",process.env.GITHUB_EVENT_NAME);
  const n=validateBrowserWorkers(process.argv[2],r);
  console.log("Browser workers="+n+"; effective CPU="+r.cpu+"; memory GiB="+(r.memory/GiB).toFixed(2));
 }

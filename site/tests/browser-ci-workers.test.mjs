@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {effectiveResources,validateBrowserWorkers} from "../scripts/browser-ci-workers.mjs";
+import {effectiveResources,validateBrowserWorkers,validateBenchmarkSelection} from "../scripts/browser-ci-workers.mjs";
 const GiB=1024**3;
 test("baseline stays at two; only explicit bounded benchmark counts accepted",()=>{
  assert.equal(validateBrowserWorkers("2",{cpu:2,memory:4*GiB}),2);
@@ -14,4 +14,10 @@ test("cgroup limits prevent oversubscription even on a larger host",()=>{
  assert.throws(()=>validateBrowserWorkers("3",limited),/Insufficient/);
  assert.throws(()=>validateBrowserWorkers("4",{cpu:4,memory:6*GiB}),/Insufficient/);
  assert.equal(effectiveResources({cpu:4,memory:8*GiB,cpuMax:"max 100000",memoryMax:"max"}).cpu,4);
+});
+
+
+test("benchmark selection rejects mixed variables and nonmanual changes before installation",()=>{
+ for(const [workers,mode,event] of [["3","verified-preflight","workflow_dispatch"],["3","baseline","pull_request"],["2","verified-preflight","schedule"],["5","baseline","workflow_dispatch"]])assert.throws(()=>validateBenchmarkSelection(workers,mode,event));
+ for(const [workers,mode,event] of [["2","baseline","pull_request"],["2","verified-preflight","workflow_dispatch"],["4","baseline","workflow_dispatch"]])assert.doesNotThrow(()=>validateBenchmarkSelection(workers,mode,event));
 });

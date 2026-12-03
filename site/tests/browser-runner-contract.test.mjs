@@ -49,7 +49,8 @@ test("cache summary shell commands use YAML block scalars",()=>{
 test("worker tuning is manual only, retains all test shards and baseline default",()=>{
  const source=readFileSync(new URL("../../.github/workflows/playwright-accessibility.yml",import.meta.url),"utf8");
  assert.ok(source.includes("github.event_name == 'workflow_dispatch' && inputs.benchmark_workers || '2'"));
- assert.ok(source.includes('node site/scripts/browser-ci-workers.mjs "$BROWSER_WORKERS"'));
+ assert.ok(source.includes('node site/scripts/browser-ci-workers.mjs "$BROWSER_WORKERS" "$BROWSER_DEPENDENCY_MODE"'));
+ assert.ok(source.indexOf("Validate benchmark inputs")<source.indexOf("Install pinned npm"));
  assert.ok(source.includes('--shard="$BROWSER_SHARD" --workers="$BROWSER_WORKERS"'));
  assert.ok(source.includes("options: ['2', '3', '4']"));
 });

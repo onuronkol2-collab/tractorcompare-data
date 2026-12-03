@@ -11,9 +11,10 @@ export function installBrowserWithVerifiedDeps({engine,mode,event},run){
  // cached system libraries. A failed actual installation always fails CI.
  let route="full-install";
  if(mode==="verified-preflight"){
-  let status;
-  try{status=execute(["install-deps","--dry-run",engine]);}catch{status=null;}
-  if(status===0)route="verified-present";
+  let proof;
+  try{proof=execute(["install-deps","--dry-run",engine]);}catch{proof=null;}
+  // An unsupported platform may exit zero without checking packages.
+  if(proof?.status===0&&typeof proof.stdout==="string"&&/^All system dependencies are installed\.$/m.test(proof.stdout))route="verified-present";
  }
  const status=execute(route==="verified-present"?["install",engine]:["install","--with-deps",engine]);
  if(status!==0)throw Error("Browser installation failed");
@@ -23,8 +24,14 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const [engine,mode]=process.argv.slice(2);
  const route=installBrowserWithVerifiedDeps({engine,mode,event:process.env.GITHUB_EVENT_NAME},args=>{
   // The tools are already installed at pinned versions by the workflow.
-  const result=spawnSync("npx",["--no-install",...args],{stdio:"inherit",shell:false,timeout:8*60*1000});
+  const preflight=args[1]==="install-deps";
+  const result=spawnSync("npx",["--no-install",...args],{stdio:preflight?["ignore","pipe","pipe"]:"inherit",encoding:preflight?"utf8":undefined,shell:false,timeout:preflight?60_000:8*60*1000,maxBuffer:1024*1024});
   if(result.error)throw result.error;
+  if(preflight){
+   if(result.stdout)process.stdout.write(result.stdout);
+   if(result.stderr)process.stderr.write(result.stderr);
+   return {status:result.status,stdout:result.stdout};
+  }
   return result.status;
  });
  console.log("Browser dependency install route: "+route);

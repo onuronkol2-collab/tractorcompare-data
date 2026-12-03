@@ -149,6 +149,11 @@ jobs:
           package-manager-cache: false
           cache: npm
           cache-dependency-path: package-lock.json
+      - name: Validate benchmark inputs and actual runner resources before installing dependencies
+        env:
+          BROWSER_WORKERS: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_workers || '2' }}
+          BROWSER_DEPENDENCY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline' }}
+        run: node site/scripts/browser-ci-workers.mjs "$BROWSER_WORKERS" "$BROWSER_DEPENDENCY_MODE"
       - name: Install pinned npm 12.2.3
         run: npm install --global npm@12.2.3
       - name: Report npm download cache status
@@ -188,7 +193,6 @@ jobs:
           BROWSER_WORKERS: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_workers || '2' }}
           TRACTORVS_BROWSER_JSON_REPORT: ${{ runner.temp }}/tractorvs-browser-timing.json
         run: |
-          node site/scripts/browser-ci-workers.mjs "$BROWSER_WORKERS"
           npx playwright test --config site/playwright.config.mjs --project="$BROWSER_PROJECT" --shard="$BROWSER_SHARD" --workers="$BROWSER_WORKERS"
       - name: Summarize browser timing and executed evidence
         if: ${{ !cancelled() && steps.browser_execution.outcome != 'skipped' && steps.browser_execution.outcome != '' }}
