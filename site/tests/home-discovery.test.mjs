@@ -40,13 +40,30 @@ test("all 10 homepages share one task-first design and retain SEO descriptions",
   assert.match(home,/getPublicCatalog\(\)/);
   assert.doesNotMatch(home,/Math\.random|fake|hardcodedCount|aggregateRating|offers:/i);
 });
-test("homepage links only to source-backed, published EN/TR brand guides",()=>{
+test("every locale homepage discovers only real published brand collection routes",()=>{
   assert.match(home,/import \{listedBrandCollections\} from "\.\.\/lib\/brand-discovery-pilot\.mjs"/);
-  assert.match(home,/const publishedBrandGuides=\(lang==="en"\|\|lang==="tr"\)/);
-  assert.match(home,/listedBrandCollections\(catalogue\.tractors\)/);
+  assert.match(home,/const publishedBrandGuides=listedBrandCollections\(catalogue\.tractors\);/);
+  assert.doesNotMatch(home,/const publishedBrandGuides=\(lang/);
   assert.match(home,/<nav class="home-brand-row home-brand-guides"/);
   assert.match(home,/href=\{localizedPath\(lang,"\/brands\/"\+brand\.slug\+"\/"\)\}/);
   assert.match(home,/publishedBrandGuides\.length > 0/);
+  for(const path of ["pages/brands/[slug].astro","pages/tr/brands/[slug].astro","pages/[locale]/brands/[slug].astro"]){
+    assert.match(read(path),/listedBrandCollections\(catalog\.tractors\)/);
+  }
+  assert.match(read("pages/[locale]/brands/[slug].astro"),/NEW_LOCALES\.flatMap/);
+  assert.match(home,/const homeBrandCopy=brandDirectoryText\(lang\)/);
+  assert.match(home,/homeBrandCopy\[0\]/);
+  assert.match(home,/homeBrandCopy\[10\]/);
+});
+test("homepage prefers followable canonical brand pages and preserves safe fallback search",()=>{
+  assert.match(home,/new Map\(publishedBrandGuides\.map\(brand=>\[brand\.name,brand\]\)\)/);
+  const start=home.indexOf("const collection=homeBrandCollections.get(brand);");
+  assert.ok(start>=0);
+  const branch=home.slice(start,home.indexOf("})}",start));
+  assert.match(branch,/return collection \? \(/);
+  assert.match(branch,/href=\{localizedPath\(lang,"\/brands\/"\+collection\.slug\+"\/"\)\}>/);
+  assert.match(branch,/href=\{catalogUrl \+ "\?q=" \+ encodeURIComponent\(brand\)\} rel="nofollow">/);
+  assert.equal((branch.match(/rel="nofollow"/g)||[]).length,1);
 });
 
 test("homepage model/brand searches are actually used to filter catalogue",()=>{

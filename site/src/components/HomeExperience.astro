@@ -73,10 +73,12 @@ for (const tractor of catalogue.tractors) {
 }
 const brands = [...brandCounts.entries()]
   .sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0],lang)).slice(0,6);
-// Show only reviewed, published EN/TR brand collections. Other locales have
-// no translated brand collection routes and must not link to invented URLs.
-const publishedBrandGuides=(lang==="en"||lang==="tr")
-  ? listedBrandCollections(catalogue.tractors) : [];
+// All ten locale brand routes now share this exact published collection gate.
+// Do not hide real canonical routes in the eight additional locales, or link to
+// a guessed brand slug when the reviewed collection does not exist.
+const publishedBrandGuides=listedBrandCollections(catalogue.tractors);
+const homeBrandCollections=new Map(publishedBrandGuides.map(brand=>[brand.name,brand]));
+const homeBrandCopy=brandDirectoryText(lang);
 const sorted = [...catalogue.tractors]
   .sort((a,b) => b.specifications.length-a.specifications.length ||
     a.brand_name.localeCompare(b.brand_name,lang) ||
@@ -203,20 +205,27 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           <strong>{d(lang,"brandsHeading")}</strong>
           <a class="home-all-brands" href={localizedPath(lang,"/brands/")}>{brandDirectoryText(lang)[12]} <span aria-hidden="true">↗</span></a>
           <div>
-            {brands.map(([brand,number]) => (
-              <a href={catalogUrl + "?q=" + encodeURIComponent(brand)} rel="nofollow">
-                {brand}<span aria-hidden="true"> · {number}</span>
-              </a>
-            ))}
+            {brands.map(([brand,number]) => {
+              const collection=homeBrandCollections.get(brand);
+              return collection ? (
+                <a href={localizedPath(lang,"/brands/"+collection.slug+"/")}>
+                  {brand}<span aria-hidden="true"> · {number}</span>
+                </a>
+              ) : (
+                <a href={catalogUrl + "?q=" + encodeURIComponent(brand)} rel="nofollow">
+                  {brand}<span aria-hidden="true"> · {number}</span>
+                </a>
+              );
+            })}
           </div>
         </nav>
       )}
       {publishedBrandGuides.length > 0 && (
         <nav class="home-brand-row home-brand-guides"
-          aria-label={lang==="tr"?"Kaynaklı traktör marka rehberleri":"Source-backed tractor brand guides"}>
+          aria-label={lang==="tr"?"Kaynaklı traktör marka rehberleri":lang==="en"?"Source-backed tractor brand guides":homeBrandCopy[0]}>
           <details class="home-guide-disclosure">
             <summary>
-              {lang==="tr"?"Kaynaklı marka rehberleri":"Source-backed brand guides"}
+              {lang==="tr"?"Kaynaklı marka rehberleri":lang==="en"?"Source-backed brand guides":homeBrandCopy[10]}
               <span>({homeNumber.format(publishedBrandGuides.length)})</span>
             </summary>
             <ul>
