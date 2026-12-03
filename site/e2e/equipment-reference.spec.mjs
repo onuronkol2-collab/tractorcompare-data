@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {partitionTenLocales,TEN_LOCALES} from "./support/locale-test-cohorts.mjs";
 test.beforeEach(async({page})=>{
  await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  await page.addInitScript(()=>{try{localStorage.setItem("tractorvs_analytics_choice_v3","rejected")}catch{};Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{throw Error("offline clipboard")}}})});
@@ -23,9 +24,9 @@ test("public worked examples use existing calculator and share fixed localized l
  await expect(form.locator("[name=flowAvailable]")).toHaveValue("");
  await expect(form.locator("[data-equipment-result]")).toHaveText(await form.locator("[data-equipment-result]").getAttribute("data-unknown"));
 });
-test("all ten locales expose server-rendered examples and same-language public anchors",async({page})=>{
+for(const cohort of partitionTenLocales(TEN_LOCALES)) test("all ten locales expose server-rendered examples and same-language public anchors: "+cohort.join(","),async({page})=>{
  test.setTimeout(120000);
- for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+ for(const lang of cohort){
   const prefix=lang==="en"?"":"/"+lang;
   await page.goto(prefix+"/guides/farm-cost-calculator/#equipment-example-met");
   await expect(page.locator("#equipment-example-met")).toBeVisible();
