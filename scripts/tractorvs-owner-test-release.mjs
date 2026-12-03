@@ -1,6 +1,6 @@
 // Trusted-main only; never checkout, import, build or run candidate code.
 import {readFileSync,appendFileSync} from "node:fs";
-import {authorization,matchesAuthorizedPR,ownerPRReadiness,ownerPRReadinessDiagnostic,assessOwnerEvidence,pendingOwnerChecks,waitForOwnerEvidence,OWNER,OWNER_ID} from "./tractorvs-owner-test-release-policy.mjs";
+import {authorization,matchesAuthorizedPR,ownerPRReadiness,ownerPRReadinessDiagnostic,assessOwnerEvidence,pendingOwnerChecks,waitForOwnerEvidence,OWNER_BLOCKED_COMPLETE,OWNER,OWNER_ID} from "./tractorvs-owner-test-release-policy.mjs";
 import {REPO,assertProtectedReleaseRule,actionRunId} from "./tractorvs-protected-candidate-policy.mjs";
 import {withAppToken} from "./tractorvs-integrated-publication-pilot.mjs";
 import {assertProductionSettled,waitForProductionBarrier} from "./tractorvs-production-barrier.mjs";
@@ -39,6 +39,7 @@ async function verify({allowClosed=false,allowPending=false}={}){
  const cmp=await get(api,"/compare/"+base+"..."+head);must(cmp.status==="ahead"&&cmp.behind_by===0&&cmp.merge_base_commit?.sha===base,"PR not current with main");
  const by=new Map(reviews.filter(x=>x.user?.login&&["APPROVED","CHANGES_REQUESTED","DISMISSED"].includes(x.state)).map(x=>[x.user.login,x.state]));
  must(![...by.values()].includes("CHANGES_REQUESTED"),"Outstanding review");
+ if(allowPending&&readiness===OWNER_BLOCKED_COMPLETE)return OWNER_BLOCKED_COMPLETE;
  if(allowPending&&(pendingOwnerChecks(checks)||readiness==="pending"))return null;
  const statusId=s=>{const m=typeof s.target_url==="string"&&s.target_url.match(/^https:\/\/github\.com\/onuronkol2-collab\/tractorcompare-data\/actions\/runs\/([1-9][0-9]*)$/);return m?Number(m[1]):null;};
  const ids=[...new Set([...checks.map(actionRunId),...statuses.map(statusId)].filter(x=>Number.isSafeInteger(x)&&x>0))];must(ids.length<=80,"Unexpected run inventory");

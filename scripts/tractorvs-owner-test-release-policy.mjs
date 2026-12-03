@@ -2,6 +2,10 @@ import {REPO,requiredCandidateChecks,actionRunId,OLD_CONTEXT,trustedStatusRun} f
 import {browserRequiredNames} from "./tractorvs-browser-checks.mjs";
 export const OWNER="onuronkol2-collab",OWNER_ID=356616554;
 export const WORKFLOW=".github/workflows/tractorvs-owner-test-release.yml";
+// A complete-looking but still blocked inventory must not monopolize the
+// shared protected-release queue. This is never merge authorization.
+export const OWNER_BLOCKED_COMPLETE="blocked-complete";
+const COMPLETE_BLOCK_OBSERVATIONS=3;
 const sha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
 const wf=n=>".github/workflows/"+n+".yml";
 export function authorization(event,env,now=Date.now()){
@@ -59,7 +63,7 @@ export function ownerPRReadiness(pr,selection,files,checks){
   // Reject malformed/stale/mixed inventory. Final mergeability, review,
   // source provenance, ruleset and production checks are unchanged.
   const missing=missingOwnerChecks({selection,checks,files});
-  if(missing!==null)return "pending";
+  if(missing!==null)return missing.length===0?OWNER_BLOCKED_COMPLETE:"pending";
  }
  return "invalid";
 }
@@ -150,11 +154,18 @@ export function pendingOwnerChecks(checks){
 }
 export async function waitForOwnerEvidence(verify,{attempts=40,pause=ms=>new Promise(r=>setTimeout(r,ms)),report=()=>{}}={}){
  if(!Number.isSafeInteger(attempts)||attempts<1||attempts>40)throw Error("Invalid owner evidence attempts");
+ let completeBlocked=0;
  for(let i=0;i<attempts;i++){
   const result=await verify();
   if(result===true||result===false)return result;
-  if(result!==null)throw Error("Invalid owner evidence result");
-  if(i===0||i%4===3)report("OWNER_TEST_PENDING: exact technical evidence incomplete");
+  if(result===OWNER_BLOCKED_COMPLETE){
+   completeBlocked++;
+   report("OWNER_TEST_BLOCKED: complete check inventory, GitHub protection remains blocked");
+   if(completeBlocked>=COMPLETE_BLOCK_OBSERVATIONS)throw Error("OWNER_TEST_BLOCKED: complete inventory remains blocked after bounded observations; no merge performed");
+  }else{
+   if(result!==null)throw Error("Invalid owner evidence result");
+   if(i===0||i%4===3)report("OWNER_TEST_PENDING: exact technical evidence incomplete");
+  }
   if(i+1<attempts)await pause(30000);
  }
  throw Error("OWNER_TEST_PENDING: bounded wait expired; no merge performed");
