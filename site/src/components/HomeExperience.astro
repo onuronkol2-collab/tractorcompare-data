@@ -22,6 +22,7 @@ import { t } from "../lib/ui";
 import { editorialHubTranslation } from "../lib/editorial-hub-i18n";
 import {DEUTZ_5D_GS_PILOT,curatedDeutz5DPair} from "../lib/deutz-5d-editorial.ts";
 import {listedBrandCollections} from "../lib/brand-discovery-pilot.mjs";
+import {reviewedFamilies,reviewedFamilyFor} from "../lib/reviewed-family-comparisons.ts";
 import { CATALOG_FACET_COPY, VALID_POWER, matchesCatalogueFacet } from "../lib/catalog-facets.mjs";
 import { forumText } from "../lib/forum-i18n.ts";
 
@@ -79,6 +80,16 @@ const brands = [...brandCounts.entries()]
 const publishedBrandGuides=listedBrandCollections(catalogue.tractors);
 const homeBrandCollections=new Map(publishedBrandGuides.map(brand=>[brand.name,brand]));
 const homeBrandCopy=brandDirectoryText(lang);
+// Editorially selected existing family comparisons; not a popularity claim.
+// Require the same complete identity and source gate as the destination panel.
+const featuredFamilySlugs=["ls-j27","tafe-compact","valtra-n","steyr-impuls"];
+const homeReviewedFamilies=featuredFamilySlugs.flatMap(slug=>{
+  const family=reviewedFamilies.find(item=>item.slug===slug&&item.enabled!==false);
+  if(!family)return [];
+  const model=catalogue.tractors.find(item=>item.tractor_id===family.models[0]?.id);
+  const reviewed=model&&reviewedFamilyFor(model,catalogue.tractors);
+  return reviewed ? [reviewed] : [];
+});
 const sorted = [...catalogue.tractors]
   .sort((a,b) => b.specifications.length-a.specifications.length ||
     a.brand_name.localeCompare(b.brand_name,lang) ||
@@ -236,6 +247,16 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           </details>
         </nav>
       )}
+      {homeReviewedFamilies.map(({family,models})=>(
+        <nav class="home-brand-row home-reviewed-family" aria-label={family.copy[lang][0]}>
+          <strong>{family.copy[lang][0]}</strong>
+          <div>{models.map(model=>(
+            <a href={detailBase + model.slug + "/"}>
+              {[model.brand_name+" "+model.model_name,model.variant].filter(Boolean).join(" · ")}
+            </a>
+          ))}</div>
+        </nav>
+      ))}
       {powerGroups.length > 0 && (
         <nav class="home-power-discovery" aria-labelledby="home-power-title">
           <div><h3 id="home-power-title">{d(lang,"powerHeading")}</h3><p>{d(lang,"powerHint")}</p></div>
