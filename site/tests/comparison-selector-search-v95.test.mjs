@@ -14,8 +14,11 @@ test('bounded results retain deterministic tie order, no empty-list regressions'
 test('actual selector keeps published IDs, visible context and native option selections',()=>{
  const source=readFileSync(new URL('../src/components/TractorComparison.astro',import.meta.url),'utf8');
  assert.match(source,/catalog\.tractors\.map/);assert.match(source,/brand:tractor\.brand_name, modelName:tractor\.model_name/);
- assert.match(source,/const searchIndex=prepareComparisonSearch\(models\)/);
- assert.match(source,/selectComparisonMatches\(searchIndex,query,8\)/);
+ assert.match(source,/let searchIndex:ReturnType<typeof prepareComparisonSearch>\|null=null/);
+ assert.match(source,/const getSearchIndex=\(\)=>searchIndex\?\?=prepareComparisonSearch\(models\)/);
+ assert.match(source,/selectComparisonMatches\(getSearchIndex\(\),query,8\)/);
+ assert.equal((source.match(/prepareComparisonSearch\(models\)/g)||[]).length,1);
+ assert.ok(source.indexOf("selectComparisonMatches(getSearchIndex(),query,8)")>source.indexOf("const paint=(query:string)=>"));
  assert.match(source,/id: leftSelect\.options\[index\]\.value/);
  assert.match(source,/select\.value=model\.id/);
 });

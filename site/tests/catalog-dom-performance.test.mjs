@@ -43,7 +43,10 @@ test("published-only mobile search caches normalized card text and avoids redund
  assert.match(catalog,/const cardSearchKeys = cards\.map\(card => catalogueSearchIndex\(/);
  assert.match(catalog,/card\.dataset\.search \|\| "",card\.dataset\.brand \|\| "",card\.dataset\.model \|\| "",card\.dataset\.market \|\| null/);
  assert.match(catalog,/data-model=\{tractor\.model_name\}/);
- assert.match(catalog,/const match = matchesCatalogueSearch\(cardSearchKeys\[i\], normalized, terms\) && matchesCatalogueFacet\(rows\[i\],state\)/);
+ assert.match(catalog,/const match = matchesCatalogueSearch\(cardSearchKeys\[i\], normalized, terms, alternatives\) && matchesCatalogueFacet\(rows\[i\],state\)/);
+ const compiled=catalog.indexOf("const alternatives=compileAlternativeModelSearch(normalized)");
+ assert.ok(compiled>=0&&compiled<catalog.indexOf("for (let i = 0; i < cards.length; i++)",compiled));
+ assert.equal((catalog.match(/compileAlternativeModelSearch\(normalized\)/g)||[]).length,1);
  assert.match(catalog,/if \(card\.hidden !== !match\) card\.hidden = !match/);
  assert.doesNotMatch(catalog,/const match = normalizeTractorQuery\(card\.dataset\.search/);
  assert.equal((catalog.match(/catalogueSearchIndex\(/g)||[]).length,1,"Build the public card index only once");
@@ -52,4 +55,15 @@ test("published-only mobile search caches normalized card text and avoids redund
  assert.match(catalog,/for \(let i = 0; i < cards\.length; i\+\+\)/);
  assert.match(catalog,/if \(match\) visible\+\+/);
  assert.match(catalog,/catalog\.tractors\.map\(\(tractor\)=>/);
+});
+
+
+test("catalogue hydration never silently publishes pre-mount local text or replaces it with the old query",()=>{
+ assert.match(catalog,/let localBeforeMount=Boolean\(search\?\.value\)/);
+ assert.match(catalog,/if\(localBeforeMount\)\{[\s\S]*?filterCatalog\(searchBinding\?\.value\(\)\?\?""\);\s*\} else if \(search && requested\)/);
+ assert.match(catalog,/if\(!localBeforeMount && search && facetPanel && cards.length\) syncSearchURL\(search.value\)/);
+ assert.match(catalog,/const syncSearchURL = \(raw: string, preserveLocalQuery = false\) => \{[\s\S]*?if\(!preserveLocalQuery\)localBeforeMount=false;/);
+ assert.match(catalog,/const query = preserveLocalQuery\s*\? cleanPublicSearchQuery\(singleQueryValue\(new URLSearchParams\(location.search\),"q",isPublicQueryText\)\)\s*: cleanPublicSearchQuery\(raw\)/);
+ assert.match(catalog,/control\?\.addEventListener\("change",\(\)=>\{[\s\S]*?filterCatalog\(value\);\s*syncSearchURL\(value,localBeforeMount\);/);
+ assert.match(catalog,/bindCommittedSearch\(search,\(value:string\)=>\{filterCatalog\(value\);syncSearchURL\(value\);\}\)/);
 });

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {verifyLiveBrowserReport} from "../scripts/verify-live-browser-report.mjs";
+import {meetsTouchTargetHeight,MIN_TOUCH_HEIGHT,GEOMETRY_EPSILON} from "../e2e/support/touch-target-height.mjs";
 const project="chromium";
 const spec=(title,skip=false)=>({title,tests:[{projectName:project,status:skip?"skipped":"expected",expectedStatus:skip?"skipped":"passed",results:[{status:skip?"skipped":"passed"}]}]});
 const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
@@ -101,4 +102,29 @@ test("live farm calculator disclosure clicks target the direct summary, not the 
   const form=disclosure.split("</form>")[0];
   assert.match(form,/<details data-project-report-preview hidden><summary>/,id+" nested report preview");
  }
+});
+
+test("44px touch target geometry allows only measured numerical noise with an independently confirmed CSS minimum",()=>{
+ assert.equal(MIN_TOUCH_HEIGHT,44);
+ assert.equal(GEOMETRY_EPSILON,0.00001);
+ assert.equal(meetsTouchTargetHeight(44),true);
+ assert.equal(meetsTouchTargetHeight(48),true);
+ assert.equal(meetsTouchTargetHeight(43.99999237060547,"44px"),true);
+ assert.equal(meetsTouchTargetHeight(43.99999237060547,"44.5px"),true);
+ for(const h of [43,43.99,43.9999,43.99998,0,-1,NaN,Infinity,-Infinity,undefined,null,"44"]){
+  assert.equal(meetsTouchTargetHeight(h,"44px"),false,String(h));
+ }
+ for(const css of [undefined,null,"auto","43.999999px","43px","44","44em","44px junk","calc(44px)","Infinitypx",44]){
+  assert.equal(meetsTouchTargetHeight(43.99999237060547,css),false,String(css));
+ }
+ const source=readFileSync(new URL("../e2e/tractorvs-live-compare.spec.mjs",import.meta.url),"utf8");
+ assert.match(source,/await expect44pxTarget\(local\);/);
+ assert.match(source,/await expect44pxTarget\(pair\);/);
+ assert.match(source,/await expect\(locator\)\.toBeVisible\(\)/);
+ assert.match(source,/getComputedStyle\(element\)\.minHeight/);
+ assert.match(source,/expect\(meetsTouchTargetHeight\(height,minHeight\)/);
+ const css=readFileSync(new URL("../src/styles/model-research-toc.css",import.meta.url),"utf8");
+ const family=readFileSync(new URL("../src/components/ReviewedFamilyComparison.astro",import.meta.url),"utf8");
+ assert.match(css,/\.model-answer-links a[\s\S]{0,200}min-height:44px/);
+ assert.match(family,/\.family-pair-nav a\{[^}]*min-height:44px/);
 });

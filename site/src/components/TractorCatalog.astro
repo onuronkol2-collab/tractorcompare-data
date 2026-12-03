@@ -226,6 +226,7 @@ const pricePayload = JSON.stringify({
 <script>
   import type { MarketCountry } from "../lib/market-prices";
   import { catalogueSearchIndex, matchesCatalogueSearch, normalizeTractorQuery } from "../lib/search";
+  import {compileAlternativeModelSearch} from "../lib/model-search-alternatives.mjs";
   import {bindCommittedSearch,formatResultCount} from "../lib/committed-search.mjs";
   import {normalizedFacetState,matchesCatalogueFacet,compareCatalogueRows} from "../lib/catalog-facets.mjs";
   import { countryAwareCatalogUrl } from "../lib/catalog-country-url.mjs";
@@ -365,11 +366,12 @@ const pricePayload = JSON.stringify({
   const filterCatalog = (query: string) => {
     const normalized = normalizeTractorQuery(cleanPublicSearchQuery(query));
     const terms = normalized.split(/\s+/).filter(Boolean);
+    const alternatives=compileAlternativeModelSearch(normalized);
     const state=facetState();
     let visible = 0;
     for (let i = 0; i < cards.length; i++) {
       const card = cards[i];
-      const match = matchesCatalogueSearch(cardSearchKeys[i], normalized, terms) && matchesCatalogueFacet(rows[i],state);
+      const match = matchesCatalogueSearch(cardSearchKeys[i], normalized, terms, alternatives) && matchesCatalogueFacet(rows[i],state);
       // Avoid invalidating styles/layout for unaffected cards on each input.
       if (card.hidden !== !match) card.hidden = !match;
       if (match) visible++;
@@ -397,8 +399,14 @@ const pricePayload = JSON.stringify({
   };
   // Keep refresh/share and locale switching aligned with the user's current
   // filter. Canonical SEO stays on the clean published catalogue URL.
-  const syncSearchURL = (raw: string) => {
-    const query = cleanPublicSearchQuery(raw);
+  let localBeforeMount=Boolean(search?.value);
+  const syncSearchURL = (raw: string, preserveLocalQuery = false) => {
+    // Unrelated facet/sort actions may update their own URL state, not publish
+    // a pre-mount search draft that has not been explicitly edited.
+    if(!preserveLocalQuery)localBeforeMount=false;
+    const query = preserveLocalQuery
+      ? cleanPublicSearchQuery(singleQueryValue(new URLSearchParams(location.search),"q",isPublicQueryText))
+      : cleanPublicSearchQuery(raw);
     const next=new URL(location.href);
     if(query) next.searchParams.set("q",query);
     else next.searchParams.delete("q");
@@ -433,7 +441,12 @@ const pricePayload = JSON.stringify({
   const searchBinding=search?bindCommittedSearch(search,(value:string)=>{filterCatalog(value);syncSearchURL(value);}):null;
   const clearQueryFromURL = () => syncSearchURL("");
   for(const control of [brandFacet,powerFacet,yearFacet,marketFacet,sortFacet]) {
-    control?.addEventListener("change",()=>{if(control===sortFacet)sortCards();filterCatalog(searchBinding?.value()??"");syncSearchURL(searchBinding?.value()??"");});
+    control?.addEventListener("change",()=>{
+      if(control===sortFacet)sortCards();
+      const value=searchBinding?.value()??"";
+      filterCatalog(value);
+      syncSearchURL(value,localBeforeMount);
+    });
   }
   const resetFilters=()=>{
     if(brandFacet)brandFacet.value="";
@@ -471,16 +484,22 @@ const pricePayload = JSON.stringify({
   // Keep the canonical URL on the clean catalogue path for search engines.
   const requested = cleanPublicSearchQuery(singleQueryValue(new URLSearchParams(window.location.search),"q",isPublicQueryText));
   sortCards();
-  if (search && requested) {
+  if(localBeforeMount){
+    // Preserve input entered or restored before the deferred module mounted.
+    // Render it locally, without silently placing it in history/referrers.
+    filterCatalog(searchBinding?.value()??"");
+  } else if (search && requested) {
     search.value = requested;searchBinding?.reset();
     filterCatalog(requested);
     requestAnimationFrame(() => search.scrollIntoView({block:"start"}));
   } else {
     filterCatalog("");
   }
-  // Clean stale/invalid facet values before sharing or changing language.
-  if(search && facetPanel && cards.length) syncSearchURL(search.value);
+  // Clean only explicit route state on mount. A deliberate search edit or
+  // reset can replace the query; unrelated facets preserve local draft text.
+  if(!localBeforeMount && search && facetPanel && cards.length) syncSearchURL(search.value);
   const restoreCatalogueRoute=()=>{
+    localBeforeMount=false;
     const params=new URLSearchParams(location.search);
     applyFacetState(normalizedFacetState(params,availableBrands));
     const query=cleanPublicSearchQuery(singleQueryValue(params,"q",isPublicQueryText));
@@ -489,7 +508,12 @@ const pricePayload = JSON.stringify({
     if(search&&facetPanel&&cards.length)syncSearchURL(query);
   };
   window.addEventListener("popstate",restoreCatalogueRoute);
-  window.addEventListener("pageshow",event=>{if(event.persisted)restoreCatalogueRoute();});
+  window.addEventListener("pageshow",event=>{
+    if(event.persisted){
+      if(localBeforeMount)filterCatalog(searchBinding?.value()??"");
+      else restoreCatalogueRoute();
+    }
+  });
 </script>
 
 <style is:global>

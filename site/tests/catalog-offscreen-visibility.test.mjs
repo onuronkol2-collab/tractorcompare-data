@@ -20,7 +20,9 @@ test("every published card remains server-rendered, crawlable, searchable and co
  assert.match(component,/href=\{detailPrefix\+tractor\.slug\+"\/"\}/);
  assert.match(component,/data-search=/);
  assert.match(component,/cards\.map\(card => catalogueSearchIndex\(/);
- assert.match(component,/matchesCatalogueSearch\(cardSearchKeys\[i\], normalized, terms\) && matchesCatalogueFacet\(rows\[i\],state\)/);
+ // Reuse one alternative search plan per query, not per published card.
+ assert.match(component,/const filterCatalog = \(query: string\) => \{[\s\S]*?const alternatives=compileAlternativeModelSearch\(normalized\);\s*const state=facetState\(\);\s*let visible = 0;\s*for \(let i = 0; i < cards\.length; i\+\+\) \{/);
+ assert.match(component,/matchesCatalogueSearch\(cardSearchKeys\[i\], normalized, terms, alternatives\) && matchesCatalogueFacet\(rows\[i\],state\)/);
  assert.match(component,/if \(card\.hidden !== !match\) card\.hidden = !match/);
  assert.match(component,/id=\{firstBrandCard\.get/);
  assert.match(component,/data-catalog-brand-jump/);

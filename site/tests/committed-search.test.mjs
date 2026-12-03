@@ -24,7 +24,14 @@ test("ordinary typing, paste, clear, and programmatic reset are deterministic",(
 });
 test("native event composition flag and repeated commit cannot publish unfinished text",()=>{
  const f=fixture(),calls=[],b=bindCommittedSearch(f.input,v=>calls.push(v));
- f.input.value="中";f.fire("input",{isComposing:true});assert.equal(b.value(),"");f.fire("compositionend");f.fire("input");assert.deepEqual(calls,["中"]);
+ f.input.value="中";f.fire("input",{isComposing:true});assert.equal(b.value(),"");
+ assert.equal(b.isComposing(),true);
+ f.input.value="中国";f.fire("input");assert.equal(b.value(),"");assert.deepEqual(calls,[]);
+ f.fire("compositionend");f.fire("input");assert.deepEqual(calls,["中国"]);assert.equal(b.isComposing(),false);
+ f.input.value="未";f.fire("input",{isComposing:true});f.input.value="";b.reset();
+ assert.equal(b.isComposing(),false);assert.equal(b.value(),"");
+ f.fire("compositionend");assert.deepEqual(calls,["中国"]);
+ f.input.value="next";f.fire("input");assert.deepEqual(calls,["中国","next"]);
 });
 test("invalid counts fail instead of inventing data",()=>{
  for(const [v,t] of [[-1,3],[4,3],[.5,3],[0,NaN]])assert.throws(()=>formatResultCount("{visible}/{total}",v,t,"en"));

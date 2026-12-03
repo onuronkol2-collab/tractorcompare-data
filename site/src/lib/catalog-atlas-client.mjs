@@ -12,9 +12,15 @@ export function mountCatalogAtlas(root){
  function render(){
   const query=binding.value();try{selected=filterAtlasRows(rows,group.value,state.value,query)}catch{selected=[]}
   const visible=new Set(selected),groups=new Set(selected.map(r=>r.group)),filtered=Boolean(group.value||state.value||query.trim());
-  for(const row of rows)row.el.hidden=!visible.has(row);
-  for(const section of sections){section.hidden=!groups.has(section.dataset.atlasSection);if(filtered&&!section.hidden)section.open=true}
-  status.textContent=selected.length?c[18]+": "+fmt.format(selected.length):c[19];download.disabled=!selected.length;
+  for(const row of rows){const hidden=!visible.has(row);if(row.el.hidden!==hidden)row.el.hidden=hidden;}
+  for(const section of sections){
+   const hidden=!groups.has(section.dataset.atlasSection);
+   if(section.hidden!==hidden)section.hidden=hidden;
+   if(filtered&&!section.hidden&&!section.open)section.open=true;
+  }
+  const message=selected.length?c[18]+": "+fmt.format(selected.length):c[19];
+  if(status.textContent!==message)status.textContent=message;
+  if(download.disabled!==!selected.length)download.disabled=!selected.length;
  }
  const binding=bindCommittedSearch(input,render);
  group.addEventListener("change",render);state.addEventListener("change",render);
@@ -28,8 +34,10 @@ export function mountCatalogAtlas(root){
   const brands=[...root.querySelectorAll("[data-atlas-brand]")].map(el=>({el,brand:el.dataset.atlasBrand||null,total:Number(el.dataset.atlasBrandTotal),market:Number(el.dataset.atlasBrandMarket),year:Number(el.dataset.atlasBrandYear),engine:Number(el.dataset.atlasBrandEngine)}));
   let matching=[];
   const renderBrands=()=>{try{matching=filterAtlasBrands(brands,brandBinding.value())}catch{matching=[]}
-   const shown=new Set(matching);for(const row of brands)row.el.hidden=!shown.has(row);
-   brandStatus.textContent=formatResultCount(root.dataset.brandCountCopy,matching.length,brands.length,root.dataset.locale);brandExport.disabled=!matching.length;
+   const shown=new Set(matching);for(const row of brands){const hidden=!shown.has(row);if(row.el.hidden!==hidden)row.el.hidden=hidden;}
+   const message=formatResultCount(root.dataset.brandCountCopy,matching.length,brands.length,root.dataset.locale);
+   if(brandStatus.textContent!==message)brandStatus.textContent=message;
+   if(brandExport.disabled!==!matching.length)brandExport.disabled=!matching.length;
   };
   const brandBinding=bindCommittedSearch(brandInput,renderBrands);brandInput.disabled=brandClear.disabled=false;
   bindProjectFilterReset(brandClear,[brandInput],renderBrands,{binding:brandBinding});
