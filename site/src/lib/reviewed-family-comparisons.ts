@@ -155,6 +155,16 @@ export function reviewedFamilyCurrentPower(family:ReturnType<typeof reviewedFami
  return {text:impulsPowerText(lang,rated.value,maximum.value),sourceUrl:rated.url};
 }
 export function reviewedFamilySearchDescription(description:string, family:ReturnType<typeof reviewedFamilyFor>,lang:Locale,tractorId?:string):string {
+ // The approved LS table distinguishes the transmissions and lists mass without ballast.
+ if(lang==="de" && family?.family.slug==="ls-j27" && tractorId && description.trim()){
+   const index=family.models.findIndex(model=>model.tractor_id===tractorId);
+   const variant=family.models[index]?.variant;
+   const weight=family.rows.find(row=>row.field.key==="weight_kg")?.cells[index];
+   if(weight && (variant==="GEAR" || variant==="HST")){
+     const drive=variant==="GEAR"?"Schaltgetriebe":"Hydrostatgetriebe";
+     return `LS Tractor J27 ${variant} mit ${drive}: LS nennt ${weight.value} kg ohne Ballast. Technische Daten und Unterschiede zwischen GEAR und HST im Vergleich.`;
+   }
+ }
  const power=tractorId?reviewedFamilyCurrentPower(family,tractorId,lang):null;
  if(power&&!description.includes(power.text)&&description.length+1+power.text.length<=160)description+=" "+power.text;
  const cue=familyCue[lang];

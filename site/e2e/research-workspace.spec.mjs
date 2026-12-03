@@ -19,6 +19,16 @@ test("device research keeps a favorite across locales, saves comparison and clea
  await expect(page.locator('[data-research-list="favorites"] li a').first()).toBeVisible();
  await page.locator('[data-research-list="favorites"] li a').nth(1).click();
  await expect(page.locator("#tc-left")).toHaveValue(model);
+ await expect(page.locator("#tc-right")).toHaveValue("");
+ await expect(page.locator("[data-research-save]")).toBeDisabled();
+ const candidates=await page.locator("#tc-right option").evaluateAll(opts=>opts.map(o=>o.value));
+ const secondId=candidates.find(id=>id&&id!==model);
+ expect(secondId).toBeTruthy();
+ // Explicitly choose a different published model before saving the pair.
+ // Native select is the component state source, while browser combobox behavior
+ // is covered separately against the actual bundled client.
+ await page.locator("#tc-right").evaluate((select,id)=>{select.value=id;select.dispatchEvent(new Event("change",{bubbles:true}));},secondId);
+ await expect(page.locator("#tc-share")).toBeEnabled();
  await page.locator("#tc-shared").click();
  const save=page.locator("[data-research-save]");
  await expect(save).toBeEnabled();

@@ -9,6 +9,11 @@ import type {Locale} from "./locales.ts";
  */
 const locales=["tr","zh","hi","pt-br","fr","de","ru","ja","es"] as const;
 const rows:readonly (readonly string[])[]=[
+  // Display labels from the published TYM comparison data, checked 2026-12-03.
+  ["Air Filter Type","Hava filtresi tipi","空气滤清器类型","एयर फ़िल्टर का प्रकार","Tipo de filtro de ar","Type de filtre à air","Luftfiltertyp","Тип воздушного фильтра","エアフィルターの種類","Tipo de filtro de aire"],
+  ["Alternator Rating","Alternatör anma değeri","交流发电机额定值","अल्टरनेटर की रेटिंग","Valor nominal do alternador","Caractéristiques nominales de l’alternateur","Nennwert der Lichtmaschine","Номинальные параметры генератора","オルタネーターの定格","Valor nominal del alternador"],
+  ["Lift Capacity","Kaldırma kapasitesi","提升能力","उठाने की क्षमता","Capacidade de elevação","Capacité de levage","Hubkapazität","Грузоподъёмность","リフト能力","Capacidad de elevación"],
+  ["Hydraulic Lift Capacity At 24 Inches Behind Link Ends","Askı kollarının uçlarından 24 inç gerideki hidrolik kaldırma kapasitesi","悬挂臂端后方24英寸处的液压提升能力","लिंक के सिरों से 24 इंच पीछे हाइड्रॉलिक उठाने की क्षमता","Capacidade de elevação hidráulica a 24 polegadas atrás das extremidades dos braços","Capacité de levage hydraulique à 24 pouces derrière les extrémités des bras","Hydraulische Hubkraft 24 Zoll hinter den Lenkerenden","Грузоподъёмность гидронавески на расстоянии 24 дюймов позади концов тяг","リンク端から24インチ後方での油圧リフト能力","Capacidad de elevación hidráulica a 24 pulgadas detrás de los extremos de los brazos"],
   [
     "Rear Hitch Lift Force",
     "Arka askı kaldırma kuvveti",

@@ -1,0 +1,28 @@
+---
+import type {TractorRecord} from "../lib/catalog.ts";
+import {localizedPath, type Locale} from "../lib/locales.ts";
+import {otherSwaraj744Models} from "../lib/swaraj-744-models.ts";
+
+interface Props { lang: Locale; tractor: TractorRecord; catalog: TractorRecord[] }
+const {lang, tractor, catalog} = Astro.props;
+const others = otherSwaraj744Models(tractor, catalog);
+const heading: Record<Locale,string> = {
+  en: "Looking for a different Swaraj 744?", tr: "Başka bir Swaraj 744 modeli mi arıyorsunuz?",
+  de: "Suchen Sie einen anderen Swaraj 744?", fr: "Vous cherchez un autre modèle de Swaraj 744 ?",
+  es: "¿Buscas otro modelo de Swaraj 744?", "pt-br": "Procura outro modelo de Swaraj 744?",
+  hi: "क्या आप Swaraj 744 का कोई और मॉडल ढूँढ रहे हैं?", zh: "在找其他 Swaraj 744 车型？",
+  ja: "別の Swaraj 744 をお探しですか？", ru: "Ищете другую модель Swaraj 744?",
+};
+---
+{others.length > 0 && <nav aria-labelledby="swaraj-744-models" class="swaraj-models">
+  <p id="swaraj-744-models"><strong>{heading[lang]}</strong></p>
+  <ul>{others.map(model => <li>
+    <a href={localizedPath(lang, "/tractors/"+model.slug+"/")}>{model.brand_name} {model.model_name}</a>
+  </li>)}</ul>
+</nav>}
+<style>
+  .swaraj-models { margin-block: 1rem; }
+  .swaraj-models p { margin: 0; }
+  .swaraj-models ul { display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 0; margin: 0; list-style: none; }
+  .swaraj-models a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+</style>

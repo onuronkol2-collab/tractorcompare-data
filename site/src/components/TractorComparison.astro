@@ -82,6 +82,8 @@ const labelsPayload = JSON.stringify({
   independent: INDEPENDENT_SOURCE_COPY[lang].label,
   loadError: cx(lang,"loadError"),
   loading: cx(lang,"loading"),
+  chooseTwo: cx(lang,"step"),
+  chooseOther: cx(lang,"ctaHint"),
   context: t(lang,"condition"),
   conditionCaution: cx(lang,"conditionCaution"),
   transmissionCaution: cx(lang,"transmissionCaution"),
@@ -127,6 +129,7 @@ const labelsPayload = JSON.stringify({
           <span class="tc-step-number">01</span>
           <div><h2>{cx(lang,"step")}</h2><p>{cx(lang,"stepIntro")}</p></div>
         </div>
+        <noscript><p class="tc-note">{cx(lang,"staticExample")}</p></noscript>
         <div class="tc-picker" id="tc-picker" data-directory={"/comparison-data/"+lang+"/"}>
           <div class="tc-picker-side">
             <label for="tc-left-search">{t(lang,"firstTractor")}</label>
@@ -306,7 +309,7 @@ const labelsPayload = JSON.stringify({
       missing:string;source:string;independent:string;loadError:string;loading:string;context:string;conditionCaution:string;transmissionCaution:string;search:string;noResults:string;
       results:string;suggestionsShown:string;selected:string;exploreModel:string;shared:string;
       summary:string;noShared:string;noDifferent:string;specs:string;
-      visible:string;shareCopied:string;shareManual:string;
+      chooseTwo:string;chooseOther:string;visible:string;shareCopied:string;shareManual:string;
     };
     const modelIndex = new Map(models.map(model => [model.id, model]));
     const byId = (id:string) => modelIndex.get(id);
@@ -350,14 +353,21 @@ const labelsPayload = JSON.stringify({
         cell.appendChild(entry);
       }
     }
-    function setPreview(side:"left"|"right",model:Model){
+    function setPreview(side:"left"|"right",model:Model|undefined){
       const preview=document.querySelector<HTMLAnchorElement>("#tc-"+side+"-preview");
       const input=document.querySelector<HTMLInputElement>("#tc-"+side+"-search");
       const header=document.querySelector<HTMLAnchorElement>("#tc-"+side+"-link");
-      if(input && document.activeElement!==input)input.value=model.title;
+      const photoFrame=document.querySelector<HTMLElement>("#tc-"+side+"-photo");
+      if(input && document.activeElement!==input)input.value=model?.title||"";
+      if(preview)preview.hidden=!model;
+      if(!model){
+        preview?.removeAttribute("href");
+        if(header){header.removeAttribute("href");header.textContent="";}
+        if(photoFrame)photoFrame.hidden=true;
+        return;
+      }
       if(header){header.href=model.detailsUrl;header.textContent=columnTitles.get(model.id) ?? model.title;}
 
-      const photoFrame=document.querySelector<HTMLElement>("#tc-"+side+"-photo");
       const photoButton=document.querySelector<HTMLButtonElement>("#tc-"+side+"-photo-button");
       const photoImage=document.querySelector<HTMLImageElement>("#tc-"+side+"-photo-img");
       const photoCredit=document.querySelector<HTMLAnchorElement>("#tc-"+side+"-photo-credit");
@@ -444,9 +454,13 @@ const labelsPayload = JSON.stringify({
       return data;
     }
     const retry=document.querySelector<HTMLButtonElement>("#tc-retry");
-    function syncSelection(left:Model,right:Model){
+    function syncSelection(left:Model|undefined,right:Model|undefined){
       const url=new URL(window.location.href);
-      url.searchParams.set("left",left.id);url.searchParams.set("right",right.id);
+      // Retain invalid-only inbound state until the visitor chooses a published model.
+      // Removing both keys would turn this empty selection into the example on reload.
+      if(!left&&!right)return;
+      if(left)url.searchParams.set("left",left.id);else url.searchParams.delete("left");
+      if(right)url.searchParams.set("right",right.id);else url.searchParams.delete("right");
       if(differentOnly)url.searchParams.set("view","different");
       else if(commonOnly)url.searchParams.set("view","shared");
       else url.searchParams.delete("view");
@@ -532,14 +546,11 @@ const labelsPayload = JSON.stringify({
       resetShare();
       if(printButton)printButton.disabled=true;
       const current = ++revision;
-      if(leftSelect.value===rightSelect.value&&models.length>1){
-        if(changedSide==="right")
-          leftSelect.value=models.find(m=>m.id!==rightSelect.value)?.id||leftSelect.value;
-        else
-          rightSelect.value=models.find(m=>m.id!==leftSelect.value)?.id||rightSelect.value;
+      if(leftSelect.value && leftSelect.value===rightSelect.value){
+        if(changedSide==="right")leftSelect.value="";
+        else rightSelect.value="";
       }
       const left=byId(leftSelect.value),right=byId(rightSelect.value);
-      if(!left||!right)return;
       // Preserve selected IDs and view while loading or after a failed request.
       // A clean, shared catalogue entry must stay canonical on first load.
       // Only explicit selection/view state or subsequent interaction writes IDs.
@@ -547,6 +558,26 @@ const labelsPayload = JSON.stringify({
       if(retry)retry.hidden=true;
       const error = document.querySelector<HTMLElement>("#tc-load-error");
       if (error) error.hidden = true;
+      const incomplete=!left||!right;
+      const table=tbody.closest("table");
+      if(table)table.hidden=incomplete;
+      const tableWrap=table?.closest<HTMLElement>(".tc-table-wrap");
+      if(tableWrap)tableWrap.hidden=incomplete;
+      if(swap)swap.disabled=incomplete;
+      for(const filter of [all,shared,differentButton])if(filter)filter.disabled=incomplete;
+      if(differentNote)differentNote.hidden=incomplete||!differentOnly;
+      if(!left||!right){
+        tbody.replaceChildren();
+        tbody.setAttribute("aria-busy","false");
+        setPreview("left",left);setPreview("right",right);
+        const summary=document.getElementById("tc-summary");
+        if(summary)summary.textContent=left||right?l10n.chooseOther:l10n.chooseTwo;
+        for(const id of ["tc-data-warning","tc-no-shared"]){
+          const note=document.getElementById(id);
+          if(note)note.hidden=true;
+        }
+        return;
+      }
       if (!left.specs || !right.specs) {
         // Mark only the rows busy: the live summary remains available to screen readers.
         tbody.setAttribute("aria-busy","true");
@@ -755,7 +786,8 @@ const labelsPayload = JSON.stringify({
 </script>
 
 <style is:global>
-  #tc-retry[hidden]{display:none}
+  #tc-retry[hidden], #tc-picker .tc-selected-preview[hidden], #main .tc-section .tc-table[hidden], #main .tc-section .tc-table-wrap[hidden]{display:none}
+
   .tc-hero { padding: 75px 0 65px; background: linear-gradient(115deg,#101a16,#1c3424); color:#f2f7ef; }
   .tc-hero h1 { margin:0; font-size:clamp(38px,5.5vw,62px); letter-spacing:-.06em; }
   .tc-hero h1 em { font-style:normal; color:#b7df91; }

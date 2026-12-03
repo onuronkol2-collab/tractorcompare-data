@@ -218,9 +218,16 @@ const WHEELBASE_SNIPPET:Record<Locale,(n:string)=>string>={
  "pt-br":n=>`Fabricante: distância entre eixos de ${n} mm.`,fr:n=>`Constructeur : empattement de ${n} mm.`,de:n=>`Herstellerangabe: ${n} mm Radstand.`,ru:n=>`По данным производителя: колёсная база ${n} мм.`,ja:n=>`メーカー公表のホイールベース：${n} mm。`,es:n=>`Fabricante: distancia entre ejes de ${n} mm.`,
 };
 export function nominalManufacturerSnippet(
- tractor:Pick<TractorRecord,"brand_name"|"specifications">&Partial<Pick<TractorRecord,"model_name"|"variant">>,lang:Locale,includeWheelbase=false
+ tractor:Pick<TractorRecord,"brand_name"|"specifications">&Partial<Pick<TractorRecord,"tractor_id"|"model_name"|"variant"|"market"|"model_year">>,lang:Locale,includeWheelbase=false
 ):string|null {
- const ids=includeWheelbase?["engine-displacement","fuel","wheelbase"] as const:["engine-displacement","fuel"] as const;
+ // On the Turkish 8095 page, surface the documented tank capacity first.
+ // Both candidates still pass the same source, unit and ambiguity checks.
+ const preferTank = lang === "tr" && tractor.tractor_id === "163f043b-3592-4fd8-8d71-a2a6fc5d6a7a"
+   && tractor.brand_name === "Tümosan" && tractor.model_name === "8095"
+   && tractor.market === "Türkiye" && tractor.variant === null && tractor.model_year === null;
+ const ids: ("fuel"|"engine-displacement"|"wheelbase")[] = preferTank
+   ? ["fuel","engine-displacement"] : ["engine-displacement","fuel"];
+ if(includeWheelbase)ids.push("wheelbase");
  // Build anchors from the ENTIRE specification list, including unrelated
  // fields, so duplicate IDs never become a valid link after filtering.
  let anchors:ReturnType<typeof specificationAnchors>|undefined;

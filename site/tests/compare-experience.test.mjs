@@ -189,11 +189,11 @@ test("comparison search announces visible suggestions, not a fabricated total, a
 test("route restoration retains explicit right-only and left-only model selections and valid filter",()=>{
  const ids=["a","b","c"],read=query=>readComparisonRoute(new URLSearchParams(query),ids);
  assert.deepEqual(read(""),{left:"a",right:"b",view:"all",explicit:false});
- assert.deepEqual(read("right=a&view=shared"),{left:"b",right:"a",view:"shared",explicit:true});
- assert.deepEqual(read("left=b&view=different"),{left:"b",right:"a",view:"different",explicit:true});
- assert.deepEqual(read("left=c&right=c"),{left:"c",right:"a",view:"all",explicit:true});
- assert.deepEqual(read("left=c&left=a&right=a&view=shared&view=different"),{left:"b",right:"a",view:"all",explicit:true});
- assert.deepEqual(read("left=not-published&right=not-published"),{left:"a",right:"b",view:"all",explicit:true});
+ assert.deepEqual(read("right=a&view=shared"),{left:"",right:"a",view:"shared",explicit:true});
+ assert.deepEqual(read("left=b&view=different"),{left:"b",right:"",view:"different",explicit:true});
+ assert.deepEqual(read("left=c&right=c"),{left:"c",right:"",view:"all",explicit:true});
+ assert.deepEqual(read("left=c&left=a&right=a&view=shared&view=different"),{left:"",right:"a",view:"all",explicit:true});
+ assert.deepEqual(read("left=not-published&right=not-published"),{left:"",right:"",view:"all",explicit:true});
  assert.match(compare,/addEventListener\("popstate",restoreRoute\)/);
  assert.match(compare,/void render\(route.explicit\)/);
  assert.match(compare,/void render\(initialRoute.explicit\)/);
