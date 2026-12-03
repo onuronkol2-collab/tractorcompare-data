@@ -10,7 +10,7 @@ export function effectiveResources({cpu,memory,cpuMax,memoryMax}){
  return {cpu,memory};
 }
 export function validateBenchmarkSelection(raw,mode,event){
- if(!["2","3","4"].includes(raw)||!["baseline","verified-preflight","official-container"].includes(mode))throw Error("Invalid benchmark selection");
+ if(!["2","3","4"].includes(raw)||!["baseline","verified-preflight","official-container","webkit-container"].includes(mode))throw Error("Invalid benchmark selection");
  if(event!=="workflow_dispatch"&&(raw!=="2"||mode!=="baseline"))throw Error("Benchmark is manual only");
  if(raw!=="2"&&mode!=="baseline")throw Error("Change only one benchmark variable at a time");
 }

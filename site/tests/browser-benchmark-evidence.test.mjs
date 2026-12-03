@@ -42,9 +42,19 @@ test("worker and system dependency experiments cannot be mixed",()=>{
 test("official-container experiment requires exact verified matching digest and complete native baseline",()=>{
  const m=manifest();m.dimension="container";m.workers=2;m.playwrightVersion="1.65.1";
  const image="mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579";
- for(const r of m.candidate){r.workers=2;r.dependencyMode="official-container";r.containerImage=image;}
+ for(const r of m.candidate){r.workers=2;r.dependencyMode="official-container";r.containerImage=image;for(const p of r.parts){p.executionMode="container";p.containerImage=image;}}
  assert.equal(compareBrowserBenchmark(m).containerImage,image);
  m.candidate[0].containerImage="mcr.microsoft.com/playwright:latest";assert.throws(()=>compareBrowserBenchmark(m));m.candidate[0].containerImage=image;
  m.baseline[0].containerImage=image;assert.throws(()=>compareBrowserBenchmark(m));delete m.baseline[0].containerImage;
  m.playwrightVersion="1.65.2";assert.throws(()=>compareBrowserBenchmark(m));
 });
+
+test("targeted WebKit sample requires exactly two verified container shards and three native shards",()=>{
+ const m=manifest();m.dimension="webkit-container";m.workers=2;m.playwrightVersion="1.65.1";
+ const image=verifiedImageForTest();
+ for(const r of m.candidate){r.workers=2;r.dependencyMode="webkit-container";r.containerImage=image;for(const p of r.parts){const isWebKit=p.evidence.project==="webkit";p.executionMode=isWebKit?"container":"native";if(isWebKit)p.containerImage=image;}}
+ assert.equal(compareBrowserBenchmark(m).dimension,"webkit-container");
+ const webkit=m.candidate[0].parts[2];webkit.executionMode="native";assert.throws(()=>compareBrowserBenchmark(m),/per-shard/);webkit.executionMode="container";
+ m.candidate[0].parts[0].containerImage=image;assert.throws(()=>compareBrowserBenchmark(m),/per-shard/);
+});
+function verifiedImageForTest(){return "mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579";}

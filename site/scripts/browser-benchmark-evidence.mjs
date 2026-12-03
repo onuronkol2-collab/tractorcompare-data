@@ -16,7 +16,8 @@ function normalize(sample,expectedWorkers,expectedHead,expectedMode,expectedImag
     sample.workers!==expectedWorkers||sample.dependencyMode!==expectedMode||!positive(sample.runId)||!positive(sample.attempt)||
     sample.runner!=="ubuntu-24.04"||sample.conclusion!=="success"||
     !metric(sample.wallMs)||!Array.isArray(sample.parts)||sample.parts.length!==5)throw Error("Invalid or unsuccessful benchmark sample");
- if(expectedMode==="official-container"?sample.containerImage!==expectedImage:sample.containerImage!=null)throw Error("Mixed or unverified benchmark image");
+ const containerMode=expectedMode==="official-container"||expectedMode==="webkit-container";
+ if(containerMode?sample.containerImage!==expectedImage:sample.containerImage!=null)throw Error("Mixed or unverified benchmark image");
  const byProject=new Map(),inventory=new Map();
  for(const row of sample.parts){
   const part=row?.evidence;
@@ -27,6 +28,12 @@ function normalize(sample,expectedWorkers,expectedHead,expectedMode,expectedImag
     !imageVersion(row.imageVersion)||!metric(row.effectiveCpu)||row.effectiveCpu<expectedWorkers||
     !metric(row.memoryGiB)||row.memoryGiB<expectedWorkers*2||
     !["warm","cold"].includes(row.cache))throw Error("Invalid benchmark job evidence");
+  // Every actual shard must report which environment was used. In the
+  // targeted experiment all three non-WebKit shards are still native.
+  if(containerMode){
+   const expectedContainer=expectedMode==="official-container"||part.project==="webkit";
+   if(row.executionMode!==(expectedContainer?"container":"native")||(expectedContainer?row.containerImage!==expectedImage:row.containerImage!=null))throw Error("Wrong or missing per-shard execution environment");
+  }else if(row.executionMode!=null&&row.executionMode!=="native"||row.containerImage!=null)throw Error("Unexpected container evidence in native run");
   const group=byProject.get(part.project)||[];group.push(part);byProject.set(part.project,group);
  }
  for(const [project,total] of projects){
@@ -49,7 +56,7 @@ function normalize(sample,expectedWorkers,expectedHead,expectedMode,expectedImag
 export function compareBrowserBenchmark({headSha,workers,dimension="workers",baseline,candidate,playwrightVersion}={}){
  const workerExperiment=dimension==="workers"&&[3,4].includes(workers);
  const dependencyExperiment=dimension==="dependencies"&&workers===2;
- const containerExperiment=dimension==="container"&&workers===2;
+ const containerExperiment=["container","webkit-container"].includes(dimension)&&workers===2;
  const image=containerExperiment?verifiedContainerReference(Array(3).fill(playwrightVersion)):null;
  if(!sha(headSha)||(!workerExperiment&&!dependencyExperiment&&!containerExperiment)||!Array.isArray(baseline)||!Array.isArray(candidate)||
    baseline.length<3||candidate.length<3||baseline.length>20||candidate.length>20)throw Error("At least three comparable runs per variant are required");
@@ -58,7 +65,7 @@ export function compareBrowserBenchmark({headSha,workers,dimension="workers",bas
   if(!r||ids.has(r.runId))throw Error("Duplicate benchmark run");
   ids.add(r.runId);
  }
- const a=baseline.map(r=>normalize(r,2,headSha,"baseline")),b=candidate.map(r=>normalize(r,workers,headSha,containerExperiment?"official-container":dependencyExperiment?"verified-preflight":"baseline",image));
+ const a=baseline.map(r=>normalize(r,2,headSha,"baseline")),b=candidate.map(r=>normalize(r,workers,headSha,containerExperiment?(dimension==="webkit-container"?"webkit-container":"official-container"):dependencyExperiment?"verified-preflight":"baseline",image));
  const reference=a[0];
  for(const row of [...a,...b]){
   if(row.cachePattern!==reference.cachePattern)throw Error("Mixed cache conditions");

@@ -26,3 +26,8 @@ test("official image is a manual single-variable experiment only",()=>{
  assert.doesNotThrow(()=>validateBenchmarkSelection("2","official-container","workflow_dispatch"));
  for(const [workers,event] of [["3","workflow_dispatch"],["4","workflow_dispatch"],["2","pull_request"],["2","schedule"]])assert.throws(()=>validateBenchmarkSelection(workers,"official-container",event));
 });
+
+test("targeted WebKit container also requires a manual two-worker experiment",()=>{
+ assert.doesNotThrow(()=>validateBenchmarkSelection("2","webkit-container","workflow_dispatch"));
+ for(const [workers,event] of [["3","workflow_dispatch"],["2","pull_request"],["2","schedule"]])assert.throws(()=>validateBenchmarkSelection(workers,"webkit-container",event));
+});

@@ -2,7 +2,7 @@
 // credential forwarding. The current exact registry index digest was checked
 // against Microsoft's public registry. Never infer a digest for a newer version.
 import {spawnSync} from "node:child_process";
-import {readFileSync,mkdirSync,mkdtempSync,copyFileSync,cpSync,existsSync,lstatSync,realpathSync} from "node:fs";
+import {readFileSync,mkdtempSync,copyFileSync,cpSync,existsSync,lstatSync,realpathSync,readdirSync} from "node:fs";
 import {resolve,dirname,join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {randomUUID} from "node:crypto";
@@ -13,11 +13,11 @@ export function verifiedContainerReference(versions){
  if(!Array.isArray(versions)||versions.length!==3||versions.some(v=>typeof v!=="string"||v!==versions[0])||!Object.hasOwn(IMAGES,versions[0]))throw Error("No verified official image for the exact installed Playwright version; retain native CI and verify the new registry digest");
  return REGISTRY+"@"+IMAGES[versions[0]];
 }
-export function validateContainerContext({event,mode,workers,actions,platform,arch,uid,gid}){
- if(event!=="workflow_dispatch"||mode!=="official-container"||workers!=="2"||actions!=="true"||platform!=="linux"||arch!=="x64"||
+export function validateContainerContext({event,mode,workers,actions,platform,arch,uid,gid,engineOrProject}){
+ if(event!=="workflow_dispatch"||!["official-container","webkit-container"].includes(mode)||(mode==="webkit-container"&&engineOrProject!=="webkit")||workers!=="2"||actions!=="true"||platform!=="linux"||arch!=="x64"||
     !Number.isSafeInteger(uid)||uid<=0||!Number.isSafeInteger(gid)||gid<=0)throw Error("Container experiment requires explicit manual two-worker Linux x64 non-root GitHub runner");
 }
-const safePath=s=>typeof s==="string"&&s.startsWith("/")&&!/[\r\n,]/.test(s)&&resolve(s)===s;
+const safePath=s=>typeof s==="string"&&s!=="/"&&s.startsWith("/")&&!/[\r\n,]/.test(s)&&resolve(s)===s;
 export function containerRunArgs({image,versions,workspace,nodeDir,output,uid,gid,project,shard,name}){
  if(image!==verifiedContainerReference(versions)||!projects.get(project)?.includes(shard)||!/^tractorvs-browser-[a-f0-9-]{36}$/.test(name)||
     ![workspace,nodeDir,output].every(safePath)||!Number.isSafeInteger(uid)||uid<=0||!Number.isSafeInteger(gid)||gid<=0||
@@ -51,14 +51,28 @@ function installedVersions(root){
  return ["@playwright/test","playwright","playwright-core"].map(name=>JSON.parse(readFileSync(join(root,"node_modules",name,"package.json"),"utf8")).version);
 }
 function inspect(image){const a=JSON.parse(docker(["image","inspect",image],{capture:true}));if(!Array.isArray(a)||a.length!==1)throw Error("Ambiguous image inspection");validatePulledImage(image,a[0]);}
+// Never copy symlinks or special nodes from the isolated test process into
+// the host or artifact upload paths. Recurse without following any links.
+export function assertRegularDiagnosticTree(source,{stat=lstatSync,list=readdirSync}={}){
+ let seen=0;
+ function walk(path){
+  if(++seen>100000)throw Error("Unexpectedly large diagnostic tree");
+  const info=stat(path);
+  if(info.isSymbolicLink())throw Error("Unexpected diagnostic symlink");
+  if(info.isDirectory()){for(const child of list(path))walk(join(path,child));}
+  else if(!info.isFile())throw Error("Unexpected diagnostic special file");
+ }
+ walk(source);
+}
 function copyDiagnostic(source,target){
  if(!existsSync(source))return;
- if(lstatSync(source).isSymbolicLink())throw Error("Unexpected diagnostic symlink");
- cpSync(source,target,{recursive:true,dereference:false,verbatimSymlinks:true});
+ assertRegularDiagnosticTree(source);
+ if(existsSync(target))throw Error("Unexpected stale diagnostic output");
+ cpSync(source,target,{recursive:true,dereference:false,verbatimSymlinks:true,errorOnExist:true,force:false});
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const [action,project,shard,workers]=process.argv.slice(2),env=process.env,uid=process.getuid?.(),gid=process.getgid?.();
- validateContainerContext({event:env.GITHUB_EVENT_NAME,mode:env.BROWSER_DEPENDENCY_MODE,workers:action==="pull"?env.BROWSER_WORKERS:workers,actions:env.GITHUB_ACTIONS,platform:process.platform,arch:process.arch,uid,gid});
+ validateContainerContext({event:env.GITHUB_EVENT_NAME,mode:env.BROWSER_DEPENDENCY_MODE,workers:action==="pull"?env.BROWSER_WORKERS:workers,engineOrProject:action==="pull"?env.BROWSER_ENGINE:project,actions:env.GITHUB_ACTIONS,platform:process.platform,arch:process.arch,uid,gid});
  const root=realpathSync(process.cwd()),temp=realpathSync(env.RUNNER_TEMP);
  if(root!==realpathSync(env.GITHUB_WORKSPACE)||!["pull","test"].includes(action))throw Error("Unexpected benchmark workspace or action");
  const versions=installedVersions(root),image=verifiedContainerReference(versions);

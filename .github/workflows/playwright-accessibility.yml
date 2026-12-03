@@ -93,7 +93,7 @@ on:
       benchmark_dependency_mode:
         description: "Manual QA experiment; baseline always installs required system packages."
         type: choice
-        options: ['baseline', 'verified-preflight', 'official-container']
+        options: ['baseline', 'verified-preflight', 'official-container', 'webkit-container']
         default: 'baseline'
   schedule:
     - cron: "23 5 * * 3"
@@ -185,6 +185,12 @@ jobs:
             baseline) npx playwright install --with-deps "$BROWSER_ENGINE" ;;
             verified-preflight) node site/scripts/browser-ci-install.mjs "$BROWSER_ENGINE" "$BROWSER_DEPENDENCY_MODE" ;;
             official-container) node site/scripts/browser-ci-container.mjs pull ;;
+            webkit-container)
+              if [ "$BROWSER_ENGINE" = webkit ]; then
+                node site/scripts/browser-ci-container.mjs pull
+              else
+                npx playwright install --with-deps "$BROWSER_ENGINE"
+              fi ;;
             *) exit 1 ;;
           esac
           printf 'Browser dependency mode: %s; installation seconds: %s\n' "$BROWSER_DEPENDENCY_MODE" "$((SECONDS-start))" >> "$GITHUB_STEP_SUMMARY"
@@ -202,7 +208,7 @@ jobs:
           TRACTORVS_BROWSER_JSON_REPORT: ${{ runner.temp }}/tractorvs-browser-timing.json
           BROWSER_DEPENDENCY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline' }}
         run: |
-          if [ "$BROWSER_DEPENDENCY_MODE" = official-container ]; then
+          if [ "$BROWSER_DEPENDENCY_MODE" = official-container ] || { [ "$BROWSER_DEPENDENCY_MODE" = webkit-container ] && [ "$BROWSER_PROJECT" = webkit ]; }; then
             node site/scripts/browser-ci-container.mjs test "$BROWSER_PROJECT" "$BROWSER_SHARD" "$BROWSER_WORKERS"
           else
             npx playwright test --config site/playwright.config.mjs --project="$BROWSER_PROJECT" --shard="$BROWSER_SHARD" --workers="$BROWSER_WORKERS"
