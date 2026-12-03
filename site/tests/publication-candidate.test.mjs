@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import {candidatePlan,openPublicationCandidate,reconcileExpiredMachineCandidate,reuseExactCandidate,REPO} from "../../scripts/tractorvs-publication-candidate.mjs";
+import {candidatePlan,openPublicationCandidate,reconcileExpiredMachineCandidate,reuseExactCandidate,REPO,SITEMAP_HISTORY_MAX_MS} from "../../scripts/tractorvs-publication-candidate.mjs";
 const baseSha="a".repeat(40),tree="b".repeat(40),newTree="c".repeat(40),commit="d".repeat(40);
 const cat={path:"site/src/data/public-catalog-sync.json",content:JSON.stringify({fingerprint:"e".repeat(64),scope:"aaufxtcvnzgavtlintiv",source:"anon_public_view",published_models:300})};
 const forum={path:"site/src/data/public-forum-sync.json",content:JSON.stringify({fingerprint:"f".repeat(64),scope:"aaufxtcvnzgavtlintiv",source:"anon_public_forum_views",public_topics:0})};
@@ -103,7 +103,7 @@ test("expired untouched App candidate may only be closed, never merged or delete
  for(const c of [v2({...data,version:3}),v2({...data,worker_name:"other"}),v2({...data,worker_link:"https://evil.example"}),v2({...data,rows:[{...data.rows[0],commit_hash:tree}]}),v2({...data,rows:[{...data.rows[0],deployment_urls:[previewUrl+".evil.example"]}]}),v2({...data,rows:[{...data.rows[0],logs_link:root.replace("42935faed946fdb2a2171156eaa7c221","00000000000000000000000000000000")}]}),v2({...data,rows:[...data.rows,...data.rows]}),{...v2(),performed_via_github_app:null},{...v2(),body:v2().body.replace("<td>"+commit.slice(0,7)+"</td>","<td>wrong</td>")}]){const m=mock({commentRows:[c]});assert.equal(await reconcileExpiredMachineCandidate({api:m.api,number:42,baseSha:current,now}),false);assert.equal(m.writes.length,0);}
  const staleBase={...pr.base,sha:baseSha};
  const stale=mock({override:{base:staleBase}});assert.equal(await reconcileExpiredMachineCandidate({api:stale.api,number:42,baseSha:current,now}),true);assert.deepEqual(stale.writes,[{path:"/pulls/42",method:"PATCH",data:{state:"closed"}}]);
- for(const options of [{override:{base:staleBase},ancestryMismatch:true},{override:{base:staleBase},baseChanged:true},{override:{base:{...pr.base,sha:tree}}},{override:{base:staleBase,user:{login:"onuronkol2-collab"}}},{override:{base:staleBase},comment:true},{override:{base:staleBase},review:true}]){
+ for(const options of [{ancestryMismatch:true},{override:{base:staleBase},ancestryMismatch:true},{override:{base:staleBase},baseChanged:true},{override:{base:{...pr.base,sha:tree}}},{override:{base:staleBase,user:{login:"onuronkol2-collab"}}},{override:{base:staleBase},comment:true},{override:{base:staleBase},review:true}]){
   const m=mock(options);assert.equal(await reconcileExpiredMachineCandidate({api:m.api,number:42,baseSha:current,now}),false);assert.equal(m.writes.length,0);
  }
  const good=mock();assert.equal(await reconcileExpiredMachineCandidate({api:good.api,number:42,baseSha:current,now}),true);
@@ -135,4 +135,36 @@ test("exact App sitemap candidate reuse is read-only and rejects identity, byte,
  for(const flag of ["wrongBody","wrongBlob","wrongParent","wrongRef","wrongMain","moved","wrongUser"])assert.equal(await reuseExactCandidate({api:fixture({[flag]:true}),number:42,plan,now}),null);
  assert.equal(await reuseExactCandidate({api:fixture(),number:42,plan,now:now+25*60000}),null);
  assert.equal(await reuseExactCandidate({api:fixture(),number:42,plan,now:now-25*60000}),null);
+});
+
+test("current-parent sitemap is retained during bounded re-observation; expired or obsolete candidates still recover",async()=>{
+ const now=Date.parse("2026-12-02T10:48:34.817Z"),plan=candidatePlan({kind:"sitemap",baseSha,files:sitemap}),current="9".repeat(40);
+ assert.equal(SITEMAP_HISTORY_MAX_MS,120*60_000);
+ function fixture({age=30*60_000,main=baseSha,reportedBase=main,review=false,ancestryMismatch=false,changed=false}={}){
+  const at=new Date(now-age).toISOString();
+  const pr={number:42,state:"open",draft:false,merged:false,user:{login:"tractorvs-secure-publisher[bot]"},title:"Publication candidate: sitemap",body:"Evidence base: "+baseSha+"\nCandidate digest: "+plan.digest+"\nPR-only staging. Independent release authorization and all applicable checks required.",created_at:at,updated_at:at,head:{sha:commit,ref:plan.branch,repo:{full_name:REPO}},base:{ref:"main",sha:reportedBase,repo:{full_name:REPO}},requested_reviewers:[],requested_teams:[],labels:[],assignees:[]};
+  let reads=0;const writes=[];
+  const api=async(path,method="GET",data,missing,raw)=>{
+   if(method!=="GET"){writes.push({path,method,data});return {...pr,state:"closed"};}
+   if(path==="/pulls/42")return {...pr,...(changed&&++reads>1?{updated_at:new Date(now-1000).toISOString()}:{})};
+   if(path==="/git/commits/"+commit)return {sha:commit,parents:[{sha:baseSha}]};
+   const file=plan.files.find(f=>path==="/contents/"+f.path+"?ref="+commit);
+   if(file){assert.equal(raw,true);return file.content;}
+   if(path==="/compare/"+baseSha+"..."+main+"?per_page=1")return {status:ancestryMismatch?"diverged":"ahead",behind_by:ancestryMismatch?1:0,merge_base_commit:{sha:ancestryMismatch?tree:baseSha}};
+   if(path==="/compare/"+baseSha+"..."+commit+"?per_page=100")return {status:"ahead",ahead_by:1,behind_by:0,files:plan.files.map(f=>({filename:f.path,status:"modified",sha:createHash("sha1").update("blob "+Buffer.byteLength(f.content)+"\0").update(f.content).digest("hex")}))};
+   if(path==="/pulls/42/reviews?per_page=100")return review?[{}]:[];
+   if(path==="/issues/42/comments?per_page=100")return [];
+   if(path==="/git/ref/heads/"+plan.branch)return {ref:"refs/heads/"+plan.branch,object:{type:"commit",sha:commit}};
+   if(path==="/git/ref/heads/main")return {object:{sha:main}};
+   throw Error("unexpected endpoint "+path);
+  };
+  return {api,writes,main};
+ }
+ const cutoff=SITEMAP_HISTORY_MAX_MS+5*60_000;
+ for(const options of [{age:25*60_000},{age:30*60_000},{age:cutoff-1},{age:cutoff,review:true},{age:cutoff,changed:true},{main:current,ancestryMismatch:true}]){
+  const m=fixture(options);assert.equal(await reconcileExpiredMachineCandidate({api:m.api,number:42,baseSha:m.main,now}),false);assert.equal(m.writes.length,0);
+ }
+ for(const options of [{age:cutoff},{main:current},{main:current,reportedBase:baseSha}]){
+  const m=fixture(options);assert.equal(await reconcileExpiredMachineCandidate({api:m.api,number:42,baseSha:m.main,now}),true);assert.deepEqual(m.writes,[{path:"/pulls/42",method:"PATCH",data:{state:"closed"}}]);
+ }
 });
