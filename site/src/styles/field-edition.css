@@ -201,3 +201,10 @@
 .field-edition #main .brand-heading { border-inline-start: 5px solid var(--field-forest); padding-inline-start: clamp(1rem,2vw,2rem); }
 .field-edition #main .brand-facts { display: flex; flex-wrap: wrap; gap: .65rem 2rem; border-block: 1px solid var(--field-line); padding-block: 1rem; }
 .field-edition #main .brand-model-grid { gap: .65rem 1.4rem; }
+
+.field-edition #main .home-guide-disclosure { width: 100%; border-block: 1px solid var(--field-line); }
+.field-edition #main .home-guide-disclosure summary { min-height: 44px; padding: .85rem .25rem; color: var(--field-ink); cursor: pointer; font-weight: 720; }
+.field-edition #main .home-guide-disclosure summary:focus-visible { outline: 3px solid #1a775b; outline-offset: 2px; }
+.field-edition #main .home-guide-disclosure ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: .25rem 1rem; list-style: none; margin: 0; padding: 0 .25rem .85rem; }
+.field-edition #main .home-guide-disclosure a { width: 100%; justify-content: flex-start; border: 0; border-bottom: 1px solid var(--field-line); border-radius: 0; background: transparent; color: var(--field-forest); }
+.field-edition #main .home-guide-disclosure a:hover { background: #edf1e6; }

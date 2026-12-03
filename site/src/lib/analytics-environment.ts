@@ -36,3 +36,16 @@ export function isGoogleAccountReferral(referrer: string): boolean {
     return !url.username && !url.password && url.origin === "https://accounts.google.com";
   } catch { return false; }
 }
+
+// The finder keeps public search text in its URL for navigation continuity.
+// Limit explicitly configured GA4 page-location/referrer values for the
+// same-origin Explore route to the path. This does not configure vendor-side
+// Enhanced Measurement, which must be audited independently.
+export function exploreAnalyticsPath(href: string, origin: string): string | undefined {
+  try {
+    const url = new URL(href);
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.origin !== origin ||
+        !/^\/(?:(?:tr|zh|hi|pt-br|fr|de|ru|ja|es)\/)?explore\/?$/.test(url.pathname)) return undefined;
+    return url.origin + url.pathname;
+  } catch { return undefined; }
+}

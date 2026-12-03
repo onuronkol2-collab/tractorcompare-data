@@ -37,3 +37,11 @@ test("model detail remains untouched by this broad release cohort",()=>{
  const src=readFileSync(new URL("../src/components/TractorDetail.astro",import.meta.url),"utf8");
  assert.doesNotMatch(src,/data-field-scenario-entry/);
 });
+
+
+test("shared inputs reject underflow instead of interpreting positive fuel as zero",()=>{
+ const link=encodeFieldScenario(example);
+ for(const encoded of ["1e-999","0.001e-999","1.0e-324"])assert.equal(decodeFieldScenario(link.replace("a-fuel=8","a-fuel="+encoded)),null);
+ assert.deepEqual(decodeFieldScenario(link.replace("a-fuel=8","a-fuel=0e-999")),{...example,"a-fuel":0});
+ const tiny={...example,"a-fuel":Number.MIN_VALUE};assert.deepEqual(decodeFieldScenario(encodeFieldScenario(tiny)),tiny);
+});

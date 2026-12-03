@@ -147,9 +147,8 @@ function parseValue(spec:PublicSpec,field:Field):number|null {
  const max=unit==="in"?80:field.max;
  return Number.isFinite(value)&&value>=min&&value<=max&&(field.unit!=="count"||Number.isInteger(value))?value:null;
 }
-function selectUnambiguous(rows:PublicSpec[],field:Field,brand:string):Candidate|null{
+function selectUnambiguous(rows:PublicSpec[],field:Field,brand:string,anchors:ReadonlyMap<string,string>=specificationAnchors(rows)):Candidate|null{
  const candidates:Candidate[]=[];
- const anchors=specificationAnchors(rows);
  for(const spec of rows){
   const key=(spec.canonical_key||"").trim().toLowerCase();
   if(!field.keys.includes(key))continue;
@@ -222,6 +221,9 @@ export function nominalManufacturerSnippet(
  tractor:Pick<TractorRecord,"brand_name"|"specifications">&Partial<Pick<TractorRecord,"model_name"|"variant">>,lang:Locale,includeWheelbase=false
 ):string|null {
  const ids=includeWheelbase?["engine-displacement","fuel","wheelbase"] as const:["engine-displacement","fuel"] as const;
+ // Build anchors from the ENTIRE specification list, including unrelated
+ // fields, so duplicate IDs never become a valid link after filtering.
+ let anchors:ReturnType<typeof specificationAnchors>|undefined;
  for(const id of ids){
   if(id==="engine-displacement"&&hasUnresolvedTigreDisplacement(tractor))continue;
   const field=fields.find(f=>f.id===id);
@@ -229,7 +231,8 @@ export function nominalManufacturerSnippet(
   // The optional wheelbase fact requires every matching public row to be supported;
   // never choose a nominal value from a contradictory or unreviewed configuration.
   if(id==="wheelbase"&&tractor.specifications.filter(spec=>field.keys.includes((spec.canonical_key||"").trim().toLowerCase())).some(spec=>!spec.verified_at||!Number.isFinite(Date.parse(spec.verified_at))||Date.parse(spec.verified_at)>Date.now()||!officialManufacturerSourceUrl(spec,tractor.brand_name)))continue;
-  const candidate=selectUnambiguous(tractor.specifications,field,tractor.brand_name);
+  anchors??=specificationAnchors(tractor.specifications);
+  const candidate=selectUnambiguous(tractor.specifications,field,tractor.brand_name,anchors);
   if(!candidate||candidate.sourceType!=="manufacturer"||candidate.ratedRpm!==null)continue;
   // These are nominal capacities, not a measured output. Leave any explicitly
   // conditional or equipment-dependent values to the complete technical row.
@@ -296,8 +299,18 @@ const text={
   })
  }
 } as const;
+// Fixed internal language/precision combinations only. No model or visitor
+// values are cached, and incomplete ICU retains the same formatter behavior.
+const evidenceNumberFormats=new Map<string,Intl.NumberFormat>();
 function formatNumber(value:number,lang:AnswerLanguage,maximumFractionDigits=2){
- return new Intl.NumberFormat(lang==="tr"?"tr-TR":lang==="en"?"en-US":LOCALE_TAGS[lang],{maximumFractionDigits}).format(value);
+ const locale=lang==="tr"?"tr-TR":lang==="en"?"en-US":LOCALE_TAGS[lang];
+ const key=locale+":"+maximumFractionDigits;
+ let format=evidenceNumberFormats.get(key);
+ if(!format){
+  format=new Intl.NumberFormat(locale,{maximumFractionDigits});
+  if(Object.hasOwn(LOCALE_TAGS,lang)&&[2,5].includes(maximumFractionDigits))evidenceNumberFormats.set(key,format);
+ }
+ return format.format(value);
 }
 function safeStandard(s:string|null):string {
  // Include concise, printable test context only. Never turn large database notes
@@ -325,11 +338,13 @@ export function modelEvidenceAnswers(tractor:Pick<TractorRecord,"brand_name"|"mo
  const answers:EvidenceAnswer[]=[];
  const category=reviewedManufacturerPowerCategory(tractor,lang)??reviewedSonalikaCategory(tractor,lang);
  if(category)answers.push({id:"manufacturer-power-category",question:category.question(name),answer:name+": "+category.answer,sourceUrl:category.sourceUrl,sourceType:"manufacturer",guidePath:hasModelAnswerTermGuides(lang)?"/guides/tractor-engine-power-and-torque/":null,measurementNote:null,record:category.record});
+ let anchors:ReturnType<typeof specificationAnchors>|undefined;
  for(const field of fields){
   if(field.id==="engine-displacement"&&hasUnresolvedTigreDisplacement(tractor))continue;
   if(field.id==="engine-cylinders"&&hasUnresolvedSteyrCylinders(tractor))continue;
   if(tractor.specifications.some(spec=>field.keys.includes((spec.canonical_key||"").trim().toLowerCase())&&isUnresolvedComparisonSpec(tractor,spec)))continue;
-  const found=selectUnambiguous(tractor.specifications,field,tractor.brand_name);
+  anchors??=specificationAnchors(tractor.specifications);
+  const found=selectUnambiguous(tractor.specifications,field,tractor.brand_name,anchors);
   if(!found)continue;
   const originalLanguage=lang==="en"||lang==="tr";
   const standard=originalLanguage?safeStandard(found.standard):"";

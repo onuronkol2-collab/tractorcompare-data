@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { analyticsEnvironment, isGoogleAccountReferral } from "../src/lib/analytics-environment.ts";
+import { analyticsEnvironment, isGoogleAccountReferral, exploreAnalyticsPath } from "../src/lib/analytics-environment.ts";
 
 test("only the canonical HTTPS production origin can fetch real analytics", () => {
   for (const path of ["/","/tr/","/ja/compare/?utm_source=chatgpt.com","/fr/tractors/#specs"]) {
@@ -76,4 +76,26 @@ test("private field-share fragments remain excluded before canonical redirects a
  }
  for(const path of ["/","/tr/compare/","/articles/"])assert.equal(analyticsEnvironment("https://tractorvs.com"+path+"#field-scenario-v1=area=10"),"off");
  assert.equal(analyticsEnvironment("https://tractorvs.com/compare/?field-share=1"),"production");
+});
+
+test("explicit GA4 Explore URL and same-origin referrer values exclude all search parameters and fragments",()=>{
+ for(const origin of ["https://tractorvs.com","http://127.0.0.1:4173"]){
+  for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+   const path=(lang==="en"?"":"/"+lang)+"/explore";
+   for(const suffix of ["","/"]){
+    assert.equal(exploreAnalyticsPath(origin+path+suffix+"?q=fixture&utm_source=example#fragment",origin),origin+path+suffix);
+   }
+  }
+  for(const path of ["/en/explore/","/fake/tr/explore/","/tr/explore/other/","/tr/compare/?q=fixture","/explore-other/"]){
+   assert.equal(exploreAnalyticsPath(origin+path,origin),undefined,path);
+  }
+ }
+ for(const href of ["","not a URL","https://tractorvs.com.evil.example/tr/explore/?q=fixture","https://user@tractorvs.com/tr/explore/","https://tractorvs.com:444/tr/explore/","http://tractorvs.com/tr/explore/","https://www.google.com/explore/"]){
+  assert.equal(exploreAnalyticsPath(href,"https://tractorvs.com"),undefined,href);
+ }
+ const source=readFileSync(new URL("../src/components/AnalyticsConsent.astro",import.meta.url),"utf8");
+ assert.match(source,/exploreAnalyticsPath\(window\.location\.href, window\.location\.origin\)/);
+ assert.match(source,/exploreAnalyticsPath\(document\.referrer, window\.location\.origin\)/);
+ assert.match(source,/finderLocation \? \{ page_location: finderLocation \}/);
+ assert.match(source,/finderReferrer \? \{ page_referrer: finderReferrer \}/);
 });

@@ -27,6 +27,11 @@ export function bindCommittedSearch(input,apply){
  const commit=()=>{const next=input.value;if(next===last)return;last=next;apply(next);};
  input.addEventListener("compositionstart",()=>{composing=true;});
  input.addEventListener("compositionend",()=>{composing=false;commit();});
- input.addEventListener("input",event=>{if(!composing&&!event?.isComposing)commit();});
+ input.addEventListener("input",event=>{
+  // Deferred initialization can miss compositionstart. Once a native
+  // composing input is observed, keep the last committed query until end.
+  if(event?.isComposing){composing=true;return;}
+  if(!composing)commit();
+ });
  return {value:()=>last,isComposing:()=>composing,reset(){composing=false;last=input.value;}};
 }

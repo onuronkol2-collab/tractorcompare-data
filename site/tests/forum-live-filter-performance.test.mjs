@@ -79,3 +79,23 @@ test("live refresh preserves previously approved live topics, excludes static du
  assert.equal(grid.children.length,0);assert.equal(root.hidden,true);
  assert.equal(events.length,4);
 });
+
+
+test("relevance scores each public forum row once and preserves original ties",()=>{
+ const make=(id,title,body)=>({id,dataset:{forumTitleSearch:title,forumSearch:body,forumPublishedAt:"2026-11-22T00:00:00Z",forumReplyCount:"1"},hasAttribute:()=>true});
+ const body=make("body","hydraulic","tractor hydraulic"),title=make("title","tractor","tractor"),tie=make("tie","tractor","tractor"),none=make("none","other","other");
+ let rows=[body,title,tie,none],scored=0;
+ const grid={querySelectorAll:()=>rows.slice(),append(row){rows=rows.filter(x=>x!==row);rows.push(row);}};
+ const script=hub.slice(hub.indexOf(" const sortPublicRows="),hub.indexOf(" const updatePublicCounts="));
+ const context=vm.createContext({document:{querySelectorAll:()=>[grid]},view:"latest",sortSelect:{value:"relevance"},forumBrowseOrder,replyCount:el=>Number(el.dataset.forumReplyCount),forumSearchRank:(title,body,terms)=>{scored++;return terms.reduce((n,t)=>n+(title.includes(t)?4:0)+(body.includes(t)?1:0),0);}});
+ vm.runInContext(stripTypeScriptTypes(script+'\nsortPublicRows(["tractor"]);'),context);
+ assert.deepEqual(rows.map(x=>x.id),["title","tie","body","none"]);assert.equal(scored,4);
+ context.view="popular";vm.runInContext('sortPublicRows(["tractor"]);',context);assert.equal(scored,4);
+});
+test("forum filter and live refresh use committed text, not unfinished composition",()=>{
+ assert.match(hub,/bindCommittedSearch\(input,\(\)=>\{pageLimit=FORUM_PAGE_SIZE;filter\(\)\}\)/);
+ assert.match(hub,/forumSearchTerms\(searchBinding\?\.value\(\)\|\|"",lang\)/);
+ assert.match(hub,/sortPublicRows\(q\)/);
+ assert.match(hub,/if\(input\)\{input\.value="";searchBinding\?\.reset\(\);\}/);
+ assert.match(hub,/document\.addEventListener\("tractorvs-forum-live-updated",filter\)/);
+});

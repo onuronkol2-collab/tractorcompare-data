@@ -54,6 +54,7 @@ for(const lang of LANGUAGES){
     await assertRelease();
     await expect(page.locator("html")).toHaveAttribute("lang",lang.html);
     await expect(page.locator(".finder-group:visible")).toHaveCount(3);
+    await expect(page.locator("[data-site-finder]")).toHaveAttribute("data-finder-ready","true");
     await expect(page.locator("#finder-query")).toBeVisible();
     for(const target of ["articles/#atlas-brands","field-lab/#machine-context","guides/farm-cost-calculator/#purchase-quote-comparison","guides/choosing-a-tractor/#guide-buyer-journey"])await expect(page.locator('.finder-group a[href="'+root+target+'"]')).toHaveCount(1);
     if(lang.code==="tr"){
@@ -64,9 +65,14 @@ for(const lang of LANGUAGES){
       await assertRelease();
       await expect(page.locator("#farm-cost-form")).toBeInViewport();
       await page.locator(".wayfinding-find").click();
+      await assertRelease();
+      await expect(page.locator("[data-site-finder]")).toHaveAttribute("data-finder-ready","true");
       await input.fill(searchTerm);
+      await expect(input,"entered model query remains intact").toHaveValue(searchTerm);
       const hit=page.locator("[data-model-hits] li a").first();
+      await expect(hit.locator("strong"),"visible real model result after search").toBeVisible();
       const name=(await hit.locator("strong").innerText()).trim();
+      expect(name).not.toBe("");
       await expect(hit).toHaveAttribute("href",/^\/tr\/tractors\/[a-z0-9-]+\/$/);
       await hit.click();
       await assertRelease();

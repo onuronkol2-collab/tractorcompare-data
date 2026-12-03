@@ -82,3 +82,20 @@ test("area input bounds follow the selected unit and the existing calculation en
  assert.match(scenarios,/bindFarmAreaInputBounds\(form,"unit"\)/);
  for(const source of [cost,scenarios])assert.match(source,/!Number\.isFinite\(value\)/);
 });
+
+
+test("cost result copy requires exact current valid form snapshot and guards stale clipboard completion",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const cost=readFileSync(new URL("../src/components/FarmCost.astro",import.meta.url),"utf8");
+ assert.match(cost,/projectFormSnapshot\(form\)===snapshot/);
+ assert.match(cost,/if\(!status\|\|!current\(\)/);
+ assert.match(cost,/form\.matches\(":valid"\)&&projectFormSnapshot\(form\)===snapshot/);
+ assert.match(cost,/if\(ticket!==copyAttempt\|\|version!==revision\)return;/);
+ assert.match(cost,/if\(!current\(\)\)\{clear\(\);return;\}/);
+ assert.match(cost,/for\(const event of \["input","change","reset"\]\)form.addEventListener\(event,clear\)/);
+ assert.match(cost,/form.addEventListener\("invalid",/);
+ assert.match(cost,/calculate\(false\);/);
+ assert.match(cost,/if\(notify\)window.dispatchEvent\(new Event\(FARM_TOOL_DONE_EVENT\)\)/);
+ const area=readFileSync(new URL("../src/lib/farm-area-input.mjs",import.meta.url),"utf8");
+ assert.match(area,/form.addEventListener\("reset",\(\)=>setTimeout\(sync,0\)\)/);
+});
