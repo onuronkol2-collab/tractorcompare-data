@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {scanHeadTags,inspectMetaDescription,auditBuiltMetaDescriptions,descriptionReuseGroups}
+import {scanHeadTags,inspectMetaDescription,auditBuiltMetaDescriptions,descriptionReuseGroups,createMetaDescriptionCollector,metaLengthAdvisoryBatches}
   from "../scripts/verify-sitewide-meta-descriptions.mjs";
 
 const page=(description,robots="index,follow")=>
@@ -175,4 +175,36 @@ test("raw text end-tag delimiter and quoted attributes match actual HTML tag bou
  const scan=scanHeadTags(unclosed,{document:true,includeAnchors:true,includeMainRange:true});
  assert.deepEqual(scan.anchors,[]);
  assert.equal(scan.mainRange,null);
+});
+
+
+test("complete long-description inventory preserves every route, locale and length without changing the editorial gate",()=>{
+ const collector=createMetaDescriptionCollector(".");
+ for(let i=124;i>=0;i--){
+  const file=(i%2?"tr/":"")+"guides/review-"+String(i).padStart(3,"0")+"/index.html";
+  collector.add(file,page('<meta name="description" content="'+"a".repeat(161+i%3)+'">'));
+ }
+ collector.add("de/guides/exact-limit/index.html",page('<meta name="description" content="'+"x".repeat(160)+'">'));
+ collector.add("es/preview/index.html",page('<meta name="description" content="'+"z".repeat(500)+'">',"noindex"));
+ const result=collector.finish();
+ assert.equal(result.over160,125);
+ assert.equal(result.indexablePages,126);
+ assert.equal(result.errors.length,0);
+ assert.equal(result.longExamples.length,20);
+ assert.equal(result.longPages.length,125);
+ assert.equal(new Set(result.longPages.map(x=>x.file)).size,125);
+ assert.equal(result.byLocale.tr.over160,62);
+ assert.equal(result.byLocale.en.over160,63);
+ assert.equal(result.byLocale.de.over160,0);
+ assert.ok(result.longPages.every(x=>x.length>160&&x.locale!=="es"));
+ for(let i=1;i<result.longPages.length;i++){
+  const a=result.longPages[i-1],b=result.longPages[i];
+  assert.ok(a.length>b.length||a.length===b.length&&a.file<b.file);
+ }
+ const batches=metaLengthAdvisoryBatches(result);
+ assert.deepEqual(batches.map(x=>x.pages.length),[50,50,25]);
+ assert.deepEqual(batches.map(x=>[x.batch,x.batches,x.total]),[[1,3,125],[2,3,125],[3,3,125]]);
+ assert.deepEqual(batches.flatMap(x=>x.pages),result.longPages);
+ assert.deepEqual(metaLengthAdvisoryBatches({over160:0,longPages:[]}),[]);
+ assert.throws(()=>metaLengthAdvisoryBatches({over160:125,longPages:[]}),/Incomplete/);
 });
