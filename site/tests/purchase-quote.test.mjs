@@ -46,3 +46,25 @@ test("written quote date status is based only on entered dates, inclusive on exp
   assert.ok(report.includes(c.cashNote));assert.ok(report.includes(c.dateNote));assert.ok(report.includes(c.expired));assert.ok(report.includes(c.expiryUnknown));assert.ok(report.includes("-2000.00 TRY"));
  }
 });
+
+test("itemized B minus A differences reconcile exactly to net and parity reduction",()=>{
+ const r=comparePurchaseQuotes(x);
+ assert.deepEqual(r.differences,{price:499990,charges:-500020,credit:-500030,gross:-30,net:500000});
+ assert.equal(r.differences.price+r.differences.charges-r.differences.credit,r.netDifference);
+ assert.deepEqual(r.netParity,{side:"b",reduction:500000});
+ assert.deepEqual(comparePurchaseQuotes({...x,a:x.b,b:x.a}).netParity,{side:"a",reduction:500000});
+ assert.equal(comparePurchaseQuotes({...x,b:x.a}).netParity,null);
+ const huge={...x,a:{...x.a,price:"999999999999.99",charges:"999999999999.99",credit:"0"},b:{...x.b,price:"0.01",charges:"0",credit:"0.01"}};
+ assert.deepEqual(comparePurchaseQuotes(huge).netParity,{side:"a",reduction:199999999999998});
+ for(const c of Object.values(copy)){
+  const report=purchaseQuoteReport(x,c,n=>n.toFixed(2));
+  assert.ok(report.includes(c.parityHeading));assert.ok(report.includes(c.parityNote));assert.ok(report.includes(c.offerB+": 5000.00 TRY"));
+  assert.ok(purchaseQuoteReport({...x,b:x.a},c,n=>n.toFixed(2)).includes(c.parityEqual));
+ }
+});
+test("visible offer breakdown and report use the same exact difference keys",()=>{
+ const markup=readFileSync(new URL("../src/components/PurchaseQuoteComparison.astro",import.meta.url),"utf8");
+ const client=readFileSync(new URL("../src/lib/purchase-quote-client.mjs",import.meta.url),"utf8");
+ assert.ok(markup.includes('["price","charges","credit","gross","net"] as const'));
+ assert.ok(client.includes("out.differences[key]"));assert.ok(client.includes('parity.textContent=""'));
+});

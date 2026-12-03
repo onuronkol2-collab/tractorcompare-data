@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {reviewFacts,sameMeasure,screenModels,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges} from "../src/lib/decision-workbench.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {reviewFacts,sameMeasure,screenModels,screenModelRequirements,unambiguousReviewModels,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges} from "../src/lib/decision-workbench.mjs";
 const f={key:"rear_lift_capacity",unit:"kg",context:"Measured at link ends",rpm:null,value:1000,url:"https://example.com/spec"};
 const row={id:"a",slug:"model-a",recordedAt:"2026-12-01T12:00:00.000Z",checked:["identity"],facts:[f]};
 test("only exact documented measures and sources qualify; conflicts fail closed",()=>{assert.equal(sameMeasure(f,{...f,context:"Different point"}),false);assert.deepEqual(reviewFacts([{...f,url:"javascript:alert(1)"}]),[]);assert.deepEqual(reviewFacts([f,{...f,value:1100}]),[]);const models=[{slug:"model-a",name:"A",facts:[f]},{slug:"model-b",name:"B",facts:[{...f,value:1250}]},{slug:"model-c",name:"C",facts:[{...f,context:"Different point",value:2000}]},{slug:"model-d",name:"D",facts:[]}];assert.deepEqual(screenModels(models,f,1000,"model-a").map(x=>x.slug),["model-b"]);assert.throws(()=>screenModels(models,f,-1));});
@@ -126,4 +126,16 @@ test("per-criterion evidence coverage does not overstate all-requirements matche
  assert.deepEqual(result.matches.map(m=>m.slug),["pass"]);
  assert.equal(result.missing,2);assert.equal(result.insufficient,0);
  assert.deepEqual(result.coverage,[{matched:1,insufficient:1,unknown:1},{matched:2,insufficient:0,unknown:1}]);
+});
+
+test("both screen paths and selected model index exclude every duplicate slug, including malformed duplicates",()=>{
+ const models=[{slug:"duplicate",name:"First",facts:[f]},{slug:"duplicate",name:"",facts:[]},{slug:"unique",name:"Unique",facts:[f]}];
+ assert.deepEqual(unambiguousReviewModels(models).map(m=>m.slug),["unique"]);
+ assert.deepEqual(screenModels(models,f,1).map(m=>m.slug),["unique"]);
+ assert.deepEqual(screenModelRequirements(models,[{reference:f,minimum:1}]).matches.map(m=>m.slug),["unique"]);
+ assert.deepEqual(unambiguousReviewModels([...models,{slug:"unique",name:"Other",facts:[]}]),[]);
+ assert.throws(()=>unambiguousReviewModels(null));
+ const client=readFileSync(new URL("../src/lib/decision-workbench-client.mjs",import.meta.url),"utf8");
+ assert.ok(client.includes("unambiguousReviewModels(rawModels)"));
+ assert.ok(client.includes('catch{return {slug:o.value,name:"",facts:[]}}'));
 });

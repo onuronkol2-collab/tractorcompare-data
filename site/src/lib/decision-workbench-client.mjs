@@ -1,11 +1,12 @@
 import {downloadLocalText} from "./local-text-download.mjs";
 import {commitLocalRows} from "./local-record-write.mjs";
-import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches,decisionComparisonHref,decisionReviewText,unresolvedInspectionQuestions,reviewRequirementAssessment} from "./decision-workbench.mjs";
+import {DECISION_KEY,MAX_DECISIONS,MAX_FILE,reviewFacts,screenModelRequirements,unambiguousReviewModels,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges,decisionSnapshotMatches,decisionComparisonHref,decisionReviewText,unresolvedInspectionQuestions,reviewRequirementAssessment} from "./decision-workbench.mjs";
 export function mountDecisionWorkbench(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const host=root.closest("[data-model-context]"),select=host?.querySelector("[data-equipment-model]");if(!select)return;
  const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),fmt=new Intl.NumberFormat(root.dataset.lang,{maximumFractionDigits:3});
- const models=[...select.options].slice(1).flatMap(o=>{try{return [{slug:o.value,name:o.textContent.trim(),id:o.dataset.modelId,href:o.dataset.modelLink,facts:reviewFacts(JSON.parse(o.dataset.reviewFacts||"[]"))}]}catch{return []}}),bySlug=new Map(models.map(m=>[m.slug,m]));
+ const rawModels=[...select.options].slice(1).map(o=>{try{return {slug:o.value,name:o.textContent.trim(),id:o.dataset.modelId,href:o.dataset.modelLink,facts:reviewFacts(JSON.parse(o.dataset.reviewFacts||"[]"))}}catch{return {slug:o.value,name:"",facts:[]}}});
+ const models=unambiguousReviewModels(rawModels),bySlug=new Map(models.map(m=>[m.slug,m]));
  const check=[...root.querySelectorAll("[data-review-check]")],controls=q("[data-review-controls]"),screen=q("[data-screen-controls]"),fact=q("[data-screen-fact]"),minimum=q("[data-screen-min]"),history=q("[data-review-history]"),status=q("[data-review-status]"),results=q("[data-screen-results]"),screenStatus=q("[data-screen-status]"),file=q("[data-review-import]"),exp=q("[data-review-export]");
  const extraFacts=[...root.querySelectorAll("[data-screen-extra-fact]")],extraMinimums=[...root.querySelectorAll("[data-screen-extra-min]")],screenDetails=q("[data-screen-details]");
  const buyer=JSON.parse(root.dataset.buyerCopy||"{}"),progress=q("[data-review-progress]"),reviewReport=q("[data-review-report]"),reportStatus=q("[data-review-report-status]"),reportPreview=q("[data-review-report-preview]"),reportText=q("[data-review-report-text]");
@@ -87,10 +88,10 @@ export function mountDecisionWorkbench(root){
  }
 
  function render(){const m=bySlug.get(select.value),changed=selected!==(m?.slug||"");if(changed){selected=m?.slug||"";for(const el of check)el.checked=false;for(const el of [minimum,...extraMinimums])el.value="";clearScreen()}
-  current=m||null;controls.disabled=!m||!load();q("[data-review-model]").textContent=m?.name||"—";const list=q("[data-review-facts]");list.replaceChildren();for(const f of m?.facts||[])addFact(list,f);if(m&&!m.facts.length){const li=document.createElement("li");li.textContent=c[23];list.append(li)}
+  current=m||null;controls.disabled=!m||!load();q("[data-review-model]").textContent=m?.name||(select.value?c[36]:"—");const list=q("[data-review-facts]");list.replaceChildren();for(const f of m?.facts||[])addFact(list,f);if(m&&!m.facts.length){const li=document.createElement("li");li.textContent=c[23];list.append(li)}
   populateFacts(m,changed);screen.disabled=!m?.facts.length;refreshReview();
  }
- q("[data-review-save]").onclick=()=>{if(!current||!load())return;if(rows.length>=MAX_DECISIONS){status.textContent=c[24];return}save([...rows,{id:crypto.randomUUID(),slug:current.slug,recordedAt:new Date().toISOString(),facts:current.facts,checked:check.filter(x=>x.checked).map(x=>x.value)}])};
+ q("[data-review-save]").onclick=()=>{if(!current||controls.disabled||select.value!==current.slug){render();return}if(!load())return;if(rows.length>=MAX_DECISIONS){status.textContent=c[24];return}save([...rows,{id:crypto.randomUUID(),slug:current.slug,recordedAt:new Date().toISOString(),facts:current.facts,checked:check.filter(x=>x.checked).map(x=>x.value)}])};
  if(reviewReport)reviewReport.onclick=()=>{
   if(!current||controls.disabled||select.value!==current.slug){render();return}clearReport();
   try{
