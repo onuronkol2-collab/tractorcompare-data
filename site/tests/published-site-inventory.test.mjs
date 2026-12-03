@@ -142,7 +142,7 @@ test("homepage model discovery uses followable, existing canonical model URLs in
  const run=anchors=>verifyHomeDiscoveryModelLinks({anchors,locale,expectedModelUrls:new Set([url]),origin});
  assert.equal(run(['<a href="/tr/tractors/tractor-a/">','<a rel="nofollow" href="/tr/compare/?left=a">']),1);
  assert.equal(run([]),0);
- for(const href of ["/de/tractors/tractor-a/","/tr/tractors/unknown/","/tr/tractors/tractor-a/?q=x"])
+ for(const href of ["/de/tractors/tractor-a/","/tr/tractors/unknown/","/tr/tractors/unknown","/tr/tractors/tractor-a","/tr/tractors/tractor-a/?q=x"])
   assert.throws(()=>run(['<a href="'+href+'">']),/noncanonical or unpublished model/);
  assert.throws(()=>run(['<a href="/tr/tractors/tractor-a/" rel="nofollow">']),/model link is nofollow/);
 });
