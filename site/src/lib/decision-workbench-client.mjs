@@ -5,7 +5,7 @@ export function mountDecisionWorkbench(root){
  if(root.dataset.mounted)return;root.dataset.mounted="true";
  const host=root.closest("[data-model-context]"),select=host?.querySelector("[data-equipment-model]");if(!select)return;
  const c=JSON.parse(root.dataset.copy),q=s=>root.querySelector(s),fmt=new Intl.NumberFormat(root.dataset.lang,{maximumFractionDigits:3});
- const rawModels=[...select.options].slice(1).map(o=>{try{return {slug:o.value,name:o.textContent.trim(),id:o.dataset.modelId,href:o.dataset.modelLink,facts:reviewFacts(JSON.parse(o.dataset.reviewFacts||"[]"))}}catch{return {slug:o.value,name:"",facts:[]}}});
+ const rawModels=[...select.options].slice(1).map(o=>{try{return {slug:o.value,name:o.textContent.trim(),id:o.dataset.modelId,href:o.dataset.modelLink,facts:reviewFacts(JSON.parse(o.dataset.reviewFacts||"[]"))}}catch{return {slug:o.value,id:o.dataset.modelId,name:"",facts:[]}}});
  const models=unambiguousReviewModels(rawModels),bySlug=new Map(models.map(m=>[m.slug,m]));
  const check=[...root.querySelectorAll("[data-review-check]")],controls=q("[data-review-controls]"),screen=q("[data-screen-controls]"),fact=q("[data-screen-fact]"),minimum=q("[data-screen-min]"),history=q("[data-review-history]"),status=q("[data-review-status]"),results=q("[data-screen-results]"),screenStatus=q("[data-screen-status]"),file=q("[data-review-import]"),exp=q("[data-review-export]");
  const extraFacts=[...root.querySelectorAll("[data-screen-extra-fact]")],extraMinimums=[...root.querySelectorAll("[data-screen-extra-min]")],screenDetails=q("[data-screen-details]");

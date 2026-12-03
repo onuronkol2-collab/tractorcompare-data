@@ -56,7 +56,7 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
   <p>{c.description}</p>
   <p><a href={localizedPath(lang,"/fuel-decision/")}>{fuelDecisionCopy[lang].title} · DLG PowerMix</a></p>
   <p class="cost-note">{c.note}</p>
-  <nav class="farm-tool-jump" aria-label={buyerCopy[lang].heading} data-purchase-tool-nav>
+  <nav class="purchase-tool-jump" aria-label={buyerCopy[lang].heading} data-purchase-tool-nav>
    <a href="#farm-ownership-alternatives">{ownershipLabels[lang][0]}</a>
    <a href="#purchase-quote-comparison">{quoteCopy[lang].title}</a>
    <a href="#purchase-review">{reviewCopy[lang][0]}</a>
@@ -187,8 +187,8 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
  /* Long translated tool headings must wrap even with wide fallback fonts.
     Keep table scrolling local; never hide document overflow. */
  .cost-page :global(:is(h2,h3)){overflow-wrap:anywhere}
- .farm-tool-jump{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1.25rem}
- .farm-tool-jump a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .75rem;border:1px solid #708478;border-radius:.5rem;box-sizing:border-box;max-width:100%}
+ .farm-tool-jump,.purchase-tool-jump{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1.25rem}
+ .farm-tool-jump a,.purchase-tool-jump a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .75rem;border:1px solid #708478;border-radius:.5rem;box-sizing:border-box;max-width:100%}
  .farm-example{border-inline-start:3px solid currentColor;padding-inline-start:1rem;margin-block:1.5rem;scroll-margin-top:6rem;min-width:0}
  .field-reference-table{overflow-x:auto;max-width:100%;padding-block:.25rem}
  .field-reference-table:focus-visible,.farm-example a:focus-visible{outline:2px solid currentColor;outline-offset:3px}

@@ -33,3 +33,10 @@ test("buyer journey links directly to existing localized cost, quote and exact-m
  }
  for(const prefix of ["","tr/","[locale]/"])assert.ok(read("src/pages/"+prefix+"guides/farm-cost-calculator/index.astro").includes("FarmCost"));
 });
+
+test("new buyer shortcuts leave the existing fourteen-link calculator navigation contract intact",()=>{
+ const cost=read("src/components/FarmCost.astro");
+ assert.ok(cost.includes('<nav class="purchase-tool-jump"'));
+ const first=cost.match(/<nav class="farm-tool-jump"[^>]*>([\s\S]*?)<\/nav>/);
+ assert.ok(first);assert.equal([...first[1].matchAll(/<a href="#[^"]+">/g)].length,14);
+});

@@ -137,5 +137,12 @@ test("both screen paths and selected model index exclude every duplicate slug, i
  assert.throws(()=>unambiguousReviewModels(null));
  const client=readFileSync(new URL("../src/lib/decision-workbench-client.mjs",import.meta.url),"utf8");
  assert.ok(client.includes("unambiguousReviewModels(rawModels)"));
- assert.ok(client.includes('catch{return {slug:o.value,name:"",facts:[]}}'));
+ assert.ok(client.includes('catch{return {slug:o.value,id:o.dataset.modelId,name:"",facts:[]}}'));
+});
+
+test("alternate slugs with the same exact UUID are ambiguous even when case or display metadata differs",()=>{
+ const id="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
+ const rows=[{slug:"one",name:"One",id,facts:[f]},{slug:"two",name:"",id:id.toUpperCase(),facts:[]},{slug:"three",name:"Three",id:"11111111-2222-3333-4444-555555555555",facts:[f]}];
+ assert.deepEqual(unambiguousReviewModels(rows).map(m=>m.slug),["three"]);
+ assert.deepEqual(screenModelRequirements(rows,[{reference:f,minimum:1}]).matches.map(m=>m.slug),["three"]);
 });

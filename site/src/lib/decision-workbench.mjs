@@ -10,17 +10,19 @@ export const REVIEW_FIELDS=Object.freeze({
 });
 const str=(v,n)=>typeof v==="string"&&v.length>0&&v.length<=n&&v.trim()===v&&!/[\u0000-\u001f\u007f]/.test(v);
 const slug=v=>typeof v==="string"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)&&v.length<=160;
+const exactId=v=>typeof v==="string"&&v.length===36&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v.toLowerCase():null;
 export function safeSource(v){if(typeof v!=="string"||v.length>2048)return false;try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)&&!!u.hostname&&!u.username&&!u.password}catch{return false}}
 const num=(v,min,max)=>typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max;
 export function validFact(f){return !!f&&Object.hasOwn(REVIEW_FIELDS,f.key)&&f.unit===REVIEW_FIELDS[f.key]&&num(f.value,0.001,1e9)&&str(f.context,400)&&(f.rpm===null||num(f.rpm,1,100000))&&safeSource(f.url)}
 export function sameMeasure(a,b){return validFact(a)&&validFact(b)&&a.key===b.key&&a.unit===b.unit&&a.context===b.context&&a.rpm===b.rpm}
 export function reviewFacts(rows){if(!Array.isArray(rows))return [];return rows.filter(validFact).filter((f,i,a)=>a.findIndex(x=>sameMeasure(f,x))===i&&!a.some(x=>sameMeasure(f,x)&&x.value!==f.value)).map(({key,unit,context,rpm,value,url})=>({key,unit,context,rpm,value,url}))}
-/** Reject every ambiguous slug, including a duplicate row with invalid display data. */
+/** Reject ambiguous slugs and UUIDs, including rows with invalid display data.
+ * Callers may omit IDs for numerical-only screens, but comparison links always require them. */
 export function unambiguousReviewModels(models){
  if(!Array.isArray(models))throw Error("invalid models");
- const counts=new Map();
- for(const m of models)if(slug(m?.slug))counts.set(m.slug,(counts.get(m.slug)||0)+1);
- return models.filter(m=>slug(m?.slug)&&str(m.name,400)&&counts.get(m.slug)===1);
+ const counts=new Map(),ids=new Map();
+ for(const m of models){if(slug(m?.slug))counts.set(m.slug,(counts.get(m.slug)||0)+1);const id=exactId(m?.id);if(id)ids.set(id,(ids.get(id)||0)+1);}
+ return models.filter(m=>{const id=exactId(m?.id);return slug(m?.slug)&&str(m.name,400)&&counts.get(m.slug)===1&&(!id||ids.get(id)===1)});
 }
 export function screenModels(models,reference,minimum,excluded=""){
  if(!validFact(reference)||!num(minimum,0,1e9)||!Array.isArray(models))throw Error("invalid screen");
