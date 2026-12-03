@@ -40,13 +40,30 @@ test("all 10 homepages share one task-first design and retain SEO descriptions",
   assert.match(home,/getPublicCatalog\(\)/);
   assert.doesNotMatch(home,/Math\.random|fake|hardcodedCount|aggregateRating|offers:/i);
 });
-test("homepage links only to source-backed, published EN/TR brand guides",()=>{
+test("every locale homepage discovers only real published brand collection routes",()=>{
   assert.match(home,/import \{listedBrandCollections\} from "\.\.\/lib\/brand-discovery-pilot\.mjs"/);
-  assert.match(home,/const publishedBrandGuides=\(lang==="en"\|\|lang==="tr"\)/);
-  assert.match(home,/listedBrandCollections\(catalogue\.tractors\)/);
+  assert.match(home,/const publishedBrandGuides=listedBrandCollections\(catalogue\.tractors\);/);
+  assert.doesNotMatch(home,/const publishedBrandGuides=\(lang/);
   assert.match(home,/<nav class="home-brand-row home-brand-guides"/);
   assert.match(home,/href=\{localizedPath\(lang,"\/brands\/"\+brand\.slug\+"\/"\)\}/);
   assert.match(home,/publishedBrandGuides\.length > 0/);
+  for(const path of ["pages/brands/[slug].astro","pages/tr/brands/[slug].astro","pages/[locale]/brands/[slug].astro"]){
+    assert.match(read(path),/listedBrandCollections\(catalog\.tractors\)/);
+  }
+  assert.match(read("pages/[locale]/brands/[slug].astro"),/NEW_LOCALES\.flatMap/);
+  assert.match(home,/const homeBrandCopy=brandDirectoryText\(lang\)/);
+  assert.match(home,/homeBrandCopy\[0\]/);
+  assert.match(home,/homeBrandCopy\[10\]/);
+});
+test("homepage prefers followable canonical brand pages and preserves safe fallback search",()=>{
+  assert.match(home,/new Map\(publishedBrandGuides\.map\(brand=>\[brand\.name,brand\]\)\)/);
+  const start=home.indexOf("const collection=homeBrandCollections.get(brand);");
+  assert.ok(start>=0);
+  const branch=home.slice(start,home.indexOf("})}",start));
+  assert.match(branch,/return collection \? \(/);
+  assert.match(branch,/href=\{localizedPath\(lang,"\/brands\/"\+collection\.slug\+"\/"\)\}>/);
+  assert.match(branch,/href=\{catalogUrl \+ "\?q=" \+ encodeURIComponent\(brand\)\} rel="nofollow">/);
+  assert.equal((branch.match(/rel="nofollow"/g)||[]).length,1);
 });
 
 test("homepage model/brand searches are actually used to filter catalogue",()=>{
@@ -141,4 +158,25 @@ test("PTO discovery links only to the existing English and Turkish guide edition
  assert.ok(home.includes('const ptoGuideUrl = glossaryUrl ? localizedPath(lang, "/guides/pto-and-power-take-off/") : null'));
  assert.ok(home.includes('{ptoGuideUrl && <div class="home-editorial-resource">'));
  assert.ok(home.includes('href={ptoGuideUrl}'));
+});
+
+
+test("homepage surfaces existing reviewed model comparisons only when the full current evidence gate passes",()=>{
+  assert.match(home,/import \{reviewedFamilies,reviewedFamilyFor,reviewedFamilyPairLinks\} from "\.\.\/lib\/reviewed-family-comparisons\.ts"/);
+  assert.match(home,/const featuredFamilySlugs=\["ls-j27","tafe-compact","valtra-n","steyr-impuls"\]/);
+  assert.match(home,/item\.slug===slug&&item\.enabled!==false/);
+  assert.match(home,/item\.tractor_id===family\.models\[0\]\?\.id/);
+  assert.match(home,/model&&reviewedFamilyFor\(model,catalogue\.tractors\)/);
+  assert.match(home,/return reviewed&&model \? \[\{\.\.\.reviewed,comparisonLinks:reviewedFamilyPairLinks\(reviewed,model\.tractor_id,lang\)\}\] : \[\]/);
+  const start=home.indexOf('{homeReviewedFamilies.map(');
+  assert.ok(start>=0);
+  const rendered=home.slice(start,home.indexOf('{powerGroups.length',start));
+  assert.match(rendered,/aria-label=\{family\.copy\[lang\]\[0\]\}/);
+  assert.match(rendered,/href=\{detailBase \+ model\.slug \+ "\/"\}/);
+  const canonical=rendered.slice(0,rendered.indexOf('{comparisonLinks&&'));
+  assert.doesNotMatch(canonical,/nofollow|\?left=|\?q=/);
+  assert.match(rendered,/comparisonLinks\.links\.map\(pair=><a href=\{pair\.href\} rel="nofollow">/);
+  assert.match(rendered,/\{pair\.label\}/);
+  assert.match(rendered,/aria-label=\{comparisonLinks\.heading\}/);
+  assert.match(read("components/TractorDetail.astro"),/preparedFamily && <ReviewedFamilyComparison/);
 });

@@ -99,6 +99,89 @@ export function compareSearchEvidence(previous,current,options={}){
   observedPropertyDelta:coverage?{clicks:b.daily.observedPropertyMetrics.clicks-a.daily.observedPropertyMetrics.clicks,impressions:b.daily.observedPropertyMetrics.impressions-a.daily.observedPropertyMetrics.impressions}:null,
   interpretation:"Even complete returned dates are not independent proof of collection health. No missing row becomes zero; no causality or site-visitor claim."};
 }
+
+/** Page-only exports have different aggregation semantics than property totals
+ * or page-query reports. Missing rows are inspection candidates, never zero. */
+function pageTypeFor(url){
+ const pieces=new URL(url).pathname.split("/").filter(Boolean);
+ if(LOCALES.has(pieces[0]))pieces.shift();
+ if(!pieces.length)return "home";
+ if(pieces[0]==="tractors")return pieces.length===2?"model":"catalogue";
+ if(pieces[0]==="brands")return pieces.length===2?"brand":"brand-directory";
+ if(pieces[0]==="compare")return pieces.length===1?"comparison-tool":"editorial-comparison";
+ if(pieces[0]==="guides")return "guide";
+ if(pieces[0]==="articles"||pieces[0]==="reviews")return "editorial";
+ if(pieces[0]==="forum")return "community";
+ return "other";
+}
+function pageCohorts(records){
+ const groups=new Map();
+ for(const row of records){
+  const key=row.locale+"|"+row.pageType;
+  const group=groups.get(key)??[];
+  group.push(row);groups.set(key,group);
+ }
+ return [...groups.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([key,rows])=>({
+  locale:key.split("|")[0],pageType:key.split("|")[1],returnedPages:rows.length,
+  pagesWithImpressions:rows.filter(r=>r.impressions>0).length,observedMetrics:totals(rows)
+ }));
+}
+export function pageEvidenceReview(snapshot,{inventory=null}={}){
+ if(!snapshot||snapshot.property!=="sc-domain:tractorvs.com"||snapshot.searchType!=="web"||snapshot.dimension!=="page"||snapshot.finalized!==true||!Array.isArray(snapshot.rows)||!Array.isArray(snapshot.dailyRows))
+  throw Error("Expected finalized web page-only rows and separate daily property rows");
+ const days=datesBetween(snapshot.startDate,snapshot.endDate);
+ const daily=dailyCoverage(snapshot.dailyRows,days,searchMetrics);
+ if(inventory!==null&&(!Array.isArray(inventory)||inventory.some(u=>canonicalSyntax(u)!==u||typeof u!=="string")||new Set(inventory).size!==inventory.length))
+  throw Error("Invalid supplied canonical inventory");
+ const approved=inventory===null?null:new Set(inventory);
+ const pages=new Map(),seen=new Set(),excluded={noncanonical:0,notInInventory:0};
+ for(const row of snapshot.rows){
+  if(!row||typeof row!=="object"||Object.hasOwn(row,"query")||typeof row.url!=="string")throw Error("Invalid page-only row");
+  const metrics=searchMetrics(row);
+  if(seen.has(row.url))throw Error("Duplicate page row; export a single dimension scope");
+  seen.add(row.url);
+  const url=canonicalSyntax(row.url);
+  if(!url){excluded.noncanonical++;continue;}
+  if(approved&&!approved.has(url)){excluded.notInInventory++;continue;}
+  pages.set(url,{url,locale:localeFor(url),pageType:pageTypeFor(url),...metrics});
+ }
+ const records=[...pages.values()];
+ return {property:snapshot.property,startDate:snapshot.startDate,endDate:snapshot.endDate,finalized:true,
+  inventoryChecked:approved!==null,daily:{...daily,observedPropertyMetrics:totals(daily.rows)},
+  returnedPageRows:snapshot.rows.length,excluded,records,cohorts:pageCohorts(records),
+  interpretation:"Page-only returned observations; absent rows and dates are not zeros. Page sums are not property totals, and returned URLs are not a count of indexed pages."};
+}
+export function comparePageEvidence(previous,current,{inventory=null,minImpressions=10,lossFraction=0.5,inspectionLimit=30}={}){
+ if(!Number.isSafeInteger(minImpressions)||minImpressions<1||!Number.isFinite(lossFraction)||lossFraction<=0||lossFraction>1||!Number.isSafeInteger(inspectionLimit)||inspectionLimit<1||inspectionLimit>100)
+  throw Error("Invalid page inspection thresholds");
+ const a=pageEvidenceReview(previous,{inventory}),b=pageEvidenceReview(current,{inventory});
+ const adjacent=Date.parse(b.startDate)===Date.parse(a.endDate)+86400000;
+ const equalLength=a.daily.requestedDays===b.daily.requestedDays;
+ const comparable=adjacent&&equalLength&&!a.daily.missingDates.length&&!b.daily.missingDates.length;
+ const former=new Map(a.records.map(r=>[r.url,r])),next=new Map(b.records.map(r=>[r.url,r]));
+ const previousOnly=a.records.filter(r=>!next.has(r.url));
+ const currentOnly=b.records.filter(r=>!former.has(r.url));
+ const matched=a.records.filter(r=>next.has(r.url)).map(p=>{
+  const n=next.get(p.url);
+  return {url:p.url,locale:p.locale,pageType:p.pageType,previous:p,current:n,
+   impressionDelta:n.impressions-p.impressions,clickDelta:n.clicks-p.clicks,
+   positionDelta:n.impressions&&p.impressions?n.position-p.position:null};
+ });
+ const candidates=comparable?[
+  ...matched.filter(r=>r.previous.impressions>=minImpressions&&r.impressionDelta<=-r.previous.impressions*lossFraction).map(r=>({
+   url:r.url,locale:r.locale,pageType:r.pageType,reason:"observed-decline",previousImpressions:r.previous.impressions,currentImpressions:r.current.impressions,
+   impressionDelta:r.impressionDelta})),
+  ...previousOnly.filter(r=>r.impressions>=minImpressions).map(r=>({
+   url:r.url,locale:r.locale,pageType:r.pageType,reason:"not-returned-current",previousImpressions:r.impressions,currentImpressions:null,impressionDelta:null}))
+ ].sort((x,y)=>y.previousImpressions-x.previousImpressions||x.url.localeCompare(y.url)):null;
+ return {comparableObservedDailyWindows:comparable,adjacent,equalLength,previous:a,current:b,
+  matchedRows:comparable?matched:null,previousOnly:previousOnly.map(r=>r.url),currentOnly:currentOnly.map(r=>r.url),
+  matchedCohorts:comparable?{previous:pageCohorts(matched.map(r=>r.previous)),current:pageCohorts(matched.map(r=>r.current))}:null,
+  observedPropertyDelta:comparable?{clicks:b.daily.observedPropertyMetrics.clicks-a.daily.observedPropertyMetrics.clicks,impressions:b.daily.observedPropertyMetrics.impressions-a.daily.observedPropertyMetrics.impressions}:null,
+  inspectionCandidates:candidates?candidates.slice(0,inspectionLimit):null,inspectionCandidateCount:candidates?.length??null,
+  interpretation:"Use returned-page and matched-page cohorts separately. Missing current rows require inspection, not a zero or deindexing claim. Thresholds rank investigation only. Actual Google URL Inspection, coverage and crawler evidence remain required."};
+}
+
 export function analyticsEvidenceReview(snapshot){
  if(!snapshot||snapshot.source!=="ga4"||typeof snapshot.property!=="string"||!snapshot.property.trim())throw Error("Expected GA4 property snapshot");
  const days=datesBetween(snapshot.startDate,snapshot.endDate);
@@ -116,6 +199,8 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2);
  if(![1,2].includes(args.length))throw Error("Usage: node growth-evidence-review.mjs current-private.json [previous-private.json]");
  const current=JSON.parse(readFileSync(args[0],"utf8"));
- const result=args.length===2?compareSearchEvidence(JSON.parse(readFileSync(args[1],"utf8")),current):current.source==="ga4"?analyticsEvidenceReview(current):searchEvidenceReview(current);
+ const previous=args.length===2?JSON.parse(readFileSync(args[1],"utf8")):null;
+ const result=args.length===2?(current.dimension==="page"?comparePageEvidence(previous,current):compareSearchEvidence(previous,current)):
+  current.source==="ga4"?analyticsEvidenceReview(current):current.dimension==="page"?pageEvidenceReview(current):searchEvidenceReview(current);
  console.log(JSON.stringify(result,null,2));
 }
