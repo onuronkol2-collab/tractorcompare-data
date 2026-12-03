@@ -130,7 +130,7 @@ test("new project targets integrate into the existing finder without replacing i
   const existing=page.locator('.finder-group a[href="'+prefix+'/guides/farm-cost-calculator/#farm-cost-form"]');
   await expect(existing).toHaveCount(1);
   const targets=[["/articles/#atlas-brands","#atlas-brands"],["/field-lab/#machine-context","#machine-context"],["/guides/farm-cost-calculator/#purchase-quote-comparison","#purchase-quote-comparison"],["/guides/choosing-a-tractor/#guide-buyer-journey","#guide-buyer-journey"]];
-  for(const [path] of targets)await expect(page.locator('.finder-group a[href="'+prefix+path+'"]')).toHaveCount(1);
+  await Promise.all(targets.map(([path])=>expect(page.locator('.finder-group a[href="'+prefix+path+'"]')).toHaveCount(1)));
   const link=page.locator('.finder-group a[href="'+prefix+targets[1][0]+'"]');
   // These additive destinations are in a collapsed native details group.
   // innerText is rendering-dependent here; use the actual DOM label, then

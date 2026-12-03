@@ -6,6 +6,7 @@ const projects=new Map([["chromium",1],["firefox",1],["webkit",2],["mobile-chrom
 const sha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
 const positive=n=>Number.isSafeInteger(n)&&n>0;
 const metric=n=>Number.isFinite(n)&&n>0;
+const imageVersion=s=>typeof s==="string"&&/^\d{8}\.\d+\.\d+$/.test(s);
 const percentile=(a,p)=>[...a].sort((x,y)=>x-y)[Math.ceil(a.length*p)-1];
 const distribution=a=>({samples:a.length,medianMs:percentile(a,.5),p95Ms:percentile(a,.95)});
 function normalize(sample,expectedWorkers,expectedHead,expectedMode){
@@ -20,13 +21,17 @@ function normalize(sample,expectedWorkers,expectedHead,expectedMode){
   if(!part||!projects.has(part.project)||part.total!==projects.get(part.project)||
     part.runId!==sample.runId||part.attempt!==sample.attempt||part.headSha!==sample.headSha||
     !metric(row.jobMs)||row.jobMs>sample.wallMs||!metric(row.installMs)||row.installMs>row.jobMs||
+    !metric(row.testMs)||row.testMs>row.jobMs||row.installMs+row.testMs>row.jobMs||
+    !imageVersion(row.imageVersion)||!metric(row.effectiveCpu)||row.effectiveCpu<expectedWorkers||
+    !metric(row.memoryGiB)||row.memoryGiB<expectedWorkers*2||
     !["warm","cold"].includes(row.cache))throw Error("Invalid benchmark job evidence");
   const group=byProject.get(part.project)||[];group.push(part);byProject.set(part.project,group);
  }
  for(const [project,total] of projects){
   const parts=byProject.get(project);
   if(parts?.length!==total)throw Error("Incomplete benchmark project");
-  mergeBrowserEvidence(parts);
+  const merged=mergeBrowserEvidence(parts);
+  if(!merged.files.length||parts.some(part=>!part.cases.some(c=>c.status==="passed")))throw Error("Empty executed benchmark shard");
   for(const part of parts)for(const c of part.cases){
    const key=project+"|"+c.id;
    if(inventory.has(key))throw Error("Duplicate benchmark case");
@@ -35,7 +40,9 @@ function normalize(sample,expectedWorkers,expectedHead,expectedMode){
  }
  if(!inventory.size||inventory.size>100000)throw Error("Invalid benchmark inventory");
  const cachePattern=sample.parts.map(row=>[row.evidence.project,row.evidence.index,row.cache].join(":")).sort().join("|");
- return {inventory,cachePattern,wall:sample.wallMs,runner:sample.parts.reduce((sum,p)=>sum+p.jobMs,0),install:Math.max(...sample.parts.map(p=>p.installMs))};
+ const imagePattern=sample.parts.map(row=>[row.evidence.project,row.evidence.index,row.imageVersion,row.effectiveCpu,Math.floor(row.memoryGiB)].join(":")).sort().join("|");
+ const jobs=Object.fromEntries(sample.parts.map(p=>[p.evidence.project+"/"+p.evidence.index,{job:p.jobMs,test:p.testMs,install:p.installMs}]));
+ return {inventory,cachePattern,imagePattern,jobs,wall:sample.wallMs,runner:sample.parts.reduce((sum,p)=>sum+p.jobMs,0),install:Math.max(...sample.parts.map(p=>p.installMs))};
 }
 export function compareBrowserBenchmark({headSha,workers,dimension="workers",baseline,candidate}={}){
  const workerExperiment=dimension==="workers"&&[3,4].includes(workers);
@@ -51,13 +58,17 @@ export function compareBrowserBenchmark({headSha,workers,dimension="workers",bas
  const reference=a[0];
  for(const row of [...a,...b]){
   if(row.cachePattern!==reference.cachePattern)throw Error("Mixed cache conditions");
+  if(row.imagePattern!==reference.imagePattern)throw Error("Mixed runner image or resource conditions");
   if(row.inventory.size!==reference.inventory.size||[...reference.inventory].some(([key,value])=>row.inventory.get(key)!==value))throw Error("Changed test inventory or pass/skip coverage");
  }
- const summarize=rows=>({wall:distribution(rows.map(x=>x.wall)),runner:distribution(rows.map(x=>x.runner)),maxInstall:distribution(rows.map(x=>x.install))});
+ const summarize=rows=>({wall:distribution(rows.map(x=>x.wall)),runner:distribution(rows.map(x=>x.runner)),maxInstall:distribution(rows.map(x=>x.install)),jobs:Object.fromEntries(Object.keys(reference.jobs).map(key=>[key,Object.fromEntries(["job","test","install"].map(metric=>[metric,distribution(rows.map(row=>row.jobs[key][metric]))]))]))});
  const before=summarize(a),after=summarize(b);
  return {headSha,workers,dimension,exactCaseCount:reference.inventory.size,baseline:before,candidate:after,
    lowerMedian:after.wall.medianMs<before.wall.medianMs,lowerP95:after.wall.p95Ms<before.wall.p95Ms,
    runnerCostNotIncreased:after.runner.medianMs<=before.runner.medianMs,
+   // A pilot must improve both typical and tail latency without increasing
+   // runner consumption. Project-level regressions remain visible.
+   allProjectP95NotWorse:Object.keys(before.jobs).every(key=>after.jobs[key].test.p95Ms<=before.jobs[key].test.p95Ms),
    advisoryOnly:true,note:"Caller must verify genuine successful Actions run metadata, runner image, actual timestamps and artifact provenance. No release or worker promotion is authorized."};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

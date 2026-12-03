@@ -34,8 +34,10 @@ test("ten locales render all estimate forms and price comparison",async({page})=
  for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
   const prefix=lang==="en"?"":"/"+lang;
   await page.goto(prefix+"/guides/farm-cost-calculator/");
-  await expect(page.locator("#farm-estimates form")).toHaveCount(4);
-  await expect(page.locator("#price-observations form fieldset").first()).toBeEnabled();
+  await Promise.all([
+   expect(page.locator("#farm-estimates form")).toHaveCount(4),
+   expect(page.locator("#price-observations form fieldset").first()).toBeEnabled()
+  ]);
  }
 });
 

@@ -2,13 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {compareBrowserBenchmark} from "../scripts/browser-benchmark-evidence.mjs";
 const head="a".repeat(40),matrix=[["chromium",1,1],["firefox",1,1],["webkit",1,2],["webkit",2,2],["mobile-chromium",1,1]];
-const sample=(runId,workers,wallMs)=>({headSha:head,event:"workflow_dispatch",workflow:".github/workflows/playwright-accessibility.yml",workers,dependencyMode:"baseline",runId,attempt:1,runner:"ubuntu-24.04",conclusion:"success",wallMs,parts:matrix.map(([project,index,total])=>({jobMs:wallMs-1000,installMs:1000,cache:"warm",evidence:{version:1,runId,attempt:1,headSha:head,project,index,total,successful:true,cases:[{id:"case"+index,file:"e2e/a.spec.mjs",ms:2000,status:"passed"}]}}))});
+const sample=(runId,workers,wallMs)=>({headSha:head,event:"workflow_dispatch",workflow:".github/workflows/playwright-accessibility.yml",workers,dependencyMode:"baseline",runId,attempt:1,runner:"ubuntu-24.04",conclusion:"success",wallMs,parts:matrix.map(([project,index,total])=>({jobMs:wallMs-1000,installMs:1000,testMs:wallMs-2500,imageVersion:"20261129.29.1",effectiveCpu:4,memoryGiB:15.6,cache:"warm",evidence:{version:1,runId,attempt:1,headSha:head,project,index,total,successful:true,cases:[{id:"case"+index,file:"e2e/a.spec.mjs",ms:2000,status:"passed"}]}}))});
 const manifest=()=>({headSha:head,workers:3,baseline:[sample(1,2,12000),sample(2,2,11000),sample(3,2,13000)],candidate:[sample(4,3,9000),sample(5,3,8000),sample(6,3,10000)]});
 test("exact complete equivalent run sets compare actual wall and runner durations separately",()=>{
  const r=compareBrowserBenchmark(manifest());
  assert.equal(r.exactCaseCount,5);assert.equal(r.baseline.wall.medianMs,12000);
  assert.equal(r.candidate.wall.p95Ms,10000);assert.equal(r.lowerMedian,true);
  assert.equal(r.lowerP95,true);assert.equal(r.runnerCostNotIncreased,true);assert.equal(r.advisoryOnly,true);
+ assert.equal(r.allProjectP95NotWorse,true);assert.equal(r.candidate.jobs["mobile-chromium/1"].test.medianMs,6500);
 });
 test("no apparent speed gain may come from missing, changed, flaky, skipped or mixed evidence",()=>{
  for(const change of [
@@ -18,6 +19,11 @@ test("no apparent speed gain may come from missing, changed, flaky, skipped or m
   x=>x.candidate[0].parts[0].evidence.successful=false,
   x=>x.candidate[0].parts[0].evidence.headSha="b".repeat(40),
   x=>x.candidate[0].parts[0].cache="cold",
+  x=>x.candidate[0].parts[0].imageVersion="20261122.23.1",
+  x=>x.candidate[0].parts[0].effectiveCpu=2,
+  x=>x.candidate[0].parts[0].memoryGiB=3,
+  x=>x.candidate[0].parts[0].testMs=x.candidate[0].parts[0].jobMs,
+  x=>{for(const part of [...x.baseline,...x.candidate].flatMap(row=>row.parts))part.evidence.cases[0].status="skipped"},
   x=>x.candidate[0].conclusion="cancelled",
   x=>x.candidate[0].runId=1,
   x=>x.candidate.pop()
