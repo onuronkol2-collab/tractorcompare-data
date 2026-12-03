@@ -37,3 +37,16 @@ test("search reveals destinations inside closed groups and restores their state"
   await more.locator("summary").click();
   await expect(calendar).toBeVisible();
 });
+
+test("the home search button describes both model and tool searches in every locale", async ({page}) => {
+  for (const prefix of ["","/tr","/zh","/hi","/pt-br","/fr","/de","/ru","/ja","/es"]) {
+    await page.goto(prefix+"/explore/");
+    const label = (await page.locator(".finder-form button").innerText()).trim();
+    expect(label.length).toBeGreaterThan(0);
+    await page.goto(prefix+"/");
+    await expect(page.locator(".home-find button[type=submit]")).toHaveAccessibleName(label);
+    const help = (await page.locator("#home-search-hint").textContent()).trim();
+    expect(help.length).toBeGreaterThan(0);
+    await expect(page.locator("#home-model-query")).toHaveAccessibleDescription(help);
+  }
+});
