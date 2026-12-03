@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import {validateCandidateIdentity,verifyPublicSnapshot,verifySitemapTransition} from "../../scripts/tractorvs-publication-evidence.mjs";
+import {validateCandidateIdentity,verifyPublicSnapshot,verifySitemapTransition,verifySitemapReobservation} from "../../scripts/tractorvs-publication-evidence.mjs";
 import {candidatePlan,REPO} from "../../scripts/tractorvs-publication-candidate.mjs";
 import {deriveHistory,DIGEST_ALGORITHM,ORIGIN} from "../../scripts/tractor-sitemap-history.mjs";
 const main="a".repeat(40),head="b".repeat(40),now=Date.parse("2026-11-27T15:00:00.000Z"),timestamp=new Date(now).toISOString(),old=new Date(now-3600000).toISOString();
@@ -38,4 +38,15 @@ test("sitemap rederives dates from trusted base and render, not candidate ledger
  assert.throws(()=>verifySitemapTransition({...args,renderedPages:pages}));
  assert.throws(()=>verifySitemapTransition({...args,renderedPages:[...renderedPages,renderedPages[0]]}));
  assert.throws(()=>verifySitemapTransition({...args,renderedPages:renderedPages.slice(0,90)}));
+});
+
+test("expired initial sitemap transition requires a fresh exact render rather than a new lastmod",()=>{
+ const pages=Array.from({length:100},(_,i)=>[ORIGIN+"/page-"+i+"/","c".repeat(64)]);
+ const previous={...deriveHistory({pages,previous:{version:1,pages:{}},now:new Date(old)}).history,digestAlgorithm:DIGEST_ALGORITHM};
+ const renderedPages=pages.map((p,i)=>i===0?[p[0],"d".repeat(64)]:p),expected=deriveHistory({pages:renderedPages,previous,now:new Date(now)});
+ const later=now+35*60_000,initialAt=new Date(now+60_000).toISOString(),observationStartedAt=new Date(later-60_000).toISOString();
+ const args={previous,history:expected.history,lastmod:expected.lastmod,renderedPages,generatedAt:timestamp,initialAt,observationStartedAt,now:later};
+ assert.throws(()=>verifySitemapTransition(args));
+ assert.equal(verifySitemapReobservation(args).significant_changes,1);
+ for(const bad of [{initialAt:undefined},{initialAt:new Date(now+21*60_000).toISOString()},{observationStartedAt:new Date(later-21*60_000).toISOString()},{now:now+3*60*60_000},{renderedPages:pages},{lastmod:{version:1,dates:{}}},{generatedAt:new Date(later).toISOString()}])assert.throws(()=>verifySitemapReobservation({...args,...bad}));
 });
