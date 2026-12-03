@@ -124,7 +124,10 @@ test("empty catalogue recovery shares the filter reset and normalizes stale inco
   assert.match(source,/id="catalog-empty-reset" class="catalog-empty-reset" hidden/);
   assert.match(source,/facetReset\?\.addEventListener\("click",resetFilters\)/);
   assert.match(source,/emptyReset\?\.addEventListener\("click",resetFilters\)/);
-  assert.match(source,/if\(search && facetPanel && cards.length\) syncSearchURL\(search.value\)/);
+  assert.match(source,/if\(!localBeforeMount && search && facetPanel && cards.length\) syncSearchURL\(search.value\)/);
+  assert.match(source,/const restoreCatalogueRoute=\(\)=>\{\s*localBeforeMount=false;/);
+  assert.match(source,/window.addEventListener\("popstate",restoreCatalogueRoute\)/);
+  assert.match(source,/if\(search&&facetPanel&&cards.length\)syncSearchURL\(query\)/);
 });
 
 

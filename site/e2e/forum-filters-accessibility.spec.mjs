@@ -91,7 +91,8 @@ test("forum IME retains committed search when another filter changes",async({pag
  const search=page.locator("#forum-filter");
  const machine=cards.filter({hasText:"İŞ MAKİNELERİ"}),news=cards.filter({hasText:"Traktör Haberleri"});
  await search.fill("is makineleri");await expect(machine).toBeVisible();await expect(news).toBeHidden();
- await search.evaluate(el=>{el.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));el.value="未確定";el.dispatchEvent(new InputEvent("input",{bubbles:true,isComposing:true}));});
+ // Simulate a composition that began before the deferred listener mounted.
+ await search.evaluate(el=>{el.value="未";el.dispatchEvent(new InputEvent("input",{bubbles:true,isComposing:true}));el.value="未確定";el.dispatchEvent(new InputEvent("input",{bubbles:true}));});
  await page.locator('[data-forum-category="maintenance"]').click();
  await expect(machine).toBeVisible();await expect(news).toBeHidden();
  await search.evaluate(el=>{el.value="zz-no-forum-900004";el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));});

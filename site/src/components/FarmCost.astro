@@ -119,7 +119,8 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
    for(const node of entries)node.textContent="—";
   };
   const current=()=>{
-   try{return snapshot!==null&&form.checkValidity()&&projectFormSnapshot(form)===snapshot;}
+   // Query validity without dispatching invalid events from an async copy check.
+   try{return snapshot!==null&&form.matches(":valid")&&projectFormSnapshot(form)===snapshot;}
    catch{return false;}
   };
   const calculate=(notify:boolean)=>{
@@ -154,11 +155,17 @@ const schema=import.meta.env.PUBLIC_INDEXING_ENABLED==="true"&&Astro.site?farmTo
    const ticket=++copyAttempt,version=revision;
    const text=entries.map(el=>(el.parentElement?.previousElementSibling?.textContent||"")+": "+el.textContent).join("\n");
    status.textContent="";
+   const finish=(message:string)=>{
+    if(ticket!==copyAttempt||version!==revision)return;
+    // Eventless browser restoration can occur while a copy is pending.
+    if(!current()){clear();return;}
+    status.textContent=message;
+   };
    try{
     await navigator.clipboard.writeText(text);
-    if(ticket===copyAttempt&&version===revision&&current())status.textContent=root.dataset.copied||"";
+    finish(root.dataset.copied||"");
    }catch{
-    if(ticket===copyAttempt&&version===revision&&current())status.textContent=root.dataset.copyFailed||"";
+    finish(root.dataset.copyFailed||"");
    }
   });
  }

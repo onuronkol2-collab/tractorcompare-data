@@ -56,3 +56,11 @@ test("published-only mobile search caches normalized card text and avoids redund
  assert.match(catalog,/if \(match\) visible\+\+/);
  assert.match(catalog,/catalog\.tractors\.map\(\(tractor\)=>/);
 });
+
+
+test("catalogue hydration never silently publishes pre-mount local text or replaces it with the old query",()=>{
+ assert.match(catalog,/let localBeforeMount=Boolean\(search\?\.value\)/);
+ assert.match(catalog,/if\(localBeforeMount\)\{[\s\S]*?filterCatalog\(searchBinding\?\.value\(\)\?\?""\);\s*\} else if \(search && requested\)/);
+ assert.match(catalog,/if\(!localBeforeMount && search && facetPanel && cards.length\) syncSearchURL\(search.value\)/);
+ assert.match(catalog,/const syncSearchURL = \(raw: string\) => \{\s*localBeforeMount=false;/);
+});

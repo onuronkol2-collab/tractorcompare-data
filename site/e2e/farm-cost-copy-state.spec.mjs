@@ -25,3 +25,18 @@ test("cost copy clears stale results and ignores an earlier clipboard completion
  await form.locator('button[type="submit"]').click();
  await expect(copy).toBeEnabled();await expect(result).not.toHaveText("—");
 });
+
+
+test("eventless form changes during a pending clipboard write retire the visible calculation",async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText(){return new Promise(resolve=>{window.__completeCostCopy=resolve;});}}});
+ });
+ await page.goto("/tr/guides/farm-cost-calculator/");
+ const form=page.locator("#farm-cost-form"),copy=page.locator("[data-copy-cost]"),result=page.locator('[data-cost-result="capacity"]');
+ await expect(copy).toBeEnabled();await copy.click();
+ await expect.poll(()=>page.evaluate(()=>typeof window.__completeCostCopy)).toBe("function");
+ await form.locator('[name="area"]').evaluate(el=>el.value="33");
+ await page.evaluate(()=>window.__completeCostCopy());
+ await expect(copy).toBeDisabled();await expect(result).toHaveText("—");
+ await expect(page.locator("[data-cost-copy-status]")).toHaveText("");
+});

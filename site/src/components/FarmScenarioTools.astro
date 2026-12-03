@@ -120,9 +120,17 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
      const inputs=Object.fromEntries([...data].map(([key,value])=>[key,key==="unit"?String(value):String(value).trim()===""?NaN:Number(value)]));
      return encodeFieldScenario(inputs);
     };
+    const currentShareHref=()=>{
+     const target=new URL(location.pathname,location.origin);
+     target.searchParams.set("field-share","1");
+     target.hash=currentHash();
+     return target.href;
+    };
     const currentShare=()=>{
      if(output.hidden||!link.value)return false;
-     try{return new URL(link.value).hash===currentHash();}catch{return false;}
+     // An exact link includes origin, route, marker and the physical hash.
+     // Matching the hash alone is not sufficient to share a URL.
+     try{return link.value===currentShareHref();}catch{return false;}
     };
     link.addEventListener("focus",()=>{if(currentShare())link.select();else{clearShare();button.focus();}});
     window.addEventListener("pageshow",()=>{if(!output.hidden&&!currentShare())clearShare();});
@@ -144,12 +152,9 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
     button.addEventListener("click",async()=>{
      const generation=++shareGeneration;
      try{
-      const hash=currentHash();
-      const target=new URL(location.pathname,location.origin);
-      target.searchParams.set("field-share","1");
-      target.hash=hash;
-      link.value=target.href;output.hidden=false;status.textContent=message("ready");
-      try{await navigator.clipboard.writeText(target.href);if(generation===shareGeneration&&link.value===target.href&&currentShare())status.textContent=message("copied");}catch{/* manual copy remains available */}
+      const href=currentShareHref();
+      link.value=href;output.hidden=false;status.textContent=message("ready");
+      try{await navigator.clipboard.writeText(href);if(generation===shareGeneration&&link.value===href&&currentShare())status.textContent=message("copied");}catch{/* manual copy remains available */}
      }catch{output.hidden=true;link.value="";status.textContent=message("invalid");}
     });
     // Keep only the validated physical fields in this marked history entry.

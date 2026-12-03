@@ -194,3 +194,14 @@ test("native sharing refuses a generated link after an eventless physical form e
  await page.locator("[data-field-share-create]").click();await expect(link).toBeVisible();
  await form.evaluate(el=>el.reset());await expect(link).toBeHidden();
 });
+
+
+test("native sharing refuses a replaced origin even when the physical hash is unchanged",async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(navigator,"share",{configurable:true,value:async()=>{window.__wrongOriginShared=true;}}));
+ await page.goto("/tr/guides/farm-cost-calculator/");
+ const link=page.locator("[data-field-share-link]"),native=page.locator("[data-field-share-native]");
+ await page.locator("[data-field-share-create]").click();await expect(link).toBeVisible();await expect(native).toBeVisible();
+ await link.evaluate(el=>{const old=new URL(el.value);el.value="https://example.invalid"+old.pathname+old.search+old.hash;});
+ await native.click();await expect(link).toBeHidden();
+ expect(await page.evaluate(()=>window.__wrongOriginShared||false)).toBe(false);
+});

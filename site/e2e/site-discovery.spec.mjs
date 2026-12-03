@@ -151,3 +151,30 @@ test("finder never commits unfinished composition text even if compositionstart 
  await expect(input).toHaveValue("");await expect(input).toBeFocused();
  await expect(page).toHaveURL(/\/tr\/explore\/$/);
 });
+
+
+test("catalogue preserves text entered before deferred scripts without publishing it on mount",async({page})=>{
+ let releaseScripts;
+ const scriptsReady=new Promise(resolve=>{releaseScripts=resolve;});
+ await page.route("**/*",async route=>{
+  const request=route.request();
+  if(!["127.0.0.1","localhost"].includes(new URL(request.url()).hostname)){await route.abort();return;}
+  if(request.resourceType()==="script")await scriptsReady;
+  await route.continue();
+ });
+ const input=page.locator("#tractor-search"),panel=page.locator("#catalog-facet-panel");
+ const original="/tr/tractors/?q=previous";
+ try{
+  await page.goto(original,{waitUntil:"commit"});
+  await expect(input).toBeVisible();await expect(panel).toBeHidden();
+  await input.fill("qa-no-match-900009");
+ }finally{releaseScripts();}
+ await page.waitForLoadState("load");
+ await expect(panel).toBeVisible();
+ await expect(input).toHaveValue("qa-no-match-900009");
+ await expect(page).toHaveURL(/\/tr\/tractors\/\?q=previous$/);
+ await input.fill("qa-no-match-900010");
+ await expect(page).toHaveURL(/\/tr\/tractors\/\?q=qa-no-match-900010$/);
+ await page.locator("#catalog-search-clear").click();
+ await expect(input).toHaveValue("");await expect(page).toHaveURL(/\/tr\/tractors\/$/);
+});

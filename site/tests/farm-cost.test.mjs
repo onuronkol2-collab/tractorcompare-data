@@ -89,7 +89,9 @@ test("cost result copy requires exact current valid form snapshot and guards sta
  const cost=readFileSync(new URL("../src/components/FarmCost.astro",import.meta.url),"utf8");
  assert.match(cost,/projectFormSnapshot\(form\)===snapshot/);
  assert.match(cost,/if\(!status\|\|!current\(\)/);
- assert.match(cost,/ticket===copyAttempt&&version===revision&&current\(\)/);
+ assert.match(cost,/form\.matches\(":valid"\)&&projectFormSnapshot\(form\)===snapshot/);
+ assert.match(cost,/if\(ticket!==copyAttempt\|\|version!==revision\)return;/);
+ assert.match(cost,/if\(!current\(\)\)\{clear\(\);return;\}/);
  assert.match(cost,/for\(const event of \["input","change","reset"\]\)form.addEventListener\(event,clear\)/);
  assert.match(cost,/form.addEventListener\("invalid",/);
  assert.match(cost,/calculate\(false\);/);

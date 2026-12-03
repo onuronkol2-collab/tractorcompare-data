@@ -399,7 +399,9 @@ const pricePayload = JSON.stringify({
   };
   // Keep refresh/share and locale switching aligned with the user's current
   // filter. Canonical SEO stays on the clean published catalogue URL.
+  let localBeforeMount=Boolean(search?.value);
   const syncSearchURL = (raw: string) => {
+    localBeforeMount=false;
     const query = cleanPublicSearchQuery(raw);
     const next=new URL(location.href);
     if(query) next.searchParams.set("q",query);
@@ -473,16 +475,22 @@ const pricePayload = JSON.stringify({
   // Keep the canonical URL on the clean catalogue path for search engines.
   const requested = cleanPublicSearchQuery(singleQueryValue(new URLSearchParams(window.location.search),"q",isPublicQueryText));
   sortCards();
-  if (search && requested) {
+  if(localBeforeMount){
+    // Preserve input entered or restored before the deferred module mounted.
+    // Render it locally, without silently placing it in history/referrers.
+    filterCatalog(searchBinding?.value()??"");
+  } else if (search && requested) {
     search.value = requested;searchBinding?.reset();
     filterCatalog(requested);
     requestAnimationFrame(() => search.scrollIntoView({block:"start"}));
   } else {
     filterCatalog("");
   }
-  // Clean stale/invalid facet values before sharing or changing language.
-  if(search && facetPanel && cards.length) syncSearchURL(search.value);
+  // Clean only explicit route state on mount. The next deliberate edit,
+  // facet change or reset can commit the previously local text.
+  if(!localBeforeMount && search && facetPanel && cards.length) syncSearchURL(search.value);
   const restoreCatalogueRoute=()=>{
+    localBeforeMount=false;
     const params=new URLSearchParams(location.search);
     applyFacetState(normalizedFacetState(params,availableBrands));
     const query=cleanPublicSearchQuery(singleQueryValue(params,"q",isPublicQueryText));
@@ -491,7 +499,12 @@ const pricePayload = JSON.stringify({
     if(search&&facetPanel&&cards.length)syncSearchURL(query);
   };
   window.addEventListener("popstate",restoreCatalogueRoute);
-  window.addEventListener("pageshow",event=>{if(event.persisted)restoreCatalogueRoute();});
+  window.addEventListener("pageshow",event=>{
+    if(event.persisted){
+      if(localBeforeMount)filterCatalog(searchBinding?.value()??"");
+      else restoreCatalogueRoute();
+    }
+  });
 </script>
 
 <style is:global>
