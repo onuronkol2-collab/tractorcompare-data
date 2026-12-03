@@ -2,6 +2,7 @@ import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import {mergeBrowserEvidence} from "./browser-duration-evidence.mjs";
 import {verifiedContainerReference} from "./browser-ci-container.mjs";
+import {MIRROR_POLICY} from "./browser-ci-ubuntu-mirror.mjs";
 
 const projects=new Map([["chromium",1],["firefox",1],["webkit",2],["mobile-chromium",1]]);
 const sha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
@@ -34,6 +35,7 @@ function normalize(sample,expectedWorkers,expectedHead,expectedMode,expectedImag
    const expectedContainer=expectedMode==="official-container"||part.project==="webkit";
    if(row.executionMode!==(expectedContainer?"container":"native")||(expectedContainer?row.containerImage!==expectedImage:row.containerImage!=null))throw Error("Wrong or missing per-shard execution environment");
   }else if(row.executionMode!=null&&row.executionMode!=="native"||row.containerImage!=null)throw Error("Unexpected container evidence in native run");
+  if(expectedMode==="ubuntu-mirror"?row.mirrorPolicy!==MIRROR_POLICY:row.mirrorPolicy!=null)throw Error("Wrong or missing per-shard mirror policy");
   const group=byProject.get(part.project)||[];group.push(part);byProject.set(part.project,group);
  }
  for(const [project,total] of projects){
@@ -56,16 +58,17 @@ function normalize(sample,expectedWorkers,expectedHead,expectedMode,expectedImag
 export function compareBrowserBenchmark({headSha,workers,dimension="workers",baseline,candidate,playwrightVersion}={}){
  const workerExperiment=dimension==="workers"&&[3,4].includes(workers);
  const dependencyExperiment=dimension==="dependencies"&&workers===2;
+ const mirrorExperiment=dimension==="ubuntu-mirror"&&workers===2;
  const containerExperiment=["container","webkit-container"].includes(dimension)&&workers===2;
  const image=containerExperiment?verifiedContainerReference(Array(3).fill(playwrightVersion)):null;
- if(!sha(headSha)||(!workerExperiment&&!dependencyExperiment&&!containerExperiment)||!Array.isArray(baseline)||!Array.isArray(candidate)||
+ if(!sha(headSha)||(!workerExperiment&&!dependencyExperiment&&!containerExperiment&&!mirrorExperiment)||!Array.isArray(baseline)||!Array.isArray(candidate)||
    baseline.length<3||candidate.length<3||baseline.length>20||candidate.length>20)throw Error("At least three comparable runs per variant are required");
  const ids=new Set();
  for(const r of [...baseline,...candidate]){
   if(!r||ids.has(r.runId))throw Error("Duplicate benchmark run");
   ids.add(r.runId);
  }
- const a=baseline.map(r=>normalize(r,2,headSha,"baseline")),b=candidate.map(r=>normalize(r,workers,headSha,containerExperiment?(dimension==="webkit-container"?"webkit-container":"official-container"):dependencyExperiment?"verified-preflight":"baseline",image));
+ const a=baseline.map(r=>normalize(r,2,headSha,"baseline")),b=candidate.map(r=>normalize(r,workers,headSha,containerExperiment?(dimension==="webkit-container"?"webkit-container":"official-container"):dependencyExperiment?"verified-preflight":mirrorExperiment?"ubuntu-mirror":"baseline",image));
  const reference=a[0];
  for(const row of [...a,...b]){
   if(row.cachePattern!==reference.cachePattern)throw Error("Mixed cache conditions");

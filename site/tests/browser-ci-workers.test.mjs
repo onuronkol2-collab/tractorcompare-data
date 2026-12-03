@@ -31,3 +31,8 @@ test("targeted WebKit container also requires a manual two-worker experiment",()
  assert.doesNotThrow(()=>validateBenchmarkSelection("2","webkit-container","workflow_dispatch"));
  for(const [workers,event] of [["3","workflow_dispatch"],["2","pull_request"],["2","schedule"]])assert.throws(()=>validateBenchmarkSelection(workers,"webkit-container",event));
 });
+
+test("canonical mirror experiment cannot change workers or automatic CI",()=>{
+ assert.doesNotThrow(()=>validateBenchmarkSelection("2","ubuntu-mirror","workflow_dispatch"));
+ for(const [workers,event] of [["3","workflow_dispatch"],["4","workflow_dispatch"],["2","pull_request"],["2","schedule"]])assert.throws(()=>validateBenchmarkSelection(workers,"ubuntu-mirror",event));
+});

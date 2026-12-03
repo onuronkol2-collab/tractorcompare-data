@@ -58,3 +58,11 @@ test("targeted WebKit sample requires exactly two verified container shards and 
  m.candidate[0].parts[0].containerImage=image;assert.throws(()=>compareBrowserBenchmark(m),/per-shard/);
 });
 function verifiedImageForTest(){return "mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579";}
+
+test("native canonical mirror comparison requires exact complete per-shard policy and separate native baseline",()=>{
+ const m=manifest();m.dimension="ubuntu-mirror";m.workers=2;
+ for(const r of m.candidate){r.workers=2;r.dependencyMode="ubuntu-mirror";for(const p of r.parts)p.mirrorPolicy="ubuntu-canonical-first-v1";}
+ assert.equal(compareBrowserBenchmark(m).dimension,"ubuntu-mirror");
+ delete m.candidate[0].parts[0].mirrorPolicy;assert.throws(()=>compareBrowserBenchmark(m),/mirror policy/);m.candidate[0].parts[0].mirrorPolicy="ubuntu-canonical-first-v1";
+ m.baseline[0].parts[0].mirrorPolicy="ubuntu-canonical-first-v1";assert.throws(()=>compareBrowserBenchmark(m),/mirror policy/);
+});

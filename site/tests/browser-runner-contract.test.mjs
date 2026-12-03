@@ -68,7 +68,7 @@ test("system dependency fast path is manual-only and default retains full instal
  assert.ok(source.includes("github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline'"));
  assert.ok(source.includes('baseline) npx playwright install --with-deps "$BROWSER_ENGINE"'));
  assert.ok(source.includes('verified-preflight) node site/scripts/browser-ci-install.mjs "$BROWSER_ENGINE" "$BROWSER_DEPENDENCY_MODE"'));
- assert.ok(source.includes("options: ['baseline', 'verified-preflight', 'official-container', 'webkit-container']"));
+ assert.ok(source.includes("options: ['baseline', 'verified-preflight', 'official-container', 'webkit-container', 'ubuntu-mirror']"));
  assert.match(source,/\*\) exit 1/);
 });
 
@@ -85,4 +85,12 @@ test("WebKit-only pilot still executes all non-WebKit projects through native CI
  const source=readFileSync(new URL("../../.github/workflows/playwright-accessibility.yml",import.meta.url),"utf8");
  assert.match(source,/webkit-container\)\s+if \[ "\$BROWSER_ENGINE" = webkit \]; then\s+node site\/scripts\/browser-ci-container\.mjs pull\s+else\s+npx playwright install --with-deps "\$BROWSER_ENGINE"/);
  assert.ok(source.includes('[ "$BROWSER_DEPENDENCY_MODE" = webkit-container ] && [ "$BROWSER_PROJECT" = webkit ]'));
+});
+
+test("native mirror experiment still invokes the complete signed package and browser installation",()=>{
+ const source=readFileSync(new URL("../../.github/workflows/playwright-accessibility.yml",import.meta.url),"utf8");
+ assert.ok(source.includes('ubuntu-mirror) node site/scripts/browser-ci-ubuntu-mirror.mjs "$BROWSER_ENGINE"'));
+ assert.ok(source.includes('baseline) npx playwright install --with-deps "$BROWSER_ENGINE"'));
+ assert.ok(source.includes("github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline'"));
+ assert.match(source,/test "\$MATRIX_RESULT" = success/);
 });

@@ -69,6 +69,8 @@ on:
       - "site/tests/browser-ci-container.test.mjs"
       - "site/scripts/browser-ci-job-profile.mjs"
       - "site/tests/browser-ci-job-profile.test.mjs"
+      - "site/scripts/browser-ci-ubuntu-mirror.mjs"
+      - "site/tests/browser-ci-ubuntu-mirror.test.mjs"
       - "site/scripts/browser-benchmark-evidence.mjs"
       - "site/tests/browser-benchmark-evidence.test.mjs"
       - "site/package.json"
@@ -95,7 +97,7 @@ on:
       benchmark_dependency_mode:
         description: "Manual QA experiment; baseline always installs required system packages."
         type: choice
-        options: ['baseline', 'verified-preflight', 'official-container', 'webkit-container']
+        options: ['baseline', 'verified-preflight', 'official-container', 'webkit-container', 'ubuntu-mirror']
         default: 'baseline'
   schedule:
     - cron: "23 5 * * 3"
@@ -187,6 +189,7 @@ jobs:
             baseline) npx playwright install --with-deps "$BROWSER_ENGINE" ;;
             verified-preflight) node site/scripts/browser-ci-install.mjs "$BROWSER_ENGINE" "$BROWSER_DEPENDENCY_MODE" ;;
             official-container) node site/scripts/browser-ci-container.mjs pull ;;
+            ubuntu-mirror) node site/scripts/browser-ci-ubuntu-mirror.mjs "$BROWSER_ENGINE" ;;
             webkit-container)
               if [ "$BROWSER_ENGINE" = webkit ]; then
                 node site/scripts/browser-ci-container.mjs pull
