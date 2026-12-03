@@ -61,6 +61,20 @@ on:
       - "site/tests/browser-duration-evidence.test.mjs"
       - "site/tests/browser-timing-summary.test.mjs"
       - "site/tests/browser-runner-contract.test.mjs"
+      - "site/scripts/browser-ci-workers.mjs"
+      - "site/tests/browser-ci-workers.test.mjs"
+      - "site/scripts/browser-ci-install.mjs"
+      - "site/tests/browser-ci-install.test.mjs"
+      - "site/scripts/browser-ci-container.mjs"
+      - "site/tests/browser-ci-container.test.mjs"
+      - "site/scripts/browser-ci-job-profile.mjs"
+      - "site/tests/browser-ci-job-profile.test.mjs"
+      - "site/scripts/browser-ci-ubuntu-mirror.mjs"
+      - "site/tests/browser-ci-ubuntu-mirror.test.mjs"
+      - "site/scripts/browser-ci-benchmark-context.mjs"
+      - "site/tests/browser-ci-benchmark-context.test.mjs"
+      - "site/scripts/browser-benchmark-evidence.mjs"
+      - "site/tests/browser-benchmark-evidence.test.mjs"
       - "site/package.json"
       - "package-lock.json"
       - "site/package-lock.json"
@@ -76,6 +90,17 @@ on:
       - "site/docs/evidence-quality/vst-16-models-automated-review-20261129.json"
       - ".github/workflows/tractorvs-vst-batch-live-proof.yml"
   workflow_dispatch:
+    inputs:
+      benchmark_workers:
+        description: "QA timing experiment only; not a release check. 2 is baseline."
+        type: choice
+        options: ['2', '3', '4']
+        default: '2'
+      benchmark_dependency_mode:
+        description: "Manual QA experiment; baseline always installs required system packages."
+        type: choice
+        options: ['baseline', 'verified-preflight', 'official-container', 'webkit-container', 'ubuntu-mirror']
+        default: 'baseline'
   schedule:
     - cron: "23 5 * * 3"
 
@@ -127,6 +152,8 @@ jobs:
       CI: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         id: node_setup
         with:
@@ -134,6 +161,11 @@ jobs:
           package-manager-cache: false
           cache: npm
           cache-dependency-path: package-lock.json
+      - name: Validate benchmark inputs and actual runner resources before installing dependencies
+        env:
+          BROWSER_WORKERS: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_workers || '2' }}
+          BROWSER_DEPENDENCY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline' }}
+        run: node site/scripts/browser-ci-workers.mjs "$BROWSER_WORKERS" "$BROWSER_DEPENDENCY_MODE"
       - name: Install pinned npm 12.2.3
         run: npm install --global npm@12.2.3
       - name: Report npm download cache status
@@ -151,19 +183,62 @@ jobs:
       - name: Install only the required engine
         env:
           BROWSER_ENGINE: ${{ matrix.engine }}
-        run: npx playwright install --with-deps "$BROWSER_ENGINE"
+          BROWSER_WORKERS: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_workers || '2' }}
+          BROWSER_DEPENDENCY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline' }}
+        run: |
+          start=$SECONDS
+          case "$BROWSER_DEPENDENCY_MODE" in
+            baseline) npx playwright install --with-deps "$BROWSER_ENGINE" ;;
+            verified-preflight) node site/scripts/browser-ci-install.mjs "$BROWSER_ENGINE" "$BROWSER_DEPENDENCY_MODE" ;;
+            official-container) node site/scripts/browser-ci-container.mjs pull ;;
+            ubuntu-mirror) node site/scripts/browser-ci-ubuntu-mirror.mjs "$BROWSER_ENGINE" ;;
+            webkit-container)
+              if [ "$BROWSER_ENGINE" = webkit ]; then
+                node site/scripts/browser-ci-container.mjs pull
+              else
+                npx playwright install --with-deps "$BROWSER_ENGINE"
+              fi ;;
+            *) exit 1 ;;
+          esac
+          printf 'Browser dependency mode: %s; installation seconds: %s\n' "$BROWSER_DEPENDENCY_MODE" "$((SECONDS-start))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record actual manual benchmark environment
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          BROWSER_PROJECT: ${{ matrix.project }}
+          BROWSER_ENGINE: ${{ matrix.engine }}
+          BROWSER_SHARD: ${{ matrix.shard }}
+          BROWSER_WORKERS: ${{ inputs.benchmark_workers }}
+          BROWSER_DEPENDENCY_MODE: ${{ inputs.benchmark_dependency_mode }}
+          CACHE_HIT: ${{ steps.node_setup.outputs.cache-hit }}
+        run: node site/scripts/browser-ci-benchmark-context.mjs "$RUNNER_TEMP/tractorvs-browser-context.json"
       - name: Build inert local TractorVS pages
         env:
           PUBLIC_INDEXING_ENABLED: "false"
           TRACTORVS_FORUM_BROWSER_TEST: "true"
         run: npm run build
+      - name: Collect independent full project inventory (manual benchmark only)
+        if: github.event_name == 'workflow_dispatch' && (matrix.shard == '1/1' || matrix.shard == '1/2')
+        env:
+          BROWSER_PROJECT: ${{ matrix.project }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/tractorvs-browser-list.json
+          PLAYWRIGHT_JSON_ONLY_FAILURES: "false"
+        run: |
+          npx --no-install playwright test --config site/playwright.config.mjs --project="$BROWSER_PROJECT" --list --reporter=json
+          node site/scripts/browser-duration-evidence.mjs inventory "$RUNNER_TEMP/tractorvs-browser-list.json" "$RUNNER_TEMP/tractorvs-browser-inventory.json"
       - name: Execute complete project smoke and axe accessibility baseline
         id: browser_execution
         env:
           BROWSER_PROJECT: ${{ matrix.project }}
           BROWSER_SHARD: ${{ matrix.shard }}
+          BROWSER_WORKERS: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_workers || '2' }}
           TRACTORVS_BROWSER_JSON_REPORT: ${{ runner.temp }}/tractorvs-browser-timing.json
-        run: npx playwright test --config site/playwright.config.mjs --project="$BROWSER_PROJECT" --shard="$BROWSER_SHARD"
+          BROWSER_DEPENDENCY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline' }}
+        run: |
+          if [ "$BROWSER_DEPENDENCY_MODE" = official-container ] || { [ "$BROWSER_DEPENDENCY_MODE" = webkit-container ] && [ "$BROWSER_PROJECT" = webkit ]; }; then
+            node site/scripts/browser-ci-container.mjs test "$BROWSER_PROJECT" "$BROWSER_SHARD" "$BROWSER_WORKERS"
+          else
+            npx playwright test --config site/playwright.config.mjs --project="$BROWSER_PROJECT" --shard="$BROWSER_SHARD" --workers="$BROWSER_WORKERS"
+          fi
       - name: Summarize browser timing and executed evidence
         if: ${{ !cancelled() && steps.browser_execution.outcome != 'skipped' && steps.browser_execution.outcome != '' }}
         env:
@@ -185,6 +260,8 @@ jobs:
             site/test-results
             ${{ runner.temp }}/tractorvs-browser-timing.json
             ${{ runner.temp }}/tractorvs-browser-duration.json
+            ${{ runner.temp }}/tractorvs-browser-context.json
+            ${{ runner.temp }}/tractorvs-browser-inventory.json
           if-no-files-found: ignore
           retention-days: 7
 

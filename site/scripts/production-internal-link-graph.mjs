@@ -15,6 +15,9 @@ export function extractCanonicalAnchors(html,source,inventory){
  const src=new URL(source);
  const tags=/<!--[\s\S]*?(?:-->|$)|<\/?[a-z][\w:-]*(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
  const links=new Set();
+ // Bounded, document-local memoization of identical hrefs. Each source and
+ // inventory still gets its own complete scan; no reuse across documents.
+ const seenHref=new Set();
  let templates=0,match,unsupportedBase=false;
  while((match=tags.exec(html))){
   const tag=match[0];
@@ -36,8 +39,18 @@ export function extractCanonicalAnchors(html,source,inventory){
   if(href===null||!href.trim()||href.trim().startsWith("#"))continue;
   const rel=readOpeningTagAttribute(tag,"rel")??"";
   if(rel.toLowerCase().split(/\s+/).includes("nofollow"))continue;
+  const decoded=decode(href);
+  if(seenHref.has(decoded))continue;
+  if(seenHref.size<4096)seenHref.add(decoded);
+  // For the exact safe absolute-path subset, constructing a URL is
+  // unnecessary. Every other input uses the original WHATWG URL path.
+  if(src.protocol==="https:"&&!src.username&&!src.password&&/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(decoded)){
+   const target=src.origin+decoded;
+   if(target!==src.href&&inventory.has(target))links.add(target);
+   continue;
+  }
   try{
-   const target=new URL(decode(href),src);
+   const target=new URL(decoded,src);
    if(target.origin!==src.origin||target.username||target.password||target.search)continue;
    target.hash="";
    if(target.href!==src.href&&inventory.has(target.href))links.add(target.href);

@@ -7,33 +7,31 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { APPROVED_TRACTOR_PHOTOS } from "../src/lib/tractor-photos.ts";
-import { imageLicenseMetadataIssues } from "./image-license-jsonld-check.mjs";
+import { inspectImageLicenseMetadata } from "./image-license-jsonld-check.mjs";
 
 export const MODEL_PHOTO_LOCALES = ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 
-function photoObject(html) {
-  for (const match of String(html).matchAll(/<script\b(?=[^>]*\btype=["']application\/ld\+json["'])[^>]*>([\s\S]*?)<\/script>/gi)) {
-    let value;
-    try { value = JSON.parse(match[1]); } catch { continue; }
-    const graph = Array.isArray(value?.["@graph"]) ? value["@graph"] : [value];
-    const result = graph.find(item=>item?.["@type"]==="ImageObject");
-    if (result) return result;
+// Scoped to one immutable in-process audit, never a persistent cache. Keep
+// first-register-row semantics of Array.find, and exact raw small-route match.
+export function indexApprovedPhotos(photos, origin) {
+  const byUrl=new Map(),smallRoutes=new Set();
+  for(const photo of photos) {
+    const url=new URL(photo.fullUrl,origin).toString();
+    if(!byUrl.has(url))byUrl.set(url,photo);
+    if(photo.localOnly480===true)smallRoutes.add(photo.fullUrl);
   }
-  return null;
+  return {find:url=>byUrl.get(url),approvedSmallRoute:path=>smallRoutes.has(path)};
 }
-
-export function inspectModelImageRights(html, photos, origin="https://tractorvs.com") {
+function inspectIndexedModelImageRights(html, index, origin) {
   const issues=[];
   // Covers images in an <img>, social metadata, or JSON-LD. A published
   // model cannot silently drop its structured data while keeping a photo.
   if (!String(html).includes("/images/tractors/")) return { hasPhoto:false, issues, notice:false };
-  const obj=photoObject(html);
-  const approvedSmallRoute=path=>photos.some(p=>p.localOnly480===true && p.fullUrl===path);
-  const rights=imageLicenseMetadataIssues(html,{siteOrigin:origin,approvedSmallRoute});
+  const {photo:obj,metadata:rights}=inspectImageLicenseMetadata(html,{siteOrigin:origin,approvedSmallRoute:index.approvedSmallRoute});
   issues.push(...rights.issues);
   if (!obj || rights.count!==1) return {hasPhoto:true,issues:[...new Set([...issues,"Missing exactly one model ImageObject"])],notice:false};
 
-  const photo=photos.find(item=>new URL(item.fullUrl,origin).toString()===rights.contentUrl);
+  const photo=index.find(rights.contentUrl);
   const fileId=photo?.fileId??null;
   if (!photo) return {hasPhoto:true,issues:[...new Set([...issues,"ImageObject references an unapproved photo"])],notice:false};
   const expectedUrl=new URL(photo.fullUrl,origin).toString();
@@ -56,6 +54,11 @@ export function inspectModelImageRights(html, photos, origin="https://tractorvs.
   return {hasPhoto:true,issues:[...new Set(issues)],notice:verifiedClaim,fileId};
 }
 
+export function inspectModelImageRights(html, photos, origin="https://tractorvs.com") {
+  if(!String(html).includes("/images/tractors/"))return {hasPhoto:false,issues:[],notice:false};
+  return inspectIndexedModelImageRights(html,indexApprovedPhotos(photos,origin),origin);
+}
+
 export function auditBuiltModelImageRights({
   dist=resolve(fileURLToPath(new URL("../dist/",import.meta.url))),
   origin="https://tractorvs.com",
@@ -64,6 +67,7 @@ export function auditBuiltModelImageRights({
 }={}) {
   const errors=[];let pages=0,withPhotos=0,withNotices=0;
   const known=new Set();
+  const index=indexApprovedPhotos(photos,origin);
   for(const photo of photos) {
     if (known.has(photo.fileId)) errors.push("Duplicate approved photo ID "+photo.fileId);
     known.add(photo.fileId);
@@ -76,7 +80,7 @@ export function auditBuiltModelImageRights({
       const filename=join(dir,entry.name,"index.html");
       if(!existsSync(filename))continue;
       pages++;
-      const result=inspectModelImageRights(readFileSync(filename,"utf8"),photos,origin);
+      const result=inspectIndexedModelImageRights(readFileSync(filename,"utf8"),index,origin);
       if(result.hasPhoto)withPhotos++;
       if(result.notice)withNotices++;
       for(const issue of result.issues)errors.push(locale+"/"+entry.name+": "+issue);

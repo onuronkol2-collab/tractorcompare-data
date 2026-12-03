@@ -1,0 +1,1494 @@
+{
+  "runs": [
+    {
+      "run": {
+        "id": 47159798935,
+        "head_sha": "3fdd84a443d79785ddbd8abc358c74095ed28bab",
+        "path": ".github/workflows/playwright-accessibility.yml",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T17:12:58Z",
+        "run_started_at": "2026-12-03T17:12:58Z",
+        "updated_at": "2026-12-03T17:34:15Z",
+        "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47159798935"
+      },
+      "jobs": [
+        {
+          "id": 144443789832,
+          "run_id": 47159798935,
+          "run_attempt": 1,
+          "head_sha": "3fdd84a443d79785ddbd8abc358c74095ed28bab",
+          "name": "browser-projects (mobile-chromium, chromium, 1/1, mobile-chromium)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T17:12:59Z",
+          "started_at": "2026-12-03T17:13:43Z",
+          "completed_at": "2026-12-03T17:19:22Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47159798935/job/144443789832",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:13:44Z",
+              "completed_at": "2026-12-03T17:13:45Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:13:45Z",
+              "completed_at": "2026-12-03T17:13:56Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:13:56Z",
+              "completed_at": "2026-12-03T17:14:02Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:02Z",
+              "completed_at": "2026-12-03T17:14:05Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:05Z",
+              "completed_at": "2026-12-03T17:14:05Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:05Z",
+              "completed_at": "2026-12-03T17:14:05Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:05Z",
+              "completed_at": "2026-12-03T17:14:12Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:12Z",
+              "completed_at": "2026-12-03T17:14:24Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:24Z",
+              "completed_at": "2026-12-03T17:14:44Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:44Z",
+              "completed_at": "2026-12-03T17:14:48Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:48Z",
+              "completed_at": "2026-12-03T17:19:16Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:16Z",
+              "completed_at": "2026-12-03T17:19:16Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:16Z",
+              "completed_at": "2026-12-03T17:19:16Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:16Z",
+              "completed_at": "2026-12-03T17:19:18Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:18Z",
+              "completed_at": "2026-12-03T17:19:18Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:18Z",
+              "completed_at": "2026-12-03T17:19:19Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:19Z",
+              "completed_at": "2026-12-03T17:19:19Z"
+            }
+          ]
+        },
+        {
+          "id": 144443790077,
+          "run_id": 47159798935,
+          "run_attempt": 1,
+          "head_sha": "3fdd84a443d79785ddbd8abc358c74095ed28bab",
+          "name": "browser-projects (webkit, webkit, 2/2, webkit-shard-2)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T17:12:59Z",
+          "started_at": "2026-12-03T17:13:47Z",
+          "completed_at": "2026-12-03T17:34:10Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47159798935/job/144443790077",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:13:48Z",
+              "completed_at": "2026-12-03T17:13:49Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:13:49Z",
+              "completed_at": "2026-12-03T17:13:55Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:13:55Z",
+              "completed_at": "2026-12-03T17:14:01Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:01Z",
+              "completed_at": "2026-12-03T17:14:04Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:04Z",
+              "completed_at": "2026-12-03T17:14:04Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:04Z",
+              "completed_at": "2026-12-03T17:14:04Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:04Z",
+              "completed_at": "2026-12-03T17:14:09Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:09Z",
+              "completed_at": "2026-12-03T17:14:20Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:20Z",
+              "completed_at": "2026-12-03T17:31:38Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:31:38Z",
+              "completed_at": "2026-12-03T17:31:41Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:31:41Z",
+              "completed_at": "2026-12-03T17:34:04Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:34:04Z",
+              "completed_at": "2026-12-03T17:34:04Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:34:04Z",
+              "completed_at": "2026-12-03T17:34:04Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:34:04Z",
+              "completed_at": "2026-12-03T17:34:05Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:34:05Z",
+              "completed_at": "2026-12-03T17:34:06Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:34:06Z",
+              "completed_at": "2026-12-03T17:34:06Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:34:06Z",
+              "completed_at": "2026-12-03T17:34:06Z"
+            }
+          ]
+        },
+        {
+          "id": 144443790220,
+          "run_id": 47159798935,
+          "run_attempt": 1,
+          "head_sha": "3fdd84a443d79785ddbd8abc358c74095ed28bab",
+          "name": "browser-projects (chromium, chromium, 1/1, chromium)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T17:12:59Z",
+          "started_at": "2026-12-03T17:13:53Z",
+          "completed_at": "2026-12-03T17:19:05Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47159798935/job/144443790220",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:13:54Z",
+              "completed_at": "2026-12-03T17:13:56Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:13:56Z",
+              "completed_at": "2026-12-03T17:14:09Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:09Z",
+              "completed_at": "2026-12-03T17:14:14Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:14Z",
+              "completed_at": "2026-12-03T17:14:17Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:17Z",
+              "completed_at": "2026-12-03T17:14:17Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:17Z",
+              "completed_at": "2026-12-03T17:14:17Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:17Z",
+              "completed_at": "2026-12-03T17:14:22Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:22Z",
+              "completed_at": "2026-12-03T17:14:33Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:33Z",
+              "completed_at": "2026-12-03T17:15:19Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:15:19Z",
+              "completed_at": "2026-12-03T17:15:21Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:15:21Z",
+              "completed_at": "2026-12-03T17:19:02Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:02Z",
+              "completed_at": "2026-12-03T17:19:03Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:03Z",
+              "completed_at": "2026-12-03T17:19:03Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:03Z",
+              "completed_at": "2026-12-03T17:19:04Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:04Z",
+              "completed_at": "2026-12-03T17:19:04Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:04Z",
+              "completed_at": "2026-12-03T17:19:04Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:19:04Z",
+              "completed_at": "2026-12-03T17:19:04Z"
+            }
+          ]
+        },
+        {
+          "id": 144443790489,
+          "run_id": 47159798935,
+          "run_attempt": 1,
+          "head_sha": "3fdd84a443d79785ddbd8abc358c74095ed28bab",
+          "name": "browser-projects (webkit, webkit, 1/2, webkit-shard-1)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T17:12:59Z",
+          "started_at": "2026-12-03T17:14:12Z",
+          "completed_at": "2026-12-03T17:20:56Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47159798935/job/144443790489",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:13Z",
+              "completed_at": "2026-12-03T17:14:14Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:14Z",
+              "completed_at": "2026-12-03T17:14:24Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:24Z",
+              "completed_at": "2026-12-03T17:14:30Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:30Z",
+              "completed_at": "2026-12-03T17:14:34Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:34Z",
+              "completed_at": "2026-12-03T17:14:34Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:34Z",
+              "completed_at": "2026-12-03T17:14:34Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:34Z",
+              "completed_at": "2026-12-03T17:14:43Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:43Z",
+              "completed_at": "2026-12-03T17:14:56Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:56Z",
+              "completed_at": "2026-12-03T17:15:27Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:15:27Z",
+              "completed_at": "2026-12-03T17:15:30Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:15:30Z",
+              "completed_at": "2026-12-03T17:20:50Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:20:50Z",
+              "completed_at": "2026-12-03T17:20:50Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:20:50Z",
+              "completed_at": "2026-12-03T17:20:50Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:20:50Z",
+              "completed_at": "2026-12-03T17:20:52Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:20:52Z",
+              "completed_at": "2026-12-03T17:20:52Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:20:52Z",
+              "completed_at": "2026-12-03T17:20:52Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:20:52Z",
+              "completed_at": "2026-12-03T17:20:52Z"
+            }
+          ]
+        },
+        {
+          "id": 144443790523,
+          "run_id": 47159798935,
+          "run_attempt": 1,
+          "head_sha": "3fdd84a443d79785ddbd8abc358c74095ed28bab",
+          "name": "browser-projects (firefox, firefox, 1/1, firefox)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T17:12:59Z",
+          "started_at": "2026-12-03T17:14:04Z",
+          "completed_at": "2026-12-03T17:21:22Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47159798935/job/144443790523",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:05Z",
+              "completed_at": "2026-12-03T17:14:06Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:06Z",
+              "completed_at": "2026-12-03T17:14:09Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:09Z",
+              "completed_at": "2026-12-03T17:14:14Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:14Z",
+              "completed_at": "2026-12-03T17:14:17Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:17Z",
+              "completed_at": "2026-12-03T17:14:17Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:17Z",
+              "completed_at": "2026-12-03T17:14:18Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:18Z",
+              "completed_at": "2026-12-03T17:14:27Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:27Z",
+              "completed_at": "2026-12-03T17:14:40Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:14:40Z",
+              "completed_at": "2026-12-03T17:15:00Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:15:00Z",
+              "completed_at": "2026-12-03T17:15:03Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:15:03Z",
+              "completed_at": "2026-12-03T17:21:19Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:21:19Z",
+              "completed_at": "2026-12-03T17:21:19Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:21:19Z",
+              "completed_at": "2026-12-03T17:21:19Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:21:19Z",
+              "completed_at": "2026-12-03T17:21:20Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:21:20Z",
+              "completed_at": "2026-12-03T17:21:20Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:21:20Z",
+              "completed_at": "2026-12-03T17:21:20Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:21:20Z",
+              "completed_at": "2026-12-03T17:21:21Z"
+            }
+          ]
+        },
+        {
+          "id": 144458484010,
+          "run_id": 47159798935,
+          "run_attempt": 1,
+          "head_sha": "3fdd84a443d79785ddbd8abc358c74095ed28bab",
+          "name": "browser-smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T17:34:10Z",
+          "started_at": "2026-12-03T17:34:12Z",
+          "completed_at": "2026-12-03T17:34:15Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47159798935/job/144458484010",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:34:12Z",
+              "completed_at": "2026-12-03T17:34:12Z"
+            },
+            {
+              "name": "Require success of all four projects including both WebKit shards",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:34:12Z",
+              "completed_at": "2026-12-03T17:34:12Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T17:34:12Z",
+              "completed_at": "2026-12-03T17:34:12Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": {
+        "id": 47155264083,
+        "head_sha": "02d07659726b2fdda3f5559ad16a2babe9e7c353",
+        "path": ".github/workflows/playwright-accessibility.yml",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T16:49:55Z",
+        "run_started_at": "2026-12-03T16:49:55Z",
+        "updated_at": "2026-12-03T16:56:49Z",
+        "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47155264083"
+      },
+      "jobs": [
+        {
+          "id": 144427430320,
+          "run_id": 47155264083,
+          "run_attempt": 1,
+          "head_sha": "02d07659726b2fdda3f5559ad16a2babe9e7c353",
+          "name": "browser-projects (webkit, webkit, 2/2, webkit-shard-2)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T16:49:56Z",
+          "started_at": "2026-12-03T16:49:58Z",
+          "completed_at": "2026-12-03T16:54:17Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47155264083/job/144427430320",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:49:59Z",
+              "completed_at": "2026-12-03T16:50:01Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:01Z",
+              "completed_at": "2026-12-03T16:50:10Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:10Z",
+              "completed_at": "2026-12-03T16:50:14Z"
+            },
+            {
+              "name": "Validate benchmark inputs and actual runner resources before installing dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:14Z",
+              "completed_at": "2026-12-03T16:50:15Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:15Z",
+              "completed_at": "2026-12-03T16:50:17Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:17Z",
+              "completed_at": "2026-12-03T16:50:17Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:17Z",
+              "completed_at": "2026-12-03T16:50:18Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:18Z",
+              "completed_at": "2026-12-03T16:50:22Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:22Z",
+              "completed_at": "2026-12-03T16:50:33Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:33Z",
+              "completed_at": "2026-12-03T16:51:16Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:51:16Z",
+              "completed_at": "2026-12-03T16:51:18Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:51:18Z",
+              "completed_at": "2026-12-03T16:54:13Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:13Z",
+              "completed_at": "2026-12-03T16:54:13Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:13Z",
+              "completed_at": "2026-12-03T16:54:13Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:13Z",
+              "completed_at": "2026-12-03T16:54:14Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:14Z",
+              "completed_at": "2026-12-03T16:54:14Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:14Z",
+              "completed_at": "2026-12-03T16:54:15Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:15Z",
+              "completed_at": "2026-12-03T16:54:15Z"
+            }
+          ]
+        },
+        {
+          "id": 144427430784,
+          "run_id": 47155264083,
+          "run_attempt": 1,
+          "head_sha": "02d07659726b2fdda3f5559ad16a2babe9e7c353",
+          "name": "browser-projects (firefox, firefox, 1/1, firefox)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T16:49:56Z",
+          "started_at": "2026-12-03T16:49:59Z",
+          "completed_at": "2026-12-03T16:55:32Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47155264083/job/144427430784",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:00Z",
+              "completed_at": "2026-12-03T16:50:02Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:02Z",
+              "completed_at": "2026-12-03T16:50:10Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:10Z",
+              "completed_at": "2026-12-03T16:50:16Z"
+            },
+            {
+              "name": "Validate benchmark inputs and actual runner resources before installing dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:16Z",
+              "completed_at": "2026-12-03T16:50:17Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:17Z",
+              "completed_at": "2026-12-03T16:50:20Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:20Z",
+              "completed_at": "2026-12-03T16:50:20Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:20Z",
+              "completed_at": "2026-12-03T16:50:20Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:20Z",
+              "completed_at": "2026-12-03T16:50:25Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:25Z",
+              "completed_at": "2026-12-03T16:50:46Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:46Z",
+              "completed_at": "2026-12-03T16:51:33Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:51:33Z",
+              "completed_at": "2026-12-03T16:51:35Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:51:35Z",
+              "completed_at": "2026-12-03T16:55:27Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:27Z",
+              "completed_at": "2026-12-03T16:55:27Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:27Z",
+              "completed_at": "2026-12-03T16:55:27Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:27Z",
+              "completed_at": "2026-12-03T16:55:29Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:29Z",
+              "completed_at": "2026-12-03T16:55:29Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:29Z",
+              "completed_at": "2026-12-03T16:55:29Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:29Z",
+              "completed_at": "2026-12-03T16:55:29Z"
+            }
+          ]
+        },
+        {
+          "id": 144427431042,
+          "run_id": 47155264083,
+          "run_attempt": 1,
+          "head_sha": "02d07659726b2fdda3f5559ad16a2babe9e7c353",
+          "name": "browser-projects (chromium, chromium, 1/1, chromium)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T16:49:56Z",
+          "started_at": "2026-12-03T16:49:58Z",
+          "completed_at": "2026-12-03T16:55:00Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47155264083/job/144427431042",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:49:59Z",
+              "completed_at": "2026-12-03T16:50:00Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:00Z",
+              "completed_at": "2026-12-03T16:50:11Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:11Z",
+              "completed_at": "2026-12-03T16:50:16Z"
+            },
+            {
+              "name": "Validate benchmark inputs and actual runner resources before installing dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:16Z",
+              "completed_at": "2026-12-03T16:50:16Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:16Z",
+              "completed_at": "2026-12-03T16:50:19Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:19Z",
+              "completed_at": "2026-12-03T16:50:19Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:19Z",
+              "completed_at": "2026-12-03T16:50:19Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:19Z",
+              "completed_at": "2026-12-03T16:50:25Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:25Z",
+              "completed_at": "2026-12-03T16:50:37Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:37Z",
+              "completed_at": "2026-12-03T16:50:55Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:55Z",
+              "completed_at": "2026-12-03T16:50:58Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:58Z",
+              "completed_at": "2026-12-03T16:54:55Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:55Z",
+              "completed_at": "2026-12-03T16:54:55Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:55Z",
+              "completed_at": "2026-12-03T16:54:55Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:55Z",
+              "completed_at": "2026-12-03T16:54:56Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:56Z",
+              "completed_at": "2026-12-03T16:54:56Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:56Z",
+              "completed_at": "2026-12-03T16:54:57Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:54:57Z",
+              "completed_at": "2026-12-03T16:54:57Z"
+            }
+          ]
+        },
+        {
+          "id": 144427431044,
+          "run_id": 47155264083,
+          "run_attempt": 1,
+          "head_sha": "02d07659726b2fdda3f5559ad16a2babe9e7c353",
+          "name": "browser-projects (webkit, webkit, 1/2, webkit-shard-1)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T16:49:56Z",
+          "started_at": "2026-12-03T16:49:58Z",
+          "completed_at": "2026-12-03T16:56:01Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47155264083/job/144427431044",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:49:59Z",
+              "completed_at": "2026-12-03T16:50:00Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:00Z",
+              "completed_at": "2026-12-03T16:50:11Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:11Z",
+              "completed_at": "2026-12-03T16:50:18Z"
+            },
+            {
+              "name": "Validate benchmark inputs and actual runner resources before installing dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:18Z",
+              "completed_at": "2026-12-03T16:50:18Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:18Z",
+              "completed_at": "2026-12-03T16:50:22Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:22Z",
+              "completed_at": "2026-12-03T16:50:22Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:22Z",
+              "completed_at": "2026-12-03T16:50:22Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:22Z",
+              "completed_at": "2026-12-03T16:50:29Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:29Z",
+              "completed_at": "2026-12-03T16:50:41Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:41Z",
+              "completed_at": "2026-12-03T16:51:35Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:51:35Z",
+              "completed_at": "2026-12-03T16:51:38Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:51:38Z",
+              "completed_at": "2026-12-03T16:55:55Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:55Z",
+              "completed_at": "2026-12-03T16:55:55Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:55Z",
+              "completed_at": "2026-12-03T16:55:55Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:55Z",
+              "completed_at": "2026-12-03T16:55:57Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:57Z",
+              "completed_at": "2026-12-03T16:55:57Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:57Z",
+              "completed_at": "2026-12-03T16:55:57Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:55:57Z",
+              "completed_at": "2026-12-03T16:55:57Z"
+            }
+          ]
+        },
+        {
+          "id": 144427431173,
+          "run_id": 47155264083,
+          "run_attempt": 1,
+          "head_sha": "02d07659726b2fdda3f5559ad16a2babe9e7c353",
+          "name": "browser-projects (mobile-chromium, chromium, 1/1, mobile-chromium)",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T16:49:56Z",
+          "started_at": "2026-12-03T16:49:58Z",
+          "completed_at": "2026-12-03T16:56:44Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47155264083/job/144427431173",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:00Z",
+              "completed_at": "2026-12-03T16:50:01Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:01Z",
+              "completed_at": "2026-12-03T16:50:11Z"
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:11Z",
+              "completed_at": "2026-12-03T16:50:17Z"
+            },
+            {
+              "name": "Validate benchmark inputs and actual runner resources before installing dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:17Z",
+              "completed_at": "2026-12-03T16:50:17Z"
+            },
+            {
+              "name": "Install pinned npm 12.2.3",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:17Z",
+              "completed_at": "2026-12-03T16:50:21Z"
+            },
+            {
+              "name": "Report npm download cache status",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:21Z",
+              "completed_at": "2026-12-03T16:50:21Z"
+            },
+            {
+              "name": "Validate production release gate and Worker configuration parity",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:21Z",
+              "completed_at": "2026-12-03T16:50:21Z"
+            },
+            {
+              "name": "Install production build dependencies from lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:21Z",
+              "completed_at": "2026-12-03T16:50:30Z"
+            },
+            {
+              "name": "Install pinned test-only tools without modifying repository lockfile",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:30Z",
+              "completed_at": "2026-12-03T16:50:44Z"
+            },
+            {
+              "name": "Install only the required engine",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:50:44Z",
+              "completed_at": "2026-12-03T16:51:18Z"
+            },
+            {
+              "name": "Build inert local TractorVS pages",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:51:18Z",
+              "completed_at": "2026-12-03T16:51:21Z"
+            },
+            {
+              "name": "Execute complete project smoke and axe accessibility baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:51:21Z",
+              "completed_at": "2026-12-03T16:56:39Z"
+            },
+            {
+              "name": "Summarize browser timing and executed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:56:39Z",
+              "completed_at": "2026-12-03T16:56:39Z"
+            },
+            {
+              "name": "Record compact historical duration sample",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:56:39Z",
+              "completed_at": "2026-12-03T16:56:39Z"
+            },
+            {
+              "name": "Upload diagnostics and axe findings",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:56:39Z",
+              "completed_at": "2026-12-03T16:56:41Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:56:41Z",
+              "completed_at": "2026-12-03T16:56:41Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:56:41Z",
+              "completed_at": "2026-12-03T16:56:41Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:56:41Z",
+              "completed_at": "2026-12-03T16:56:41Z"
+            }
+          ]
+        },
+        {
+          "id": 144432297772,
+          "run_id": 47155264083,
+          "run_attempt": 1,
+          "head_sha": "02d07659726b2fdda3f5559ad16a2babe9e7c353",
+          "name": "browser-smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-03T16:56:44Z",
+          "started_at": "2026-12-03T16:56:46Z",
+          "completed_at": "2026-12-03T16:56:48Z",
+          "html_url": "https://github.com/onuronkol2-collab/tractorcompare-data/actions/runs/47155264083/job/144432297772",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:56:47Z",
+              "completed_at": "2026-12-03T16:56:47Z"
+            },
+            {
+              "name": "Require success of all four projects including both WebKit shards",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:56:47Z",
+              "completed_at": "2026-12-03T16:56:47Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-03T16:56:47Z",
+              "completed_at": "2026-12-03T16:56:47Z"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "logObservation": {
+    "runId": 47159798935,
+    "jobId": 144443790077,
+    "aptDownloadedMB": 137,
+    "aptSeconds": 1010,
+    "aptKilobytesPerSecond": 136,
+    "browserDownloadedMiB": 101.2,
+    "source": "GitHub job log; no credentials or raw logs retained"
+  }
+}

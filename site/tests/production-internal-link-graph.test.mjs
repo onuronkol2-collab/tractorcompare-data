@@ -39,3 +39,14 @@ test("full live crawl cannot silently pass disconnected URLs or missing roots; d
   {code:"link-graph-missing-root",url:d},{code:"link-graph-no-incoming",url:b},{code:"link-graph-unreachable",url:b},{code:"link-graph-unreachable",url:c}]);
  assert.deepEqual(canonicalGraphProblems({complete:false},{fullCoverage:true}),[{code:"link-graph-incomplete",url:null}]);
 });
+
+test("safe canonical-path fast path matches original URL resolution and nofollow rules",()=>{
+ const urls=new Set([root,a,b,c,d,root+"a_b-2/",root+"a.b/",root+"a/../"]); 
+ const source=a;
+ const hrefs=["/","/brands/a/","/tractors/b/","/tractors/c/","/tr/","/a_b-2/","/a.b/","/a/../","../","/brands/../tractors/b/","/tractors/b/#detail","/tractors/b/?q=1","//other.example/tr/","/tr/%2e%2e/","https://tractorvs.com/tr/","https://user@tractorvs.com/tr/"," /tr/ ","/bad%2fpath/","javascript:alert(1)","/tr/?a=1&amp;b=2"];
+ const expected=new Set();
+ for(const href of hrefs){try{const target=new URL(href.replaceAll("&amp;","&"),source);if(target.origin!==new URL(source).origin||target.username||target.password||target.search)continue;target.hash="";if(target.href!==source&&urls.has(target.href))expected.add(target.href);}catch{}}
+ const markup=hrefs.map(h=>'<a rel="nofollow" href="'+h+'">hint</a><a href="'+h+'">actual</a><a href="'+h+'">duplicate</a>').join("");
+ assert.deepEqual(extractCanonicalAnchors(markup,source,urls),{targets:[...expected].sort(),unsupportedBase:false});
+ assert.deepEqual(extractCanonicalAnchors(markup+'<base href="/tr/">',source,urls),{targets:[],unsupportedBase:true});
+});

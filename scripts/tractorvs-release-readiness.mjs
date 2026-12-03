@@ -1,5 +1,6 @@
 import {actionRunId} from "./tractorvs-protected-candidate-policy.mjs";
 import {readFile} from "node:fs/promises";
+import {loadAdvisoryRuns} from "./tractorvs-readiness-run-loader.mjs";
 import {REPO,CONTEXT,eligible,evaluate,validSha,completionCandidate,readinessRunId} from "./tractorvs-release-readiness-policy.mjs";
 const event=JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,"utf8"));
 // Completion events run only from the trusted default branch. Resolve exactly
@@ -73,12 +74,7 @@ try{
   const latest=[...new Map(statuses.slice().reverse().map(s=>[s.context,s])).values()];
   const ids=[...new Set(checks.flatMap(c=>[readinessRunId(c),c.conclusion==="skipped"?actionRunId(c):null]).filter(id=>id!==null))];
   if(ids.length>80)throw Error("Unexpected run inventory");
-  for(const id of ids) {
-   // Never freeze an in-progress result: skipped writer evidence is valid only
-   // after its originating run has completed successfully.
-   if(advisoryRunCache.get(id)?.status!=="completed") advisoryRunCache.set(id,(await api("/actions/runs/"+id)).data);
-  }
-  const advisoryRuns=ids.map(id=>advisoryRunCache.get(id));
+  const advisoryRuns=await loadAdvisoryRuns(ids,advisoryRunCache,async id=>(await api("/actions/runs/"+id)).data);
   const decision=evaluate({sha,checks,statuses:latest,advisoryRuns});
   if(decision.state!=="pending"){
    const finalMain=(await api("/branches/main")).data.commit.sha;
