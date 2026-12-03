@@ -99,7 +99,7 @@ export function verifyModelDiscoveryMarkup({
 export function verifyHomeDiscoveryModelLinks({anchors,locale,expectedModelUrls,origin="https://tractorvs.com"}){
  check(PUBLIC_LOCALES.includes(locale),"Unsupported homepage locale: "+locale);
  const prefix="/"+(locale==="en"?"":locale+"/")+"tractors/";
- const modelRoute=/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?tractors\/[^/]+\/$/;
+ const modelRoute=/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?tractors\/[^/]+\/?$/;
  let observed=0;
  for(const tag of anchors){
   const href=attr(tag,"href");
