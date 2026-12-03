@@ -31,6 +31,28 @@ for (const locale of locales) {
       expect(["up50","p51","p101","over150"]).toContain(new URL(href,"https://example.invalid").searchParams.get("power"));
       await expect(link).toHaveAttribute("rel","nofollow");
     }
+    // Existing offline build may have no public catalogue. Exact-source
+    // positive/negative family fixtures are covered in the unit suite.
+    for (const group of await page.locator(".home-reviewed-family").all()) {
+      const modelLinks=group.locator(".home-reviewed-model-links a");
+      expect(await modelLinks.count()).toBeGreaterThanOrEqual(2);
+      for (const link of await modelLinks.all()) {
+        const href=await link.getAttribute("href");
+        expect(href?.startsWith(localized(locale,"/tractors/"))).toBe(true);
+        expect(href).not.toContain("?");
+        expect(await link.getAttribute("rel")).toBeNull();
+        expect((await link.boundingBox())?.height??0).toBeGreaterThanOrEqual(44);
+      }
+      for (const pair of await group.locator(".home-reviewed-pair-links a").all()) {
+        const href=await pair.getAttribute("href");
+        const url=new URL(href,"https://example.invalid");
+        expect(url.pathname).toBe(localized(locale,"/compare/"));
+        const left=url.searchParams.get("left"),right=url.searchParams.get("right");
+        expect(left).toBeTruthy();expect(right).toBeTruthy();expect(left).not.toBe(right);
+        await expect(pair).toHaveAttribute("rel","nofollow");
+        expect((await pair.boundingBox())?.height??0).toBeGreaterThanOrEqual(44);
+      }
+    }
     const featured = page.locator(".home-featured-card");
     for (const card of await featured.all()) {
       const link = card.locator(".home-featured-compare");

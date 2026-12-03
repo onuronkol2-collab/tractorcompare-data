@@ -162,17 +162,21 @@ test("PTO discovery links only to the existing English and Turkish guide edition
 
 
 test("homepage surfaces existing reviewed model comparisons only when the full current evidence gate passes",()=>{
-  assert.match(home,/import \{reviewedFamilies,reviewedFamilyFor\} from "\.\.\/lib\/reviewed-family-comparisons\.ts"/);
+  assert.match(home,/import \{reviewedFamilies,reviewedFamilyFor,reviewedFamilyPairLinks\} from "\.\.\/lib\/reviewed-family-comparisons\.ts"/);
   assert.match(home,/const featuredFamilySlugs=\["ls-j27","tafe-compact","valtra-n","steyr-impuls"\]/);
   assert.match(home,/item\.slug===slug&&item\.enabled!==false/);
   assert.match(home,/item\.tractor_id===family\.models\[0\]\?\.id/);
   assert.match(home,/model&&reviewedFamilyFor\(model,catalogue\.tractors\)/);
-  assert.match(home,/return reviewed \? \[reviewed\] : \[\]/);
+  assert.match(home,/return reviewed&&model \? \[\{\.\.\.reviewed,comparisonLinks:reviewedFamilyPairLinks\(reviewed,model\.tractor_id,lang\)\}\] : \[\]/);
   const start=home.indexOf('{homeReviewedFamilies.map(');
   assert.ok(start>=0);
   const rendered=home.slice(start,home.indexOf('{powerGroups.length',start));
   assert.match(rendered,/aria-label=\{family\.copy\[lang\]\[0\]\}/);
   assert.match(rendered,/href=\{detailBase \+ model\.slug \+ "\/"\}/);
-  assert.doesNotMatch(rendered,/nofollow|\?left=|\?q=/);
+  const canonical=rendered.slice(0,rendered.indexOf('{comparisonLinks&&'));
+  assert.doesNotMatch(canonical,/nofollow|\?left=|\?q=/);
+  assert.match(rendered,/comparisonLinks\.links\.map\(pair=><a href=\{pair\.href\} rel="nofollow">/);
+  assert.match(rendered,/\{pair\.label\}/);
+  assert.match(rendered,/aria-label=\{comparisonLinks\.heading\}/);
   assert.match(read("components/TractorDetail.astro"),/preparedFamily && <ReviewedFamilyComparison/);
 });

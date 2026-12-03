@@ -22,7 +22,7 @@ import { t } from "../lib/ui";
 import { editorialHubTranslation } from "../lib/editorial-hub-i18n";
 import {DEUTZ_5D_GS_PILOT,curatedDeutz5DPair} from "../lib/deutz-5d-editorial.ts";
 import {listedBrandCollections} from "../lib/brand-discovery-pilot.mjs";
-import {reviewedFamilies,reviewedFamilyFor} from "../lib/reviewed-family-comparisons.ts";
+import {reviewedFamilies,reviewedFamilyFor,reviewedFamilyPairLinks} from "../lib/reviewed-family-comparisons.ts";
 import { CATALOG_FACET_COPY, VALID_POWER, matchesCatalogueFacet } from "../lib/catalog-facets.mjs";
 import { forumText } from "../lib/forum-i18n.ts";
 
@@ -88,7 +88,7 @@ const homeReviewedFamilies=featuredFamilySlugs.flatMap(slug=>{
   if(!family)return [];
   const model=catalogue.tractors.find(item=>item.tractor_id===family.models[0]?.id);
   const reviewed=model&&reviewedFamilyFor(model,catalogue.tractors);
-  return reviewed ? [reviewed] : [];
+  return reviewed&&model ? [{...reviewed,comparisonLinks:reviewedFamilyPairLinks(reviewed,model.tractor_id,lang)}] : [];
 });
 const sorted = [...catalogue.tractors]
   .sort((a,b) => b.specifications.length-a.specifications.length ||
@@ -247,14 +247,17 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           </details>
         </nav>
       )}
-      {homeReviewedFamilies.map(({family,models})=>(
+      {homeReviewedFamilies.map(({family,models,comparisonLinks})=>(
         <nav class="home-brand-row home-reviewed-family" aria-label={family.copy[lang][0]}>
           <strong>{family.copy[lang][0]}</strong>
-          <div>{models.map(model=>(
+          <div class="home-reviewed-model-links">{models.map(model=>(
             <a href={detailBase + model.slug + "/"}>
               {[model.brand_name+" "+model.model_name,model.variant].filter(Boolean).join(" · ")}
             </a>
           ))}</div>
+          {comparisonLinks&&<div class="home-reviewed-pair-links" role="group" aria-label={comparisonLinks.heading}>
+            {comparisonLinks.links.map(pair=><a href={pair.href} rel="nofollow"><span>{pair.label} <span aria-hidden="true">⇄</span></span></a>)}
+          </div>}
         </nav>
       ))}
       {powerGroups.length > 0 && (

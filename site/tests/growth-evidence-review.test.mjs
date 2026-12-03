@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {searchEvidenceReview,compareSearchEvidence,analyticsEvidenceReview} from "../scripts/growth-evidence-review.mjs";
+import {searchEvidenceReview,compareSearchEvidence,analyticsEvidenceReview,pageEvidenceReview,comparePageEvidence} from "../scripts/growth-evidence-review.mjs";
 const a="https://tractorvs.com/tr/tractors/example-a/",b="https://tractorvs.com/tr/tractors/example-b/",c="https://tractorvs.com/de/tractors/example-a/";
 const row=(url,query="example",impressions=20,clicks=0,position=8)=>({url,query,impressions,clicks,position});
 const day=(date,impressions=50,clicks=1,position=9)=>({date,impressions,clicks,position});
@@ -49,4 +49,58 @@ test("GA4 counts only returned sessions; does not add daily active users",()=>{
  assert.equal(r.observedEngagedSessions,5);
  assert.equal("activeUsers" in r,false);
  assert.equal(r.observedEngagementRate,5/8);
+});
+
+
+const pageRow=(url,impressions=20,clicks=0,position=8)=>({url,impressions,clicks,position});
+const pageSnapshot=(rows,second=false,dailyRows=null)=>({
+ property:"sc-domain:tractorvs.com",searchType:"web",dimension:"page",finalized:true,
+ startDate:second?"2026-11-21":"2026-11-19",endDate:second?"2026-11-22":"2026-11-20",
+ rows,dailyRows:dailyRows??(second?[day("2026-11-21"),day("2026-11-22")]:[day("2026-11-19"),day("2026-11-20")])
+});
+test("page-only cohorts separate locales and route types without inferring indexed pages",()=>{
+ const root="https://tractorvs.com/";
+ const r=pageEvidenceReview(pageSnapshot([pageRow(a),pageRow(c,30),pageRow(root,7),
+  pageRow(root+"tr/tractors/"),pageRow(root+"tr/brands/example/"),pageRow(root+"tr/compare/"),
+  pageRow(a+"?q=1"),pageRow("https://other.example/")]));
+ assert.equal(r.returnedPageRows,8);assert.equal(r.records.length,6);
+ assert.equal(r.excluded.noncanonical,2);
+ assert.deepEqual(r.cohorts.map(x=>[x.locale,x.pageType]),[
+  ["de","model"],["en","home"],["tr","brand"],["tr","catalogue"],["tr","comparison-tool"],["tr","model"]]);
+ assert.equal(r.daily.observedPropertyMetrics.impressions,100);
+ assert.equal(r.cohorts.reduce((n,x)=>n+x.observedMetrics.impressions,0),117);
+});
+test("page cohorts keep absent rows separate from explicit observed zero and preserve matched denominators",()=>{
+ const prior=pageSnapshot([pageRow(a,100,4),pageRow(b,90,1),pageRow(c,30,1)]);
+ const now=pageSnapshot([pageRow(a,0,0,null),pageRow(c,40,2),pageRow("https://tractorvs.com/fr/tractors/new/",4)],true);
+ const r=comparePageEvidence(prior,now);
+ assert.equal(r.comparableObservedDailyWindows,true);
+ assert.deepEqual(r.previousOnly,[b]);
+ assert.equal(r.currentOnly.length,1);
+ assert.equal(r.matchedRows.length,2);
+ assert.equal(r.matchedRows[0].impressionDelta,-100);
+ assert.equal(r.matchedRows[0].positionDelta,null);
+ assert.deepEqual(r.inspectionCandidates.map(x=>[x.url,x.reason,x.currentImpressions,x.impressionDelta]),[
+  [a,"observed-decline",0,-100],[b,"not-returned-current",null,null]]);
+ assert.equal(r.matchedCohorts.previous.reduce((n,x)=>n+x.returnedPages,0),2);
+ assert.equal(r.inspectionCandidateCount,2);
+ assert.equal(comparePageEvidence(prior,now,{inspectionLimit:1}).inspectionCandidates.length,1);
+});
+test("missing daily evidence blocks decline calculation and inspection ranking",()=>{
+ const prior=pageSnapshot([pageRow(a,100)],false,[day("2026-11-19")]);
+ const r=comparePageEvidence(prior,pageSnapshot([],true));
+ assert.equal(r.comparableObservedDailyWindows,false);assert.equal(r.matchedRows,null);
+ assert.equal(r.inspectionCandidates,null);assert.equal(r.observedPropertyDelta,null);
+ assert.deepEqual(r.previousOnly,[a]);
+});
+test("page report validates property, dimensions, metrics, duplicates, inventory and thresholds",()=>{
+ const good=pageSnapshot([pageRow(a),pageRow(b)]);
+ for(const patch of [{finalized:false},{dimension:"page-query"},{searchType:"image"},{rows:[{...pageRow(a),query:"x"}]},
+  {rows:[pageRow(a),pageRow(a)]},{rows:[pageRow(a,1,2)]},{rows:[pageRow(a,-1)]}])
+  assert.throws(()=>pageEvidenceReview({...good,...patch}));
+ const limited=pageEvidenceReview(good,{inventory:[a]});
+ assert.equal(limited.excluded.notInInventory,1);assert.equal(limited.inventoryChecked,true);
+ assert.throws(()=>pageEvidenceReview(good,{inventory:[a,a]}));
+ assert.throws(()=>comparePageEvidence(good,pageSnapshot([],true),{lossFraction:0}));
+ assert.throws(()=>comparePageEvidence(good,pageSnapshot([],true),{inspectionLimit:101}));
 });
