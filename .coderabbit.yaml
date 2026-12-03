@@ -32,6 +32,8 @@ reviews:
       enabled: false
     simplify:
       enabled: false
+    resolve_merge_conflict:
+      enabled: false
   merge_risk_instructions: >-
     Changes to trusted publication workflows, branch protection, authorization,
     evidence provenance, RLS, secrets, analytics consent, catalogue identity,
