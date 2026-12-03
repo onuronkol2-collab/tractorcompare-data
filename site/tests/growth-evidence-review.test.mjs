@@ -104,3 +104,10 @@ test("page report validates property, dimensions, metrics, duplicates, inventory
  assert.throws(()=>comparePageEvidence(good,pageSnapshot([],true),{lossFraction:0}));
  assert.throws(()=>comparePageEvidence(good,pageSnapshot([],true),{inspectionLimit:101}));
 });
+
+test("inspection threshold includes exact fractional loss but excludes smaller losses",()=>{
+ const previous=pageSnapshot([pageRow(a,100),pageRow(b,100),pageRow(c,100)]);
+ const current=pageSnapshot([pageRow(a,93),pageRow(b,94),pageRow(c,50)],true);
+ assert.deepEqual(comparePageEvidence(previous,current,{lossFraction:0.07}).inspectionCandidates.map(x=>x.url).sort(),[a,c].sort());
+ assert.deepEqual(comparePageEvidence(previous,current).inspectionCandidates.map(x=>x.url),[c]);
+});

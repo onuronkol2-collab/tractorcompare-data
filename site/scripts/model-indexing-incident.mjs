@@ -117,12 +117,12 @@ export async function probeModelIndexingIncident(values,{expectedRelease,fetchFn
  }
  // An HTML marker is not an authenticated Cloudflare attestation; compare
  // the exact expected marker and sitemap/robots bytes before/after this probe.
- await root();
  if(await required(robotsUrl,/^text\/plain(?:;|$)/i,256_000)!==robots||
     await required(indexUrl,xmlMime,1_000_000)!==index)throw Error("Robots or sitemap changed during incident probe");
  for(const [url,xml] of documents){
   if(await required(url,xmlMime,SITEMAP_LIMITS.xmlBytes)!==xml)throw Error("HTML sitemap changed during incident probe");
  }
+ await root();
  return {expectedRelease:release,coherentPublicSnapshot:true,checked:rows.length,rows,
   interpretation:"Ordinary public HTTP evidence only; index status, verified Googlebot access, manual actions and Cloudflare deployment attestation require independent evidence. Missing sitemap membership may be intentional. Do not change indexing or publication policy automatically."};
 }

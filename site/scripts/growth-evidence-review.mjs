@@ -168,7 +168,7 @@ export function comparePageEvidence(previous,current,{inventory=null,minImpressi
    positionDelta:n.impressions&&p.impressions?n.position-p.position:null};
  });
  const candidates=comparable?[
-  ...matched.filter(r=>r.previous.impressions>=minImpressions&&r.impressionDelta<=-r.previous.impressions*lossFraction).map(r=>({
+  ...matched.filter(r=>r.previous.impressions>=minImpressions&&-r.impressionDelta/r.previous.impressions>=lossFraction).map(r=>({
    url:r.url,locale:r.locale,pageType:r.pageType,reason:"observed-decline",previousImpressions:r.previous.impressions,currentImpressions:r.current.impressions,
    impressionDelta:r.impressionDelta})),
   ...previousOnly.filter(r=>r.impressions>=minImpressions).map(r=>({
