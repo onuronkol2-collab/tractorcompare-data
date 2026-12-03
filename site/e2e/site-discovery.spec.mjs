@@ -1,4 +1,5 @@
 import {expect,test} from "@playwright/test";
+import {installCatalogueFixture} from "./support/catalogue-fixture.mjs";
 
 for (const [prefix,term] of [["/tr","mazot"],["","diesel"],["/de","Kraftstoff"],["/ja","軽油"],["/hi","डीजल"]]) {
   test("site search reaches a real cost tool and restores the query " + (prefix || "en"),async ({page}) => {
@@ -162,19 +163,46 @@ test("catalogue preserves text entered before deferred scripts without publishin
   if(request.resourceType()==="script")await scriptsReady;
   await route.continue();
  });
+ // The offline build intentionally has no public database catalogue.
+ // Reuse the existing test-only cards; delay only external scripts.
+ await installCatalogueFixture(page);
+ await page.addInitScript(()=>{try{localStorage.setItem("tractorvs_analytics_choice_v3","rejected");}catch{}});
  const input=page.locator("#tractor-search"),panel=page.locator("#catalog-facet-panel");
+ const cards=page.locator("#tractor-card-grid .tractor-card");
  const original="/tr/tractors/?q=previous";
  try{
-  await page.goto(original,{waitUntil:"commit"});
+  const response=await page.goto(original,{waitUntil:"commit"});
+  expect(response?.status()).toBe(200);
   await expect(input).toBeVisible();await expect(panel).toBeHidden();
+  await expect(cards.first()).toBeAttached();
+  expect(await cards.count()).toBeGreaterThan(0);
   await input.fill("qa-no-match-900009");
+  await expect(input).toHaveValue("qa-no-match-900009");
  }finally{releaseScripts();}
  await page.waitForLoadState("load");
  await expect(panel).toBeVisible();
  await expect(input).toHaveValue("qa-no-match-900009");
  await expect(page).toHaveURL(/\/tr\/tractors\/\?q=previous$/);
+ await expect(page.locator("#catalog-no-results")).toBeVisible();
+ await expect(page.locator("#tractor-card-grid .tractor-card:visible")).toHaveCount(0);
+ // Facets and sort are not authorization to publish unrelated local text.
+ const sort=page.locator("#catalog-facet-sort"),power=page.locator("#catalog-facet-power");
+ const language=page.locator("[data-language-choice]").first();
+ await sort.selectOption("powerAsc");
+ await expect.poll(()=>new URL(page.url()).searchParams.get("sort")).toBe("powerAsc");
+ await expect.poll(()=>new URL(page.url()).searchParams.get("q")).toBe("previous");
+ await expect.poll(()=>language.evaluate(el=>new URL(el.href).searchParams.get("q"))).toBe("previous");
+ await power.selectOption("up50");
+ await expect.poll(()=>new URL(page.url()).searchParams.get("power")).toBe("up50");
+ await expect.poll(()=>new URL(page.url()).searchParams.get("q")).toBe("previous");
+ await expect(input).toHaveValue("qa-no-match-900009");
+ await expect(page.locator("#tractor-card-grid .tractor-card:visible")).toHaveCount(0);
+ await power.selectOption("");await sort.selectOption("brand");
+ await expect(page).toHaveURL(/\/tr\/tractors\/\?q=previous$/);
  await input.fill("qa-no-match-900010");
  await expect(page).toHaveURL(/\/tr\/tractors\/\?q=qa-no-match-900010$/);
  await page.locator("#catalog-search-clear").click();
  await expect(input).toHaveValue("");await expect(page).toHaveURL(/\/tr\/tractors\/$/);
+ await expect(page.locator("#catalog-no-results")).toBeHidden();
+ await expect(page.locator("#tractor-card-grid .tractor-card:visible")).toHaveCount(await cards.count());
 });

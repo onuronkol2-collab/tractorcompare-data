@@ -62,5 +62,8 @@ test("catalogue hydration never silently publishes pre-mount local text or repla
  assert.match(catalog,/let localBeforeMount=Boolean\(search\?\.value\)/);
  assert.match(catalog,/if\(localBeforeMount\)\{[\s\S]*?filterCatalog\(searchBinding\?\.value\(\)\?\?""\);\s*\} else if \(search && requested\)/);
  assert.match(catalog,/if\(!localBeforeMount && search && facetPanel && cards.length\) syncSearchURL\(search.value\)/);
- assert.match(catalog,/const syncSearchURL = \(raw: string\) => \{\s*localBeforeMount=false;/);
+ assert.match(catalog,/const syncSearchURL = \(raw: string, preserveLocalQuery = false\) => \{[\s\S]*?if\(!preserveLocalQuery\)localBeforeMount=false;/);
+ assert.match(catalog,/const query = preserveLocalQuery\s*\? cleanPublicSearchQuery\(singleQueryValue\(new URLSearchParams\(location.search\),"q",isPublicQueryText\)\)\s*: cleanPublicSearchQuery\(raw\)/);
+ assert.match(catalog,/control\?\.addEventListener\("change",\(\)=>\{[\s\S]*?filterCatalog\(value\);\s*syncSearchURL\(value,localBeforeMount\);/);
+ assert.match(catalog,/bindCommittedSearch\(search,\(value:string\)=>\{filterCatalog\(value\);syncSearchURL\(value\);\}\)/);
 });

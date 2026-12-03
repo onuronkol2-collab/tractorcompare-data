@@ -400,9 +400,13 @@ const pricePayload = JSON.stringify({
   // Keep refresh/share and locale switching aligned with the user's current
   // filter. Canonical SEO stays on the clean published catalogue URL.
   let localBeforeMount=Boolean(search?.value);
-  const syncSearchURL = (raw: string) => {
-    localBeforeMount=false;
-    const query = cleanPublicSearchQuery(raw);
+  const syncSearchURL = (raw: string, preserveLocalQuery = false) => {
+    // Unrelated facet/sort actions may update their own URL state, not publish
+    // a pre-mount search draft that has not been explicitly edited.
+    if(!preserveLocalQuery)localBeforeMount=false;
+    const query = preserveLocalQuery
+      ? cleanPublicSearchQuery(singleQueryValue(new URLSearchParams(location.search),"q",isPublicQueryText))
+      : cleanPublicSearchQuery(raw);
     const next=new URL(location.href);
     if(query) next.searchParams.set("q",query);
     else next.searchParams.delete("q");
@@ -437,7 +441,12 @@ const pricePayload = JSON.stringify({
   const searchBinding=search?bindCommittedSearch(search,(value:string)=>{filterCatalog(value);syncSearchURL(value);}):null;
   const clearQueryFromURL = () => syncSearchURL("");
   for(const control of [brandFacet,powerFacet,yearFacet,marketFacet,sortFacet]) {
-    control?.addEventListener("change",()=>{if(control===sortFacet)sortCards();filterCatalog(searchBinding?.value()??"");syncSearchURL(searchBinding?.value()??"");});
+    control?.addEventListener("change",()=>{
+      if(control===sortFacet)sortCards();
+      const value=searchBinding?.value()??"";
+      filterCatalog(value);
+      syncSearchURL(value,localBeforeMount);
+    });
   }
   const resetFilters=()=>{
     if(brandFacet)brandFacet.value="";
@@ -486,8 +495,8 @@ const pricePayload = JSON.stringify({
   } else {
     filterCatalog("");
   }
-  // Clean only explicit route state on mount. The next deliberate edit,
-  // facet change or reset can commit the previously local text.
+  // Clean only explicit route state on mount. A deliberate search edit or
+  // reset can replace the query; unrelated facets preserve local draft text.
   if(!localBeforeMount && search && facetPanel && cards.length) syncSearchURL(search.value);
   const restoreCatalogueRoute=()=>{
     localBeforeMount=false;
