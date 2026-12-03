@@ -6,7 +6,7 @@ import {tractorPhotos} from "../src/lib/tractor-photos.ts";
 const id=n=>"00000000-0000-0000-0000-"+String(n).padStart(12,"0");
 const row=(n,brand,model)=>({tractorId:id(n),brand,model});
 const a=row(1,"Brand A","Same"),b=row(2,"Brand A","Same"),c=row(3,"Brand B","Other"),d=row(4,"Brand A","Old");
-const fixture=()=>({coverage:{total:4,beforeCoveredRows:[a,d],addedRows:[c],remainingRows:[b,d],removedRows:[d],initialMissingResearchRows:[{...b,status:"unverified",reason:"Market variant differs"}]}});
+const fixture=()=>({coverage:{total:4,beforeCovered:2,initialMissing:2,newlyCovered:1,removedIncorrect:1,afterCovered:2,afterMissing:2,beforeCoveredRows:[a,d],addedRows:[c],remainingRows:[b,d],removedRows:[d],initialMissingResearchRows:[{...b,status:"unverified",reason:"Market variant differs"},{...c,status:"approved",reason:"Exact licensed match"}]}});
 const lookup=record=>record.tractor_id===a.tractorId?[{fileId:"photo-a"}]:record.tractor_id===c.tractorId?[{fileId:"photo-c"}]:[];
 
 test("exact identities distinguish identical names; stale approval cannot mark a missing record covered",()=>{
@@ -35,6 +35,21 @@ test("malformed, conflicting and incomplete cohorts fail closed",()=>{
   const e=fixture();mutate(e);assert.throws(()=>derivePhotoResearchQueue(e,{lookup}));
  }
  assert.throws(()=>derivePhotoResearchQueue(fixture(),{lookup:()=>[{fileId:"../unapproved"}]}),/Invalid approved-photo lookup/);
+});
+test("historical removals, initial research and declared counts must reconcile exactly",()=>{
+ for(const [mutate,reason] of [
+  [e=>e.coverage.removedRows.push(b),/Removed record must exist/],
+  [e=>e.coverage.initialMissingResearchRows.pop(),/Incomplete initial missing-photo research history/],
+  [e=>e.coverage.initialMissingResearchRows[1]=a,/Conflicting prior photo research identity/],
+  [e=>e.coverage.initialMissingResearchRows[1]=d,/Conflicting prior photo research identity/],
+  ...["beforeCovered","initialMissing","newlyCovered","removedIncorrect","afterCovered","afterMissing"].map(key=>[e=>e.coverage[key]++,new RegExp("Historical photo count mismatch: "+key)])
+ ]){
+  const e=fixture();mutate(e);assert.throws(()=>derivePhotoResearchQueue(e,{lookup}),reason);
+ }
+ // The historical counts are not the current approval state. A later
+ // independently approved match may leave the queue without rewriting history.
+ const later=derivePhotoResearchQueue(fixture(),{lookup:record=>record.tractor_id===b.tractorId?[{fileId:"later-approved"}]:lookup(record)});
+ assert.equal(later.covered,3);assert.equal(later.missing,1);
 });
 test("historical 495-record cohort uses actual approved registry and reconciles every UUID without freezing future additions",()=>{
  const evidence=readPhotoResearchCohort();

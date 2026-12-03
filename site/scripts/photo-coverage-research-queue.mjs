@@ -21,6 +21,7 @@ export function derivePhotoResearchQueue(evidence,{lookup=tractorPhotos}={}){
     !["beforeCoveredRows","addedRows","remainingRows","removedRows","initialMissingResearchRows"].every(key=>Array.isArray(c[key])))
   throw Error("Incomplete historical photo cohort");
  const rows=new Map(),removed=new Set(),review=new Map();
+ const beforeCoveredIds=new Set(),initialMissingIds=new Set();
  for(const row of c.removedRows){
   if(!identity(row)||removed.has(row.tractorId))throw Error("Invalid removed-photo identity");
   removed.add(row.tractorId);
@@ -30,6 +31,8 @@ export function derivePhotoResearchQueue(evidence,{lookup=tractorPhotos}={}){
   for(const row of c[key]){
    if(!identity(row)||seen.has(row.tractorId))throw Error("Invalid or duplicate photo cohort row");
    seen.add(row.tractorId);
+   if(key==="beforeCoveredRows")beforeCoveredIds.add(row.tractorId);
+   if(key==="addedRows"||(key==="remainingRows"&&!removed.has(row.tractorId)))initialMissingIds.add(row.tractorId);
    const old=rows.get(row.tractorId);
    if(old&&(!same(old,row)||key!=="remainingRows"||old.cohort!=="beforeCoveredRows"||!removed.has(row.tractorId)))
     throw Error("Conflicting photo cohort identity: "+row.tractorId);
@@ -39,13 +42,23 @@ export function derivePhotoResearchQueue(evidence,{lookup=tractorPhotos}={}){
  if(rows.size!==c.total)throw Error("Historical photo cohort count mismatch");
  for(const row of c.removedRows){
   const current=rows.get(row.tractorId);
-  if(!current||!same(current,row)||current.cohort!=="remainingRows")throw Error("Removed record absent from remaining cohort");
+  if(!beforeCoveredIds.has(row.tractorId)||!current||!same(current,row)||current.cohort!=="remainingRows")
+   throw Error("Removed record must exist in both before-covered and remaining cohorts");
  }
  for(const row of c.initialMissingResearchRows){
   const current=rows.get(row?.tractorId);
-  if(!identity(row)||!current||!same(current,row)||review.has(row.tractorId))
+  if(!identity(row)||!current||!same(current,row)||!initialMissingIds.has(row.tractorId)||review.has(row.tractorId))
    throw Error("Conflicting prior photo research identity");
   review.set(row.tractorId,row);
+ }
+ if(review.size!==initialMissingIds.size)throw Error("Incomplete initial missing-photo research history");
+ // When the historical record declares totals, verify them against its
+ // disjoint UUID sets, not the current registry (which can change later).
+ const historicalCounts={beforeCovered:beforeCoveredIds.size,initialMissing:initialMissingIds.size,
+  newlyCovered:c.addedRows.length,removedIncorrect:removed.size,
+  afterCovered:beforeCoveredIds.size+c.addedRows.length-removed.size,afterMissing:c.remainingRows.length};
+ for(const [key,value] of Object.entries(historicalCounts)){
+  if(Object.hasOwn(c,key)&&c[key]!==value)throw Error("Historical photo count mismatch: "+key);
  }
  const missing=[],covered=[],byBrand=new Map();
  for(const row of rows.values()){
