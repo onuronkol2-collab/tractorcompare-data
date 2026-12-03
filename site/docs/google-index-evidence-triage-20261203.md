@@ -54,8 +54,8 @@ URL array (not a fabricated list or an old release inventory). Run locally:
 `node site/scripts/model-index-inspection-cohort.mjs PRIVATE_PREVIOUS_JSON PRIVATE_CURRENT_JSON PRIVATE_INVENTORY_JSON`
 
 The output selects at most 18 affected model URLs (observed decline or
-missing current row), 8 descriptive same-language controls with comparable
-prior impression exposure, and 4 previous affected model URLs outside the
+missing current row), 8 descriptive same-language controls with prior impression exposure
+within a factor of two, and 4 previous affected model URLs outside the
 supplied inventory. It balances represented locales, never fills unknown
 rows with zeros, and refuses to rank incomplete or nonadjacent daily windows.
 Copy only its `targets` array to the private URL input for the public probe.

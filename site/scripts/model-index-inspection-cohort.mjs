@@ -55,7 +55,7 @@ export function modelIndexInspectionCohort(previous,current,inventory,{minImpres
  const anchors=roundRobin(selectedAffected,selectedAffected.length);
  for(const anchor of anchors){
   if(controls.length>=controlLimit)break;
-  const eligible=stable.filter(r=>r.locale===anchor.locale&&!used.has(r.url));
+  const eligible=stable.filter(r=>r.locale===anchor.locale&&!used.has(r.url)&&r.previousImpressions>=anchor.previousImpressions/2&&r.previousImpressions<=anchor.previousImpressions*2);
   eligible.sort((a,b)=>Math.abs(Math.log(a.previousImpressions/anchor.previousImpressions))-Math.abs(Math.log(b.previousImpressions/anchor.previousImpressions))||descending(a,b));
   if(!eligible.length)continue;
   const row=eligible[0];used.add(row.url);controls.push({...row,matchedAffectedUrl:anchor.url});
@@ -65,7 +65,7 @@ export function modelIndexInspectionCohort(previous,current,inventory,{minImpres
  if(targets.length)modelIncidentTargets(targets);
  return {ready:targets.length>0,reason:targets.length?"bounded-observation-cohort":"no-eligible-model-observations",targets,rows,
   counts:{eligibleAffected:affected.length,eligibleStableSameLocale:stable.filter(r=>eligibleLocales.has(r.locale)).length,eligibleOutsideInventory:outside.length,selectedAffected:selectedAffected.length,selectedControls:controls.length,selectedOutsideInventory:selectedOutside.length},
-  interpretation:"Returned Search Console page observations and caller-supplied inventory only. Missing rows are unknown, not zero. Controls are descriptive same-language, prior-exposure matches, not causal evidence. Outside-inventory URLs require eligibility review, not indexing. No result establishes current Google index status, crawl access or recovery. Keep real URLs/report rows private."};
+  interpretation:"Returned Search Console page observations and caller-supplied inventory only. Missing rows are unknown, not zero. Controls are descriptive same-language, within a factor of two of prior exposure, not causal evidence. Outside-inventory URLs require eligibility review, not indexing. No result establishes current Google index status, crawl access or recovery. Keep real URLs/report rows private."};
 }
 function readPrivate(path){
  const s=statSync(path);if(!s.isFile()||s.size>16_000_000)throw Error("Invalid input file");

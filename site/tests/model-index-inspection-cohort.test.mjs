@@ -40,3 +40,9 @@ test("noncanonical model aliases and non-model pages are never submitted for mod
  const x=cohort(snap([row(alias,100),row(home,100)]),snap([],true),[alias,home]);
  assert.equal(x.ready,false);assert.deepEqual(x.targets,[]);
 });
+
+test("do not substitute a very different exposure control when no comparable observation exists",()=>{
+ const low=url("tr","small-control",30),huge=url("tr","huge-affected",31);
+ const x=cohort(snap([row(low,10),row(huge,1000)]),snap([row(low,10),row(huge,1)],true),[low,huge]);
+ assert.deepEqual(x.targets,[huge]);assert.equal(x.counts.selectedControls,0);
+});
