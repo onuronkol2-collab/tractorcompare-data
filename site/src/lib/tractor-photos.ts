@@ -787,11 +787,19 @@ export const APPROVED_TRACTOR_PHOTOS:readonly TractorPhoto[]=PHOTO_ORIGINS.map(s
 }));
 // Static, curated source inventory; preserve the first match and original order.
 const approvedByFileId=new Map<string,TractorPhoto>();
-const approvedByBrand=new Map<string,TractorPhoto[]>();
+const approvedByBrandModel=new Map<string,TractorPhoto[]>();
+const photoLookupKey=(brand:string,model:string)=>JSON.stringify([brand,model]);
 for(const photo of APPROVED_TRACTOR_PHOTOS){
   if(!approvedByFileId.has(photo.fileId))approvedByFileId.set(photo.fileId,photo);
-  const key=norm(photo.brand),group=approvedByBrand.get(key)??[];
-  group.push(photo);approvedByBrand.set(key,group);
+  const brand=norm(photo.brand);
+  // Index both the depicted model and explicitly documented representative
+  // model targets. A Set avoids duplicating a photo that covers both.
+  // The original identity/UUID gate is still applied at lookup time.
+  const models=new Set([norm(photo.model),...(photo.illustrativeOn??[]).map(item=>norm(item.model))]);
+  for(const model of models){
+    const key=photoLookupKey(brand,model),group=approvedByBrandModel.get(key)??[];
+    group.push(photo);approvedByBrandModel.set(key,group);
+  }
 }
 export function resolveApprovedPhotoSource(pathname:string):string|null {
   const m=/^\/images\/tractors\/([a-z0-9-]+)-(480|960|1920)\.jpg$/.exec(pathname);
@@ -829,12 +837,16 @@ export function photoMatchesTractor(
   if(photo.tractorId)return photo.tractorId===tractor.tractor_id;
   return true;
 }
+function photoCandidates(tractor:TractorPhotoLookup):readonly TractorPhoto[]{
+  return approvedByBrandModel.get(photoLookupKey(norm(tractor.brand_name),norm(tractor.model_name)))??[];
+}
 export function tractorPhotos(tractor:TractorPhotoLookup):TractorPhoto[]{
   // Index only narrows candidates; every original UUID/model check remains.
-  return (approvedByBrand.get(norm(tractor.brand_name))??[]).filter(photo=>photoMatchesTractor(photo,tractor));
+  return photoCandidates(tractor).filter(photo=>photoMatchesTractor(photo,tractor));
 }
-export function primaryTractorPhoto(tractor:Pick<TractorRecord,"brand_name"|"model_name">):TractorPhoto|null{
-  return tractorPhotos(tractor)[0]||null;
+export function primaryTractorPhoto(tractor:TractorPhotoLookup):TractorPhoto|null{
+  // Most cards need only the first approved photo, not an allocated gallery.
+  return photoCandidates(tractor).find(photo=>photoMatchesTractor(photo,tractor))??null;
 }
 /** Social and Google Discover preview only; the on-page image/LCP path stays untouched.
  * Only already approved first-party photos can be returned. A small original is not

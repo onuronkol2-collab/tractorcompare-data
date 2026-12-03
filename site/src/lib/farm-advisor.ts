@@ -204,10 +204,21 @@ export function recommendTractors(catalog: AdvisorTractor[], input: FarmInputs, 
   const target = horsepowerScreening(input);
   const mid = (target.min + target.max) / 2;
   const output: FarmMatch[] = [];
+  const compare = (a:FarmMatch,b:FarmMatch) => b.score-a.score || a.tractor.brand_name.localeCompare(b.tractor.brand_name);
+  const capacity = Math.floor(Math.max(0,limit));
+  // Preserve legacy slice semantics for large/nonfinite requests, including
+  // NaN and Infinity; short interactive lists need at most K retained rows.
+  if(capacity===0)return [];
+  const bounded=Number.isFinite(capacity)&&capacity<=32;
+  const marketFits=new Map<string|null,ReturnType<typeof marketCompatibility>>();
   for (const tractor of catalog) {
     if (!Number.isFinite(tractor.horsepower) || (tractor.horsepower ?? 0) <= 0) continue;
     const power = tractor.horsepower!;
-    const marketFit = marketCompatibility(tractor.market, input.country);
+    let marketFit=marketFits.get(tractor.market);
+    if(marketFit===undefined){
+      marketFit=marketCompatibility(tractor.market,input.country);
+      marketFits.set(tractor.market,marketFit);
+    }
     if (marketFit === "excluded") continue;
     const price = matchingPrice(tractor,input.country);
     const matchedCondition = !price || input.condition === "either" || price.condition === input.condition;
@@ -222,12 +233,22 @@ export function recommendTractors(catalog: AdvisorTractor[], input: FarmInputs, 
     if (marketFit === "matched") score += 8;
     if (priceFit === "in_budget") score += 4;
     if (priceFit === "over_budget") score -= 32;
-    output.push({
-      tractor, power, score, marketFit, price:applicablePrice,
-      priceFit, powerFit:within?"within":"near"
-    });
+    const match:FarmMatch={
+      tractor,power,score,marketFit,price:applicablePrice,
+      priceFit,powerFit:within?"within":"near"
+    };
+    if(!bounded){output.push(match);continue;}
+    if(output.length===capacity&&compare(match,output[output.length-1])>=0)continue;
+    // Upper bound preserves the original stable catalogue order on score/brand ties.
+    let lo=0,hi=output.length;
+    while(lo<hi){
+      const mid=(lo+hi)>>>1;
+      if(compare(match,output[mid])<0)hi=mid;else lo=mid+1;
+    }
+    output.splice(lo,0,match);
+    if(output.length>capacity)output.pop();
   }
-  return output.sort((a,b) => b.score-a.score || a.tractor.brand_name.localeCompare(b.tractor.brand_name)).slice(0,Math.max(0,limit));
+  return bounded?output:output.sort(compare).slice(0,Math.max(0,limit));
 }
 
 /**

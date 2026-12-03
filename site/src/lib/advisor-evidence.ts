@@ -107,18 +107,24 @@ export function extractAdvisorFacts(
       },
       identity: measurementIdentity(spec, value),
     };
-    candidates.set(kind, [...(candidates.get(kind) || []), item]);
+    const group=candidates.get(kind);
+    if(group)group.push(item);else candidates.set(kind,[item]);
   }
 
   const verified: AdvisorFact[] = [];
   for (const kind of ORDER) {
     const group = candidates.get(kind) || [];
-    if (blocked.has(kind)||!group.length || new Set(group.map(item => item.identity)).size !== 1) continue;
-    group.sort((a,b) =>
-      (a.fact.provenance === "manufacturer" ? 0 : 1)
-      - (b.fact.provenance === "manufacturer" ? 0 : 1)
-      || a.fact.sourceUrl.localeCompare(b.fact.sourceUrl));
-    verified.push(group[0].fact);
+    if (blocked.has(kind)||!group.length || group.some(item=>item.identity!==group[0].identity)) continue;
+    // Only the first record under the original stable source ordering is
+    // needed. Keep all ambiguity checks, including unsupported alternatives.
+    let best=group[0];
+    for(const candidate of group){
+      const order=(candidate.fact.provenance==="manufacturer"?0:1)
+        -(best.fact.provenance==="manufacturer"?0:1)
+        ||candidate.fact.sourceUrl.localeCompare(best.fact.sourceUrl);
+      if(order<0)best=candidate;
+    }
+    verified.push(best.fact);
   }
   return verified;
 }
