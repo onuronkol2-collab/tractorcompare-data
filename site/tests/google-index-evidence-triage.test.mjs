@@ -11,7 +11,7 @@ const g=(rows=[entry()])=>({source:"google-url-inspection-api",siteUrl:"sc-domai
 const run=(p=pub(),snapshot=g(),options={})=>triageGoogleIndexEvidence(p,snapshot,{expectedRelease:sha,asOf:now,releasePublishedAt:published,...options});
 test("canonical indexed snapshot with old crawl is not live Googlebot or release proof",()=>{
  const x=run().rows[0];
- assert.equal(x.priority,"monitor-ranking-and-demand-not-an-index-failure");
+ assert.equal(x.priority,"google-index-snapshot-pass-investigate-ranking-and-live-state");
  assert.equal(x.google.crawlTiming,"before-current-release");
  assert.match(run().interpretation,/not a live Googlebot test/);
 });

@@ -109,7 +109,7 @@ export function triageGoogleIndexEvidence(publicReceipt,inspectionSnapshot,{expe
   else if(!google.fresh)priority="obtain-current-index-inspection";
   else if(google.findings.length)priority="compare-google-reported-issue-with-live-google-test-and-verified-crawler";
   else if(google.state==="google-indexed-snapshot-reports-exclusion")priority="review-google-exclusion-and-content-quality";
-  else if(google.state==="google-indexed-snapshot-reports-canonical-pass")priority="monitor-ranking-and-demand-not-an-index-failure";
+  else if(google.state==="google-indexed-snapshot-reports-canonical-pass")priority="google-index-snapshot-pass-investigate-ranking-and-live-state";
   else priority="resolve-unknown-google-index-status";
   rows.push({url,listedInHtmlSitemap:r.listedInHtmlSitemap,publicProbeFresh:p.fresh,publicIssueObserved:issue,google,priority});
  }
