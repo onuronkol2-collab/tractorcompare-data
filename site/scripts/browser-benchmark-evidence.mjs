@@ -1,0 +1,64 @@
+import {readFileSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+import {mergeBrowserEvidence} from "./browser-duration-evidence.mjs";
+
+const projects=new Map([["chromium",1],["firefox",1],["webkit",2],["mobile-chromium",1]]);
+const sha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
+const positive=n=>Number.isSafeInteger(n)&&n>0;
+const metric=n=>Number.isFinite(n)&&n>0;
+const percentile=(a,p)=>[...a].sort((x,y)=>x-y)[Math.ceil(a.length*p)-1];
+const distribution=a=>({samples:a.length,medianMs:percentile(a,.5),p95Ms:percentile(a,.95)});
+function normalize(sample,expectedWorkers,expectedHead){
+ if(!sample||sample.headSha!==expectedHead||sample.event!=="workflow_dispatch"||
+    sample.workflow!==".github/workflows/playwright-accessibility.yml"||
+    sample.workers!==expectedWorkers||!positive(sample.runId)||!positive(sample.attempt)||
+    sample.runner!=="ubuntu-24.04"||sample.conclusion!=="success"||
+    !metric(sample.wallMs)||!Array.isArray(sample.parts)||sample.parts.length!==5)throw Error("Invalid or unsuccessful benchmark sample");
+ const byProject=new Map(),inventory=new Map();
+ for(const row of sample.parts){
+  const part=row?.evidence;
+  if(!part||!projects.has(part.project)||part.total!==projects.get(part.project)||
+    part.runId!==sample.runId||part.attempt!==sample.attempt||part.headSha!==sample.headSha||
+    !metric(row.jobMs)||row.jobMs>sample.wallMs||!metric(row.installMs)||row.installMs>row.jobMs||
+    !["warm","cold"].includes(row.cache))throw Error("Invalid benchmark job evidence");
+  const group=byProject.get(part.project)||[];group.push(part);byProject.set(part.project,group);
+ }
+ for(const [project,total] of projects){
+  const parts=byProject.get(project);
+  if(parts?.length!==total)throw Error("Incomplete benchmark project");
+  mergeBrowserEvidence(parts);
+  for(const part of parts)for(const c of part.cases){
+   const key=project+"|"+c.id;
+   if(inventory.has(key))throw Error("Duplicate benchmark case");
+   inventory.set(key,JSON.stringify([c.file,c.status]));
+  }
+ }
+ if(!inventory.size||inventory.size>100000)throw Error("Invalid benchmark inventory");
+ const cachePattern=sample.parts.map(row=>[row.evidence.project,row.evidence.index,row.cache].join(":")).sort().join("|");
+ return {inventory,cachePattern,wall:sample.wallMs,runner:sample.parts.reduce((sum,p)=>sum+p.jobMs,0),install:Math.max(...sample.parts.map(p=>p.installMs))};
+}
+export function compareBrowserBenchmark({headSha,workers,baseline,candidate}={}){
+ if(!sha(headSha)||![3,4].includes(workers)||!Array.isArray(baseline)||!Array.isArray(candidate)||
+   baseline.length<3||candidate.length<3||baseline.length>20||candidate.length>20)throw Error("At least three comparable runs per variant are required");
+ const ids=new Set();
+ for(const r of [...baseline,...candidate]){
+  if(!r||ids.has(r.runId))throw Error("Duplicate benchmark run");
+  ids.add(r.runId);
+ }
+ const a=baseline.map(r=>normalize(r,2,headSha)),b=candidate.map(r=>normalize(r,workers,headSha));
+ const reference=a[0];
+ for(const row of [...a,...b]){
+  if(row.cachePattern!==reference.cachePattern)throw Error("Mixed cache conditions");
+  if(row.inventory.size!==reference.inventory.size||[...reference.inventory].some(([key,value])=>row.inventory.get(key)!==value))throw Error("Changed test inventory or pass/skip coverage");
+ }
+ const summarize=rows=>({wall:distribution(rows.map(x=>x.wall)),runner:distribution(rows.map(x=>x.runner)),maxInstall:distribution(rows.map(x=>x.install))});
+ const before=summarize(a),after=summarize(b);
+ return {headSha,workers,exactCaseCount:reference.inventory.size,baseline:before,candidate:after,
+   lowerMedian:after.wall.medianMs<before.wall.medianMs,lowerP95:after.wall.p95Ms<before.wall.p95Ms,
+   runnerCostNotIncreased:after.runner.medianMs<=before.runner.medianMs,
+   advisoryOnly:true,note:"Caller must verify genuine successful Actions run metadata, runner image, actual timestamps and artifact provenance. No release or worker promotion is authorized."};
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ if(!process.argv[2])throw Error("Usage: node site/scripts/browser-benchmark-evidence.mjs benchmark.json");
+ console.log(JSON.stringify(compareBrowserBenchmark(JSON.parse(readFileSync(process.argv[2],"utf8"))),null,2));
+}
