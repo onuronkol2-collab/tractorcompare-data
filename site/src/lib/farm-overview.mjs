@@ -1,5 +1,5 @@
 import {SECTIONS} from "./farm-backup.mjs";
-import {validDate,group,readEntries,orderedEntries} from "./farm-planner.mjs";
+import {validDate,planCounts,readEntries,orderedEntries} from "./farm-planner.mjs";
 import {spreadsheetSafeCell} from "./spreadsheet-safe-cell.mjs";
 import {serviceRemaining,readMachines} from "./machinery.mjs";
 import {totals} from "./field-log.mjs";
@@ -9,9 +9,10 @@ export function readOverview(storage){
 export function dailyOverview(rows,today){
  if(!validDate(today))throw Error("invalid local date");
  const jobs=rows.field?.filter(j=>j.date===today),summary=jobs?totals(jobs):null;
+ const tasks=rows.planner==null?null:planCounts(rows.planner,today);
  return [
- rows.planner?.filter(e=>group(e,today)==="today").length??null,
- rows.planner?.filter(e=>group(e,today)==="overdue").length??null,
+ tasks?.today??null,
+ tasks?.overdue??null,
  rows.machines?.filter(m=>m.target!==null&&serviceRemaining(m)<=0).length??null,
  rows.machines?.length??null,jobs?.length??null,summary?.area??null,summary?.fuel??null,summary?.hours??null,
  rows.accounts?.filter(e=>e.type==="harvest"&&e.date.startsWith(today.slice(0,7)+"-")).length??null

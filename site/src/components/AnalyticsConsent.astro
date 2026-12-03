@@ -33,7 +33,7 @@ const c = analyticsText(lang);
 <script>
   import { ANALYTICS_CHOICE_KEY, GA4_MEASUREMENT_ID, CLARITY_PROJECT_ID, CLOUDFLARE_WEB_ANALYTICS_TOKEN } from "../lib/analytics-i18n.ts";
   import { analyticsGoalForPath } from "../lib/analytics-goals.ts";
-  import { analyticsEnvironment, isGoogleAccountReferral } from "../lib/analytics-environment.ts";
+  import { analyticsEnvironment, isGoogleAccountReferral, exploreAnalyticsPath } from "../lib/analytics-environment.ts";
   import { PRODUCT_ACTION_EVENTS, ADVISOR_CALCULATION_DONE_EVENT } from "../lib/analytics-product-actions";
   import {FARM_TOOL_DONE_EVENT} from "../lib/analytics-product-actions";
 
@@ -109,9 +109,13 @@ const c = analyticsText(lang);
     const pilot = isFieldTool && tags.get("utm_campaign") === "ilk100"
       ? channels.find(([source, medium]) => source === tags.get("utm_source") && medium === tags.get("utm_medium"))
       : undefined;
+    const finderLocation = exploreAnalyticsPath(window.location.href, window.location.origin);
+    const finderReferrer = exploreAnalyticsPath(document.referrer, window.location.origin);
     analyticsWindow.gtag("config", GA4_MEASUREMENT_ID, {
       send_page_view: true,
       ...(isFieldTool ? { page_location: window.location.origin + window.location.pathname } : {}),
+      ...(finderLocation ? { page_location: finderLocation } : {}),
+      ...(finderReferrer ? { page_referrer: finderReferrer } : {}),
       ...(pilot ? { campaign_name: "ilk100", campaign_source: pilot[0], campaign_medium: pilot[1] } : {}),
       ...(isGoogleAccountReferral(document.referrer) ? { ignore_referrer: true } : {}),
     });

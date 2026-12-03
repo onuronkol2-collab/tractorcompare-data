@@ -35,10 +35,23 @@ export function atlasCoverage(atlas){
   return [group,{documented,unknown:atlas.count-documented,percent:atlas.count?documented/atlas.count*100:null}];
  }));
 }
+// Weakly retain only normalized public row text, never a visitor query.
+const valueKeys=new WeakMap(),brandKeys=new WeakMap();
+function matchesAtlasText(row,field,terms,cache){
+ if(!terms.length)return true;
+ const raw=row[field];
+ if(raw===null)return false;
+ let entry=cache.get(row);
+ if(!entry||entry.raw!==raw){
+  entry={raw,key:normalizeModelSearch(raw)};
+  cache.set(row,entry);
+ }
+ return terms.every(term=>entry.key.includes(term));
+}
 export function filterAtlasRows(rows,group="",state="",query=""){
  if(!["",...ATLAS_GROUPS].includes(group)||!["","known","unknown"].includes(state)||typeof query!=="string"||query.length>160)throw Error("invalid atlas filter");
  const terms=normalizeModelSearch(query).split(" ").filter(Boolean);
- return rows.filter(r=>(!group||r.group===group)&&(!state||(r.value===null)===(state==="unknown"))&&(!terms.length||r.value!==null&&terms.every(t=>normalizeModelSearch(r.value).includes(t))));
+ return rows.filter(r=>(!group||r.group===group)&&(!state||(r.value===null)===(state==="unknown"))&&matchesAtlasText(r,"value",terms,valueKeys));
 }
 export function atlasRowsCsv(rows){
  return ["group,label,documented,model_records",...rows.map(r=>[r.group,cell(r.value??""),r.value===null?"false":"true",r.count].join(","))].join("\r\n");
@@ -60,7 +73,7 @@ export function atlasBrandCoverage(records){
 export function filterAtlasBrands(rows,query=""){
  if(typeof query!=="string"||query.length>160)throw Error("invalid brand query");
  const terms=normalizeModelSearch(query).split(" ").filter(Boolean);
- return rows.filter(r=>!terms.length||r.brand!==null&&terms.every(t=>normalizeModelSearch(r.brand).includes(t)));
+ return rows.filter(r=>matchesAtlasText(r,"brand",terms,brandKeys));
 }
 export function atlasBrandCsv(rows){
  return ["brand,model_records,recorded_market,recorded_model_year,unambiguous_engine_label",...rows.map(r=>[cell(r.brand??""),r.total,r.market,r.year,r.engine].join(","))].join("\r\n");

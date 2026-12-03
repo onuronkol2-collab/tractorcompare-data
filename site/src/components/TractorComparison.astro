@@ -45,23 +45,24 @@ const initialLeft = models[0];
 const initialRight = models[1];
 const photoOpenLabel=photoText(lang,"open");
 const missing = t(lang,"notPublished");
-const initialKeys = [...new Set([
-  ...(initialLeft?.specs || []).map((spec) => spec.key),
-  ...(initialRight?.specs || []).map((spec) => spec.key),
-])].sort((a, b) => {
-  const leftLabel = initialLeft?.specs.find((spec) => spec.key === a)?.label
-    || initialRight?.specs.find((spec) => spec.key === a)?.label || a;
-  const rightLabel = initialLeft?.specs.find((spec) => spec.key === b)?.label
-    || initialRight?.specs.find((spec) => spec.key === b)?.label || b;
-  return leftLabel.localeCompare(rightLabel, lang);
-});
-const initialRows = (initiallySharedOnly ? initialKeys.filter(key=>(initialLeft?.specs.some(s=>s.key===key)&&initialRight?.specs.some(s=>s.key===key))) : initialKeys).map((key) => ({
-  key,
-  label: initialLeft?.specs.find((spec) => spec.key === key)?.label
-    || initialRight?.specs.find((spec) => spec.key === key)?.label || key,
-  left: initialLeft?.specs.filter((spec) => spec.key === key) || [],
-  right: initialRight?.specs.filter((spec) => spec.key === key) || [],
-}));
+// Group each initial specification once. Preserve source ordering, duplicate
+// measurements, and the same localized label order in crawlable HTML.
+function initialGroups(specs:ReturnType<typeof comparisonSpecs> = []){
+ const groups=new Map<string,ReturnType<typeof comparisonSpecs>>();
+ for(const spec of specs){
+  const items=groups.get(spec.key);
+  if(items)items.push(spec);else groups.set(spec.key,[spec]);
+ }
+ return groups;
+}
+const initialLeftGroups=initialGroups(initialLeft?.specs);
+const initialRightGroups=initialGroups(initialRight?.specs);
+const initialLabel=(key:string)=>initialLeftGroups.get(key)?.[0]?.label||initialRightGroups.get(key)?.[0]?.label||key;
+const initialCollator=new Intl.Collator(lang);
+const initialKeys=[...new Set([...initialLeftGroups.keys(),...initialRightGroups.keys()])]
+ .sort((a,b)=>initialCollator.compare(initialLabel(a),initialLabel(b)));
+const initialRows=(initiallySharedOnly?initialKeys.filter(key=>initialLeftGroups.has(key)&&initialRightGroups.has(key)):initialKeys)
+ .map(key=>({key,label:initialLabel(key),left:initialLeftGroups.get(key)||[],right:initialRightGroups.get(key)||[]}));
 const initialNotices = [...new Set([
   ...(initialLeft?.specs || []).map((spec) => spec.notice),
   ...(initialRight?.specs || []).map((spec) => spec.notice),
@@ -314,7 +315,11 @@ const labelsPayload = JSON.stringify({
       const label = columnTitles.get(model.id);
       return label?.startsWith(model.title + " · ") ? label.slice(model.title.length + 3) : model.variant;
     };
-    const searchIndex=prepareComparisonSearch(models);
+    // Browsing the initial comparison, reading sources or using native
+    // selects does not require the normalized autocomplete index.
+    // Create it synchronously on the first combobox use, then share both sides.
+    let searchIndex:ReturnType<typeof prepareComparisonSearch>|null=null;
+    const getSearchIndex=()=>searchIndex??=prepareComparisonSearch(models);
     const dataDirectory = picker.dataset.directory!;
     const modelIds=models.map(model=>model.id);
     const readRoute=()=>readComparisonRoute(new URLSearchParams(window.location.search),modelIds);
@@ -360,7 +365,8 @@ const labelsPayload = JSON.stringify({
         const photo=model.photo;
         photoFrame.hidden=!photo;
         if(photo){
-          photoImage.src=photo.thumbUrl; photoImage.alt=photo.alt;
+          if(photoImage.getAttribute("src")!==photo.thumbUrl)photoImage.src=photo.thumbUrl;
+          if(photoImage.alt!==photo.alt)photoImage.alt=photo.alt;
           photoButton.dataset.photoUrl=photo.fullUrl;
           photoButton.dataset.photoLabel=photo.alt;
           photoButton.dataset.photoCredit=photo.photographer;
@@ -395,18 +401,47 @@ const labelsPayload = JSON.stringify({
       }
       model.specs = await request;
     }
-    const specGroups = new WeakMap<Model, Map<string, Spec[]>>();
+    const specGroups = new WeakMap<Model, {source:Spec[];groups:Map<string,Spec[]>}>();
     function groupSpecs(model:Model) {
       const cached = specGroups.get(model);
-      if (cached) return cached;
+      if (cached && cached.source===model.specs) return cached.groups;
       const groups = new Map<string, Spec[]>();
       for (const spec of model.specs) {
         const entries = groups.get(spec.key);
         if (entries) entries.push(spec);
         else groups.set(spec.key, [spec]);
       }
-      specGroups.set(model, groups);
+      specGroups.set(model, {source:model.specs,groups});
       return groups;
+    }
+    // Only the current ordered pair is retained. Views reuse the same
+    // presentation evidence; changing either specification array invalidates it.
+    const pairCollator=new Intl.Collator(lang);
+    const countFormat=new Intl.NumberFormat(lang);
+    let lastPair:{left:Model;right:Model;leftSpecs:Spec[];rightSpecs:Spec[];data:ReturnType<typeof preparePair>}|null=null;
+    function preparePair(left:Model,right:Model){
+      const leftGroups=groupSpecs(left),rightGroups=groupSpecs(right);
+      const keys=[...new Set([...leftGroups.keys(),...rightGroups.keys()])];
+      const find=(model:Model,key:string)=>(model===left?leftGroups:rightGroups).get(key)??[];
+      const labels=new Map(keys.map(key=>[key,find(left,key)[0]?.label||find(right,key)[0]?.label||key]));
+      const label=(key:string)=>labels.get(key)??key;
+      keys.sort((a,b)=>pairCollator.compare(label(a),label(b)));
+      const conditions=new Set<string>(),transmissions=new Set<string>();
+      const shared:string[]=[],different:string[]=[];
+      for(const key of keys){
+        if(requiresConditionCaution(key,find(left,key),find(right,key)))conditions.add(key);
+        if(requiresTransmissionCaution(key,find(left,key),find(right,key)))transmissions.add(key);
+        if(!leftGroups.has(key)||!rightGroups.has(key))continue;
+        shared.push(key);
+        if(differentPublishedEntries(find(left,key),find(right,key))||conditions.has(key)||transmissions.has(key))different.push(key);
+      }
+      return {keys,find,label,shared,different,conditions,transmissions};
+    }
+    function pairPresentation(left:Model,right:Model){
+      if(lastPair?.left===left&&lastPair.right===right&&lastPair.leftSpecs===left.specs&&lastPair.rightSpecs===right.specs)return lastPair.data;
+      const data=preparePair(left,right);
+      lastPair={left,right,leftSpecs:left.specs,rightSpecs:right.specs,data};
+      return data;
     }
     const retry=document.querySelector<HTMLButtonElement>("#tc-retry");
     function syncSelection(left:Model,right:Model){
@@ -540,24 +575,17 @@ const labelsPayload = JSON.stringify({
         if (current !== revision) return;
       }
       setPreview("left",left);setPreview("right",right);
-      const keys=[...new Set([...groupSpecs(left).keys(), ...groupSpecs(right).keys()])];
-      const find=(model:Model,key:string)=>groupSpecs(model).get(key) ?? [];
-      const label=(key:string)=>find(left,key)[0]?.label||find(right,key)[0]?.label||key;
-      keys.sort((a,b)=>label(a).localeCompare(label(b),lang));
-      const shared=keys.filter(key=>find(left,key).length>0&&find(right,key).length>0);
-      const different=shared.filter(key=>differentPublishedEntries(find(left,key),find(right,key))
-        || requiresConditionCaution(key,find(left,key),find(right,key))
-        || requiresTransmissionCaution(key,find(left,key),find(right,key)));
+      const {keys,find,label,shared,different,conditions,transmissions}=pairPresentation(left,right);
       const visible=differentOnly?different:commonOnly?shared:keys;
       const fragment=document.createDocumentFragment();
       for(const key of visible){
         const row=document.createElement("tr");row.setAttribute("role","row");
         const th=document.createElement("th");
         th.setAttribute("role","rowheader");th.scope="row";th.textContent=label(key);
-        if(requiresConditionCaution(key,find(left,key),find(right,key))){
+        if(conditions.has(key)){
           addText(th,"small",l10n.conditionCaution,"tc-condition-caution").setAttribute("role","note");
         }
-        if(requiresTransmissionCaution(key,find(left,key),find(right,key))){
+        if(transmissions.has(key)){
           addText(th,"small",l10n.transmissionCaution,"tc-condition-caution").setAttribute("role","note");
         }
         row.appendChild(th);
@@ -578,15 +606,14 @@ const labelsPayload = JSON.stringify({
             brand:m.brand,modelName:m.modelName,variantFull:m.variantFull,rawMarket:m.rawMarket,year:m.year,
             notices:m.specs.map(s=>s.notice).filter(Boolean)})),
           rows:visible.map(key=>({key,label:label(key),left:find(left,key),right:find(right,key),
-            caution:[requiresConditionCaution(key,find(left,key),find(right,key))?l10n.conditionCaution:null,
-              requiresTransmissionCaution(key,find(left,key),find(right,key))?l10n.transmissionCaution:null].filter(Boolean).join(" ")}))});
+            caution:[conditions.has(key)?l10n.conditionCaution:null,
+              transmissions.has(key)?l10n.transmissionCaution:null].filter(Boolean).join(" ")}))});
         exportButton.disabled=false;
       }
       shareHref=comparisonShareUrl(window.location.href,left.id,right.id,differentOnly?"different":commonOnly?"shared":"all");
       if(shareButton)shareButton.disabled=!shareHref;
       const summary=document.querySelector<HTMLElement>("#tc-summary");
-      const format=new Intl.NumberFormat(lang);
-      if(summary)summary.textContent=format.format(shared.length)+" "+l10n.summary+" · "+format.format(keys.length)+" "+l10n.specs+" · "+l10n.visible+": "+format.format(visible.length);
+      if(summary)summary.textContent=countFormat.format(shared.length)+" "+l10n.summary+" · "+countFormat.format(keys.length)+" "+l10n.specs+" · "+l10n.visible+": "+countFormat.format(visible.length);
       const empty=document.querySelector<HTMLElement>("#tc-no-shared");
       if(empty){
         empty.hidden=!((commonOnly&&!shared.length)||(differentOnly&&!different.length));
@@ -630,7 +657,7 @@ const labelsPayload = JSON.stringify({
       const paint=(query:string)=>{
         // A delayed IME commit must not reopen suggestions on a blurred input.
         if(document.activeElement!==input)return;
-        const results=selectComparisonMatches(searchIndex,query,8);
+        const results=selectComparisonMatches(getSearchIndex(),query,8);
         popup.replaceChildren();setActive(-1);
         if(!results.length)addText(popup,"p",l10n.noResults,"tc-no-options").setAttribute("aria-hidden","true");
         const announcement=results.length?l10n.suggestionsShown.replace("{count}",number.format(results.length)):l10n.noResults;

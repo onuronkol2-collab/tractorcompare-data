@@ -104,7 +104,11 @@ export function formatMarketPrice(value: number, country: MarketCountry, locale:
 }
 
 export function formatMarketPriceRange(price: MarketPrice, locale: string): string {
+  // Construct one identical formatter for both endpoints of a range.
   if (price.min === price.max) return formatMarketPrice(price.min, price.country, locale);
-  return formatMarketPrice(price.min, price.country, locale)
-    + " – " + formatMarketPrice(price.max, price.country, locale);
+  const format=new Intl.NumberFormat(locale,{
+    style:"currency",currency:COUNTRY_CURRENCIES[price.country],
+    maximumFractionDigits:0,minimumFractionDigits:0,
+  });
+  return format.format(price.min)+" – "+format.format(price.max);
 }

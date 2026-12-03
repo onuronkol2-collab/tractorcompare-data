@@ -50,3 +50,32 @@ test("brand documentation coverage reconciles with atlas identity and distinct u
  assert.ok(!atlasBrandCsv(brands).includes("Duplicate identity"));
  assert.ok(atlasBrandCsv(atlasBrandCoverage([{...a,brand:"＝1+1"}])).includes("\"'＝1+1\""));
 });
+
+
+test("atlas cached public text matches the original multi-term filter and invalidates edited text",async()=>{
+ const {normalizeModelSearch}=await import("../src/lib/farm-model-search.mjs");
+ const labels=["Başak Türkiye","भारत ट्रैक्टर","日本 ディーゼル","中国 柴油","МТЗ Россия","München Diesel","Brésil Brasil","España motor","United Kingdom","France moteur",null];
+ const rows=Array.from({length:440},(_,i)=>({group:ATLAS_GROUPS[i%3],value:labels[i%labels.length],count:i+1}));
+ const brands=labels.map((brand,i)=>({brand,total:i,market:i,year:0,engine:0}));
+ const queries=["","  ","basak turkiye","भारत ट्रैक्टर","日本 ディーゼル","中国 柴油","мтз россия","munchen diesel","bresil brasil","espana motor","united kingdom","france moteur","no match"];
+ const expected=(row,key,query)=>{const terms=normalizeModelSearch(query).split(" ").filter(Boolean);return !terms.length||row[key]!==null&&terms.every(t=>normalizeModelSearch(row[key]).includes(t));};
+ for(const query of queries)for(const group of ["",...ATLAS_GROUPS])for(const state of ["","known","unknown"]){
+  assert.deepEqual(filterAtlasRows(rows,group,state,query),rows.filter(r=>(!group||r.group===group)&&(!state||(r.value===null)===(state==="unknown"))&&expected(r,"value",query)));
+ }
+ for(const query of queries)assert.deepEqual(filterAtlasBrands(brands,query),brands.filter(r=>expected(r,"brand",query)));
+ rows[0].value="Changed market";brands[0].brand="Changed brand";
+ assert.equal(filterAtlasRows(rows,"","","basak").includes(rows[0]),false);
+ assert.deepEqual(filterAtlasRows(rows,"","","changed market"),[rows[0]]);
+ assert.deepEqual(filterAtlasBrands(brands,"changed brand"),[brands[0]]);
+ assert.deepEqual(filterAtlasBrands(brands,"basak"),[]);
+ assert.throws(()=>filterAtlasRows(rows,"","","x".repeat(161)));
+});
+test("atlas filters avoid rewriting unchanged rows and counts, keeping scoped CSV actions",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const client=readFileSync(new URL("../src/lib/catalog-atlas-client.mjs",import.meta.url),"utf8");
+ assert.match(client,/if\(row.el.hidden!==hidden\)row.el.hidden=hidden/g);
+ assert.match(client,/if\(status.textContent!==message\)status.textContent=message/);
+ assert.match(client,/if\(brandStatus.textContent!==message\)brandStatus.textContent=message/);
+ assert.match(client,/save\(atlasRowsCsv\(selected\),"tractorvs-catalog-atlas-filtered.csv"\)/);
+ assert.match(client,/save\(atlasBrandCsv\(matching\),"tractorvs-catalog-brand-coverage.csv"\)/);
+});

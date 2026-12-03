@@ -43,7 +43,7 @@ test("search remains same-page filtering and synchronizes shareable q across lan
  assert.match(catalog,/card\.hidden = !match/);
  assert.match(catalog,/next\.searchParams\.set\("q",query\)/);
  assert.match(catalog,/next\.searchParams\.delete\("q"\)/);
- assert.match(catalog,/const syncSearchURL = \(raw: string\)/);
+ assert.match(catalog,/const syncSearchURL = \(raw: string, preserveLocalQuery = false\)/);
  assert.match(catalog,/\[data-language-choice\]/);
  assert.match(catalog,/destination\.searchParams\.set\("q",query\)/);
  assert.match(catalog,/history\.replaceState\(history\.state/);

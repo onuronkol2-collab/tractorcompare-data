@@ -86,9 +86,16 @@ export function mountSiteFinder(host: HTMLElement) {
   };
   actions.hidden = false;
   let composing = false;
+  // Text entered before this module mounts is local until an explicit
+  // post-mount input, submit or reset; do not expose it via the URL on load.
+  let localInitialQuery = input.value !== "";
   input.addEventListener("compositionstart", () => { composing = true; });
-  const refresh = () => { render(); rememberQuery(); };
-  input.addEventListener("input", () => { if (!composing) refresh(); });
+  const refresh = () => { localInitialQuery = false; render(); rememberQuery(); };
+  input.addEventListener("input", event => {
+    // The composition may have started before this deferred module loaded.
+    if ((event as InputEvent).isComposing) { composing = true; return; }
+    if (!composing) refresh();
+  });
   input.addEventListener("compositionend", () => { composing = false; refresh(); });
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -98,8 +105,21 @@ export function mountSiteFinder(host: HTMLElement) {
       (host.querySelector<HTMLAnchorElement>(".finder-hits:not([hidden]) a, .finder-group:not([hidden]) li:not([hidden]) a") || clear).focus();
     }
   });
-  clear.addEventListener("click", () => { input.value = ""; refresh(); input.focus(); });
-  window.addEventListener("popstate", restore);
-  window.addEventListener("pageshow", restore);
-  restore();
+  clear.addEventListener("click", () => { composing = false; input.value = ""; refresh(); input.focus(); });
+  window.addEventListener("popstate", () => { composing = false; localInitialQuery = false; restore(); });
+  window.addEventListener("pageshow", event => {
+    // The initial pageshow follows module initialization. It must not erase
+    // local input. On BFCache return, render the retained local input or
+    // restore explicit URL state. No additional storage or URL write.
+    if (event.persisted) {
+      if (localInitialQuery) render();
+      else restore();
+    }
+  });
+  // A native search input is usable before the module has loaded. Preserve
+  // text already entered during that interval rather than replacing it with
+  // the previous URL query. Native GET submission remains available without JS.
+  if (localInitialQuery) render();
+  else restore();
+  host.dataset.finderReady = "true";
 }
