@@ -81,17 +81,40 @@ export function compareBrowserInventory({inventory,parts,headSha,project}){
  const mismatched=[...expected.keys()].filter(id=>actual.has(id)&&actual.get(id)!==expected.get(id));
  return {complete:!missing.length&&!extra.length&&!mismatched.length,expected:expected.size,actual:actual.size,missing,extra,mismatched};
 }
+// Independent, current unsharded Playwright --list inventory. Never count
+// listing as execution, and never accept a partial or executed list report.
+export function compactBrowserInventory(report,{runId,attempt,headSha,project}={}){
+ if(!pos(runId)||!pos(attempt)||!sha(headSha)||!projects.has(project)||
+    !Array.isArray(report?.suites)||!Array.isArray(report.errors)||report.errors.length)throw Error("Invalid unsharded browser list evidence");
+ const cases=[],seen=new Set();
+ function visit(suite){
+  for(const spec of suite.specs??[]){
+   const file=normalizeBrowserFile(spec.file??suite.file);
+   if(!identity(spec.id)||seen.has(spec.id)||!Array.isArray(spec.tests)||spec.tests.length!==1||
+      spec.tests[0].projectName!==project||!Array.isArray(spec.tests[0].results)||spec.tests[0].results.length!==0)throw Error("Invalid, duplicate or executed listed test");
+   seen.add(spec.id);cases.push({id:spec.id,file});
+  }
+  for(const child of suite.suites??[])visit(child);
+ }
+ report.suites.forEach(visit);
+ if(!cases.length||cases.length>100000)throw Error("Missing or oversized unsharded inventory");
+ return {version:1,runId,attempt,headSha,project,cases:cases.sort((a,b)=>a.id.localeCompare(b.id,"en"))};
+}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const [mode,input,output]=process.argv.slice(2);
  if(mode==="compact"){
   const meta={runId:Number(process.env.GITHUB_RUN_ID),attempt:Number(process.env.GITHUB_RUN_ATTEMPT),headSha:process.env.GITHUB_SHA,project:process.env.BROWSER_PROJECT,shard:process.env.BROWSER_SHARD};
   const result=compactBrowserEvidence(JSON.parse(readFileSync(input,"utf8")),meta);
   writeFileSync(output,JSON.stringify(result,null,2)+"\n");
+ }else if(mode==="inventory"){
+  const meta={runId:Number(process.env.GITHUB_RUN_ID),attempt:Number(process.env.GITHUB_RUN_ATTEMPT),headSha:process.env.GITHUB_SHA,project:process.env.BROWSER_PROJECT};
+  const result=compactBrowserInventory(JSON.parse(readFileSync(input,"utf8")),meta);
+  writeFileSync(output,JSON.stringify(result,null,2)+"\n",{flag:"wx",mode:0o600});
  }else if(mode==="plan"){
   // Local, explicitly supplied JSON manifest; never downloads or executes a report.
   const manifest=JSON.parse(readFileSync(input,"utf8"));
   const history=manifest.runs.map(mergeBrowserEvidence);
   const plan=planBrowserFiles({files:manifest.files.map(normalizeBrowserFile),project:manifest.project,shards:manifest.shards,history});
   console.log(JSON.stringify(plan,null,2));
- }else throw Error("Expected compact or plan mode");
+ }else throw Error("Expected compact, inventory or plan mode");
 }

@@ -216,6 +216,15 @@ jobs:
           PUBLIC_INDEXING_ENABLED: "false"
           TRACTORVS_FORUM_BROWSER_TEST: "true"
         run: npm run build
+      - name: Collect independent full project inventory (manual benchmark only)
+        if: github.event_name == 'workflow_dispatch' && (matrix.shard == '1/1' || matrix.shard == '1/2')
+        env:
+          BROWSER_PROJECT: ${{ matrix.project }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/tractorvs-browser-list.json
+          PLAYWRIGHT_JSON_ONLY_FAILURES: "false"
+        run: |
+          npx --no-install playwright test --config site/playwright.config.mjs --project="$BROWSER_PROJECT" --list --reporter=json
+          node site/scripts/browser-duration-evidence.mjs inventory "$RUNNER_TEMP/tractorvs-browser-list.json" "$RUNNER_TEMP/tractorvs-browser-inventory.json"
       - name: Execute complete project smoke and axe accessibility baseline
         id: browser_execution
         env:
@@ -252,6 +261,7 @@ jobs:
             ${{ runner.temp }}/tractorvs-browser-timing.json
             ${{ runner.temp }}/tractorvs-browser-duration.json
             ${{ runner.temp }}/tractorvs-browser-context.json
+            ${{ runner.temp }}/tractorvs-browser-inventory.json
           if-no-files-found: ignore
           retention-days: 7
 

@@ -22,9 +22,15 @@ function fixture(){
  const jobs=cases.map((row,i)=>({...shared,id:i+1,name:"browser-projects ("+row.join(", ")+")",started_at:at(1),completed_at:at(11),steps:[step("Install production build dependencies from lockfile",1,2),step("Install pinned test-only tools without modifying repository lockfile",2,3),step("Install only the required engine",3,5),step("Build inert local TractorVS pages",5,6),step("Execute complete project smoke and axe accessibility baseline",6,10)]}));
  jobs.push({...shared,id:6,name:"browser-smoke",created_at:at(11),started_at:at(12),completed_at:at(14),steps:[step("Require success of all four projects including both WebKit shards",12,13)]});
  const artifacts=cases.map(([project,engine,shard])=>{const c=makeBrowserContext({...base,env:{...base.env,BROWSER_PROJECT:project,BROWSER_ENGINE:engine,BROWSER_SHARD:shard}});const [index,total]=shard.split("/").map(Number);return {context:c,evidence:{version:1,runId:7,attempt:1,headSha:head,project,index,total,successful:true,cases:[{id:"case"+index,file:"e2e/a.spec.mjs",status:"passed",ms:2000}]}}});
- return {run:{id:7,run_attempt:1,head_sha:head,path:".github/workflows/playwright-accessibility.yml",event:"workflow_dispatch",status:"completed",conclusion:"success",created_at:at(0),updated_at:at(15)},jobs,artifacts};
+ const inventories=[...new Set(cases.map(row=>row[0]))].map(project=>({version:1,runId:7,attempt:1,headSha:head,project,cases:artifacts.filter(a=>a.evidence.project===project).flatMap(a=>a.evidence.cases.map(({id,file})=>({id,file})))}));
+ return {run:{id:7,run_attempt:1,head_sha:head,path:".github/workflows/playwright-accessibility.yml",event:"workflow_dispatch",status:"completed",conclusion:"success",created_at:at(0),updated_at:at(15)},jobs,artifacts,inventories};
 }
 test("sample uses actual GitHub job phases and same-run receipt/artifact identities",()=>{
  const r=buildBrowserBenchmarkSample(fixture());assert.equal(r.wallMs,15000);assert.equal(r.parts.length,5);assert.equal(r.parts[2].jobMs,10000);assert.equal(r.parts[2].installMs,2000);assert.equal(r.parts[2].testMs,4000);assert.match(r.toolchainFingerprint,/^[a-f0-9]{64}$/);
  for(const edit of [x=>x.artifacts.pop(),x=>x.artifacts[0].evidence.attempt=2,x=>x.artifacts[0].context.headSha="b".repeat(40),x=>x.artifacts[1]=x.artifacts[0],x=>x.artifacts[0].context.toolchainFingerprint="b".repeat(64),x=>x.jobs[0].conclusion="failure"]){const x=fixture();edit(x);assert.throws(()=>buildBrowserBenchmarkSample(x));}
+});
+
+test("raw benchmark evidence must match all independently listed cases, not just other executed runs",()=>{
+ const good=buildBrowserBenchmarkSample(fixture());assert.equal(good.independentInventoryMatched,true);assert.equal(good.exactInventoryCount,5);
+ for(const edit of [x=>x.inventories.pop(),x=>x.inventories[0].headSha="b".repeat(40),x=>x.inventories[0].cases.push({id:"never-executed",file:"e2e/a.spec.mjs"}),x=>x.inventories[0].cases[0].file="e2e/other.spec.mjs",x=>x.inventories[0]=x.inventories[1]]){const x=fixture();edit(x);assert.throws(()=>buildBrowserBenchmarkSample(x));}
 });

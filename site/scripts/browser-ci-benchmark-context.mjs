@@ -10,6 +10,7 @@ import {effectiveResources,validateBrowserWorkers,validateBenchmarkSelection} fr
 import {verifiedContainerReference,validatePulledImage} from "./browser-ci-container.mjs";
 import {MIRROR_POLICY,prioritizeCanonicalMirrors} from "./browser-ci-ubuntu-mirror.mjs";
 import {profileBrowserJobs} from "./browser-ci-job-profile.mjs";
+import {compareBrowserInventory} from "./browser-duration-evidence.mjs";
 
 const matrix=new Map([["chromium",["chromium","1/1","chromium"]],["firefox",["firefox","1/1","firefox"]],["webkit/1",["webkit","1/2","webkit-shard-1"]],["webkit/2",["webkit","2/2","webkit-shard-2"]],["mobile-chromium",["chromium","1/1","mobile-chromium"]]]);
 const sha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
@@ -53,9 +54,9 @@ export function makeBrowserContext({env,checkoutSha,cpu,memory,cpuMax,memoryMax,
 }
 // Construct the analyzer's sample from downloaded actual job metadata and
 // same-run artifacts, not manually typed job durations or CPU numbers.
-export function buildBrowserBenchmarkSample({run,jobs,artifacts}={}){
+export function buildBrowserBenchmarkSample({run,jobs,artifacts,inventories}={}){
  const profile=profileBrowserJobs({run,jobs});
- if(run.event!=="workflow_dispatch"||!Array.isArray(artifacts)||artifacts.length!==5)throw Error("Expected complete manual benchmark artifacts");
+ if(run.event!=="workflow_dispatch"||!Array.isArray(artifacts)||artifacts.length!==5||!Array.isArray(inventories)||inventories.length!==4)throw Error("Expected complete manual benchmark artifacts and unsharded inventories");
  const seen=new Set(),parts=[];
  let first,containerImage;
  for(const artifact of artifacts){
@@ -77,7 +78,15 @@ export function buildBrowserBenchmarkSample({run,jobs,artifacts}={}){
   parts.push({evidence:e,jobMs:job.jobMs,installMs:job.installMs,testMs:job.testMs,imageVersion:c.imageVersion,effectiveCpu:c.effectiveCpu,memoryGiB:c.memoryGiB,cache:c.cache,executionMode:c.executionMode,...(c.containerImage?{containerImage:c.containerImage}:{}),...(c.mirrorPolicy?{mirrorPolicy:c.mirrorPolicy}:{})});
  }
  if(seen.size!==profile.shards.length)throw Error("Incomplete actual benchmark shard inventory");
- return {headSha:run.head_sha,event:run.event,workflow:run.path,workers:first.workers,dependencyMode:first.dependencyMode,runId:run.id,attempt:run.run_attempt,runner:first.runner,conclusion:run.conclusion,wallMs:profile.wallMs,toolchainFingerprint:first.toolchainFingerprint,...(containerImage?{containerImage}:{}),parts};
+ const covered=new Set();let exactInventoryCount=0;
+ for(const item of inventories){
+  if(!item||item.version!==1||item.runId!==run.id||item.attempt!==run.run_attempt||item.headSha!==run.head_sha||covered.has(item.project))throw Error("Missing or mixed unsharded listing identity");
+  const comparison=compareBrowserInventory({inventory:item.cases,parts:parts.filter(p=>p.evidence.project===item.project).map(p=>p.evidence),headSha:run.head_sha,project:item.project});
+  if(!comparison.complete)throw Error("Actual execution differs from independent unsharded inventory: "+item.project);
+  covered.add(item.project);exactInventoryCount+=comparison.expected;
+ }
+ if(covered.size!==4)throw Error("Incomplete unsharded project listing");
+ return {independentInventoryMatched:true,exactInventoryCount,headSha:run.head_sha,event:run.event,workflow:run.path,workers:first.workers,dependencyMode:first.dependencyMode,runId:run.id,attempt:run.run_attempt,runner:first.runner,conclusion:run.conclusion,wallMs:profile.wallMs,toolchainFingerprint:first.toolchainFingerprint,...(containerImage?{containerImage}:{}),parts};
 }
 const optional=path=>{try{return readFileSync(path,"utf8")}catch{return null}};
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

@@ -74,3 +74,12 @@ test("actual toolchain fingerprints must all match across both benchmark arms",(
  m.candidate[0].toolchainFingerprint="b".repeat(64);assert.throws(()=>compareBrowserBenchmark(m),/toolchain/);
  delete m.candidate[0].toolchainFingerprint;assert.throws(()=>compareBrowserBenchmark(m),/toolchain/);
 });
+
+test("review recommendation requires material median gain, independent full inventories and actual toolchain match",()=>{
+ const m=manifest();assert.equal(compareBrowserBenchmark(m).readyForIndependentReview,false);
+ for(const r of [...m.baseline,...m.candidate]){r.toolchainFingerprint="a".repeat(64);r.independentInventoryMatched=true;r.exactInventoryCount=5;r.wallMs*=10;for(const p of r.parts){p.jobMs*=10;p.installMs*=10;p.testMs*=10;}}
+ const good=compareBrowserBenchmark(m);assert.equal(good.independentInventoryMatched,true);assert.equal(good.materialMedianGain,true);assert.equal(good.readyForIndependentReview,true);assert.equal(good.medianWallReductionPct,25);
+ m.candidate[0].exactInventoryCount=4;assert.throws(()=>compareBrowserBenchmark(m),/independent inventory/);m.candidate[0].exactInventoryCount=5;
+ for(const r of m.candidate){r.wallMs+=29000;for(const p of r.parts)p.jobMs+=29000;}
+ assert.equal(compareBrowserBenchmark(m).readyForIndependentReview,false);
+});

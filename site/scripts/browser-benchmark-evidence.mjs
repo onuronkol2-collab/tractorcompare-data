@@ -80,12 +80,23 @@ export function compareBrowserBenchmark({headSha,workers,dimension="workers",bas
  }
  const summarize=rows=>({wall:distribution(rows.map(x=>x.wall)),runner:distribution(rows.map(x=>x.runner)),maxInstall:distribution(rows.map(x=>x.install)),jobs:Object.fromEntries(Object.keys(reference.jobs).map(key=>[key,Object.fromEntries(["job","test","install"].map(metric=>[metric,distribution(rows.map(row=>row.jobs[key][metric]))]))]))});
  const before=summarize(a),after=summarize(b);
+ const allSamples=[...baseline,...candidate];
+ const independentInventoryMatched=allSamples.every(r=>r.independentInventoryMatched===true&&r.exactInventoryCount===reference.inventory.size);
+ if(allSamples.some(r=>r.independentInventoryMatched===true)&&!independentInventoryMatched)throw Error("Mixed or incomplete independent inventory evidence");
+ const savings=(old,next)=>Math.round(10000*(1-next/old))/100;
+ const medianSavingsMs=before.wall.medianMs-after.wall.medianMs;
+ const materialMedianGain=medianSavingsMs>=Math.max(10000,before.wall.medianMs*0.10);
+ const allProjectP95NotWorse=Object.keys(before.jobs).every(key=>after.jobs[key].test.p95Ms<=before.jobs[key].test.p95Ms);
+ // A recommendation for review, never a promotion, required-check or release decision.
+ const readyForIndependentReview=independentInventoryMatched&&toolchains.every(v=>v!=null)&&materialMedianGain&&after.wall.p95Ms<before.wall.p95Ms&&after.runner.medianMs<=before.runner.medianMs&&allProjectP95NotWorse;
  return {headSha,workers,dimension,...(image?{containerImage:image}:{}),exactCaseCount:reference.inventory.size,baseline:before,candidate:after,
    lowerMedian:after.wall.medianMs<before.wall.medianMs,lowerP95:after.wall.p95Ms<before.wall.p95Ms,
    runnerCostNotIncreased:after.runner.medianMs<=before.runner.medianMs,
    // A pilot must improve both typical and tail latency without increasing
    // runner consumption. Project-level regressions remain visible.
-   allProjectP95NotWorse:Object.keys(before.jobs).every(key=>after.jobs[key].test.p95Ms<=before.jobs[key].test.p95Ms),
+   allProjectP95NotWorse,independentInventoryMatched,materialMedianGain,readyForIndependentReview,
+   medianWallReductionPct:savings(before.wall.medianMs,after.wall.medianMs),observedP95WallReductionPct:savings(before.wall.p95Ms,after.wall.p95Ms),medianRunnerReductionPct:savings(before.runner.medianMs,after.runner.medianMs),
+   smallSampleCaution:"Nearest-rank p95 is the maximum when sample count is below 20; this is observed tail latency, not a reliable population percentile.",
    actualToolchainMatched:toolchains.every(v=>v!=null),advisoryOnly:true,note:"Caller must verify genuine successful Actions run metadata, runner image, actual timestamps and artifact provenance. No release or worker promotion is authorized."};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
