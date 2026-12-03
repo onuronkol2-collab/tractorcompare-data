@@ -7,6 +7,13 @@ export const SITEMAP_REOBS_CONTEXT="TractorVS / sitemap re-observation";
 export const SITEMAP_REOBS_DESCRIPTION="Exact sitemap re-observed on current main after browser QA";
 export const SITEMAP_REOBS_PATH=".github/workflows/tractorvs-sitemap-reobservation.yml";
 export const SITEMAP_EVIDENCE_TTL_MS=20*60_000;
+// Explicit recovery of a missed post-browser event, never a merge grant.
+const OWNER_LOGIN="onuronkol2-collab",OWNER_ID=356616554;
+const isOwner=actor=>actor?.id===OWNER_ID&&actor?.login===OWNER_LOGIN;
+export function ownerSitemapRecoveryEvent(env){
+ return env.GITHUB_EVENT_NAME==="workflow_dispatch"&&env.GITHUB_ACTOR===OWNER_LOGIN&&env.GITHUB_ACTOR_ID===String(OWNER_ID)&&env.GITHUB_TRIGGERING_ACTOR===OWNER_LOGIN;
+}
+
 export function candidateKind(pr){
  if(pr?.state!=="open"||pr.draft||pr.user?.login!==bot||pr.base?.ref!=="main"||pr.head?.repo?.full_name!==REPO||pr.base?.repo?.full_name!==REPO||!sha(pr.head.sha))return null;
  const m=pr.head.ref?.match(/^ops\/publication-candidate\/(catalog|forum|forum-recovery|sitemap)\/[a-f0-9]{12}-[a-f0-9]{16}$/);
@@ -40,7 +47,7 @@ export function statusRunId(s){
  return m&&Number.isSafeInteger(Number(m[1]))?Number(m[1]):null;
 }
 export function sitemapReobservationTrigger(run,base,{completed=true}={}){
- if(!sha(base)||run?.path!==SITEMAP_REOBS_PATH||run.event!=="workflow_run"||run.head_sha!==base||run.head_branch!=="main"||run.repository?.full_name!==REPO||run.head_repository?.full_name!==REPO)return null;
+ if(!sha(base)||run?.path!==SITEMAP_REOBS_PATH||!(run.event==="workflow_run"||run.event==="workflow_dispatch"&&isOwner(run.actor)&&isOwner(run.triggering_actor))||run.head_sha!==base||run.head_branch!=="main"||run.repository?.full_name!==REPO||run.head_repository?.full_name!==REPO)return null;
  if(completed?(run.status!=="completed"||run.conclusion!=="success"):run.status!=="in_progress")return null;
  const m=typeof run.display_title==="string"&&run.display_title.match(/^Sitemap re-observation after browser run ([1-9][0-9]*)$/);
  return m&&Number.isSafeInteger(Number(m[1]))?Number(m[1]):null;

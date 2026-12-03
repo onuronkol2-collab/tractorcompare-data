@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {REPO,requiredCandidateChecks,assertProtectedReleaseRule,evaluateCandidateChecks,trustedIndependentRun,INDEPENDENT_CONTEXT} from "../../scripts/tractorvs-protected-candidate-policy.mjs";
-import {SITEMAP_REOBS_CONTEXT,SITEMAP_REOBS_DESCRIPTION,SITEMAP_REOBS_PATH,sitemapReobservationWindow} from "../../scripts/tractorvs-sitemap-reobservation-policy.mjs";
+import {SITEMAP_REOBS_CONTEXT,SITEMAP_REOBS_DESCRIPTION,SITEMAP_REOBS_PATH,sitemapReobservationWindow,sitemapReobservationTrigger,ownerSitemapRecoveryEvent} from "../../scripts/tractorvs-sitemap-reobservation-policy.mjs";
 const head="a".repeat(40),base="b".repeat(40),now=Date.parse("2026-11-27T16:00:00Z");
 const rule={id:28247144,target:"branch",source:REPO,enforcement:"active",bypass_actors:[],conditions:{ref_name:{include:["~DEFAULT_BRANCH"],exclude:[]}},rules:[{type:"deletion"},{type:"non_fast_forward"},{type:"pull_request"},{type:"required_status_checks",parameters:{strict_required_status_checks_policy:true,do_not_enforce_on_create:false,required_status_checks:[{context:"Verify AGENTS and agent instructions",integration_id:15368}]}}]};
 test("reject disabled, bypassed, incomplete or wrongly targeted protection",()=>{
@@ -100,4 +100,23 @@ test("post-browser sitemap observation preserves real dates and the twenty-minut
  assert.notEqual(evaluateCandidateChecks({...x,runs}).state,"success");
  assert.equal(evaluateCandidateChecks({...x,runs,associatedPRs:[association]}).state,"success");
  assert.notEqual(evaluateCandidateChecks({...x,runs,associatedPRs:[association,association]}).state,"success");
+});
+
+// An event delivery failure is not an approval. Manual recovery must be
+// tied to the same trusted workflow, owner, exact candidate and browser run.
+test("owner-only missed sitemap observation event recovery stays fail closed",()=>{
+ const x=fixture("sitemap"),refresh=x.runs.find(r=>r.id===1000),owner={login:"onuronkol2-collab",id:356616554};
+ const recovered={...refresh,event:"workflow_dispatch",actor:owner,triggering_actor:owner};
+ const evidence=run=>({...x,runs:x.runs.map(r=>r.id===1000?run:r)});
+ assert.equal(evaluateCandidateChecks(evidence(recovered)).state,"success");
+ const actorEnv={GITHUB_EVENT_NAME:"workflow_dispatch",GITHUB_ACTOR:owner.login,GITHUB_ACTOR_ID:String(owner.id),GITHUB_TRIGGERING_ACTOR:owner.login};
+ assert.equal(ownerSitemapRecoveryEvent(actorEnv),true);
+ for(const bad of [{GITHUB_ACTOR:"other"},{GITHUB_ACTOR_ID:"1"},{GITHUB_ACTOR_ID:undefined},{GITHUB_TRIGGERING_ACTOR:"other"},{GITHUB_EVENT_NAME:"pull_request"}])assert.equal(ownerSitemapRecoveryEvent({...actorEnv,...bad}),false);
+ for(const bad of [{actor:undefined},{actor:{...owner,id:1}},{triggering_actor:undefined},{triggering_actor:{...owner,login:"other"}},{head_sha:head},{head_branch:"other"},{path:"other"},{display_title:"Sitemap re-observation after browser run 9999"},{status:"in_progress"},{conclusion:"failure"}])assert.notEqual(evaluateCandidateChecks(evidence({...recovered,...bad})).state,"success");
+ const pending={...recovered,status:"in_progress",conclusion:null};
+ assert.ok(sitemapReobservationTrigger(pending,base,{completed:false}));
+ assert.equal(sitemapReobservationTrigger(pending,base),null);
+ assert.notEqual(evaluateCandidateChecks({...evidence(recovered),statuses:[x.statuses[1]]}).state,"success");
+ assert.notEqual(evaluateCandidateChecks({...evidence(recovered),checks:x.checks.slice(1)}).state,"success");
+ assert.notEqual(evaluateCandidateChecks({...evidence(recovered),now:now+21*60_000}).state,"success");
 });

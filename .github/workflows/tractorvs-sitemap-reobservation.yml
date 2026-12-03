@@ -1,21 +1,31 @@
 name: TractorVS sitemap re-observation after browser QA
-run-name: Sitemap re-observation after browser run ${{ github.event.workflow_run.id }}
+run-name: Sitemap re-observation after browser run ${{ github.event.workflow_run.id || inputs.browser_run_id }}
 on:
   workflow_run:
     workflows: ["TractorVS browser smoke and accessibility baseline"]
     types: [completed]
     branches: ["ops/publication-candidate/sitemap/**"]
+  workflow_dispatch:
+    inputs:
+      browser_run_id:
+        description: Exact successful sitemap candidate browser run ID (owner-only evidence recovery)
+        required: true
+        type: string
 permissions: {}
 concurrency:
-  group: tractorvs-sitemap-reobservation-${{ github.event.workflow_run.head_sha }}
+  # Serialize the automatic event and manual recovery; never cancel an active proof.
+  group: tractorvs-sitemap-reobservation
   cancel-in-progress: false
 jobs:
   reobserve:
     if: >-
       github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main' &&
-      vars.TRACTORVS_PR_ONLY_CUTOVER == 'true' && github.event.workflow_run.event == 'pull_request' &&
+      vars.TRACTORVS_PR_ONLY_CUTOVER == 'true' &&
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository &&
-      startsWith(github.event.workflow_run.head_branch, 'ops/publication-candidate/sitemap/')
+      startsWith(github.event.workflow_run.head_branch, 'ops/publication-candidate/sitemap/')) ||
+      (github.event_name == 'workflow_dispatch' && github.actor == 'onuronkol2-collab' && github.actor_id == '356616554' &&
+      github.triggering_actor == 'onuronkol2-collab'))
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     permissions:
@@ -52,5 +62,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CUTOVER_ENABLED: ${{ vars.TRACTORVS_PR_ONLY_CUTOVER }}
-          PILOT_REFRESH_BROWSER_RUN: ${{ github.event.workflow_run.id }}
+          PILOT_REFRESH_BROWSER_RUN: ${{ github.event.workflow_run.id || inputs.browser_run_id }}
         run: node scripts/tractorvs-sitemap-reobservation.mjs

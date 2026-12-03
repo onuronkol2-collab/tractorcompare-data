@@ -3,7 +3,7 @@
 import {validateCandidateIdentity,verifySitemapReobservation} from "./tractorvs-publication-evidence.mjs";
 import {sitemapTimestamp,renderedPages} from "./tractorvs-integrated-publication-pilot.mjs";
 import {REPO,INDEPENDENT_CONTEXT,trustedIndependentRun} from "./tractorvs-protected-candidate-policy.mjs";
-import {verifiedSitemapWake,candidateKind,statusRunId,statusTimeBoundToRun,sitemapReobservationTrigger,SITEMAP_REOBS_CONTEXT,SITEMAP_REOBS_DESCRIPTION,SITEMAP_REOBS_PATH} from "./tractorvs-sitemap-reobservation-policy.mjs";
+import {verifiedSitemapWake,candidateKind,statusRunId,statusTimeBoundToRun,sitemapReobservationTrigger,ownerSitemapRecoveryEvent,SITEMAP_REOBS_CONTEXT,SITEMAP_REOBS_DESCRIPTION,SITEMAP_REOBS_PATH} from "./tractorvs-sitemap-reobservation-policy.mjs";
 const env=process.env,base=env.GITHUB_SHA;
 const sha=x=>typeof x==="string"&&/^[a-f0-9]{40}$/.test(x);
 const ok=(x,m)=>{if(!x)throw Error(m);};
@@ -20,10 +20,10 @@ const mainIs=async()=>ok((await api("/git/ref/heads/main")).object?.sha===base,"
 const read=(path,ref)=>api("/contents/"+path+"?ref="+ref,"GET",undefined,true);
 async function run(){
  const trigger=Number(env.PILOT_REFRESH_BROWSER_RUN),runId=Number(env.GITHUB_RUN_ID);
- ok(env.GITHUB_REPOSITORY===REPO&&env.GITHUB_REF==="refs/heads/main"&&sha(base)&&env.GITHUB_EVENT_NAME==="workflow_run"&&env.GITHUB_WORKFLOW_REF===REPO+"/"+SITEMAP_REOBS_PATH+"@refs/heads/main"&&env.CUTOVER_ENABLED==="true"&&env.GH_TOKEN&&Number.isSafeInteger(trigger)&&trigger>0&&Number.isSafeInteger(runId)&&runId>0,"Untrusted re-observation context");
+ ok(env.GITHUB_REPOSITORY===REPO&&env.GITHUB_REF==="refs/heads/main"&&sha(base)&&(env.GITHUB_EVENT_NAME==="workflow_run"||ownerSitemapRecoveryEvent(env))&&env.GITHUB_WORKFLOW_REF===REPO+"/"+SITEMAP_REOBS_PATH+"@refs/heads/main"&&env.CUTOVER_ENABLED==="true"&&env.GH_TOKEN&&Number.isSafeInteger(trigger)&&trigger>0&&Number.isSafeInteger(runId)&&runId>0,"Untrusted re-observation context");
  await mainIs();
  const [current,browser]=await Promise.all([api("/actions/runs/"+runId),api("/actions/runs/"+trigger)]);
- ok(current.id===runId&&browser.id===trigger&&sitemapReobservationTrigger(current,base,{completed:false})===trigger&&sha(browser.head_sha),"Untrusted re-observation run");
+ ok(current.id===runId&&current.event===env.GITHUB_EVENT_NAME&&browser.id===trigger&&sitemapReobservationTrigger(current,base,{completed:false})===trigger&&sha(browser.head_sha),"Untrusted re-observation run");
  const associated=Array.isArray(browser.pull_requests)&&browser.pull_requests.length===0?await api("/commits/"+browser.head_sha+"/pulls?per_page=100"):undefined;
  const selection=verifiedSitemapWake(browser,base,associated);
  ok(selection,"Unverified browser association");

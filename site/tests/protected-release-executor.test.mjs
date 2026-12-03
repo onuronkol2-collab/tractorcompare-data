@@ -107,6 +107,14 @@ test("post-browser observation workflow uses trusted main and cannot publish",()
  assert.match(r,/workflows: \["TractorVS browser smoke and accessibility baseline"\]/);
  assert.match(r,/ref: \$\{\{ github.sha \}\}/);
  assert.match(r,/statuses: write/);
+ assert.match(r,/workflow_dispatch:/);
+ assert.match(r,/browser_run_id:/);
+ assert.match(r,/github\.actor_id == '356616554'/);
+ assert.match(r,/github\.triggering_actor == 'onuronkol2-collab'/);
+ assert.match(r,/group: tractorvs-sitemap-reobservation\n  cancel-in-progress: false/);
+ // Manual re-observation is consumed only by the existing scheduled scan;
+ // the automatic wake-up still requires a successful workflow_run event.
+ assert.match(e,/github\.event\.workflow_run\.event == 'workflow_run'/);
  assert.doesNotMatch(r,/APP_PRIVATE_KEY|secure-publisher|contents: write|pull-requests: write/);
  assert.match(e,/workflows: \["TractorVS sitemap re-observation after browser QA"\]/);
  assert.match(e,/branches: \[main\]/);
