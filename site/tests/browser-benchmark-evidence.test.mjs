@@ -83,3 +83,13 @@ test("review recommendation requires material median gain, independent full inve
  for(const r of m.candidate){r.wallMs+=29000;for(const p of r.parts)p.jobMs+=29000;}
  assert.equal(compareBrowserBenchmark(m).readyForIndependentReview,false);
 });
+
+test("actual mirror comparison requires installer receipt fingerprints on every candidate shard",()=>{
+ const m=manifest();m.dimension="ubuntu-mirror";m.workers=2;
+ for(const r of [...m.baseline,...m.candidate]){r.independentInventoryMatched=true;r.exactInventoryCount=5;r.toolchainFingerprint="a".repeat(64);}
+ for(const r of m.candidate){r.workers=2;r.dependencyMode="ubuntu-mirror";for(const p of r.parts)p.mirrorPolicy="ubuntu-canonical-first-v1";}
+ assert.throws(()=>compareBrowserBenchmark(m),/actual signed mirror installation receipt/);
+ for(const r of m.candidate)for(const p of r.parts)Object.assign(p,{mirrorPrimary:"http://azure.archive.ubuntu.com/ubuntu/",mirrorLayoutSha256:"a".repeat(64),mirrorSourceSha256:"b".repeat(64)});
+ assert.equal(compareBrowserBenchmark(m).independentInventoryMatched,true);
+ m.candidate[0].parts[0].mirrorPrimary="unknown";assert.throws(()=>compareBrowserBenchmark(m),/actual signed mirror installation receipt/);
+});

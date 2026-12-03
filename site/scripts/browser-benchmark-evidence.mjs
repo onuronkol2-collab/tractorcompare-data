@@ -36,7 +36,10 @@ function normalize(sample,expectedWorkers,expectedHead,expectedMode,expectedImag
    const expectedContainer=expectedMode==="official-container"||part.project==="webkit";
    if(row.executionMode!==(expectedContainer?"container":"native")||(expectedContainer?row.containerImage!==expectedImage:row.containerImage!=null))throw Error("Wrong or missing per-shard execution environment");
   }else if(row.executionMode!=null&&row.executionMode!=="native"||row.containerImage!=null)throw Error("Unexpected container evidence in native run");
-  if(expectedMode==="ubuntu-mirror"?row.mirrorPolicy!==MIRROR_POLICY:row.mirrorPolicy!=null)throw Error("Wrong or missing per-shard mirror policy");
+  if(expectedMode==="ubuntu-mirror"){
+   if(row.mirrorPolicy!==MIRROR_POLICY)throw Error("Wrong or missing per-shard mirror policy");
+   if(sample.independentInventoryMatched===true&&(!["http://azure.archive.ubuntu.com/ubuntu/","http://us-east-2.ec2.archive.ubuntu.com/ubuntu/"].includes(row.mirrorPrimary)||!/^[a-f0-9]{64}$/.test(row.mirrorLayoutSha256)||!/^[a-f0-9]{64}$/.test(row.mirrorSourceSha256)))throw Error("Missing actual signed mirror installation receipt evidence");
+  }else if(row.mirrorPolicy!=null||row.mirrorPrimary!=null||row.mirrorLayoutSha256!=null||row.mirrorSourceSha256!=null)throw Error("Unexpected per-shard mirror policy");
   const group=byProject.get(part.project)||[];group.push(part);byProject.set(part.project,group);
  }
  for(const [project,total] of projects){

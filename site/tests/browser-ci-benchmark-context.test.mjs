@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {MIRROR_POLICY} from "../scripts/browser-ci-ubuntu-mirror.mjs";
 import {makeBrowserContext,buildBrowserBenchmarkSample} from "../scripts/browser-ci-benchmark-context.mjs";
 const head="a".repeat(40),GiB=1024**3;
 const base={env:{GITHUB_EVENT_NAME:"workflow_dispatch",GITHUB_ACTIONS:"true",RUNNER_OS:"Linux",RUNNER_ARCH:"X64",GITHUB_SHA:head,GITHUB_RUN_ID:"7",GITHUB_RUN_ATTEMPT:"1",ImageVersion:"20261129.29.1",CACHE_HIT:"true",BROWSER_PROJECT:"webkit",BROWSER_ENGINE:"webkit",BROWSER_SHARD:"1/2",BROWSER_WORKERS:"2",BROWSER_DEPENDENCY_MODE:"baseline",GH_TOKEN:"never-record"},checkoutSha:head,cpu:4,memory:15*GiB,cpuMax:"max 100000",memoryMax:"max",nodeVersion:"26.14.0",npmVersion:"12.2.3",packageVersions:["1.65.1","1.65.1","1.65.1","4.14.1"],lockfileHash:"a".repeat(64),osRelease:'ID=ubuntu\nVERSION_ID="24.04"\n'};
@@ -33,4 +35,16 @@ test("sample uses actual GitHub job phases and same-run receipt/artifact identit
 test("raw benchmark evidence must match all independently listed cases, not just other executed runs",()=>{
  const good=buildBrowserBenchmarkSample(fixture());assert.equal(good.independentInventoryMatched,true);assert.equal(good.exactInventoryCount,5);
  for(const edit of [x=>x.inventories.pop(),x=>x.inventories[0].headSha="b".repeat(40),x=>x.inventories[0].cases.push({id:"never-executed",file:"e2e/a.spec.mjs"}),x=>x.inventories[0].cases[0].file="e2e/other.spec.mjs",x=>x.inventories[0]=x.inventories[1]]){const x=fixture();edit(x);assert.throws(()=>buildBrowserBenchmarkSample(x));}
+});
+
+test("restored mirror layout alone cannot claim a successful actual install",()=>{
+ const opts={...base,env:{...base.env,BROWSER_DEPENDENCY_MODE:"ubuntu-mirror"}};
+ const primary="http://azure.archive.ubuntu.com/ubuntu/",mirrorText=primary+"\tpriority:1\nhttps://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n";
+ const mirrorSources="Types: deb\nURIs: mirror+file:/etc/apt/apt-mirrors.txt\nSuites: noble noble-security\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n";
+ const hash=s=>createHash("sha256").update(s).digest("hex");
+ const inputs={...opts,mirrorText,mirrorSources};
+ assert.throws(()=>makeBrowserContext(inputs),/actual mirror installation receipt/);
+ const mirrorInstallReceipt={schema:1,policy:MIRROR_POLICY,runId:7,attempt:1,headSha:head,engine:"webkit",primary,elapsedMs:110000,restored:true,originalMirrorSha256:hash(mirrorText),restoredMirrorSha256:hash(mirrorText),originalSourceSha256:hash(mirrorSources),restoredSourceSha256:hash(mirrorSources)};
+ const receipt=makeBrowserContext({...inputs,mirrorInstallReceipt});assert.equal(receipt.mirrorPolicy,MIRROR_POLICY);assert.equal(receipt.mirrorPrimary,primary);assert.equal(receipt.mirrorLayoutSha256,hash(mirrorText));
+ assert.throws(()=>makeBrowserContext({...inputs,mirrorInstallReceipt:{...mirrorInstallReceipt,attempt:2}}));
 });
