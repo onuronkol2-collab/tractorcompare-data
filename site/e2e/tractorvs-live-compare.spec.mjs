@@ -1,4 +1,14 @@
 import {test,expect} from "@playwright/test";
+import {meetsTouchTargetHeight,MIN_TOUCH_HEIGHT,GEOMETRY_EPSILON} from "./support/touch-target-height.mjs";
+
+async function expect44pxTarget(locator){
+ await expect(locator).toBeVisible();
+ const height=(await locator.boundingBox())?.height;
+ // Read computed style only in the documented floating-point boundary case.
+ const minHeight=typeof height==="number"&&height<MIN_TOUCH_HEIGHT&&height>=MIN_TOUCH_HEIGHT-GEOMETRY_EPSILON
+  ?await locator.evaluate(element=>getComputedStyle(element).minHeight):undefined;
+ expect(meetsTouchTargetHeight(height,minHeight),"Visible target must be at least 44 CSS pixels; measured "+height+", computed minimum "+minHeight).toBe(true);
+}
 
 // Live, publicly published sources only. These stable IDs are audited in #408.
 // Never log in, submit posts, accept analytics consent, or mutate any data.
@@ -537,7 +547,7 @@ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
    await expect(answer).toBeVisible();
    const local=answer.locator('a[href^="#spec-record-"]');
    await expect(local).toHaveCount(1);
-   expect((await local.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+   await expect44pxTarget(local);
    const fragment=await local.getAttribute("href");
    expect(fragment).toMatch(/^#spec-record-[A-Za-z0-9_-]+$/);
    const row=page.locator(fragment);
@@ -555,7 +565,7 @@ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
   await expect(pairs).toHaveCount(2);
   for(const pair of await pairs.all()){
    await expect(pair).toHaveAttribute("rel","nofollow");
-   expect((await pair.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+   await expect44pxTarget(pair);
    const url=new URL(await pair.getAttribute("href"),page.url());
    expect(url.origin).toBe(new URL(page.url()).origin);
    expect(url.pathname).toBe(prefix+"/compare/");
