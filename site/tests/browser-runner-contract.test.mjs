@@ -68,6 +68,15 @@ test("system dependency fast path is manual-only and default retains full instal
  assert.ok(source.includes("github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline'"));
  assert.ok(source.includes('baseline) npx playwright install --with-deps "$BROWSER_ENGINE"'));
  assert.ok(source.includes('verified-preflight) node site/scripts/browser-ci-install.mjs "$BROWSER_ENGINE" "$BROWSER_DEPENDENCY_MODE"'));
- assert.ok(source.includes("options: ['baseline', 'verified-preflight']"));
+ assert.ok(source.includes("options: ['baseline', 'verified-preflight', 'official-container']"));
  assert.match(source,/\*\) exit 1/);
+});
+
+test("container pilot stays in the manual dependency mode, same full matrix and same aggregate",()=>{
+ const source=readFileSync(new URL("../../.github/workflows/playwright-accessibility.yml",import.meta.url),"utf8");
+ assert.ok(source.includes("github.event_name == 'workflow_dispatch' && inputs.benchmark_dependency_mode || 'baseline'"));
+ assert.match(source,/official-container\) node site\/scripts\/browser-ci-container\.mjs pull/);
+ assert.ok(source.includes('node site/scripts/browser-ci-container.mjs test "$BROWSER_PROJECT" "$BROWSER_SHARD" "$BROWSER_WORKERS"'));
+ assert.match(source,/persist-credentials: false/);
+ assert.match(source,/test "\$MATRIX_RESULT" = success/);
 });

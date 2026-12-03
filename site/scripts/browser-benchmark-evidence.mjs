@@ -1,6 +1,7 @@
 import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import {mergeBrowserEvidence} from "./browser-duration-evidence.mjs";
+import {verifiedContainerReference} from "./browser-ci-container.mjs";
 
 const projects=new Map([["chromium",1],["firefox",1],["webkit",2],["mobile-chromium",1]]);
 const sha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
@@ -9,12 +10,13 @@ const metric=n=>Number.isFinite(n)&&n>0;
 const imageVersion=s=>typeof s==="string"&&/^\d{8}\.\d+\.\d+$/.test(s);
 const percentile=(a,p)=>[...a].sort((x,y)=>x-y)[Math.ceil(a.length*p)-1];
 const distribution=a=>({samples:a.length,medianMs:percentile(a,.5),p95Ms:percentile(a,.95)});
-function normalize(sample,expectedWorkers,expectedHead,expectedMode){
+function normalize(sample,expectedWorkers,expectedHead,expectedMode,expectedImage=null){
  if(!sample||sample.headSha!==expectedHead||sample.event!=="workflow_dispatch"||
     sample.workflow!==".github/workflows/playwright-accessibility.yml"||
     sample.workers!==expectedWorkers||sample.dependencyMode!==expectedMode||!positive(sample.runId)||!positive(sample.attempt)||
     sample.runner!=="ubuntu-24.04"||sample.conclusion!=="success"||
     !metric(sample.wallMs)||!Array.isArray(sample.parts)||sample.parts.length!==5)throw Error("Invalid or unsuccessful benchmark sample");
+ if(expectedMode==="official-container"?sample.containerImage!==expectedImage:sample.containerImage!=null)throw Error("Mixed or unverified benchmark image");
  const byProject=new Map(),inventory=new Map();
  for(const row of sample.parts){
   const part=row?.evidence;
@@ -44,17 +46,19 @@ function normalize(sample,expectedWorkers,expectedHead,expectedMode){
  const jobs=Object.fromEntries(sample.parts.map(p=>[p.evidence.project+"/"+p.evidence.index,{job:p.jobMs,test:p.testMs,install:p.installMs}]));
  return {inventory,cachePattern,imagePattern,jobs,wall:sample.wallMs,runner:sample.parts.reduce((sum,p)=>sum+p.jobMs,0),install:Math.max(...sample.parts.map(p=>p.installMs))};
 }
-export function compareBrowserBenchmark({headSha,workers,dimension="workers",baseline,candidate}={}){
+export function compareBrowserBenchmark({headSha,workers,dimension="workers",baseline,candidate,playwrightVersion}={}){
  const workerExperiment=dimension==="workers"&&[3,4].includes(workers);
  const dependencyExperiment=dimension==="dependencies"&&workers===2;
- if(!sha(headSha)||(!workerExperiment&&!dependencyExperiment)||!Array.isArray(baseline)||!Array.isArray(candidate)||
+ const containerExperiment=dimension==="container"&&workers===2;
+ const image=containerExperiment?verifiedContainerReference(Array(3).fill(playwrightVersion)):null;
+ if(!sha(headSha)||(!workerExperiment&&!dependencyExperiment&&!containerExperiment)||!Array.isArray(baseline)||!Array.isArray(candidate)||
    baseline.length<3||candidate.length<3||baseline.length>20||candidate.length>20)throw Error("At least three comparable runs per variant are required");
  const ids=new Set();
  for(const r of [...baseline,...candidate]){
   if(!r||ids.has(r.runId))throw Error("Duplicate benchmark run");
   ids.add(r.runId);
  }
- const a=baseline.map(r=>normalize(r,2,headSha,"baseline")),b=candidate.map(r=>normalize(r,workers,headSha,dependencyExperiment?"verified-preflight":"baseline"));
+ const a=baseline.map(r=>normalize(r,2,headSha,"baseline")),b=candidate.map(r=>normalize(r,workers,headSha,containerExperiment?"official-container":dependencyExperiment?"verified-preflight":"baseline",image));
  const reference=a[0];
  for(const row of [...a,...b]){
   if(row.cachePattern!==reference.cachePattern)throw Error("Mixed cache conditions");
@@ -63,7 +67,7 @@ export function compareBrowserBenchmark({headSha,workers,dimension="workers",bas
  }
  const summarize=rows=>({wall:distribution(rows.map(x=>x.wall)),runner:distribution(rows.map(x=>x.runner)),maxInstall:distribution(rows.map(x=>x.install)),jobs:Object.fromEntries(Object.keys(reference.jobs).map(key=>[key,Object.fromEntries(["job","test","install"].map(metric=>[metric,distribution(rows.map(row=>row.jobs[key][metric]))]))]))});
  const before=summarize(a),after=summarize(b);
- return {headSha,workers,dimension,exactCaseCount:reference.inventory.size,baseline:before,candidate:after,
+ return {headSha,workers,dimension,...(image?{containerImage:image}:{}),exactCaseCount:reference.inventory.size,baseline:before,candidate:after,
    lowerMedian:after.wall.medianMs<before.wall.medianMs,lowerP95:after.wall.p95Ms<before.wall.p95Ms,
    runnerCostNotIncreased:after.runner.medianMs<=before.runner.medianMs,
    // A pilot must improve both typical and tail latency without increasing

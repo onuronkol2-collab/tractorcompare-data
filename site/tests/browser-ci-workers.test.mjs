@@ -21,3 +21,8 @@ test("benchmark selection rejects mixed variables and nonmanual changes before i
  for(const [workers,mode,event] of [["3","verified-preflight","workflow_dispatch"],["3","baseline","pull_request"],["2","verified-preflight","schedule"],["5","baseline","workflow_dispatch"]])assert.throws(()=>validateBenchmarkSelection(workers,mode,event));
  for(const [workers,mode,event] of [["2","baseline","pull_request"],["2","verified-preflight","workflow_dispatch"],["4","baseline","workflow_dispatch"]])assert.doesNotThrow(()=>validateBenchmarkSelection(workers,mode,event));
 });
+
+test("official image is a manual single-variable experiment only",()=>{
+ assert.doesNotThrow(()=>validateBenchmarkSelection("2","official-container","workflow_dispatch"));
+ for(const [workers,event] of [["3","workflow_dispatch"],["4","workflow_dispatch"],["2","pull_request"],["2","schedule"]])assert.throws(()=>validateBenchmarkSelection(workers,"official-container",event));
+});

@@ -38,3 +38,13 @@ test("worker and system dependency experiments cannot be mixed",()=>{
  assert.equal(compareBrowserBenchmark(d).dimension,"dependencies");
  d.candidate[0].workers=3;assert.throws(()=>compareBrowserBenchmark(d),/benchmark sample/);
 });
+
+test("official-container experiment requires exact verified matching digest and complete native baseline",()=>{
+ const m=manifest();m.dimension="container";m.workers=2;m.playwrightVersion="1.65.1";
+ const image="mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579";
+ for(const r of m.candidate){r.workers=2;r.dependencyMode="official-container";r.containerImage=image;}
+ assert.equal(compareBrowserBenchmark(m).containerImage,image);
+ m.candidate[0].containerImage="mcr.microsoft.com/playwright:latest";assert.throws(()=>compareBrowserBenchmark(m));m.candidate[0].containerImage=image;
+ m.baseline[0].containerImage=image;assert.throws(()=>compareBrowserBenchmark(m));delete m.baseline[0].containerImage;
+ m.playwrightVersion="1.65.2";assert.throws(()=>compareBrowserBenchmark(m));
+});
