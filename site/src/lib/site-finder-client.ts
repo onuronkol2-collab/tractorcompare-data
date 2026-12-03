@@ -101,5 +101,10 @@ export function mountSiteFinder(host: HTMLElement) {
   clear.addEventListener("click", () => { input.value = ""; refresh(); input.focus(); });
   window.addEventListener("popstate", restore);
   window.addEventListener("pageshow", restore);
-  restore();
+  // A native search input is usable before the module has loaded. Preserve
+  // text already entered during that interval rather than replacing it with
+  // the previous URL query. Native GET submission remains available without JS.
+  if (input.value !== "") refresh();
+  else restore();
+  host.dataset.finderReady = "true";
 }
