@@ -93,6 +93,29 @@ export function verifyModelDiscoveryMarkup({
  return true;
 }
 
+// Check rendered homepage model anchors introduced by the organic discovery work.
+// Query-state comparison links are not canonical model links. An empty
+// offline/home fixture is not positive proof of model discovery.
+export function verifyHomeDiscoveryModelLinks({anchors,locale,expectedModelUrls,origin="https://tractorvs.com"}){
+ check(PUBLIC_LOCALES.includes(locale),"Unsupported homepage locale: "+locale);
+ const prefix="/"+(locale==="en"?"":locale+"/")+"tractors/";
+ const modelRoute=/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?tractors\/[^/]+\/$/;
+ let observed=0;
+ for(const tag of anchors){
+  const href=attr(tag,"href");
+  if(!href)continue;
+  let target;
+  try{target=new URL(href,origin+"/");}catch{continue;}
+  if(target.origin!==origin||!modelRoute.test(target.pathname))continue;
+  const rel=(attr(tag,"rel")||"").toLowerCase().trim().split(/\s+/);
+  check(!target.search&&!target.hash&&target.pathname.startsWith(prefix)&&expectedModelUrls.has(target.href),
+   "Homepage links to a noncanonical or unpublished model: "+locale+" "+target.href);
+  check(!rel.includes("nofollow"),"Homepage model link is nofollow: "+locale+" "+target.href);
+  observed++;
+ }
+ return observed;
+}
+
 export function safePublishedModelFloor(snapshot,configuredMinimum=100){
  check(Number.isSafeInteger(configuredMinimum)&&configuredMinimum>=1,
   "MIN_PUBLIC_TRACTOR_PAGES must be a positive integer");
@@ -148,6 +171,7 @@ export function verifyPublishedSiteInventory({
     "Model identity/slug mismatch in "+locale+" public catalogue");
   const modelUrlPrefix=origin+"/"+prefix+"tractors/";
   const expectedModelUrls=new Set(slugs.map(slug=>modelUrlPrefix+slug+"/"));
+  verifyHomeDiscoveryModelLinks({anchors:homeScan.mainAnchors,locale,expectedModelUrls,origin});
   // The catalogue index /tractors/ is NOT a model URL.
   const actualModelUrls=[...sitemapLocs].filter(url=>
     url.startsWith(modelUrlPrefix) && url!==modelUrlPrefix);
