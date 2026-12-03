@@ -88,7 +88,7 @@ export function mountDecisionWorkbench(root){
  }
 
  function render(){const m=bySlug.get(select.value),changed=selected!==(m?.slug||"");if(changed){selected=m?.slug||"";for(const el of check)el.checked=false;for(const el of [minimum,...extraMinimums])el.value="";clearScreen()}
-  current=m||null;controls.disabled=!m||!load();q("[data-review-model]").textContent=m?.name||(select.value?c[36]:"—");const list=q("[data-review-facts]");list.replaceChildren();for(const f of m?.facts||[])addFact(list,f);if(m&&!m.facts.length){const li=document.createElement("li");li.textContent=c[23];list.append(li)}
+  current=m||null;controls.disabled=!m||!load();q("[data-review-model]").textContent=m?.name||(select.value?c[38]:"—");const list=q("[data-review-facts]");list.replaceChildren();for(const f of m?.facts||[])addFact(list,f);if(m&&!m.facts.length){const li=document.createElement("li");li.textContent=c[23];list.append(li)}
   populateFacts(m,changed);screen.disabled=!m?.facts.length;refreshReview();
  }
  q("[data-review-save]").onclick=()=>{if(!current||controls.disabled||select.value!==current.slug){render();return}if(!load())return;if(rows.length>=MAX_DECISIONS){status.textContent=c[24];return}save([...rows,{id:crypto.randomUUID(),slug:current.slug,recordedAt:new Date().toISOString(),facts:current.facts,checked:check.filter(x=>x.checked).map(x=>x.value)}])};
