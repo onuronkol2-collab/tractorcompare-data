@@ -64,7 +64,9 @@ jobs:
           TRACTORVS_REQUIRE_WORKERS_BUILD: "true"
           TRACTORVS_REQUIRE_EXACT_TARGET: "true"
           TRACTORVS_EXACT_SNAPSHOT: "true"
-        run: node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" / /tr/ /zh/ /hi/ /pt-br/ /fr/ /de/ /ru/ /ja/ /es/ /tr/compare/ /tr/guides/farm-cost-calculator/
+        run: |
+          node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" / /tr/ /zh/ /hi/ /pt-br/ /fr/ /de/ /ru/ /ja/ /es/
+          node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" /tr/compare/ /tr/guides/farm-cost-calculator/
       - name: Execute unchanged full corrected public browser suite
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/tractorvs-maintenance-browser-report.json
@@ -79,7 +81,9 @@ jobs:
           TRACTORVS_REQUIRE_WORKERS_BUILD: "true"
           TRACTORVS_REQUIRE_EXACT_TARGET: "true"
           TRACTORVS_EXACT_SNAPSHOT: "true"
-        run: node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" / /tr/ /zh/ /hi/ /pt-br/ /fr/ /de/ /ru/ /ja/ /es/ /tr/compare/ /tr/guides/farm-cost-calculator/
+        run: |
+          node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" / /tr/ /zh/ /hi/ /pt-br/ /fr/ /de/ /ru/ /ja/ /es/
+          node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" /tr/compare/ /tr/guides/farm-cost-calculator/
       - name: Save read-only maintenance evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
