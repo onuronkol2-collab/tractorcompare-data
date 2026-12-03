@@ -67,6 +67,8 @@ on:
       - "site/tests/browser-ci-install.test.mjs"
       - "site/scripts/browser-ci-container.mjs"
       - "site/tests/browser-ci-container.test.mjs"
+      - "site/scripts/browser-ci-job-profile.mjs"
+      - "site/tests/browser-ci-job-profile.test.mjs"
       - "site/scripts/browser-benchmark-evidence.mjs"
       - "site/tests/browser-benchmark-evidence.test.mjs"
       - "site/package.json"
