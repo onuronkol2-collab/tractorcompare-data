@@ -467,7 +467,7 @@ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
   await page.locator('[data-extra-form="scenario"] button[type="submit"]').click();await expect(page.locator('[data-scenario-result="left-time"]')).not.toHaveText("—");
   await page.locator('[data-extra-form="service"] button[type="submit"]').click();await expect(page.locator('[data-service-result="remaining"]')).toHaveText(await format(200));
   // #793 release regression: same ten public locale cases, no remote writes.
-  const ownership=page.locator("#farm-ownership-plan");await ownership.locator("summary").click();
+  const ownership=page.locator("#farm-ownership-plan");await ownership.locator(":scope > summary").click();
   const investment=ownership.locator("form");
   for(const [name,value] of Object.entries({price:"120000",down:"0",annualRate:"0",termMonths:"24",annualHours:"100",annualHectares:"50",fuelPerHour:"5",fuelPrice:"2",maintenancePerHour:"3",otherPerHour:"0",annualFixed:"100",rentalPerHour:"100",resale1:"90000",resale3:"70000",resale10:"30000"}))await investment.locator('[name="'+name+'"]').fill(value);
   await investment.locator('button[type="submit"]').click();
@@ -476,7 +476,7 @@ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
   await expect(investment.locator('[data-year="5"] [data-metric="fuelPriceHigh"]')).toHaveText(await page.locator("[data-investment-planning]").getAttribute("data-unknown"));
   await expect(investment.locator("[data-report-actions]")).toBeVisible();
   await investment.locator('[name="fuelPrice"]').fill("3");await expect(investment.locator("[data-report-actions]")).toBeHidden();
-  const field=page.locator("#farm-field-plan");await field.locator("summary").click();
+  const field=page.locator("#farm-field-plan");await field.locator(":scope > summary").click();
   const fleet=field.locator("form");await fleet.locator('[name="operationCount"]').selectOption("1");
   for(const [name,value] of Object.entries({dailyHours:"8",availableDays:"5","1-area":"60","1-passes":"1","1-width":"2","1-speed":"5","1-efficiency":"100","1-fuel":"4","1-price":"2","1-other":"1"}))await fleet.locator('[name="'+name+'"]').fill(value);
   await fleet.locator('[name="1-unit"]').selectOption("ha");await fleet.locator('button[type="submit"]').click();
