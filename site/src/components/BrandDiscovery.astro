@@ -3,6 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import {localizedPath, LOCALES, LOCALE_TAGS, type Locale} from "../lib/locales";
 import {brandDiscoveryExpansionCopy} from "../lib/brand-discovery-expansion-copy.ts";
 import {brandDirectoryText} from "../lib/brand-directory-i18n.ts";
+import {brandCollectionSearchDescription} from "../lib/brand-collection-search-description.ts";
 import {modelCitationCopy,modelPageCitation} from "../lib/model-page-citation.ts";
 import {modelSourceIndex} from "../lib/model-source-index.ts";
 import {normalizeTractorQuery} from "../lib/search";
@@ -61,7 +62,7 @@ const copy={...localized.copy,context:(lang==="en"||lang==="tr")&&originalPilot?
 const filterCopy=localized.filterCopy;
 const title=name+" "+localized.title+" | TractorVS";
 const number=new Intl.NumberFormat(LOCALE_TAGS[lang]);
-const description=name+" — "+number.format(models.length)+" "+copy.count+". "+copy.scope;
+const description=brandCollectionSearchDescription(lang,name,models.length);
 const marketOptions=[...new Set(models.map(model=>model.market).filter((market):market is string=>typeof market==="string"&&market.trim().length>0))].map(market=>({value:market,label:marketDisplayName(market,lang)||market})).sort((a,b)=>a.label.localeCompare(b.label,lang));
 const coverageCopy=localized.coverageCopy;
 const coverage=brandMarketCoverage(models).map(group=>({...group,label:group.market?marketDisplayName(group.market,lang)||group.market:coverageCopy.unknown})).sort((a,b)=>b.records-a.records||a.label.localeCompare(b.label,lang));

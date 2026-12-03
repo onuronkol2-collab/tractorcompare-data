@@ -136,12 +136,12 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
                 role="combobox" aria-autocomplete="list" aria-expanded="false"
                 aria-controls="home-search-results" aria-describedby="home-search-hint"
                 placeholder={discovery.hint} maxlength="100" />
-              <button type="submit">{d(lang,"searchButton")}</button>
+              <button type="submit">{t(lang,"navSearch")}</button>
             </div>
             <div class="home-search-results" id="home-search-results" role="listbox"
               aria-label={discovery.find} hidden></div>
           </div>
-          <p class="home-search-note home-visually-hidden" id="home-search-hint">{d(lang,"searchHint")}</p>
+          <p class="home-search-note home-visually-hidden" id="home-search-hint">{discovery.homeHint}</p>
 
           <div class="home-search-empty home-search-empty-inline" id="home-search-empty" hidden><p aria-hidden="true">{d(lang,"suggestionsNone")}</p><div class="home-search-recovery-actions"><button type="button" data-home-edit-search>{d(lang,"editSearch")}</button><a href={catalogUrl}>{d(lang,"browseAllModels")}</a></div></div>
           <noscript><a class="home-directory-link" href={localizedPath(lang,"/explore/")}>{discovery.other}</a></noscript>
@@ -214,14 +214,17 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
       {publishedBrandGuides.length > 0 && (
         <nav class="home-brand-row home-brand-guides"
           aria-label={lang==="tr"?"Kaynaklı traktör marka rehberleri":"Source-backed tractor brand guides"}>
-          <strong>{lang==="tr"?"Kaynaklı marka rehberleri":"Source-backed brand guides"}</strong>
-          <div>
-            {publishedBrandGuides.map(brand=>(
-              <a href={localizedPath(lang,"/brands/"+brand.slug+"/")}>
-                {brand.name} {lang==="tr"?"traktör modelleri ve teknik veriler":"tractor models and specifications"}
-              </a>
-            ))}
-          </div>
+          <details class="home-guide-disclosure">
+            <summary>
+              {lang==="tr"?"Kaynaklı marka rehberleri":"Source-backed brand guides"}
+              <span>({homeNumber.format(publishedBrandGuides.length)})</span>
+            </summary>
+            <ul>
+              {[...publishedBrandGuides].sort((a,b)=>a.name.localeCompare(b.name,lang)).map(brand=>(
+                <li><a href={localizedPath(lang,"/brands/"+brand.slug+"/")}>{brand.name}</a></li>
+              ))}
+            </ul>
+          </details>
         </nav>
       )}
       {powerGroups.length > 0 && (
