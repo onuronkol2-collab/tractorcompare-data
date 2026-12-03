@@ -1,25 +1,29 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
+import projectToolCopy from "../lib/project-tool-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/equipment-reference-copy.json";
-import {coverageRows,coverageCsv,exampleRows,EQUIPMENT_UNITS} from "../lib/equipment-reference.mjs";
+import {coverageRows,coverageCsv,exampleRows,EQUIPMENT_UNITS,NUMERIC_COVERAGE_KEYS} from "../lib/equipment-reference.mjs";
 import {equipmentContext} from "../lib/farm-model-context";
 import {farmDecisionText} from "../lib/farm-decision-i18n";
 import {farmDecisionEnhancementText} from "../lib/farm-decision-enhancement-i18n";
 import {getPublicCatalog} from "../lib/catalog";
 import {LOCALE_TAGS,localizedPath,type Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang],d=farmDecisionText(lang),x=farmDecisionEnhancementText(lang),fmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumFractionDigits:2});
+const c=labels[lang],p=contentCopy[lang],d=farmDecisionText(lang),x=farmDecisionEnhancementText(lang),fmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumFractionDigits:2});
 const examples=exampleRows(),catalog=await getPublicCatalog();
-const coverage=coverageRows(catalog.tractors.map(t=>({id:t.tractor_id,brand:t.brand_name,facts:equipmentContext(t,lang).facts})));
+const coverage=coverageRows(catalog.tractors.map(t=>{const context=equipmentContext(t,lang,true);return {id:t.tractor_id,brand:t.brand_name,facts:context.facts,review:context.review}}),{numeric:true});
+const numericLabels=[p.numericPto,p.numericFlow,p.numericLift,p.numericAllThree];
 const total=coverage.reduce((a,r)=>({total:a.total+r.total,covered:a.covered+r.covered}),{total:0,covered:0});
 const pct=(n:number,t:number)=>fmt.format(n/t*100)+"%";
 const names=[d.pto,d.flow,d.lift],state={matched:d.matched,insufficient:d.insufficient,unknown:d.unknown};
 const clientCopy={labels:c,names,states:state,manual:d.manual,margin:x.marginNote};
 ---
-<section id="equipment-reference" class="equipment-reference" data-equipment-reference data-copy={JSON.stringify(clientCopy)} data-path={localizedPath(lang,"/guides/farm-cost-calculator/")} data-coverage-csv={coverageCsv(coverage)} aria-labelledby="equipment-reference-heading">
+<section data-project-tool-usability id="equipment-reference" class="equipment-reference" data-equipment-reference data-copy={JSON.stringify(clientCopy)} data-path={localizedPath(lang,"/guides/farm-cost-calculator/")} data-coverage-csv={coverageCsv(coverage)} aria-labelledby="equipment-reference-heading">
  <h2 id="equipment-reference-heading">{c[0]}</h2><p>{c[1]}</p><p>{x.marginNote} {d.manual}</p>
  {examples.map((example,i)=><article id={example.id} class="equipment-example">
   <h3>{c[i+2]}</h3>
-  <table><thead><tr><th scope="col">{d.equipment}</th><th scope="col">{c[22]}</th><th scope="col">{x.breakdown}</th></tr></thead><tbody>{example.pairs.map((pair,j)=><tr><th scope="row">{names[j]}</th><td>{pair.map(v=>v===null?"—":fmt.format(v)).join(" / ")} {EQUIPMENT_UNITS[j]}</td><td>{example.result.rows[j].margin===null?"—":fmt.format(example.result.rows[j].margin)} {example.result.rows[j].margin===null?"":EQUIPMENT_UNITS[j]}</td></tr>)}</tbody></table>
+  <div class="coverage-table" tabindex="0" role="region" aria-label={c[i+2]}><table><thead><tr><th scope="col">{d.equipment}</th><th scope="col">{c[22]}</th><th scope="col">{x.breakdown}</th></tr></thead><tbody>{example.pairs.map((pair,j)=><tr><th scope="row">{names[j]}</th><td>{pair.map(v=>v===null?"—":fmt.format(v)).join(" / ")} {EQUIPMENT_UNITS[j]}</td><td>{example.result.rows[j].margin===null?"—":fmt.format(example.result.rows[j].margin)} {example.result.rows[j].margin===null?"":EQUIPMENT_UNITS[j]}</td></tr>)}</tbody></table></div>
   <p>{state[example.result.state as keyof typeof state]}</p>
   <button type="button" data-equipment-example={example.id} disabled>{c[5]}</button>
   <button type="button" data-equipment-link={example.id} disabled>{c[6]}</button>
@@ -32,8 +36,8 @@ const clientCopy={labels:c,names,states:state,manual:d.manual,margin:x.marginNot
   <label data-equipment-report-wrap hidden>{c[21]}<textarea data-equipment-report-value readonly rows="7"></textarea></label>
   <p role="status" data-equipment-report-status></p>
  </div>
- <h3>{c[9]}</h3><p>{c[10]}</p>
- {total.total>0?<div class="coverage-table" tabindex="0" role="region" aria-label={c[9]}><table><thead><tr><th scope="col">{c[11]}</th><th scope="col">{c[12]}</th><th scope="col">{c[13]}</th><th scope="col">{c[14]}</th></tr></thead><tbody>{coverage.map(r=><tr><th scope="row">{r.brand}</th><td>{fmt.format(r.total)}</td><td>{fmt.format(r.covered)}</td><td>{pct(r.covered,r.total)}</td></tr>)}</tbody><tfoot><tr><th scope="row">{c[23]}</th><td>{fmt.format(total.total)}</td><td>{fmt.format(total.covered)}</td><td>{pct(total.covered,total.total)}</td></tr></tfoot></table></div>:<p>{c[15]}</p>}
+ <h3>{c[9]}</h3><p>{c[10]}</p><p>{p.numericCoverageNote}</p>
+ {total.total>0?<div data-coverage-search data-coverage-locale={LOCALE_TAGS[lang]} data-project-search-copy={JSON.stringify(projectToolCopy[lang])} data-project-search-lang={lang}><div data-project-search-panel hidden class="project-public-search-controls"><label>{projectToolCopy[lang].searchBrands}<input type="search" data-project-query maxlength="160" autocomplete="off" disabled/></label><button type="button" data-project-query-clear disabled>{projectToolCopy[lang].filters}</button><p role="status" data-project-search-status></p></div><div class="coverage-table" tabindex="0" role="region" aria-label={c[9]}><table><thead><tr><th scope="col">{c[11]}</th><th scope="col">{c[12]}</th><th scope="col">{c[13]}</th><th scope="col">{c[14]}</th>{numericLabels.map(label=><th scope="col">{label}</th>)}</tr></thead><tbody>{coverage.map(r=><tr data-project-search-row data-coverage-brand={r.brand} data-coverage-total={r.total} data-coverage-covered={r.covered} data-coverage-pto={r.pto} data-coverage-flow={r.flow} data-coverage-lift={r.lift} data-coverage-all-three={r.allThree}><th scope="row">{r.brand}</th><td>{fmt.format(r.total)}</td><td>{fmt.format(r.covered)}</td><td>{pct(r.covered,r.total)}</td>{NUMERIC_COVERAGE_KEYS.map(key=><td>{fmt.format(r[key])}</td>)}</tr>)}</tbody><tfoot data-coverage-footer><tr><th scope="row">{c[23]}</th><td data-coverage-sum>{fmt.format(total.total)}</td><td data-coverage-covered-sum>{fmt.format(total.covered)}</td><td data-coverage-percent>{pct(total.covered,total.total)}</td>{NUMERIC_COVERAGE_KEYS.map(key=><td data-numeric-total={key}>{fmt.format(coverage.reduce((n,r)=>n+r[key],0))}</td>)}</tr></tfoot></table></div><button type="button" data-coverage-filtered-export disabled>{projectToolCopy[lang].downloadBrands}</button></div>:<p>{c[15]}</p>}
  {total.total>0&&<button type="button" data-coverage-export disabled>{c[24]}</button>}
  <p><a href={localizedPath(lang,"/tractors/")}>{d.model}</a> · <a lang="en" href="https://extension.psu.edu/managing-machinery-and-equipment">Penn State Extension — Managing Machinery and Equipment</a></p>
 </section>

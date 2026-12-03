@@ -1,0 +1,57 @@
+/* Scoped project tool sizing and keyboard/touch affordances. */
+[data-project-tool-usability]{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;scroll-margin-block-start:6rem}
+[data-project-tool-usability] :is(form,fieldset,legend,label,dl,dd,output,details,summary){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+[data-project-tool-usability] :is(input,select,textarea,button){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+[data-project-tool-usability] :is(button,summary){min-block-size:44px;white-space:normal;overflow-wrap:anywhere}
+[data-project-tool-usability] :is(a,button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[data-project-tool-usability] [id]{scroll-margin-block-start:6rem}
+[data-project-tool-usability] [data-project-tool-nav]{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.75rem 1.25rem}
+[data-project-tool-usability] [data-project-tool-nav] a{display:inline-flex;align-items:center;min-block-size:44px;max-inline-size:100%;min-inline-size:0;padding:.35rem .7rem;border:1px solid currentColor;border-radius:.5rem;text-decoration:underline;text-underline-offset:.18em;box-sizing:border-box}
+[data-project-tool-usability] [data-project-filter-grid]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem;margin-block:.75rem}
+[data-project-tool-usability] [data-project-filter-grid] label{min-inline-size:0;max-inline-size:100%}
+[data-project-tool-usability] [data-project-filter-grid] :is(input,select){inline-size:100%;min-block-size:44px}
+
+[data-project-tool-usability] [data-project-actions]{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;grid-column:1/-1;margin-block:.4rem}
+[data-project-tool-usability] :is([data-project-filter-reset],[data-project-input-reset]){border:1px solid currentColor;background:transparent;color:inherit;padding:.5rem .8rem;border-radius:.4rem;font:inherit;font-weight:600;cursor:pointer}
+[data-project-tool-usability] [data-project-filter-reset]{margin-block:.4rem .8rem}
+[data-project-tool-usability] :is([data-project-filter-reset],[data-project-input-reset]):disabled{cursor:default;opacity:.55}
+
+[data-project-tool-usability] [data-project-record-count]{font-variant-numeric:tabular-nums;font-weight:600;margin-block:.65rem}
+[data-project-tool-usability] [data-project-record-count]:empty{margin:0}
+[data-project-tool-usability] [data-machinery-edit-notice]:not(:empty){font-weight:600;border-inline-start:3px solid currentColor;padding-inline-start:.65rem}
+
+[data-project-tool-usability] .project-public-search-controls:not([hidden]){display:flex;align-items:end;flex-wrap:wrap;gap:.65rem;margin-block:1rem}
+[data-project-tool-usability] .project-public-search-controls label{display:grid;gap:.35rem;min-width:0;flex:1 1 14rem}
+[data-project-tool-usability] .project-public-search-controls input{width:100%;box-sizing:border-box;padding:.55rem;border:1px solid currentColor;border-radius:.4rem;font:inherit}
+[data-project-tool-usability] .project-public-search-controls p{flex-basis:100%;margin:0;font-variant-numeric:tabular-nums}
+[data-project-tool-usability] :is([data-project-search-row],[data-project-search-panel])[hidden]{display:none!important}
+
+[data-project-tool-usability] :is([data-project-query-clear],[data-threshold-reset],[data-research-investment-reset],[data-power-reset]){border:1px solid currentColor;background:transparent;color:inherit;padding:.5rem .8rem;border-radius:.4rem;font:inherit;font-weight:600;cursor:pointer}
+[data-project-tool-usability] [data-power-reset]{margin-block-start:.65rem}
+
+[data-project-tool-usability] [data-project-report-preview]{flex-basis:100%;grid-column:1/-1;margin-block:.75rem;border:1px solid currentColor;border-radius:.5rem;padding:.6rem;min-width:0}
+[data-project-tool-usability] [data-project-report-preview] label{display:grid;gap:.4rem}
+[data-project-tool-usability] [data-project-report-preview] textarea{display:block;width:100%;max-width:100%;font:inherit;line-height:1.5;resize:vertical;padding:.6rem;box-sizing:border-box}
+
+[data-project-tool-usability] [data-citation-open]:not([hidden]){display:inline-flex;align-items:center;min-block-size:44px;text-decoration:underline;text-underline-offset:.2em;margin-block:.4rem}
+
+[data-project-tool-usability] :is(.project-example,.project-scenario){border:1px solid currentColor;border-radius:.6rem;padding:.8rem;margin-block:.8rem;min-inline-size:0;grid-column:1/-1}
+[data-project-tool-usability] .project-scenario{display:block}
+[data-project-tool-usability] .project-comparison-scroll{overflow-x:auto;max-inline-size:100%;margin-block:.8rem}
+[data-project-tool-usability] .project-comparison-scroll table{border-collapse:collapse;min-inline-size:100%;font-variant-numeric:tabular-nums}
+[data-project-tool-usability] .project-comparison-scroll :is(th,td){padding:.55rem;text-align:start;border-block-end:1px solid currentColor;min-inline-size:5rem}
+[data-project-tool-usability] .project-comparison-scroll[hidden]{display:none!important}
+
+[data-project-tool-usability] .farm-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.8rem}
+[data-project-tool-usability] .farm-action-grid article{border:1px solid currentColor;border-radius:.5rem;padding:.75rem;min-width:0}
+[data-project-tool-usability] .farm-action-grid a{display:inline-flex;align-items:center;min-height:44px}
+
+[data-project-tool-usability] .project-content-note{grid-column:1/-1;border-inline-start:3px solid currentColor;padding-inline-start:.75rem;max-inline-size:76ch}
+[data-project-tool-usability] .project-content-note p{margin-block:.45rem}
+
+[data-project-tool-usability] [data-threshold-reasons]{padding-inline-start:1.25rem;margin-block:.35rem;line-height:1.45}
+[data-project-tool-usability] [data-threshold-reasons] li{margin-block:.4rem;overflow-wrap:anywhere}
+
+[data-project-tool-usability] .project-evidence-summary{display:flex;flex-wrap:wrap;gap:1rem;margin-block:.8rem}
+[data-project-tool-usability] .project-evidence-summary div{flex:1 1 10rem;border:1px solid currentColor;border-radius:.5rem;padding:.6rem}
+[data-project-tool-usability] .project-evidence-summary dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}

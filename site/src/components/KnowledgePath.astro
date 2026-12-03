@@ -1,4 +1,7 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
+import projectToolCopy from "../lib/project-tool-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/knowledge-path-copy.json";
 import {knowledgeIndex} from "../lib/knowledge-path.mjs";
 import {getPublicCatalog} from "../lib/catalog.ts";
@@ -8,28 +11,33 @@ import {isUnresolvedComparisonSpec} from "../lib/manufacturer-conflicts.mjs";
 import {localizedPath,LOCALE_TAGS,type Locale} from "../lib/locales";
 type Lesson={title:string;summary:string;href:string;language:Locale};
 const {lang,lessons}=Astro.props as {lang:Locale;lessons:Lesson[]};
-const c=labels[lang],catalog=await getPublicCatalog();
-const index=knowledgeIndex(catalog.tractors.map(t=>({
- slug:t.slug,label:[t.brand_name,t.model_name,t.variant,t.market,t.model_year].filter(Boolean).join(" · "),
- brand:t.brand_name,model:t.model_name,marketSearch:marketSearchText(t.market),
- count:modelEvidenceAnswers({...t,specifications:t.specifications.filter(s=>!isUnresolvedComparisonSpec(t,s))},lang).length
-})));
+const c=labels[lang],p=contentCopy[lang],catalog=await getPublicCatalog();
+const index=knowledgeIndex(catalog.tractors.map(t=>{
+ const answers=modelEvidenceAnswers({...t,specifications:t.specifications.filter(s=>!isUnresolvedComparisonSpec(t,s))},lang);
+ return {slug:t.slug,label:[t.brand_name,t.model_name,t.variant,t.market,t.model_year].filter(Boolean).join(" · "),
+ brand:t.brand_name,model:t.model_name,marketSearch:marketSearchText(t.market),count:answers.length,
+ sources:{manufacturer:answers.filter(a=>a.sourceType==="manufacturer").length,independent:answers.filter(a=>a.sourceType==="independent").length}};
+}));
 ---
-<section id="knowledge-path" class="knowledge-path" data-knowledge-path data-copy={JSON.stringify(c)} data-models={JSON.stringify(index)} data-prefix={localizedPath(lang,"/tractors/")} data-locale={LOCALE_TAGS[lang]} aria-labelledby="knowledge-path-heading">
+<section data-project-tool-usability id="knowledge-path" class="knowledge-path" data-knowledge-path data-answer-copy={JSON.stringify({manufacturer:p.manufacturerAnswers,independent:p.independentAnswers,learningComplete:p.learningComplete})} data-copy={JSON.stringify(c)} data-models={JSON.stringify(index)} data-prefix={localizedPath(lang,"/tractors/")} data-locale={LOCALE_TAGS[lang]} aria-labelledby="knowledge-path-heading">
  <h2 id="knowledge-path-heading">{c.title}</h2><p>{c.intro}</p>
- <label>{c.search}<input data-knowledge-query type="search" maxlength="160" autocomplete="off" disabled/></label>
+ <nav data-project-tool-nav aria-label={c.title}><a href="#learning-path">{c.learn}</a></nav>
+ <div data-project-filter-grid><label>{c.search}<input data-knowledge-query type="search" maxlength="160" autocomplete="off" disabled/></label><label>{p.answerSources}<select data-knowledge-source disabled><option value="">{p.allAnswerSources}</option><option value="manufacturer">{p.manufacturerAnswers}</option><option value="independent">{p.independentAnswers}</option></select></label></div><p>{p.answerCountNote}</p>
+ <button type="button" data-project-filter-reset disabled>{projectToolCopy[lang].filters}</button>
  <p data-knowledge-status role="status">{c.minimum}</p><ul data-knowledge-results></ul>
  <nav data-knowledge-pages hidden aria-label={c.pagination}><button type="button" data-knowledge-prev disabled>{c.previous}</button><button type="button" data-knowledge-next disabled>{c.next}</button></nav>
  <h3 id="learning-path">{c.learn}</h3><p>{c.learnIntro}</p><p>{c.session}</p>
  <p role="status" data-learning-progress>{c.progress}: 0 / {lessons.length}</p>
  <ol>{lessons.map((lesson)=><li><h4><a href={lesson.href} hreflang={LOCALE_TAGS[lesson.language]}>{lesson.title}</a></h4><p>{lesson.summary}</p>
  {lesson.language!==lang&&<p>{c.english}</p>}
- <label class="learning-check"><input data-learning-read type="checkbox" disabled/> {c.read}</label></li>)}</ol>
+ <label class="learning-check"><input data-learning-read type="checkbox" autocomplete="off" disabled/> {c.read}</label></li>)}</ol>
+ <button type="button" data-learning-next disabled>{p.nextLesson}</button><p role="status" data-learning-next-status></p>
+ <button type="button" data-learning-reset disabled>{projectToolCopy[lang].resetReading}</button>
 </section>
 <style>
  .knowledge-path{margin:2rem 0;padding:1rem;border:1px solid #708478;border-radius:.8rem;min-width:0}
  .knowledge-path label{display:grid;gap:.4rem;max-width:40rem;min-width:0}
- .knowledge-path input[type=search]{font:inherit;min-height:44px;max-width:100%;padding:.5rem}
+ .knowledge-path input[type=search],.knowledge-path select{font:inherit;min-height:44px;max-width:100%;padding:.5rem}
  .knowledge-path li{margin-block:.7rem;overflow-wrap:anywhere}
  .knowledge-path .learning-check{display:flex;align-items:center;min-height:44px;gap:.5rem}
  .knowledge-path a{display:inline-block;min-height:24px}

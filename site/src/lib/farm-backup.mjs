@@ -41,3 +41,8 @@ export function restorePreviewCurrent(storage,section,raw){
  if(!Object.hasOwn(SECTIONS,section))return false;
  return storage.getItem(SECTIONS[section].key)===raw;
 }
+
+/** Read independent section counts; corrupt/unavailable is unknown, never zero. */
+export function backupSectionCounts(storage){
+ return Object.fromEntries(Object.entries(SECTIONS).map(([id,section])=>{try{return [id,section.read(storage.getItem(section.key)).length]}catch{return [id,null]}}));
+}

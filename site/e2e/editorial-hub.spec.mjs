@@ -365,7 +365,7 @@ for(const locales of [["en","tr","zh","hi","pt-br"],["fr","de","ru","ja","es"]])
  await page.setViewportSize({width:390,height:844});
  for(const lang of locales){
   for(const [path,n,source] of [
-   ["/guides/choosing-a-tractor/",12,"#guide-sources-heading"],
+   ["/guides/choosing-a-tractor/",13,"#guide-sources-heading"],
    ["/reviews/basak-2075-bk/",7,"#review-references-heading"]
   ]){
    await page.goto((lang==="en"?"":"/"+lang)+path,{waitUntil:"domcontentloaded"});
@@ -376,7 +376,7 @@ for(const locales of [["en","tr","zh","hi","pt-br"],["fr","de","ru","ja","es"]])
    await expect(links).toHaveCount(n);
    if(path==="/guides/choosing-a-tractor/"){
     const hrefs=await links.evaluateAll(nodes=>nodes.map(node=>node.getAttribute("href")));
-    expect(hrefs,lang+" complete guide section navigation").toEqual([...Array.from({length:6},(_,i)=>"#guide-section-"+(i+1)),"#guide-example-heading","#guide-dimensions-heading","#power-converter-heading","#guide-practical-heading","#guide-checklist-heading","#guide-sources-heading"]);
+    expect(hrefs,lang+" complete guide section navigation").toEqual([...Array.from({length:6},(_,i)=>"#guide-section-"+(i+1)),"#guide-example-heading","#guide-dimensions-heading","#power-converter-heading","#guide-practical-heading","#guide-buyer-journey","#guide-checklist-heading","#guide-sources-heading"]);
    }
    for(const link of await links.all()){
     const target=await link.getAttribute("href");
@@ -434,5 +434,27 @@ for(const locales of [["en","tr","zh","hi","pt-br"],["fr","de","ru","ja","es"]])
    expect(new URL(page.url()).hash).toBe(source);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(392);
   }
+ }
+});
+
+
+// Shared field-edition surfaces must not leak light-header text colors into
+// the dark footer, or dark-hero text colors onto the light editorial surface.
+test("field edition header footer and editorial controls retain readable contrast in ten languages",async ({page,browserName,isMobile})=>{
+ test.skip(browserName!=="chromium"||isMobile,"targeted shared-surface contrast checked once in Chromium");
+ test.setTimeout(60_000);
+ for(const locale of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+  const prefix=locale==="en"?"":"/"+locale;
+  const response=await page.goto(prefix+"/articles/",{waitUntil:"domcontentloaded"});
+  expect(response?.status(),locale+" article hub").toBe(200);
+  // Include the contrast pairs that failed in the full axe suite and their
+  // related visible controls. The existing full-page axe tests remain intact.
+  const builder=new AxeBuilder({page}).withRules(["color-contrast"])
+   .include(".site-header .brand-lockup")
+   .include(".site-footer .footer-brand")
+   .include(".editorial-hero");
+  const report=await builder.analyze();
+  const violations=report.violations.filter(v=>["serious","critical"].includes(v.impact));
+  expect(violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),locale+" shared surface contrast").toEqual([]);
  }
 });

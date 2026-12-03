@@ -1,18 +1,22 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/farm-request-copy.json";
-import {REQUEST_TYPES} from "../lib/farm-request.mjs";
+import {REQUEST_TYPES,REQUEST_GUIDES,REQUEST_EXTRA_FIELDS} from "../lib/farm-request.mjs";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang];
+const c=labels[lang],p=contentCopy[lang];
 ---
-<section id="farm-request" class="farm-request" data-farm-request data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-request-heading">
+<section data-project-tool-usability id="farm-request" class="farm-request" data-farm-request data-content-copy={JSON.stringify({tradeGuide:p.tradeGuide,rentalGuide:p.rentalGuide,serviceGuide:p.serviceGuide,partsGuide:p.partsGuide,jobGuide:p.jobGuide,transportGuide:p.transportGuide,cooperativeGuide:p.cooperativeGuide,timing:p.timing,included:p.included,questions:p.questions})} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="farm-request-heading">
  <h2 id="farm-request-heading">{c.title}</h2><p>{c.intro}</p><p>{c.caution}</p><p>{c.privacy}</p>
  <form autocomplete="off"><fieldset disabled>
   <label>{c.kind}<select name="kind">{REQUEST_TYPES.map(v=><option value={v}>{c.types[v as keyof typeof c.types]}</option>)}</select></label>
+  <div class="project-content-note"><strong>{p.requestGuide}</strong><p data-request-guidance role="status">{p[REQUEST_GUIDES.buy]}</p></div>
   <label>{c.item}<input name="item" maxlength="160" required/></label>
   <label>{c.region}<input name="region" maxlength="120"/></label>
   <label>{c.requirements}<textarea name="requirements" maxlength="1600" rows="5" required></textarea></label>
   <label>{c.budget}<input name="budget" maxlength="160"/></label>
+  {REQUEST_EXTRA_FIELDS.map(([key,max])=><label>{p[key as keyof typeof p]}<textarea name={String(key)} maxlength={Number(max)} rows="2"></textarea></label>)}
   <button type="submit">{c.generate}</button><button type="reset">{c.reset}</button>
  </fieldset></form>
  <label data-request-wrap hidden>{c.draft}<textarea data-request-output rows="9" readonly></textarea></label>

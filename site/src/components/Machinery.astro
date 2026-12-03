@@ -1,29 +1,51 @@
 ---
+import contentCopy from "../lib/project-content-copy.json";
+import fieldCopy from "../lib/field-log-copy.json";
+import projectToolCopy from "../lib/project-tool-copy.json";
+import overviewLabels from "../lib/farm-overview-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/machinery-copy.json";
 import type {Locale} from "../lib/locales";
 const {lang}=Astro.props as {lang:Locale};
-const c=labels[lang];
+const c=labels[lang],p=contentCopy[lang],f=fieldCopy[lang],mc=Object.fromEntries(["machineNoTask","machineUnavailable","machinePlanInvalid"].map(k=>[k,p[k as keyof typeof p]]));
 ---
-<section class="machinery" id="machinery" data-machinery data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="machinery-heading">
- <h2 id="machinery-heading">{c[0]}</h2><p>{c[1]}</p><p>{c[12]}</p><p>{c[13]}</p>
+<section data-project-tool-usability data-project-copy={JSON.stringify(projectToolCopy[lang])} class="machinery" id="machinery" data-machinery data-machine-context-copy={JSON.stringify(mc)} data-lang={lang} data-copy={JSON.stringify(c)} data-clarity-mask="true" aria-labelledby="machinery-heading">
+ <h2 id="machinery-heading">{c[0]}</h2>
+ <nav data-project-tool-nav aria-label={c[0]}><a href="#farm-overview">{overviewLabels[lang][0]}</a><a href="#farm-planner">{c[19]}</a></nav><p>{c[1]}</p><p>{c[12]}</p><p>{c[13]}</p>
  <form><fieldset disabled>
   <label>{c[2]}<input name="name" maxlength="120" required /></label>
   <label>{c[3]}<input name="meter" type="number" min="0" max="1000000" step="any" inputmode="decimal" required /></label>
   <label>{c[4]}<input name="target" type="number" min="0" max="1000000" step="any" inputmode="decimal" /></label>
   <button type="submit">{c[5]}</button><button type="button" data-machinery-cancel hidden>{c[17]}</button>
  </fieldset></form>
- <p role="status" data-machinery-status></p><h3>{c[18]}</h3><ul data-machinery-list></ul>
+ <p data-machinery-edit-notice aria-live="polite"></p>
+ <p role="status" data-machinery-status></p><p data-project-record-count role="status"></p><h3>{c[18]}</h3><ul data-machinery-list></ul>
+ <section id="machine-context" data-machine-context aria-labelledby="machine-context-heading">
+  <h3 id="machine-context-heading">{p.machineWorkTitle}</h3><p>{p.machineWorkNote}</p>
+  <fieldset data-machine-context-controls disabled><label>{p.machineChoose}<select data-machine-context-select><option value="">—</option></select></label><label>{p.machinePlanHours}<input data-machine-plan-hours type="number" min="0" max="8760" step="any" inputmode="decimal" autocomplete="off"/></label></fieldset>
+  <div data-machine-context-result hidden>
+   <dl class="machine-context-grid">{([["count",p.machineRecordedJobs],["hours",p.machineRecordedHours],["fuel",p.machineRecordedFuel],["area",p.machineRecordedArea],["maintenance",p.machineOpenMaintenance],["next",p.machineNextTask],["projectedMeter",p.machineProjectedMeter],["remainingAfter",p.machineRemaining]] as const).map(([key,label])=><div><dt>{label}</dt><dd data-machine-context-value={key}>—</dd></div>)}</dl>
+   <p>{p.machinePlanNote}</p><p role="status" data-machine-plan-status></p>
+  </div>
+  <nav data-project-tool-nav aria-label={p.machineWorkTitle}><a href="#field-log">{f[0]}</a><a href="#farm-planner">{c[19]}</a></nav>
+ </section>
  <p><a href="#farm-planner">{c[19]} ↗</a></p>
 </section>
 <style>
  .machinery{max-width:72rem;margin:2rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}
  .machinery fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;border:0;padding:0}
  .machinery label{display:grid;gap:.4rem;min-width:0}
- .machinery input,.machinery button{min-height:44px;max-width:100%;font:inherit;padding:.5rem}
+ .machinery input,.machinery select,.machinery button{min-height:44px;max-width:100%;font:inherit;padding:.5rem}
  .machinery button{align-self:end;cursor:pointer}
+ .machinery :is(input,select){box-sizing:border-box;width:100%;min-width:0}
+ [data-machine-context]{min-width:0;max-width:100%;overflow-wrap:anywhere}
  .machinery ul{list-style:none;padding:0}
  .machinery li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;padding:.65rem 0;border-bottom:1px solid currentColor}
  .machinery li span{flex:1 1 15rem;overflow-wrap:anywhere}
+ .machine-context-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem}
+ .machine-context-grid div{border:1px solid currentColor;padding:.65rem;border-radius:.5rem;min-width:0}
+ .machine-context-grid dd{margin:.3rem 0;font-weight:700;overflow-wrap:anywhere}
+ [data-machine-context-result][hidden]{display:none!important}
 </style>
 <script>
  import {mountMachinery} from "../lib/machinery-client.mjs";

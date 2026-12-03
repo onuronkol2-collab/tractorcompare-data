@@ -1,3 +1,4 @@
+import {spreadsheetSafeCell} from "./spreadsheet-safe-cell.mjs";
 export const MAX_JOBS=500;
 export const JOB_TYPES=["plough","harrow","seed","other"];
 export function validJob(j){
@@ -69,4 +70,14 @@ export function updateFieldJob(rows,snapshot,patch){
  const next={id:snapshot.id,date:patch.date,kind:patch.kind,area:patch.area,fuel:patch.fuel,hours:patch.hours,...(patch.machineId?{machineId:patch.machineId}:{})};
  if(!validJob(next))throw Error("invalid job");
  return readJobsStrict(JSON.stringify(rows.map(j=>j.id===snapshot.id?next:j)));
+}
+
+/** Monthly values use exact validated selected rows, weighted by totals. */
+export function monthlyFieldSummary(rows){
+ const grouped=new Map();
+ for(const j of readJobsStrict(JSON.stringify(rows))){const month=j.date.slice(0,7);if(!grouped.has(month))grouped.set(month,[]);grouped.get(month).push(j)}
+ return [...grouped.entries()].sort(([a],[b])=>b.localeCompare(a)).map(([month,jobs])=>{const t=totals(jobs);return {month,count:jobs.length,...t,perHour:t.fuel/t.hours}});
+}
+export function monthlyFieldCsv(rows){
+ return [["month","jobs","worked_area_ha","diesel_l","hours","litres_per_ha","ha_per_hour","litres_per_hour"],...monthlyFieldSummary(rows).map(r=>[r.month,r.count,r.area,r.fuel,r.hours,r.rate,r.capacity,r.perHour])].map(row=>row.map(spreadsheetSafeCell).join(",")).join("\r\n");
 }

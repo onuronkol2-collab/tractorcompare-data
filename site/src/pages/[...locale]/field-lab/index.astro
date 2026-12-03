@@ -26,7 +26,7 @@ const farmLinks=siteDestinations(lang).flatMap(group=>group.links).filter(item=>
 ---
 <SiteLayout lang={lang} title={c.title} description={c.intro+" "+c.pIntro}>
   <noscript><p class="container">{farmDecisionText(lang).enableJs}</p></noscript>
-  <div data-field-lab data-lang={lang} data-labels={JSON.stringify(c)} data-farm={JSON.stringify(farmLabels[lang])} data-cost={localizedPath(lang,"/fuel-decision/")} set:html={labView(c,farmLabels[lang],lang,copy.other)} />
+  <div data-field-lab data-lang={lang} data-labels={JSON.stringify(c)} data-farm={JSON.stringify(farmLabels[lang])} data-cost={localizedPath(lang,"/fuel-decision/")} set:html={labView(c,farmLabels[lang],lang,copy.other,copy.onPage)} />
   <section class="container field-tools" aria-labelledby="field-tools">
     <h2 id="field-tools" tabindex="-1">{copy.work}</h2>
     <nav class="task-jumps" aria-label={copy.work}>{farmLinks.map(item=><a href={item.href}>{item.label}</a>)}</nav>

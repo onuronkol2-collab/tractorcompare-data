@@ -80,9 +80,16 @@ test("the updated directory reaches the farm calendar and preserves its section 
   await page.goto("/tr/explore/?q=bir&q=iki");
   await expect(page.locator("#finder-query")).toHaveValue("");
   const link = page.locator('.finder-group a[href$="/field-lab/#farm-calendar"]');
-  const label = await link.innerText();
-  await page.locator("#finder-query").fill(label.trim());
+  // The redesign places the calendar in a collapsed native details group.
+  // Read its actual DOM label without depending on hidden innerText behavior.
+  await expect(link).toHaveCount(1);
+  await expect(link).toBeHidden();
+  const label = (await link.textContent()).trim();
+  expect(label).not.toBe("");
+  await page.locator("#finder-query").fill(label);
+  await expect(link).toBeVisible();
   await link.click();
-  await expect(page.locator("#farm-calendar")).toHaveText(label.trim());
+  await expect(page).toHaveURL(/\/tr\/field-lab\/#farm-calendar$/);
+  await expect(page.locator("#farm-calendar")).toHaveText(label);
   await expect(page.locator("#farm-calendar")).toBeInViewport();
 });

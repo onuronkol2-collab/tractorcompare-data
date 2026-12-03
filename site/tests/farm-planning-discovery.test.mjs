@@ -19,6 +19,9 @@ test("all locale guides and editorial tools expose existing planning anchors",()
    assert.ok(cost.includes('href="#'+anchor+'"'));
   }
  }
- assert.match(planning,/target\.open=true/);
- assert.match(planning,/addEventListener\("hashchange",revealLinkedPlan\)/);
+ assert.match(planning,/mountProjectDisclosures\(root\)/);
+ assert.match(planning,/details[^>]*data-project-disclosure/);
+ const helper=read("lib/project-tool-disclosure.mjs");
+ assert.match(helper,/node\.open=true/);
+ assert.match(helper,/addEventListener\("hashchange",update\)/);
 });

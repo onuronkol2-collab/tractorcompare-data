@@ -32,6 +32,7 @@ export function mountSiteFinder(host: HTMLElement) {
     }))
   }));
   const sectionLinks = host.querySelector<HTMLElement>(".finder-sections")!;
+  const unfiltered = new Map<HTMLDetailsElement, boolean>();
   const render = () => {
     const query = cleanPublicSearchQuery(input.value);
     const words = normalizeTractorQuery(query).split(/\s+/).filter(Boolean);
@@ -42,6 +43,18 @@ export function mountSiteFinder(host: HTMLElement) {
         element.hidden = !words.every(word => text.includes(word));
         if (!element.hidden) matches++;
       }
+      const more = section.querySelector<HTMLDetailsElement>(".finder-more");
+      if (more) {
+        if (query) {
+          if (!unfiltered.has(more)) unfiltered.set(more, more.open);
+          more.open = true;
+          more.hidden = !more.querySelector("li:not([hidden])");
+        } else {
+          more.hidden = false;
+          if (unfiltered.has(more)) more.open = unfiltered.get(more)!;
+          unfiltered.delete(more);
+        }
+      }
       section.hidden = matches === 0;
       shown += matches;
     }
@@ -49,6 +62,7 @@ export function mountSiteFinder(host: HTMLElement) {
     list.replaceChildren(...matches.map(model => resultRows.get(model)!));
     hits.hidden = matches.length === 0;
     shown += matches.length;
+    host.toggleAttribute("data-searching", Boolean(query));
     clear.hidden = !input.value;
     sectionLinks.hidden = Boolean(query);
     empty.hidden = !query || shown > 0;

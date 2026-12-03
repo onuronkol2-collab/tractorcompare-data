@@ -52,10 +52,14 @@ export function ownerPRReadiness(pr,selection,files,checks){
  if(pr.mergeable===null&&(pr.mergeable_state==="unknown"||pr.mergeable_state==null))return "pending";
  if(pr.mergeable===true&&pr.mergeable_state==="blocked"){
   if(pendingOwnerChecks(checks))return "pending";
-  // A green partial inventory is not a complete CI suite. Wait only in the
-  // bounded read-only scan; the final exact-SHA merge gate is unchanged.
+  // GitHub may report blocked even with a complete green check inventory
+  // (#922 scans 47136576657 and 47140949931). This is not approval, nor
+  // proof that a protection is transient. Retry only the bounded read-only
+  // observation; if the block persists, expire without merging.
+  // Reject malformed/stale/mixed inventory. Final mergeability, review,
+  // source provenance, ruleset and production checks are unchanged.
   const missing=missingOwnerChecks({selection,checks,files});
-  if(missing&&missing.length>0)return "pending";
+  if(missing!==null)return "pending";
  }
  return "invalid";
 }

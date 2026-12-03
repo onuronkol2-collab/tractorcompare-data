@@ -9,9 +9,9 @@ export function passportCard(p,c){
     <a href="${p.report}" data-report>${c.open} ↗</a></div></article>`;
 }
 
-export function labView(c,f,lang,toolsLabel){
+export function labView(c,f,lang,toolsLabel,contentsLabel){
   return `<div id="discovery"><header class="lab-head"><div>TractorVS</div><h1>${c.title}</h1>
-  <nav><a href="#experiment">${c.challenge} ↓</a><a href="#farm">${f.make} ↓</a><a href="#passport">${c.passport} ↓</a>${toolsLabel?`<a href="#field-tools">${toolsLabel}</a>`:""}</nav></header>
+  <details class="lab-section-menu"><summary>${contentsLabel || c.title}</summary><nav><a href="#experiment">${c.challenge} ↓</a><a href="#farm">${f.make} ↓</a><a href="#passport">${c.passport} ↓</a>${toolsLabel?`<a href="#field-tools">${toolsLabel}</a>`:""}</nav></details></header>
   <section id="experiment" class="lab-section"><div class="lab-intro"><h2>${c.challenge}</h2><p>${c.intro}</p></div>
   <div class="lab-game"><div class="lab-prompt"><small data-week></small><h3 data-question></h3><p data-clues></p>
   <form data-guess><fieldset data-ready disabled><label>${c.enter} (L)<input required type="number" min="0" max="100000" step="any" inputmode="decimal" name="guess"></label><button>${c.lock}</button></fieldset></form>

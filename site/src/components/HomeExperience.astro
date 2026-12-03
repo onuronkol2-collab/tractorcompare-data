@@ -1,6 +1,7 @@
 ---
 import {APPROVED_TRACTOR_PHOTOS,photoText} from "../lib/tractor-photos.ts";
 import {approvedMobilePhotoFormats} from "../lib/approved-mobile-photo-assets.mjs";
+import {siteDestinations} from "../lib/site-destinations.ts";
 import {discoveryText} from "../lib/site-discovery-copy.ts";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import requestLabels from "../lib/farm-request-copy.json";
@@ -86,7 +87,7 @@ const featured = sorted.filter((tractor) => {
   alreadyShown.add(tractor.brand_name);
   return true;
 }).slice(0,3);
-const heroPhoto = APPROVED_TRACTOR_PHOTOS.find(photo => photo.fileId === "belarus-80-1-nikolai-bulykin-kosmos-2026");
+const heroPhoto = APPROVED_TRACTOR_PHOTOS.find(photo => photo.fileId === "claas-arion-660-7f5952d2");
 const mobileHero = heroPhoto && approvedMobilePhotoFormats(heroPhoto.fileId);
 const discovery = discoveryText(lang);
 const count = catalogue.tractors.length;
@@ -123,7 +124,7 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
         <h1 id="home-heading">{h(lang,"heroLead")} <em>{h(lang,"heroHighlight")}</em></h1>
         <p class="home-intro-lede">{h(lang,"heroBody")}</p>
         <form class="home-find" action={catalogUrl} method="get" role="search">
-          <label for="home-model-query">{d(lang,"searchLabel")}</label>
+          <label for="home-model-query">{discovery.find}</label>
           <div class="home-search-combobox">
             <div class="home-search-row">
               <span class="home-search-icon" aria-hidden="true">
@@ -134,21 +135,19 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
               <input id="home-model-query" name="q" type="search" autocomplete="off"
                 role="combobox" aria-autocomplete="list" aria-expanded="false"
                 aria-controls="home-search-results" aria-describedby="home-search-hint"
-                placeholder={d(lang,"searchPlaceholder")} maxlength="100" />
-              <button type="submit">{d(lang,"searchButton")}</button>
+                placeholder={discovery.hint} maxlength="100" />
+              <button type="submit">{t(lang,"navSearch")}</button>
             </div>
             <div class="home-search-results" id="home-search-results" role="listbox"
-              aria-label={d(lang,"suggestionsHeading")} hidden></div>
+              aria-label={discovery.find} hidden></div>
           </div>
-          <p class="home-search-note" id="home-search-hint">{d(lang,"searchHint")}</p>
-          <a class="home-source-method" href="#data">{h(lang,"heroSecondary")} <span aria-hidden="true">↘</span></a>
+          <p class="home-search-note home-visually-hidden" id="home-search-hint">{discovery.homeHint}</p>
+
           <div class="home-search-empty home-search-empty-inline" id="home-search-empty" hidden><p aria-hidden="true">{d(lang,"suggestionsNone")}</p><div class="home-search-recovery-actions"><button type="button" data-home-edit-search>{d(lang,"editSearch")}</button><a href={catalogUrl}>{d(lang,"browseAllModels")}</a></div></div>
+          <noscript><a class="home-directory-link" href={localizedPath(lang,"/explore/")}>{discovery.other}</a></noscript>
           <p class="home-search-status" id="home-search-status" role="status" aria-live="polite"></p>
         </form>
-        <nav class="home-hero-links" aria-label={editorialPreview.heading}>
-          <a href={selectionGuideUrl}>{t(lang,"guideLink")} <span aria-hidden="true">↗</span></a>
-          <a href={articlesUrl}>{editorialPreview.browse} <span aria-hidden="true">↗</span></a>
-        </nav>
+
       </div>
       <div class="home-task-shelf">
         <section class="home-task-panel" aria-labelledby="home-choices-title">
@@ -176,8 +175,8 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
       </div>
       {heroPhoto && <figure class="home-field-photo">
         <picture>
-          {mobileHero && <source type="image/webp" srcset={mobileHero.webpUrl} />}
-          <img src={mobileHero?.jpegUrl ?? heroPhoto.thumbUrl}
+          {mobileHero && <source type="image/webp" media="(max-width: 640px)" srcset={mobileHero.webpUrl} />}
+          <img src={heroPhoto.displayUrl} srcset={heroPhoto.thumbUrl+" 480w, "+heroPhoto.displayUrl+" 960w, "+heroPhoto.fullUrl+" 1920w"} sizes="(max-width: 740px) 100vw, 54vw"
             width={heroPhoto.width} height={heroPhoto.height} fetchpriority="high" decoding="async"
             alt={photoText(lang,"image")+" "+heroPhoto.brand+" "+heroPhoto.model} />
         </picture>
@@ -215,14 +214,17 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
       {publishedBrandGuides.length > 0 && (
         <nav class="home-brand-row home-brand-guides"
           aria-label={lang==="tr"?"Kaynaklı traktör marka rehberleri":"Source-backed tractor brand guides"}>
-          <strong>{lang==="tr"?"Kaynaklı marka rehberleri":"Source-backed brand guides"}</strong>
-          <div>
-            {publishedBrandGuides.map(brand=>(
-              <a href={localizedPath(lang,"/brands/"+brand.slug+"/")}>
-                {brand.name} {lang==="tr"?"traktör modelleri ve teknik veriler":"tractor models and specifications"}
-              </a>
-            ))}
-          </div>
+          <details class="home-guide-disclosure">
+            <summary>
+              {lang==="tr"?"Kaynaklı marka rehberleri":"Source-backed brand guides"}
+              <span>({homeNumber.format(publishedBrandGuides.length)})</span>
+            </summary>
+            <ul>
+              {[...publishedBrandGuides].sort((a,b)=>a.name.localeCompare(b.name,lang)).map(brand=>(
+                <li><a href={localizedPath(lang,"/brands/"+brand.slug+"/")}>{brand.name}</a></li>
+              ))}
+            </ul>
+          </details>
         </nav>
       )}
       {powerGroups.length > 0 && (
@@ -268,6 +270,11 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
         <h2 id="home-field-lab-title">{labLabels[lang].title}</h2>
         <a class="home-outline-link" href={localizedPath(lang,"/explore/")+"#finder-work"}>{discovery.other}</a>
       </div>
+        <nav class="home-hero-links" aria-label={editorialPreview.heading}>
+          <a href={selectionGuideUrl}>{t(lang,"guideLink")} <span aria-hidden="true">↗</span></a>
+          <a href={articlesUrl}>{editorialPreview.browse} <span aria-hidden="true">↗</span></a>
+          <a class="home-source-method" href="#data">{h(lang,"heroSecondary")} <span aria-hidden="true">↘</span></a>
+        </nav>
       <div class="home-action-grid">
         <a class="home-action-card" href={localizedPath(lang,"/field-lab/")+"#experiment"}>
           <span class="home-action-symbol" aria-hidden="true">≈</span>
@@ -397,9 +404,15 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
     </div>
   </section>
 
+  <template id="home-tool-links" data-explore={localizedPath(lang,"/explore/")}>
+    {siteDestinations(lang).flatMap(group => group.links.map(item =>
+      <a class="home-search-option home-tool-option" href={item.href} data-terms={item.terms} role="option" aria-selected="false" tabindex="-1">
+        <span class="home-search-option-identity"><small>{group.label}</small><strong>{item.label}</strong></span><span aria-hidden="true">→</span>
+      </a>))}
+  </template>
   <script type="application/json" id="home-suggestions-data" set:html={suggestionPayload}></script>
   <script type="application/json" id="home-suggestions-i18n" set:html={JSON.stringify({
-  locale: lang, heading: d(lang,"suggestionsHeading"), noResults: d(lang,"suggestionsNone"),
+  locale: lang, shown: discovery.shown, heading: d(lang,"suggestionsHeading"), noResults: d(lang,"suggestionsNone"),
   results: d(lang,"suggestionsCount"), specs: t(lang,"specifications"), all: d(lang,"allMatchingModels"),
 }).replace(/</g,"\\u003c")}></script>
 </SiteLayout>
@@ -408,7 +421,7 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
 
 
 <script>
-  import { findTractorSuggestions } from "../lib/search";
+  import { findTractorSuggestions, normalizeTractorQuery } from "../lib/search";
   import { marketDisplayName } from "../lib/market-display";
   import type { Locale } from "../lib/locales";
   import { nextComboboxOption } from "../lib/combobox-navigation.mjs";
@@ -424,8 +437,21 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
   if (input && popup && form && status && emptyMessage && data && l10n) {
     const models = JSON.parse(data.textContent || "[]") as TractorSuggestion[];
     const labels = JSON.parse(l10n.textContent || "{}") as {
-      locale:Locale; heading:string; noResults:string; results:string; specs:string; all:string;
+      locale:Locale; shown:string; heading:string; noResults:string; results:string; specs:string; all:string;
     };
+    const toolTemplate = document.querySelector<HTMLTemplateElement>("#home-tool-links")!;
+    const tools = Array.from(toolTemplate.content.querySelectorAll<HTMLAnchorElement>("a"), link => ({
+      link, words: normalizeTractorQuery(link.querySelector("strong")!.textContent + " " + link.dataset.terms)
+    }));
+    let toolQuery = false;
+    form.addEventListener("submit", event => {
+      if (!composing && toolQuery && toolTemplate.dataset.explore) {
+        event.preventDefault();
+        const url = new URL(toolTemplate.dataset.explore, location.origin);
+        url.searchParams.set("q", input.value.trim());
+        location.assign(url.href);
+      }
+    });
     const number = new Intl.NumberFormat(labels.locale);
     let selectedIndex = -1;
     let composing = false;
@@ -453,9 +479,12 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
       popup.replaceChildren();
       emptyMessage.hidden = true;
       select(-1);
-      if (!query) { close(); return; }
+      if (!query) { toolQuery = false; close(); return; }
       const matches = findTractorSuggestions(models,query,7);
       const hits = matches.slice(0,6);
+      const words = normalizeTractorQuery(query).split(/\s+/).filter(Boolean);
+      const toolHits = words.length ? tools.filter(tool => words.every(word => tool.words.includes(word))).slice(0,hits.length ? 2 : 5) : [];
+      toolQuery = !hits.length && toolHits.length > 0;
       if (hits.length) {
         const heading = document.createElement("p");
         heading.className = "home-search-results-heading";
@@ -526,12 +555,21 @@ const suggestionPayload = JSON.stringify(catalogue.tractors.map((tractor) => ({
           popup.appendChild(all);
         }
         status.textContent = number.format(hits.length) + " " + labels.results + (matches.length > hits.length ? " · " + labels.all : "");
-      } else {
+      } else if (!toolHits.length) {
         close();
         emptyMessage.hidden = false;
         status.textContent = labels.noResults;
         return;
       }
+      for (const {link} of toolHits) {
+        const index = options().length;
+        link.id = "home-search-option-" + index;
+        link.setAttribute("aria-selected","false");
+        link.onmousedown = event => event.preventDefault();
+        link.onpointermove = event => { if (event.pointerType === "mouse") select(index,false); };
+        popup.appendChild(link);
+      }
+      if (toolHits.length) status.textContent = labels.shown + " · " + number.format(toolHits.length + hits.length);
       popup.hidden = false;
       input.setAttribute("aria-expanded","true");
     };

@@ -318,7 +318,7 @@ test("farm accounts edit, filter CSV and preserve input against external changes
  await cash.locator("button[type=submit]").click();
  let rows=await page.evaluate(()=>JSON.parse(localStorage.getItem("tractorvs-farm-accounts-v1")));
  expect(rows).toEqual([{...initial[0],amount:2000},initial[1]]);
- await expect(root.locator("[data-account-status]")).toHaveText("");
+ await expect(root.locator("[data-account-status]")).toHaveText("Kayıt kaydedildi.");
  await root.locator("[data-account-month]").selectOption("12");
  await root.locator("[data-account-type]").selectOption("cash");
  await expect(root.locator("[data-account-list]")).not.toContainText("Synthetic wheat");

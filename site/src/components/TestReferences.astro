@@ -1,4 +1,6 @@
 ---
+import projectToolCopy from "../lib/project-tool-copy.json";
+import "../styles/project-tool-usability.css";
 import labels from "../lib/test-reference-copy.json";
 import {testReferences,testReferenceCsv} from "../lib/test-reference.mjs";
 import {getPublicCatalog,reviewedIndependentSourceUrl} from "../lib/catalog.ts";
@@ -14,13 +16,17 @@ const rows=testReferences([...catalog.tractors].sort((a,b)=>a.slug.localeCompare
  })
 })));
 ---
-<section id="test-references" class="test-references" data-test-references data-csv={testReferenceCsv(rows)} aria-labelledby="test-references-heading">
+<section data-project-tool-usability id="test-references" class="test-references" data-test-references data-project-search-copy={JSON.stringify(projectToolCopy[lang])} data-project-search-lang={lang} data-csv={testReferenceCsv(rows)} aria-labelledby="test-references-heading">
  <h2 id="test-references-heading">{c.title}</h2><p>{c.intro}</p>
- {rows.length?<><div class="reference-scroll" role="region" tabindex="0" aria-label={c.title}>
+ {rows.length?<><div data-project-search-panel hidden class="project-public-search-controls">
+  <label>{projectToolCopy[lang].searchDocuments}<input type="search" data-project-query maxlength="160" autocomplete="off" disabled/></label>
+  <button type="button" data-project-query-clear disabled>{projectToolCopy[lang].filters}</button>
+  <p role="status" data-project-search-status></p>
+ </div><div class="reference-scroll" role="region" tabindex="0" aria-label={c.title}>
   <table><thead><tr><th scope="col">{c.document}</th><th scope="col">{c.models}</th><th scope="col">{c.entries}</th></tr></thead>
-  <tbody>{rows.map(row=><tr><th scope="row"><a href={row.url} rel="noopener noreferrer">{row.hostname} — {c.source} ↗</a></th><td>
+  <tbody>{rows.map(row=><tr data-project-search-row data-reference-count={row.count} data-reference-url={row.url}><th scope="row"><a href={row.url} rel="noopener noreferrer">{row.hostname} — {c.source} ↗</a></th><td>
    <strong>{fmt.format(row.models.length)}</strong><details><summary>{c.more}</summary>{row.models.map(m=><a href={localizedPath(lang,"/tractors/"+m.slug+"/")+"#model-source-index-title"}>{m.label}</a>)}</details></td><td>{fmt.format(row.count)}</td></tr>)}</tbody></table>
- </div><button type="button" data-test-reference-export disabled>{c.download}</button></>:<p>{c.empty}</p>}
+ </div><button type="button" data-test-reference-export disabled>{c.download}</button><button type="button" data-test-reference-filtered-export disabled>{projectToolCopy[lang].downloadMatches}</button></>:<p>{c.empty}</p>}
 </section>
 <style>
  .test-references{margin:2rem 0;padding:1rem;border:1px solid #708478;border-radius:.8rem;min-width:0}
@@ -32,11 +38,24 @@ const rows=testReferences([...catalog.tractors].sort((a,b)=>a.slug.localeCompare
  .test-references details,.reference-scroll{min-width:0;max-width:100%;box-sizing:border-box}
 </style>
 <script>
+ import {mountProjectPublicSearch} from "../lib/project-public-search.mjs";
+ import {testReferenceCsv} from "../lib/test-reference.mjs";
  for(const root of document.querySelectorAll<HTMLElement>("[data-test-references]")){
   const button=root.querySelector<HTMLButtonElement>("[data-test-reference-export]");if(!button)continue;
-  button.disabled=false;button.onclick=()=>{
-   const href=URL.createObjectURL(new Blob([root.dataset.csv||""],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
-   a.href=href;a.download="tractorvs-test-document-references.csv";a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
+  const filtered=root.querySelector<HTMLButtonElement>("[data-test-reference-filtered-export]");
+  const search=mountProjectPublicSearch(root);
+  const download=(csv:string,name:string)=>{
+   const href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
+   try{a.href=href;a.download=name;a.click()}finally{setTimeout(()=>URL.revokeObjectURL(href),1000)}
   };
+  button.disabled=false;button.onclick=()=>download(root.dataset.csv||"","tractorvs-test-document-references.csv");
+  if(filtered&&search){
+   const sync=()=>{filtered.disabled=!search.visibleRows().length};
+   root.addEventListener("project-public-search-change",sync);sync();
+   filtered.onclick=()=>{
+    const rows=search.visibleRows().map((row:HTMLElement)=>({url:row.dataset.referenceUrl||"",models:[...row.querySelectorAll("td details a")],count:Number(row.dataset.referenceCount)}));
+    if(rows.length)download(testReferenceCsv(rows),"tractorvs-test-document-references-filtered.csv");
+   };
+  }
  }
 </script>
