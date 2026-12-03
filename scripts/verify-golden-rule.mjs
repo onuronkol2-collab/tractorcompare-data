@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 const checks = new Map([
   ["AGENTS.md", [
     "ALTIN KURAL", "TAM ENTEGRASYON", "GitHub", "Supabase",
+    "KALICI CODERABBIT VE ARAÇ ENTEGRASYONU", "@coderabbitai review", "(docs/TRACTORVS_CODERABBIT_INTEGRATION_TR.md)",
     "BAĞLAYICI KULLANICI KOMUT DÜZENİ", "ayrı YAYINLA komutu veya rutin kullanıcı onayı beklemeden",
     "### Katalog verisini toplu doğrulama ve canlıya aktarma",
     "Kanıta dayalı otomatik katalog yayın kontrolü", "automated_evidence_review",
@@ -27,6 +28,8 @@ const checks = new Map([
   ["site/docs/research-qa-execution-evidence-20261124.md", ["45341843641", "TRACTORVS_RESEARCH_QA_EVIDENCE", "predeployment", "skipped"]],
   ["site/scripts/verify-research-qa-report.mjs", ["verifyResearchReport", "stats.skipped !== 0", "stats.flaky !== 0"]],
   [".github/workflows/tractorvs-nonforum-research-qa.yml", ["Test execution evidence gate (offline)", "Require actual passing evidence for every language and browser", "site/playwright-research-evidence.json"]],
+  [".coderabbit.yaml", ["auto_approvals:", "enabled: false", "auto_incremental_review: false", "drafts: false", "Publication candidate:", "path_instructions:", "docs/TRACTORVS_CODERABBIT_INTEGRATION_TR.md"]],
+  ["docs/TRACTORVS_CODERABBIT_INTEGRATION_TR.md", ["@coderabbitai review", "Review rate limited", "exact head/base", "AGENTS.md", "ücretsiz"]],
   ["README.md", ["AGENTS.md"]],
   [".github/copilot-instructions.md", ["AGENTS.md", "Altın Entegrasyon Kuralı"]],
   ["CLAUDE.md", ["AGENTS.md", "ALTIN KURAL"]],
