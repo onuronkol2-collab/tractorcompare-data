@@ -35,6 +35,16 @@ test("private farm task links resolve uniquely and controls fit a narrow viewpor
 test("investment deep links and repeat clicks open only the requested disclosure",async({page})=>{
  await page.goto("/tr/guides/farm-cost-calculator/#farm-ownership-plan");
  const own=page.locator("#farm-ownership-plan"),fleet=page.locator("#farm-field-plan");
+ // Both forms now contain a nested report preview. A descendant-only
+ // summary locator is ambiguous even when its second match is hidden.
+ for(const [panel,mode] of [[own,"investment"],[fleet,"fleet"]]){
+  await expect(panel.locator(":scope > summary")).toHaveCount(1);
+  await expect(panel.locator('[data-project-report-preview] > summary')).toHaveCount(1);
+  await expect(panel.locator("summary")).toHaveCount(2);
+  await expect(panel.locator(':scope > form[data-planning="'+mode+'"]')).toHaveCount(1);
+  await expect(panel.locator("[data-project-report-preview]")).toBeHidden();
+  await expect(panel.locator("[data-project-report-preview]")).toHaveJSProperty("open",false);
+ }
  await expect(own).toHaveAttribute("open","");
  await expect(fleet).not.toHaveAttribute("open","");
  await own.locator(":scope > summary").click();
@@ -43,6 +53,17 @@ test("investment deep links and repeat clicks open only the requested disclosure
  await expect(own).toHaveAttribute("open","");
  await page.locator('a[data-project-disclosure-link][href="#farm-field-plan"]').click();
  await expect(fleet).toHaveAttribute("open","");
+ await fleet.locator(":scope > summary").click();
+ await expect(fleet).not.toHaveAttribute("open","");
+ await expect(own).toHaveAttribute("open","");
+ await fleet.locator(":scope > summary").click();
+ await expect(fleet).toHaveAttribute("open","");
+ await expect(fleet.locator(':scope > form[data-planning="fleet"]')).toBeVisible();
+ await expect(own.locator(':scope > form[data-planning="investment"]')).toBeVisible();
+ for(const panel of [own,fleet]){
+  await expect(panel.locator("[data-project-report-preview]")).toBeHidden();
+  await expect(panel.locator("[data-project-report-preview]")).toHaveJSProperty("open",false);
+ }
 });
 
 test("planner filter reset preserves pending input and saved records; broken storage remains fail-closed",async({page})=>{
