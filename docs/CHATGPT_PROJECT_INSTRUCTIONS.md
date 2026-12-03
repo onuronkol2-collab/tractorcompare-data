@@ -39,3 +39,7 @@ Kullanıcı bu çalışma standardını açıkça onayladı. En güvenilir, kal�
 
 Altın Entegrasyon Kuralı kapsamında ilgili bütün bağlı araçları birlikte ve verimli kullan, diğer PR/otomasyonlarla çakışmayı önle; güvenilirlik/kalite, SEO/GEO, özgünlük, hız ve gizlilik önceliklerini koru. Her önemli arızada benzer hataları araştır, kalıcı düzeltme ve regresyon testi ekle, belgeleri güncelle. Sonuç yalnızca zorunlu kontroller, gerçek merge, Cloudflare üretim, güncel canlı sürüm, 10 dil ve etkilenen işlev kanıtları tamamlandığında bitmiştir. Kanıt olmayan adımı tamamlandı gösterme; hiçbir yöntem mutlak başarı garantisi değildir.
 
+
+
+### Kalıcı CodeRabbit ve araç işbirliği (3 Aralık 2026)
+Her yeni TractorVS sohbetinde güncel AGENTS.md ve [CodeRabbit protokolünü](TRACTORVS_CODERABBIT_INTEGRATION_TR.md) oku. Hazır PR'larda ücretsiz gerçek CodeRabbit incelemesini, tam SHA ve ilgili testleri doğrula; yeni araç ihtiyacında en dar yetkili ücretsiz bağlantı isteği gönder. Otomatik onay, ücret, güvenlik atlama veya sahte inceleme yok.
