@@ -26,11 +26,12 @@ export function releaseFreshUntil(sourceAt,independentAt,now){
 export function hasReleaseBudget(candidate,now,reserve){
  return Number.isFinite(candidate?.freshUntil)&&Number.isFinite(now)&&Number.isFinite(reserve)&&reserve>=0&&candidate.freshUntil-now>=reserve;
 }
-function requireReady(candidate,head,kind,now){
+function requireReady(candidate,head,kind,now,reobservationRunId){
  if(candidate?.state!=="ready"||candidate.head!==head||candidate.kind!==kind){
   if(["Candidate source timestamp expired","Independent evidence expired","Sitemap re-observation expired or invalid"].includes(candidate?.reason))throw Error("RELEASE_EVIDENCE_EXPIRED");
   throw Error("RELEASE_EXACT_EVIDENCE_UNAVAILABLE");
  }
+ if(reobservationRunId!==undefined)ok(kind==="sitemap"&&Number.isSafeInteger(reobservationRunId)&&reobservationRunId>0&&candidate.reobservationRunId===reobservationRunId,"RELEASE_EXACT_EVIDENCE_UNAVAILABLE");
  ok(hasReleaseBudget(candidate,now,WRITE_RESERVE_MS),"RELEASE_FRESHNESS_BUDGET_EXHAUSTED");
 }
 export function safeReleaseErrorCode(error){
@@ -113,17 +114,17 @@ async function inspect(api,n,base,now=Date.now()){
  if(freshUntil===null)return {state:"blocked",reason:"Candidate source timestamp expired"};
  return {state:"ready",number:n,head,base,kind,previous:records[0],submitted:submitted[0],freshUntil,reobservationRunId:decision.reobservationRunId};
 }
-export async function mergeExact({api,writeApi,selection,check=inspect,recheckSource=async()=>{},productionBarrier=assertProductionSettled,now=Date.now(),clock=Date.now}){
+export async function mergeExact({api,writeApi,selection,reobservationRunId,check=inspect,recheckSource=async()=>{},productionBarrier=assertProductionSettled,now=Date.now(),clock=Date.now}){
  const {number,head,base,kind}=selection;
  ok(Number.isSafeInteger(number)&&number>0&&sha(head)&&sha(base)&&Object.hasOwn(paths,kind),"Invalid release selection");
  assertProtectedReleaseRule(await get(api,"/rulesets/28247144"));
  ok(await currentMain(api)===base,"Main changed");
  const candidate=await check(api,number,base,now);
- requireReady(candidate,head,kind,clock());
+ requireReady(candidate,head,kind,clock(),reobservationRunId);
  await recheckSource(candidate);
  // Re-read checks after the source query, before using the short-lived App token.
  const latest=await check(api,number,base,clock());
- requireReady(latest,head,kind,clock());
+ requireReady(latest,head,kind,clock(),reobservationRunId);
  assertProtectedReleaseRule(await get(writeApi,"/rulesets/28247144"));
  ok(await currentMain(writeApi)===base,"Main advanced before merge");
  const pr=await get(writeApi,"/pulls/"+number);
@@ -132,7 +133,7 @@ export async function mergeExact({api,writeApi,selection,check=inspect,recheckSo
  await productionBarrier(api,base);
  // The production barrier itself can consume the remaining evidence window.
  const finalEvidence=await check(api,number,base,clock());
- requireReady(finalEvidence,head,kind,clock());
+ requireReady(finalEvidence,head,kind,clock(),reobservationRunId);
  ok(await currentMain(writeApi)===base,"Main advanced before merge");
  ok(hasReleaseBudget(finalEvidence,clock(),WRITE_RESERVE_MS),"RELEASE_FRESHNESS_BUDGET_EXHAUSTED");
  const merged=await getResult(writeApi,"/pulls/"+number+"/merge","PUT",{sha:head,merge_method:"squash",commit_title:"chore(publication): verified "+kind+" release (#"+number+")"});
@@ -177,10 +178,9 @@ async function execute(env){
  await assertProductionSettled(api,selection.base);
  // Fail before minting a write token if queued evidence has expired.
  const preflight=await inspect(api,selection.number,selection.base);
- requireReady(preflight,selection.head,selection.kind,Date.now());
- if(wake)ok(preflight.reobservationRunId===wake.reobservationRunId,"RELEASE_EXACT_EVIDENCE_UNAVAILABLE");
+ requireReady(preflight,selection.head,selection.kind,Date.now(),wake?.reobservationRunId);
  // The App key is consumed only in this trusted-main job; no candidate code/build.
- const result=await withAppToken({...env,PILOT_AUTOMATIC:"true",PILOT_PROTECTED_EXECUTOR:"true"},token=>mergeExact({api,writeApi:client(token),selection,recheckSource:async c=>{
+ const result=await withAppToken({...env,PILOT_AUTOMATIC:"true",PILOT_PROTECTED_EXECUTOR:"true"},token=>mergeExact({api,writeApi:client(token),selection,reobservationRunId:wake?.reobservationRunId,recheckSource:async c=>{
   if(c.kind==="forum-recovery")await verifyRecovery({previous:c.previous,submitted:c.submitted,jwt:env.TRACTORVS_SUPABASE_ANON_JWT});
   else if(c.kind!=="sitemap")await verifyFreshPublicSnapshot({kind:c.kind,previous:c.previous,submitted:c.submitted,jwt:env.TRACTORVS_SUPABASE_ANON_JWT});
   // Sitemap has independently rendered exact-base evidence within its bounded freshness window.

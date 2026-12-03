@@ -88,3 +88,17 @@ test("external production build handoff and fixed owner QA request fail closed",
  assert.ok(!w.includes("actions: write"));
  assert.ok(!w.includes("contents: write"));
 });
+
+
+test("live farm calculator disclosure clicks target the direct summary, not the nested report preview",()=>{
+ const source=readFileSync(new URL("../e2e/tractorvs-live-compare.spec.mjs",import.meta.url),"utf8");
+ const component=readFileSync(new URL("../src/components/FarmInvestmentPlanning.astro",import.meta.url),"utf8");
+ for(const [variable,id] of [["ownership","farm-ownership-plan"],["field","farm-field-plan"]]){
+  assert.ok(source.includes('const '+variable+'=page.locator("#'+id+'");await '+variable+'.locator(":scope > summary").click();'),id);
+  assert.ok(!source.includes(variable+'.locator("summary").click()'),id+" ambiguous descendant click");
+  const disclosure=component.split('id="'+id+'">')[1];
+  assert.ok(disclosure?.trimStart().startsWith("<summary>"),id+" direct summary");
+  const form=disclosure.split("</form>")[0];
+  assert.match(form,/<details data-project-report-preview hidden><summary>/,id+" nested report preview");
+ }
+});
