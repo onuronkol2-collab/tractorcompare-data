@@ -8,7 +8,7 @@ import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {effectiveResources,validateBrowserWorkers,validateBenchmarkSelection} from "./browser-ci-workers.mjs";
 import {verifiedContainerReference,validatePulledImage} from "./browser-ci-container.mjs";
-import {verifyMirrorInstallReceipt} from "./browser-ci-ubuntu-mirror.mjs";
+import {verifyMirrorInstallReceipt,MIRROR_POLICY} from "./browser-ci-ubuntu-mirror.mjs";
 import {profileBrowserJobs} from "./browser-ci-job-profile.mjs";
 import {compareBrowserInventory} from "./browser-duration-evidence.mjs";
 
@@ -60,7 +60,7 @@ export function buildBrowserBenchmarkSample({run,jobs,artifacts,inventories}={})
  const seen=new Set(),parts=[];
  let first,containerImage;
  for(const artifact of artifacts){
-  const {context:c,evidence:e}=artifact??{};
+  const {context:c,evidence:e,mirrorReceipt:m}=artifact??{};
   if(!c||c.schema!==1||!e||c.runId!==run.id||c.attempt!==run.run_attempt||c.headSha!==run.head_sha||
      e.runId!==c.runId||e.attempt!==c.attempt||e.headSha!==c.headSha||e.project!==c.project||c.shard!==e.index+"/"+e.total||
      !hash(c.toolchainFingerprint)||!hash(c.lockfileHash)||!version(c.nodeVersion)||!version(c.npmVersion)||
@@ -71,6 +71,9 @@ export function buildBrowserBenchmarkSample({run,jobs,artifacts,inventories}={})
   if(c.engine!==info.engine||c.runner!=="ubuntu-24.04"||seen.has(info.jobName))throw Error("Duplicate or wrong benchmark shard");
   const job=profile.shards.find(j=>j.name===info.jobName);
   if(!job)throw Error("Missing actual job for benchmark shard");
+  if(c.dependencyMode==="ubuntu-mirror"){
+   if(!m||m.schema!==1||m.policy!==MIRROR_POLICY||c.mirrorPolicy!==m.policy||m.runId!==c.runId||m.attempt!==c.attempt||m.headSha!==c.headSha||m.engine!==c.engine||m.restored!==true||!Number.isFinite(m.elapsedMs)||m.elapsedMs<=0||m.elapsedMs>job.installMs+1000||m.primary!==c.mirrorPrimary||!hash(m.originalMirrorSha256)||m.originalMirrorSha256!==c.mirrorLayoutSha256||m.restoredMirrorSha256!==m.originalMirrorSha256||!hash(m.originalSourceSha256)||m.originalSourceSha256!==c.mirrorSourceSha256||m.restoredSourceSha256!==m.originalSourceSha256)throw Error("Missing or mismatched original installer receipt artifact");
+  }else if(m!=null||c.mirrorPolicy!=null||c.mirrorPrimary!=null||c.mirrorLayoutSha256!=null||c.mirrorSourceSha256!=null)throw Error("Unexpected mirror installer receipt in another experiment");
   seen.add(info.jobName);
   if(first&&(first.workers!==c.workers||first.dependencyMode!==c.dependencyMode||first.toolchainFingerprint!==c.toolchainFingerprint))throw Error("Mixed tools or benchmark inputs within a run");
   first??=c;

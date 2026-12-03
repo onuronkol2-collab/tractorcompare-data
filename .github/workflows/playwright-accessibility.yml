@@ -262,6 +262,7 @@ jobs:
             ${{ runner.temp }}/tractorvs-browser-duration.json
             ${{ runner.temp }}/tractorvs-browser-context.json
             ${{ runner.temp }}/tractorvs-browser-inventory.json
+            ${{ runner.temp }}/tractorvs-apt-mirror-receipt.json
           if-no-files-found: ignore
           retention-days: 7
 

@@ -48,3 +48,13 @@ test("restored mirror layout alone cannot claim a successful actual install",()=
  const receipt=makeBrowserContext({...inputs,mirrorInstallReceipt});assert.equal(receipt.mirrorPolicy,MIRROR_POLICY);assert.equal(receipt.mirrorPrimary,primary);assert.equal(receipt.mirrorLayoutSha256,hash(mirrorText));
  assert.throws(()=>makeBrowserContext({...inputs,mirrorInstallReceipt:{...mirrorInstallReceipt,attempt:2}}));
 });
+
+test("raw original installer receipt must agree with context and actual successful job duration",()=>{
+ const input=fixture(),primary="http://azure.archive.ubuntu.com/ubuntu/",mirrorText=primary+"\tpriority:1\nhttps://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n",mirrorSources="Types: deb\nURIs: mirror+file:/etc/apt/apt-mirrors.txt\nSuites: noble noble-security\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n";
+ const hash=s=>createHash("sha256").update(s).digest("hex");
+ for(const a of input.artifacts){const c=a.context;const receipt={schema:1,policy:MIRROR_POLICY,runId:7,attempt:1,headSha:head,engine:c.engine,primary,elapsedMs:1500,restored:true,originalMirrorSha256:hash(mirrorText),restoredMirrorSha256:hash(mirrorText),originalSourceSha256:hash(mirrorSources),restoredSourceSha256:hash(mirrorSources)};
+ a.context=makeBrowserContext({...base,env:{...base.env,BROWSER_PROJECT:c.project,BROWSER_SHARD:c.shard,BROWSER_ENGINE:c.engine,BROWSER_DEPENDENCY_MODE:"ubuntu-mirror"},mirrorText,mirrorSources,mirrorInstallReceipt:receipt});a.mirrorReceipt=receipt;}
+ assert.equal(buildBrowserBenchmarkSample(input).dependencyMode,"ubuntu-mirror");
+ for(const edit of [x=>delete x.artifacts[0].mirrorReceipt,x=>x.artifacts[0].mirrorReceipt.attempt=2,x=>x.artifacts[0].mirrorReceipt.elapsedMs=90000,x=>x.artifacts[0].mirrorReceipt.restoredSourceSha256="b".repeat(64)]){const x=structuredClone(input);edit(x);assert.throws(()=>buildBrowserBenchmarkSample(x),/original installer receipt/);}
+ const baseline=fixture();baseline.artifacts[0].mirrorReceipt=input.artifacts[0].mirrorReceipt;assert.throws(()=>buildBrowserBenchmarkSample(baseline),/Unexpected mirror/);
+});
