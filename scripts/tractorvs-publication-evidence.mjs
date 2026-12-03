@@ -6,6 +6,7 @@ import {candidatePlan,REPO} from "./tractorvs-publication-candidate.mjs";
 import {fingerprintPublicViewWithBoundedRetry,guardMassUnpublish} from "./tractor-publication-autosync.mjs";
 import {fingerprintPublicForum} from "./tractor-forum-publication-autosync.mjs";
 import {deriveHistory,DIGEST_ALGORITHM,ORIGIN} from "./tractor-sitemap-history.mjs";
+import {sitemapReobservationWindow} from "./tractorvs-sitemap-reobservation-policy.mjs";
 const bot="tractorvs-secure-publisher[bot]";
 const sha=v=>typeof v==="string"&&/^[a-f0-9]{40}$/.test(v);
 const hex=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
@@ -50,9 +51,19 @@ export async function verifyFreshPublicSnapshot({kind,previous,submitted,jwt,fet
  check(equal(first,second),"Public view changed during independent verification");
  return verifyPublicSnapshot({kind,previous,submitted,observed:second,now});
 }
-export function verifySitemapTransition({previous,history,lastmod,renderedPages,generatedAt,now=Date.now()}){
+export function verifySitemapTransition(args){
+ check(ageOk(args.generatedAt,args.now??Date.now(),20*60*1000),"Stale sitemap evidence");
+ return verifySitemapBytes(args);
+}
+// The original observed date is immutable. A second, independent, current
+// trusted-main render must exactly reproduce the original ledger transition.
+export function verifySitemapReobservation(args){
+ const {generatedAt,initialAt,observationStartedAt,now=Date.now()}=args;
+ check(stamp(generatedAt)&&Number.isFinite(now)&&sitemapReobservationWindow({sourceAt:generatedAt,initialAt,observationStartedAt,proofAt:new Date(now).toISOString(),now})!==null,"Stale or unproven sitemap re-observation");
+ return verifySitemapBytes(args);
+}
+function verifySitemapBytes({previous,history,lastmod,renderedPages,generatedAt}){
  check(previous?.digestAlgorithm===DIGEST_ALGORITHM&&history?.digestAlgorithm===DIGEST_ALGORITHM,"Legacy or unexpected algorithm; separate review");
- check(ageOk(generatedAt,now,20*60*1000),"Stale sitemap evidence");
  check(Array.isArray(renderedPages)&&renderedPages.length>=100,"Incomplete trusted render evidence");
  const seen=new Set();
  for(const item of renderedPages){
