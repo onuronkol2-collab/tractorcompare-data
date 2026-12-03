@@ -12,7 +12,8 @@ export function isApprovedImageContentPath(path, approvedSmallRoute=isLocalOnly4
     : /^\/images\/tractors\/[a-z0-9-]+-480\.jpg$/.test(path) && approvedSmallRoute(path);
 }
 
-export function imageLicenseMetadataIssues(html, {
+// One shared parser for both the public metadata audit and the stricter built-register audit.
+export function inspectImageLicenseMetadata(html, {
   siteOrigin = "https://tractorvs.com",
   expectedCopyrightOwner = null,
   prohibitCopyrightNotice = false,
@@ -30,7 +31,7 @@ export function imageLicenseMetadataIssues(html, {
   }
   if (photoObjects.length !== 1) {
     issues.push("Expected exactly one licensed hero ImageObject, found " + photoObjects.length);
-    return { count: photoObjects.length, issues };
+    return { metadata:{ count: photoObjects.length, issues }, photo:null };
   }
   const photo = photoObjects[0];
   const safe = (value, host, pathnamePattern) => {
@@ -71,12 +72,16 @@ export function imageLicenseMetadataIssues(html, {
     issues.push("Unverified or CC0 photograph must not carry a copyrightNotice");
   if (typeof photo.url === "string" && photo.url.startsWith("https://commons.wikimedia.org/wiki/File:"))
     issues.push("Commons description page incorrectly declared as ImageObject.url instead of acquireLicensePage");
-  return {
+  return {metadata:{
     count: photoObjects.length,
     issues,
     contentUrl: photo.contentUrl ?? null,
     license: photo.license ?? null,
     acquireLicensePage: photo.acquireLicensePage ?? null,
     copyrightNotice: photo.copyrightNotice ?? null,
-  };
+  },photo};
+}
+// Keep the original public result shape and validation contract.
+export function imageLicenseMetadataIssues(html, options) {
+  return inspectImageLicenseMetadata(html,options).metadata;
 }

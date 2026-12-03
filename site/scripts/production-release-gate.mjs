@@ -93,6 +93,15 @@ export function hasExactCanonical(html,expected){
  }catch{return false}
 }
 
+// Diagnostic only: preserve the exact execution order and propagate all failures.
+function profilePhase(name,operation){
+ if(process.env.TRACTORVS_BUILD_PROFILE!=="true")return operation();
+ const start=performance.now();
+ const value=operation();
+ console.log("TRACTORVS_POSTFLIGHT_PHASE "+JSON.stringify({name,elapsedMs:Math.round(performance.now()-start)}));
+ return value;
+}
+
 function readText(path){
  insist(existsSync(path),"Expected generated file is missing: "+path.replace(projectRoot,"site"));
  return readFileSync(path,"utf8");
@@ -113,12 +122,12 @@ export function verifyProductionArtifacts({dir=projectRoot,origin=expectedOrigin
  insist(sitemap.includes("sitemap-"),"Sitemap index is empty.");
  // Deployment is blocked if independently generated forum/image maps are not
  // in the master index. GSC/Bing need only receive the root index in future.
- verifyUnifiedSitemapIndex({dist,origin});
- const sitemapHtml=verifyBuiltSitemapHtml(dist);
+ profilePhase("unified-sitemap-index",()=>verifyUnifiedSitemapIndex({dist,origin}));
+ const sitemapHtml=profilePhase("canonical-sitemap-html-graph",()=>verifyBuiltSitemapHtml(dist));
  console.log("TRACTORVS_BUILT_SITEMAP_HTML "+JSON.stringify(sitemapHtml));
  // Fail the production build if any published model image loses its actual
  // license, source, verified owner notice or safe no-notice status.
- const imageRights=auditBuiltModelImageRights({dist,origin});
+ const imageRights=profilePhase("model-image-rights",()=>auditBuiltModelImageRights({dist,origin}));
  insist(imageRights.modelPagesWithPhotos>0,"No approved image metadata on generated tractor pages.");
  // The visible homepage must expose real, language-matched article discovery links.
  // Keep this after the original homepage/robots checks to catch broken localized builds.
@@ -205,7 +214,7 @@ export function verifyProductionArtifacts({dir=projectRoot,origin=expectedOrigin
  // Check ALL built HTML: also noindex forum pages, header/footer images, and
  // dormant lightboxes outside <main>. A missing alt blocks release, but a
  // deliberate alt="" is valid and must not be replaced with SEO filler.
- const {imageAlt,social,titleAudit,metaAudit}=auditAllBuiltHtml(dist);
+ const {imageAlt,social,titleAudit,metaAudit}=profilePhase("all-built-html-audits",()=>auditAllBuiltHtml(dist));
  insist(imageAlt.missingAlt.length===0,
    "Missing image alt attributes on "+imageAlt.missingAlt.length+" built images: "+
    JSON.stringify(imageAlt.missingAlt.slice(0,8)));
@@ -267,7 +276,7 @@ export function verifyProductionArtifacts({dir=projectRoot,origin=expectedOrigin
  // Catch broken first-party Astro script/style/font references before Cloudflare
  // receives a new asset manifest. This validates one built version; it cannot
  // prove that old tabs or rollout traffic will use a compatible Worker version.
- const assetGraph=auditBuiltAstroAssets(dist);
+ const assetGraph=profilePhase("astro-asset-graph",()=>auditBuiltAstroAssets(dist));
  insist(assetGraph.htmlDocuments>=10&&assetGraph.assetFiles>0&&assetGraph.referenceCount>0,
    "Astro asset integrity audit found no usable HTML or generated asset references.");
  insist(assetGraph.missingReferences.length===0,
@@ -346,10 +355,10 @@ export function postflight(env=process.env){
  const config=preflight(env);
  const floor=env.MIN_PUBLIC_TRACTOR_PAGES?Number(env.MIN_PUBLIC_TRACTOR_PAGES):100;
  const basic=verifyProductionArtifacts({origin:config.origin,minTractors:floor});
- const provenance=verifyCloudflareReleaseIdentity(env);
- const protectedInventory=verifyPublishedSiteInventory({
+ const provenance=profilePhase("cloudflare-release-identity",()=>verifyCloudflareReleaseIdentity(env));
+ const protectedInventory=profilePhase("protected-published-inventory",()=>verifyPublishedSiteInventory({
   origin:config.origin,configuredMinimum:floor
- });
+ }));
  return {...basic,...protectedInventory,cloudflareReleaseShaVerified:provenance.checked};
 }
 
