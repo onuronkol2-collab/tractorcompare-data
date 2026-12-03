@@ -1,7 +1,7 @@
 import { normalizeModelSearch } from "./farm-model-search.mjs";
 import {marketSearchText} from "./market-search.ts";
-import {compactModelCode,matchesModelCode} from "./model-code-search.mjs";
-import {hindiBrandQuery} from "./hindi-brand-search.mjs";
+import {compactModelCode} from "./model-code-search.mjs";
+import {compileAlternativeModelSearch} from "./model-search-alternatives.mjs";
 
 /**
  * Share the farm-model selector's Latin-only accent folding. NFC preserves
@@ -31,13 +31,12 @@ export function catalogueSearchIndex(rawSearch: string, rawBrand: string, rawMod
   };
 }
 export function matchesCatalogueSearch(
-  index: ReturnType<typeof catalogueSearchIndex>, normalizedQuery: string, terms: readonly string[]
+  index: ReturnType<typeof catalogueSearchIndex>, normalizedQuery: string, terms: readonly string[],
+  alternatives?: ReturnType<typeof compileAlternativeModelSearch>
 ): boolean {
   if(matchesTractorTerms(index.target,terms))return true;
-  if(matchesModelCode(normalizedQuery,index.brand,index.modelCode))return true;
-  const native=hindiBrandQuery(normalizedQuery,index.brand);
-  return native!==null&&(matchesTractorTerms(index.target,native.split(/\s+/))||
-    matchesModelCode(native,index.brand,index.modelCode));
+  const match=alternatives??compileAlternativeModelSearch(normalizedQuery);
+  return match(index.brand,index.modelCode,index.target)!==null;
 }
 
 /** Published-only home autocomplete. The original catalog names remain unchanged. */
@@ -108,12 +107,12 @@ export function findTractorSuggestions(
   // For larger requested lists retain the previous stable sort algorithm.
   const bounded=capacity<=32;
   const hits:Hit[]=[];
+  const alternativeSearch=compileAlternativeModelSearch(q);
   for (const item of models) {
     const {brand, model, fullName, target, modelCode} = indexedSuggestion(item);
     const literal=matchesTractorTerms(target,parts);
-    const compact=matchesModelCode(q,brand,modelCode);
-    const native=!literal&&!compact?hindiBrandQuery(q,brand):null;
-    const nativeMatch=native!==null&&(matchesTractorTerms(target,native.split(/\s+/))||matchesModelCode(native,brand,modelCode));
+    const alternative=literal?null:alternativeSearch(brand,modelCode,target);
+    const compact=alternative==="compact",nativeMatch=alternative==="native";
     if (!literal&&!compact&&!nativeMatch) continue;
     const rank = nativeMatch ? 8 : !literal ? 7 : fullName === q ? 0 : model === q ? 1
       : fullName.startsWith(q) ? 2 : model.startsWith(q) ? 3

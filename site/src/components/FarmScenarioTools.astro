@@ -87,7 +87,9 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
    const section=form.closest("section");if(!section)continue;
    const error=form.querySelector<HTMLElement>("[data-extra-error]");
    const results=[...section.querySelectorAll<HTMLElement>("[data-scenario-result],[data-service-result]")];
-   form.addEventListener("input",()=>{if(error)error.hidden=true;for(const el of results)el.textContent="—";});
+   const clearResults=()=>{if(error)error.hidden=true;for(const el of results)el.textContent="—";};
+   for(const event of ["input","change","reset"])form.addEventListener(event,clearResults);
+   form.addEventListener("invalid",()=>{clearResults();if(error)error.hidden=false;},true);
    form.addEventListener("submit",event=>{event.preventDefault();try{
     const data=new FormData(form);const n=(key:string)=>{const v=data.get(key);return typeof v==="string"&&v.trim()?Number(v):NaN;};
     if(!form.checkValidity())throw Error("Invalid input");
@@ -111,41 +113,57 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
     share.hidden=false;
     const message=(key:string)=>share.dataset[key]||"";
     let shareGeneration=0;
-    form.addEventListener("input",()=>{shareGeneration++;output.hidden=true;link.value="";status.textContent="";});
-    link.addEventListener("focus",()=>link.select());
+    const clearShare=()=>{shareGeneration++;output.hidden=true;link.value="";status.textContent="";};
+    for(const event of ["input","change","reset"])form.addEventListener(event,clearShare);
+    const currentHash=()=>{
+     const data=new FormData(form);
+     const inputs=Object.fromEntries([...data].map(([key,value])=>[key,key==="unit"?String(value):String(value).trim()===""?NaN:Number(value)]));
+     return encodeFieldScenario(inputs);
+    };
+    const currentShareHref=()=>{
+     const target=new URL(location.pathname,location.origin);
+     target.searchParams.set("field-share","1");
+     target.hash=currentHash();
+     return target.href;
+    };
+    const currentShare=()=>{
+     if(output.hidden||!link.value)return false;
+     // An exact link includes origin, route, marker and the physical hash.
+     // Matching the hash alone is not sufficient to share a URL.
+     try{return link.value===currentShareHref();}catch{return false;}
+    };
+    link.addEventListener("focus",()=>{if(currentShare())link.select();else{clearShare();button.focus();}});
+    window.addEventListener("pageshow",()=>{if(!output.hidden&&!currentShare())clearShare();});
     // Native share is optional; clipboard and manual copying remain available
     // on desktop, unsupported devices, rejected permissions and cancellation.
     if(nativeShare&&typeof navigator.share==="function"){
      nativeShare.hidden=false;
      nativeShare.addEventListener("click",async()=>{
-      if(output.hidden||!link.value||nativeShare.disabled)return;
+      if(nativeShare.disabled)return;
+      if(!currentShare()){clearShare();button.focus();return;}
       const generation=shareGeneration;
       const url=link.value;
       nativeShare.disabled=true;
       try{await navigator.share({url});}
-      catch{if(generation===shareGeneration)status.textContent=message("ready");}
+      catch{if(generation===shareGeneration&&currentShare())status.textContent=message("ready");}
       finally{nativeShare.disabled=false;}
      });
     }
     button.addEventListener("click",async()=>{
      const generation=++shareGeneration;
      try{
-      const data=new FormData(form);
-      const inputs=Object.fromEntries([...data].map(([key,value])=>[key,key==="unit"?String(value):String(value).trim()===""?NaN:Number(value)]));
-      const hash=encodeFieldScenario(inputs);
-      const target=new URL(location.pathname,location.origin);
-      target.searchParams.set("field-share","1");
-      target.hash=hash;
-      link.value=target.href;output.hidden=false;status.textContent=message("ready");
-      try{await navigator.clipboard.writeText(target.href);if(generation===shareGeneration&&link.value===target.href)status.textContent=message("copied");}catch{/* manual copy remains available */}
+      const href=currentShareHref();
+      link.value=href;output.hidden=false;status.textContent=message("ready");
+      try{await navigator.clipboard.writeText(href);if(generation===shareGeneration&&link.value===href&&currentShare())status.textContent=message("copied");}catch{/* manual copy remains available */}
      }catch{output.hidden=true;link.value="";status.textContent=message("invalid");}
     });
     // Keep only the validated physical fields in this marked history entry.
     // No local/session storage or financial fields. Reload restores the
     // originally shared conditions; later edits are not silently saved.
-    const marker=new URLSearchParams(location.search).get("field-share")==="1";
+    const marker=new URLSearchParams(location.search).getAll("field-share");
+    const marked=marker.length===1&&marker[0]==="1";
     const importSharedConditions=(restoreHistory=false)=>{
-     if(!marker)return;
+     if(!marked)return;
      const incoming=location.hash.startsWith("#field-scenario-v1=");
      const previous:unknown=history.state;
      const state=previous&&typeof previous==="object"&&!Array.isArray(previous)?previous as Record<string,unknown>:{};
@@ -180,7 +198,7 @@ const metrics=[["capacity",common.capacity],["dailyAreaHa",plan.dailyAreaHa],["d
      if(incoming)section.scrollIntoView({block:"start"});
     };
     importSharedConditions(true);
-    if(marker)window.addEventListener("hashchange",()=>importSharedConditions());
+    if(marked)window.addEventListener("hashchange",()=>importSharedConditions());
    }
   }
  }

@@ -1,9 +1,13 @@
 import {bindCommittedSearch,formatResultCount} from "./committed-search.mjs";
 import {normalizeModelSearch} from "./farm-model-search.mjs";
 /** Literal, bounded, accent-folded public text matching. No fuzzy evidence claims. */
+export function compilePublicSearch(query){
+ if(typeof query!=="string"||query.length>160)return ()=>false;
+ const terms=normalizeModelSearch(query).split(" ").filter(Boolean);
+ return key=>terms.every(term=>key.includes(term));
+}
 export function publicSearchMatches(key,query){
- if(typeof query!=="string"||query.length>160)return false;
- return normalizeModelSearch(query).split(" ").filter(Boolean).every(term=>key.includes(term));
+ return compilePublicSearch(query)(key);
 }
 /** Scoped progressive enhancement; never changes source text, links or underlying data. */
 const mountedSearches=new WeakMap();
@@ -17,8 +21,9 @@ export function mountProjectPublicSearch(root){
  const indexed=rows.map(el=>({el,key:normalizeModelSearch([el.textContent,...[...el.querySelectorAll("a[href]")].map(a=>a.getAttribute("href"))].join(" "))}));
  let visible=rows;
  function render(){
-  const value=binding.value();visible=[];
-  for(const {el,key} of indexed){const match=publicSearchMatches(key,value);el.hidden=!match;if(match)visible.push(el)}
+  // Compile the same bounded query once, not once per indexed evidence row.
+  const matches=compilePublicSearch(binding.value());visible=[];
+  for(const {el,key} of indexed){const match=matches(key);el.hidden=!match;if(match)visible.push(el)}
   const message=visible.length?formatResultCount(copy.records,visible.length,rows.length,lang):copy.noMatches;
   if(status.textContent!==message)status.textContent=message;
   root.dispatchEvent(new Event("project-public-search-change"));

@@ -100,3 +100,16 @@ test("farm advisor displays only original measurement note, checked date and mod
  assert.match(s,/timeZone:"UTC"/);
  assert.doesNotMatch(s,/fact\.evidence_text/);
 });
+
+
+test("advisor evidence selects the same earliest source and stable record on ties",()=>{
+ const first=spec("rear_lift_capacity","2000","kg",{spec_id:"z",source_url:"https://www.basaktraktor.com.tr/z"});
+ const best=spec("rear_lift_capacity","2000","kg",{spec_id:"a",source_url:"https://www.basaktraktor.com.tr/a"});
+ const tie={...best,spec_id:"later"};
+ const input=tractor([first,best,tie]);
+ assert.equal(extractAdvisorFacts(input)[0]?.record.id,"a");
+ assert.equal(extractAdvisorFacts(tractor([tie,first,best]))[0]?.record.id,"later");
+ assert.deepEqual(extractAdvisorFacts(tractor([first,best,{...tie,spec_value:"2100"}])),[]);
+ assert.deepEqual(extractAdvisorFacts(tractor([first,best,{...tie,evidence_text:null}])),[]);
+ assert.equal(first.spec_value,"2000");
+});

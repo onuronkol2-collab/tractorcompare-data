@@ -79,9 +79,12 @@ export function matchesCatalogueFacet(row,state) {
   }
   return true;
 }
+// Reuse the exact existing English base-sensitivity order across the full
+// catalogue sort, rather than constructing collation options per comparison.
+const catalogueNameCollator=new Intl.Collator("en",{sensitivity:"base"});
 export function compareCatalogueRows(a,b,sort) {
   const name=(x)=>String(x.name||"");
-  const fallback=()=>name(a).localeCompare(name(b),"en",{sensitivity:"base"});
+  const fallback=()=>catalogueNameCollator.compare(name(a),name(b));
   const numeric=(field,descending)=>{
     const left=knownCatalogueNumber(a[field],field),right=knownCatalogueNumber(b[field],field);
     if(left===null)return right===null?fallback():1;

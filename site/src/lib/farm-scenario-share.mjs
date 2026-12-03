@@ -31,7 +31,11 @@ export function decodeFieldScenario(hash){
   const input=Object.fromEntries(pairs.map(([key,value])=>{
    if(key==="unit")return [key,value];
    if(!NUMBER.test(value))throw new RangeError("Invalid numeric encoding");
-   return [key,Number(value)];
+   const number=Number(value);
+   // A positive encoded value below the floating-point range must not
+   // silently become an asserted zero fuel/physical value.
+   if(number===0&&/[1-9]/.test(value.split(/e/i)[0]))throw new RangeError("Unrepresentable numeric encoding");
+   return [key,number];
   }));
   return clean(input);
  }catch{return null;}

@@ -32,3 +32,11 @@ test("calendar CSV is bounded, formula-safe, and omits private machine identifie
  assert.match(csv,/"'=1\+1"/);assert.match(csv,/"false"/);assert.doesNotMatch(csv,/machine-private/);
  assert.throws(()=>calendarCSV([task,task]));
 });
+
+
+test("daily task summary preserves zero and unknown separately and excludes completed tasks",()=>{
+ const rows={field:[],machines:[],planner:[task,{...task,id:"done",done:true},{...task,id:"old",due:"2026-11-30"},{...task,id:"future",due:"2026-12-02"}],accounts:[]};
+ assert.deepEqual(dailyOverview(rows,today),[1,1,0,0,0,0,0,0,0]);
+ assert.deepEqual(dailyOverview({...rows,planner:[]},today).slice(0,2),[0,0]);
+ assert.deepEqual(dailyOverview({...rows,planner:null},today).slice(0,2),[null,null]);
+});

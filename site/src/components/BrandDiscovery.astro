@@ -172,6 +172,7 @@ const schema={
 </SiteLayout>
 <script>
  import {normalizeTractorQuery,matchesTractorTerms} from "../lib/search";
+ import {bindCommittedSearch} from "../lib/committed-search.mjs";
  const panel=document.querySelector<HTMLElement>("[data-brand-filter]");
  const query=panel?.querySelector<HTMLInputElement>("[data-brand-query]");
  const market=panel?.querySelector<HTMLSelectElement>("[data-brand-market]");
@@ -181,22 +182,25 @@ const schema={
  const empty=panel?.querySelector<HTMLElement>("[data-brand-empty]");
  const records=[...document.querySelectorAll<HTMLElement>("[data-brand-record]")];
  if(panel&&query&&reset&&status&&empty&&records.length){
+  const number=new Intl.NumberFormat(document.documentElement.lang);
   const update=()=>{
-   const terms=normalizeTractorQuery(query.value).split(/\s+/).filter(Boolean);
+   const terms=normalizeTractorQuery(binding.value()).split(/\s+/).filter(Boolean);
    let count=0;
    for(const record of records){
     const match=(!sourceOnly?.checked||record.dataset.sourced==="yes")&&(!market?.value||record.dataset.market===market.value)&&matchesTractorTerms(record.dataset.search||"",terms);
-    record.hidden=!match;
+    if(record.hidden===match)record.hidden=!match;
     if(match)count++;
    }
-   status.textContent=new Intl.NumberFormat(document.documentElement.lang).format(count)+" "+status.dataset.suffix;
-   empty.hidden=count!==0;
+   const message=number.format(count)+" "+status.dataset.suffix;
+   if(status.textContent!==message)status.textContent=message;
+   if(empty.hidden!==(count!==0))empty.hidden=count!==0;
   };
-  query.addEventListener("input",update);
+  const binding=bindCommittedSearch(query,update);
   market?.addEventListener("change",update);
   sourceOnly?.addEventListener("change",update);
-  reset.addEventListener("click",()=>{query.value="";if(market)market.value="";if(sourceOnly)sourceOnly.checked=false;update();query.focus();});
+  reset.addEventListener("click",()=>{query.value="";binding.reset();if(market)market.value="";if(sourceOnly)sourceOnly.checked=false;update();query.focus();});
   panel.hidden=false;
+  update();
  }
  const pair=document.querySelector<HTMLFormElement>("[data-brand-pair]");
  const left=pair?.querySelector<HTMLSelectElement>('select[name="left"]');

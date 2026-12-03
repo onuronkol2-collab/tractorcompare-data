@@ -184,7 +184,7 @@ export function descriptionReuseGroups(records){
 }
 
 export function createMetaDescriptionCollector(root){
-  const result={htmlDocuments:0,indexablePages:0,over160:0,byLocale:{},errors:[],longExamples:[],longPages:[]};
+  const result={htmlDocuments:0,indexablePages:0,over160:0,byLocale:{},errors:[],longExamples:[]};
   const records=[];
   return {
     add(file,html,parsedHead){
@@ -199,7 +199,6 @@ export function createMetaDescriptionCollector(root){
       if(meta.length>160){
         result.over160++;
         group.over160++;
-        result.longPages.push({file,length:meta.length,locale:meta.locale});
         if(result.longExamples.length<20)
           result.longExamples.push({file,length:meta.length});
       }
@@ -207,24 +206,10 @@ export function createMetaDescriptionCollector(root){
     finish(){
       if(result.htmlDocuments===0)throw Error("No HTML documents found for meta-description QA");
       if(result.indexablePages===0)throw Error("No canonical indexable pages found for meta-description QA");
-      // Stable complete inventory for editorial review, not a ranking/error gate.
-      result.longPages.sort((a,b)=>b.length-a.length||(a.file<b.file?-1:a.file>b.file?1:0));
       result.reuse=descriptionReuseGroups(records);
       return result;
     }
   };
-}
-
-// Preserve the small legacy examples while making every advisory actionable.
-export function metaLengthAdvisoryBatches(report){
-  if(!Array.isArray(report?.longPages)||report.longPages.length!==report.over160)
-    throw Error("Incomplete metadata length advisory inventory");
-  const batches=[];
-  const size=50,total=Math.ceil(report.longPages.length/size);
-  for(let i=0;i<total;i++)batches.push({
-    batch:i+1,batches:total,total:report.over160,pages:report.longPages.slice(i*size,(i+1)*size)
-  });
-  return batches;
 }
 
 export function auditBuiltMetaDescriptions(directory){
@@ -244,8 +229,6 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     }));
     if(report.longExamples.length)
       console.log("META_LENGTH_ADVISORIES "+JSON.stringify(report.longExamples.slice(0,12)));
-    for(const batch of metaLengthAdvisoryBatches(report))
-      console.log("TRACTORVS_META_LENGTH_REVIEW_BATCH "+JSON.stringify(batch));
     if(report.reuse.sameLocale.length||report.reuse.crossLocale.length)
       console.warn("META_DESCRIPTION_REUSE_REVIEW "+JSON.stringify(report.reuse));
     if(report.errors.length){

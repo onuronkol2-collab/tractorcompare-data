@@ -50,11 +50,12 @@ export function modelSourceIndex(tractor: Pick<TractorRecord, "brand_name" | "sp
     linkedSpecifications += 1;
     let item = byUrl.get(url);
     if (!item) {
+      const hostname=new URL(url).hostname;
       item = {
         url,
         kind: official ? "manufacturer" : "independent",
-        publisher: spec.source_publisher?.trim() || new URL(url).hostname,
-        hostname: new URL(url).hostname,
+        publisher: spec.source_publisher?.trim() || hostname,
+        hostname,
         specificationCount: 0,
         latestRecordVerification: null,
       };

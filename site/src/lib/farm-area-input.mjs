@@ -23,5 +23,8 @@ export function bindFarmAreaInputBounds(form,unitName){
  };
  unit.addEventListener("change",sync);
  unit.addEventListener("input",sync);
+ // Native reset dispatches before the select is reset. Re-read the actual
+ // post-default value on the next task, including canceled reset events.
+ form.addEventListener("reset",()=>setTimeout(sync,0));
  sync();
 }

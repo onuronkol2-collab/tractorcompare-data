@@ -53,3 +53,13 @@ test("field edit controls have complete localized copy",()=>{
  assert.deepEqual(Object.keys(copy).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());
  for(const row of Object.values(copy)){assert.equal(row.length,6);assert.ok(row.every(v=>typeof v==="string"&&v.trim()))}
 });
+
+
+test("operation summaries retain weighted results and fixed ordering at the record limit",()=>{
+ const kinds=["plough","harrow","seed","other"];
+ const rows=Array.from({length:MAX_JOBS},(_,i)=>({...job,id:String(i),kind:kinds[i%4],area:i%9+1,fuel:i%11,hours:i%3+1}));
+ rows[0]={...rows[0],area:0};rows[1]={...rows[1],date:"2026-02-30"};
+ const expected=kinds.map(kind=>{const valid=rows.filter(j=>validJob(j)&&j.kind===kind);return {kind,...totals(valid),count:valid.length};}).filter(x=>x.count>0);
+ assert.deepEqual(operationTotals(rows),expected);assert.deepEqual(operationTotals([]),[]);
+ assert.equal(operationTotals(rows).reduce((sum,row)=>sum+row.count,0),MAX_JOBS-2);
+});

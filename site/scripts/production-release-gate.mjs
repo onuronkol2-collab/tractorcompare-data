@@ -1,5 +1,5 @@
 import {FARM_TOOL_PATHS} from "./production-sitemap-inventory.mjs";
-import {scanHeadTags,metaLengthAdvisoryBatches} from "./verify-sitewide-meta-descriptions.mjs";
+import {scanHeadTags} from "./verify-sitewide-meta-descriptions.mjs";
 import {readOpeningTagAttribute as attr} from "./seo-html-attributes.mjs";
 /**
  * Fail-closed production release gate for TractorVS Cloudflare Workers Builds.
@@ -246,9 +246,6 @@ export function verifyProductionArtifacts({dir=projectRoot,origin=expectedOrigin
    sameLocaleDescriptionGroups:metaAudit.reuse.sameLocale.length,
    crossLocaleDescriptionGroups:metaAudit.reuse.crossLocale.length
  }));
- // Bounded lines; report every affected built route, not just a sample.
- for(const batch of metaLengthAdvisoryBatches(metaAudit))
-   console.log("TRACTORVS_META_LENGTH_REVIEW_BATCH "+JSON.stringify(batch));
  if(metaAudit.reuse.sameLocale.length||metaAudit.reuse.crossLocale.length)
    console.warn("TRACTORVS_DESCRIPTION_REUSE_REVIEW "+JSON.stringify(metaAudit.reuse));
  // The 2026-11-22 production audit reached zero real model titles that
