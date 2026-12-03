@@ -93,3 +93,34 @@ test("the updated directory reaches the farm calendar and preserves its section 
   await expect(page.locator("#farm-calendar")).toHaveText(label);
   await expect(page.locator("#farm-calendar")).toBeInViewport();
 });
+
+
+test("finder preserves input entered before its deferred scripts initialize", async ({page}) => {
+  let releaseScripts;
+  const scriptsReady = new Promise(resolve => { releaseScripts = resolve; });
+  // Delay external scripts, not the static HTML or the native GET form.
+  await page.route("**/*", async route => {
+    if (route.request().resourceType() === "script") await scriptsReady;
+    await route.continue();
+  });
+  const host = page.locator("[data-site-finder]");
+  const query = page.locator("#finder-query");
+  try {
+    await page.goto("/tr/explore/?q=previous", {waitUntil:"commit"});
+    await expect(query).toBeVisible();
+    await expect(host).not.toHaveAttribute("data-finder-ready", "true");
+    await query.fill("mazot");
+    await expect(query).toHaveValue("mazot");
+  } finally {
+    releaseScripts();
+  }
+  await expect(host).toHaveAttribute("data-finder-ready", "true");
+  await expect(query).toHaveValue("mazot");
+  await expect(page).toHaveURL(/\/tr\/explore\/\?q=mazot$/);
+  const cost = page.locator('.finder-group li:visible a[href$="/guides/farm-cost-calculator/#farm-cost-form"]');
+  await expect(cost).toBeVisible();
+  await cost.click();
+  await expect(page.locator("#farm-cost-form")).toBeInViewport();
+  await page.goBack();
+  await expect(query).toHaveValue("mazot");
+});
