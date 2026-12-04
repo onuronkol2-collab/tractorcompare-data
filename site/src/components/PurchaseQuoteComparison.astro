@@ -30,11 +30,11 @@ const c=labels[lang],p=project[lang];
  <p role="status" data-quote-status></p>
  <div data-quote-results hidden aria-live="polite"><div class="project-comparison-scroll" tabindex="0" role="region" aria-label={c.title}><table><thead><tr><th scope="col">{p.calculatedResults}</th><th scope="col">{c.offerA}</th><th scope="col">{c.offerB}</th><th scope="col">{c.difference}</th></tr></thead><tbody>
   {(["date","expiry"] as const).map(key=><tr><th scope="row">{key==="date"?c.offerDate:c.validUntil}</th><td data-quote-date={key+":a"}>—</td><td data-quote-date={key+":b"}>—</td><td>—</td></tr>)}
-  {(["gross","net"] as const).map(key=><tr><th scope="row">{c[key]}</th>{["a","b","difference"].map(side=><td data-quote-result={key+":"+side}>—</td>)}</tr>)}
+  {(["price","charges","credit","gross","net"] as const).map(key=><tr><th scope="row">{c[key]}</th>{["a","b","difference"].map(side=><td data-quote-result={key+":"+side}>—</td>)}</tr>)}
   <tr data-quote-date-status hidden><th scope="row">{c.dateStatus}</th><td data-quote-date-state="a">—</td><td data-quote-date-state="b">—</td><td>—</td></tr>
   <tr data-quote-cash-row hidden><th scope="row">{c.cashAvailable}</th><td colspan="2" data-quote-cash-available>—</td><td>—</td></tr>
   <tr data-quote-cash-row hidden><th scope="row">{c.cashMargin}</th><td data-quote-cash-margin="a">—</td><td data-quote-cash-margin="b">—</td><td>—</td></tr>
- </tbody></table></div><p>{c.note}</p><p data-quote-cash-note hidden>{c.cashNote}</p><p data-quote-date-note hidden>{c.dateNote}</p><p>{c.checkTerms}</p>
+ </tbody></table></div><section aria-labelledby="quote-parity-heading"><h4 id="quote-parity-heading">{c.parityHeading}</h4><p data-quote-parity></p><p>{c.parityNote}</p></section><p>{c.note}</p><p data-quote-cash-note hidden>{c.cashNote}</p><p data-quote-date-note hidden>{c.dateNote}</p><p>{c.checkTerms}</p>
  <button type="button" data-quote-download disabled>{p.downloadReport}</button><details data-project-report-preview hidden><summary>{p.viewReport}</summary><label>{p.reportText}<textarea rows="12" readonly data-project-report-text></textarea></label></details></div>
 </section>
 <style>

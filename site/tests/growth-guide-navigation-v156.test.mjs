@@ -19,3 +19,24 @@ test("existing EN/TR guides are discoverable without invalidating the 24 indepen
   assert.ok(read("src/pages/"+prefix+"guides/"+slug+"/index.astro").includes("TractorTechnicalDeepDive"));
  }
 });
+
+test("buyer journey links directly to existing localized cost, quote and exact-model review sections",()=>{
+ const selection=read("src/components/TractorSelectionGuide.astro");
+ const cost=read("src/components/FarmCost.astro");
+ assert.ok(selection.includes('costPath+"#farm-ownership-alternatives"'));
+ assert.ok(selection.includes('localizedPath(lang,"/guides/farm-cost-calculator/")'));
+ assert.ok(cost.includes("data-purchase-tool-nav"));
+ for(const [fragment,component] of [["farm-ownership-alternatives","FarmOwnershipAlternatives"],["purchase-quote-comparison","PurchaseQuoteComparison"],["purchase-review","DecisionWorkbench"]]){
+  assert.ok(cost.includes('href="#'+fragment+'"'));
+  assert.ok(read("src/components/"+component+".astro").includes('id="'+fragment+'"'));
+  assert.ok(read("src/lib/language-route-state.mjs").includes('"#'+fragment+'"'));
+ }
+ for(const prefix of ["","tr/","[locale]/"])assert.ok(read("src/pages/"+prefix+"guides/farm-cost-calculator/index.astro").includes("FarmCost"));
+});
+
+test("new buyer shortcuts leave the existing fourteen-link calculator navigation contract intact",()=>{
+ const cost=read("src/components/FarmCost.astro");
+ assert.ok(cost.includes('<nav class="purchase-tool-jump"'));
+ const first=cost.match(/<nav class="farm-tool-jump"[^>]*>([\s\S]*?)<\/nav>/);
+ assert.ok(first);assert.equal([...first[1].matchAll(/<a href="#[^"]+">/g)].length,14);
+});

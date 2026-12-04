@@ -1,10 +1,10 @@
-import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {reviewFacts,sameMeasure,screenModels,screenModelRequirements,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges} from "../src/lib/decision-workbench.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {reviewFacts,sameMeasure,screenModels,screenModelRequirements,unambiguousReviewModels,readDecisions,decisionExport,mergeDecisionFile,evidenceChanges} from "../src/lib/decision-workbench.mjs";
 const f={key:"rear_lift_capacity",unit:"kg",context:"Measured at link ends",rpm:null,value:1000,url:"https://example.com/spec"};
 const row={id:"a",slug:"model-a",recordedAt:"2026-12-01T12:00:00.000Z",checked:["identity"],facts:[f]};
 test("only exact documented measures and sources qualify; conflicts fail closed",()=>{assert.equal(sameMeasure(f,{...f,context:"Different point"}),false);assert.deepEqual(reviewFacts([{...f,url:"javascript:alert(1)"}]),[]);assert.deepEqual(reviewFacts([f,{...f,value:1100}]),[]);const models=[{slug:"model-a",name:"A",facts:[f]},{slug:"model-b",name:"B",facts:[{...f,value:1250}]},{slug:"model-c",name:"C",facts:[{...f,context:"Different point",value:2000}]},{slug:"model-d",name:"D",facts:[]}];assert.deepEqual(screenModels(models,f,1000,"model-a").map(x=>x.slug),["model-b"]);assert.throws(()=>screenModels(models,f,-1));});
 test("decision files merge without overwriting conflicts or leaking arbitrary fields",()=>{assert.deepEqual(readDecisions(JSON.stringify([{...row,private:"secret"}])),[row]);const raw=decisionExport([row]);assert.deepEqual(mergeDecisionFile(raw,[row]),[row]);assert.throws(()=>mergeDecisionFile(raw,[{...row,checked:[]} ]));assert.throws(()=>readDecisions(JSON.stringify([row,row])));assert.throws(()=>readDecisions(JSON.stringify(Array.from({length:51},(_,i)=>({...row,id:String(i)})))));assert.throws(()=>mergeDecisionFile('{"format":"other","version":1,"records":[]}',[]))});
 test("recorded snapshots distinguish new, missing and changed values",()=>{assert.equal(evidenceChanges([f],[{...f,value:2000}])[0].kind,"changed");assert.equal(evidenceChanges([f],[])[0].kind,"removed");assert.equal(evidenceChanges([],[f])[0].kind,"added");assert.deepEqual(evidenceChanges([f],[f]),[])});
-test("ten locales have complete workbench and anonymous card text",()=>{for(const [name,length] of [["decision-workbench-copy",38],["work-card-copy",20]]){const copy=JSON.parse(readFileSync(new URL("../src/lib/"+name+".json",import.meta.url)));assert.deepEqual(Object.keys(copy).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());for(const row of Object.values(copy)){assert.equal(row.length,length);assert.ok(row.every(v=>typeof v==="string"&&v.trim()))}}});
+test("ten locales have complete workbench and anonymous card text",()=>{for(const [name,length] of [["decision-workbench-copy",39],["work-card-copy",20]]){const copy=JSON.parse(readFileSync(new URL("../src/lib/"+name+".json",import.meta.url)));assert.deepEqual(Object.keys(copy).sort(),["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"].sort());for(const row of Object.values(copy)){assert.equal(row.length,length);assert.ok(row.every(v=>typeof v==="string"&&v.trim()))}}});
 
 test("portable decision envelope preserves the existing bounded UTF-8 record array",async()=>{
  const {MAX_FILE,MAX_DECISION_ROWS_BYTES,validDecision}=await import("../src/lib/decision-workbench.mjs");
@@ -126,4 +126,23 @@ test("per-criterion evidence coverage does not overstate all-requirements matche
  assert.deepEqual(result.matches.map(m=>m.slug),["pass"]);
  assert.equal(result.missing,2);assert.equal(result.insufficient,0);
  assert.deepEqual(result.coverage,[{matched:1,insufficient:1,unknown:1},{matched:2,insufficient:0,unknown:1}]);
+});
+
+test("both screen paths and selected model index exclude every duplicate slug, including malformed duplicates",()=>{
+ const models=[{slug:"duplicate",name:"First",facts:[f]},{slug:"duplicate",name:"",facts:[]},{slug:"unique",name:"Unique",facts:[f]}];
+ assert.deepEqual(unambiguousReviewModels(models).map(m=>m.slug),["unique"]);
+ assert.deepEqual(screenModels(models,f,1).map(m=>m.slug),["unique"]);
+ assert.deepEqual(screenModelRequirements(models,[{reference:f,minimum:1}]).matches.map(m=>m.slug),["unique"]);
+ assert.deepEqual(unambiguousReviewModels([...models,{slug:"unique",name:"Other",facts:[]}]),[]);
+ assert.throws(()=>unambiguousReviewModels(null));
+ const client=readFileSync(new URL("../src/lib/decision-workbench-client.mjs",import.meta.url),"utf8");
+ assert.ok(client.includes("unambiguousReviewModels(rawModels)"));
+ assert.ok(client.includes('catch{return {slug:o.value,id:o.dataset.modelId,name:"",facts:[]}}'));
+});
+
+test("alternate slugs with the same exact UUID are ambiguous even when case or display metadata differs",()=>{
+ const id="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
+ const rows=[{slug:"one",name:"One",id,facts:[f]},{slug:"two",name:"",id:id.toUpperCase(),facts:[]},{slug:"three",name:"Three",id:"11111111-2222-3333-4444-555555555555",facts:[f]}];
+ assert.deepEqual(unambiguousReviewModels(rows).map(m=>m.slug),["three"]);
+ assert.deepEqual(screenModelRequirements(rows,[{reference:f,minimum:1}]).matches.map(m=>m.slug),["three"]);
 });

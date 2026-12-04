@@ -36,8 +36,9 @@
     "Load saved checklist",
     "Load the saved checks into the form? This replaces the current checks only. It does not update history or certify inspection.",
     "Saved checks (unverified)",
-    "This exact model is no longer in the available catalogue. The historical snapshot is retained.",
-    "Checklist loaded into the form. Review it before saving a new decision."
+    "This exact model cannot be uniquely resolved in the current catalogue. The historical snapshot is retained.",
+    "Checklist loaded into the form. Review it before saving a new decision.",
+    "This model cannot be uniquely resolved. Choose another exact catalogue record."
   ],
   "tr": [
     "Modele özel satın alma incelemesi",
@@ -76,8 +77,9 @@
     "Kayıtlı inceleme listesini aç",
     "Kayıtlı işaretleri forma yükle? Yalnız formdaki işaretler değişir. Geçmiş güncellenmez ve ekspertiz onayı verilmez.",
     "Kayıtlı işaretler (doğrulanmamış)",
-    "Bu tam model artık mevcut katalogda bulunmuyor. Geçmiş kayıt korunuyor.",
-    "İnceleme listesi forma yüklendi. Yeni karar kaydetmeden önce gözden geçir."
+    "Bu tam model güncel katalogda benzersiz olarak belirlenemiyor. Geçmiş kayıt korunuyor.",
+    "İnceleme listesi forma yüklendi. Yeni karar kaydetmeden önce gözden geçir.",
+    "Bu model benzersiz olarak belirlenemiyor. Başka bir tam katalog kaydı seçin."
   ],
   "zh": [
     "针对具体机型的购机检查",
@@ -116,8 +118,9 @@
     "加载已保存的检查清单",
     "将已保存的勾选项加载到表单？仅替换当前勾选项，不更新历史记录，也不构成检验认证。",
     "已保存的勾选项（未核实）",
-    "此具体型号已不在当前目录中。历史记录仍保留。",
-    "检查清单已加载到表单。保存新决定前请重新检查。"
+    "当前目录中无法唯一确定该确切型号。历史记录仍保留。",
+    "检查清单已加载到表单。保存新决定前请重新检查。",
+    "无法唯一确定此型号。请选择另一条确切的目录记录。"
   ],
   "hi": [
     "मॉडल-विशिष्ट खरीद समीक्षा",
@@ -156,8 +159,9 @@
     "सहेजी गई जाँच-सूची खोलें",
     "सहेजे गए चिह्न फ़ॉर्म में लोड करें? केवल मौजूदा चिह्न बदलेंगे। इतिहास नहीं बदलेगा और निरीक्षण प्रमाणित नहीं होगा।",
     "सहेजे गए चिह्न (असत्यापित)",
-    "यह सटीक मॉडल अब उपलब्ध कैटलॉग में नहीं है। पुराना रिकॉर्ड सुरक्षित है।",
-    "जाँच-सूची फ़ॉर्म में लोड हो गई। नया निर्णय सहेजने से पहले इसकी समीक्षा करें।"
+    "वर्तमान कैटलॉग में इस सटीक मॉडल की विशिष्ट पहचान नहीं हो सकी। पुराना रिकॉर्ड सुरक्षित है।",
+    "जाँच-सूची फ़ॉर्म में लोड हो गई। नया निर्णय सहेजने से पहले इसकी समीक्षा करें।",
+    "इस मॉडल की विशिष्ट पहचान नहीं हो सकी। कैटलॉग से दूसरा सटीक रिकॉर्ड चुनें।"
   ],
   "pt-br": [
     "Análise de compra por modelo",
@@ -196,8 +200,9 @@
     "Carregar lista de verificação salva",
     "Carregar as marcações salvas no formulário? Apenas as marcações atuais serão substituídas. Não atualiza o histórico nem certifica a inspeção.",
     "Marcações salvas (não verificadas)",
-    "Este modelo exato não está mais no catálogo disponível. O registro histórico foi mantido.",
-    "Lista carregada no formulário. Revise antes de salvar uma nova decisão."
+    "Não é possível identificar este modelo de forma inequívoca no catálogo atual. O registro histórico foi mantido.",
+    "Lista carregada no formulário. Revise antes de salvar uma nova decisão.",
+    "Não é possível identificar este modelo de forma inequívoca. Selecione outro registro exato do catálogo."
   ],
   "fr": [
     "Examen d’achat par modèle",
@@ -236,8 +241,9 @@
     "Charger la liste de contrôle enregistrée",
     "Charger les cases enregistrées dans le formulaire ? Seules les cases actuelles sont remplacées. Cela ne met pas à jour l’historique et ne certifie pas l’inspection.",
     "Cases enregistrées (non vérifiées)",
-    "Ce modèle exact ne figure plus dans le catalogue disponible. L’instantané historique est conservé.",
-    "Liste chargée dans le formulaire. Vérifiez-la avant d’enregistrer une nouvelle décision."
+    "Ce modèle exact ne peut pas être identifié de manière unique dans le catalogue actuel. L’enregistrement historique est conservé.",
+    "Liste chargée dans le formulaire. Vérifiez-la avant d’enregistrer une nouvelle décision.",
+    "Ce modèle ne peut pas être identifié de manière unique. Choisissez une autre référence exacte du catalogue."
   ],
   "de": [
     "Modellspezifische Kaufprüfung",
@@ -276,8 +282,9 @@
     "Gespeicherte Prüfliste laden",
     "Gespeicherte Markierungen ins Formular laden? Nur die aktuellen Markierungen werden ersetzt. Der Verlauf bleibt unverändert, die Prüfung wird nicht zertifiziert.",
     "Gespeicherte Markierungen (ungeprüft)",
-    "Dieses genaue Modell ist im verfügbaren Katalog nicht mehr enthalten. Die historische Momentaufnahme bleibt erhalten.",
-    "Prüfliste geladen. Vor dem Speichern einer neuen Entscheidung erneut prüfen."
+    "Dieses genaue Modell lässt sich im aktuellen Katalog nicht eindeutig bestimmen. Der historische Eintrag bleibt erhalten.",
+    "Prüfliste geladen. Vor dem Speichern einer neuen Entscheidung erneut prüfen.",
+    "Dieses Modell lässt sich nicht eindeutig bestimmen. Wählen Sie einen anderen genauen Katalogeintrag."
   ],
   "ru": [
     "Проверка перед покупкой конкретной модели",
@@ -316,8 +323,9 @@
     "Загрузить сохранённый список проверок",
     "Загрузить сохранённые отметки в форму? Заменятся только текущие отметки. История не изменится, осмотр не будет сертифицирован.",
     "Сохранённые отметки (не проверены)",
-    "Эта точная модель больше не представлена в доступном каталоге. Историческая запись сохранена.",
-    "Список загружен в форму. Проверьте его перед сохранением нового решения."
+    "В текущем каталоге невозможно однозначно определить эту модель. Историческая запись сохранена.",
+    "Список загружен в форму. Проверьте его перед сохранением нового решения.",
+    "Невозможно однозначно определить эту модель. Выберите другую точную запись каталога."
   ],
   "ja": [
     "機種別の購入前確認",
@@ -356,8 +364,9 @@
     "保存済みチェックリストを読み込む",
     "保存したチェック項目をフォームに読み込みますか？現在のチェック項目のみ置き換えます。履歴の更新や点検の認証は行いません。",
     "保存済みチェック項目（未検証）",
-    "この正確なモデルは現在のカタログにありません。過去の記録は保持されています。",
-    "チェックリストをフォームに読み込みました。新しい判断を保存する前に確認してください。"
+    "現行カタログでこの型式を一意に特定できません。過去の記録は保持されます。",
+    "チェックリストをフォームに読み込みました。新しい判断を保存する前に確認してください。",
+    "この型式を一意に特定できません。別の正確なカタログ項目を選んでください。"
   ],
   "es": [
     "Revisión de compra por modelo",
@@ -396,7 +405,8 @@
     "Cargar lista de comprobación guardada",
     "¿Cargar las marcas guardadas en el formulario? Solo se sustituyen las marcas actuales. No se actualiza el historial ni se certifica la inspección.",
     "Marcas guardadas (no verificadas)",
-    "Este modelo exacto ya no está en el catálogo disponible. Se conserva el registro histórico.",
-    "Lista cargada en el formulario. Revísala antes de guardar una nueva decisión."
+    "No se puede identificar de forma inequívoca este modelo exacto en el catálogo actual. Se conserva el registro histórico.",
+    "Lista cargada en el formulario. Revísala antes de guardar una nueva decisión.",
+    "No se puede identificar de forma inequívoca este modelo. Seleccione otro registro exacto del catálogo."
   ]
 }
