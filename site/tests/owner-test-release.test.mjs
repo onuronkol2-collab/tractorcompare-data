@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {browserRequiredNames,LEGACY_BROWSER_NAMES,SHARDED_BROWSER_NAMES} from "../../scripts/tractorvs-browser-checks.mjs";
-import {authorization,assessOwnerEvidence,allowedSkip,conditionalSkipEvidence,pendingOwnerChecks,waitForOwnerEvidence,matchesAuthorizedPR,ownerPRReadiness,ownerPRReadinessDiagnostic,OWNER,OWNER_ID,WORKFLOW} from "../../scripts/tractorvs-owner-test-release-policy.mjs";
+import {authorization,assessOwnerEvidence,missingOwnerChecks,allowedSkip,conditionalSkipEvidence,pendingOwnerChecks,waitForOwnerEvidence,matchesAuthorizedPR,ownerPRReadiness,ownerPRReadinessDiagnostic,OWNER_BLOCKED_COMPLETE,OWNER,OWNER_ID,WORKFLOW} from "../../scripts/tractorvs-owner-test-release-policy.mjs";
 import {REPO,requiredCandidateChecks} from "../../scripts/tractorvs-protected-candidate-policy.mjs";
 const head="a".repeat(40),base="b".repeat(40),now=Date.parse("2026-11-27T17:00:00Z");
 const env={GITHUB_REPOSITORY:REPO,GITHUB_REF:"refs/heads/main",GITHUB_WORKFLOW_REF:REPO+"/"+WORKFLOW+"@refs/heads/main",GITHUB_ACTOR:OWNER,GITHUB_TRIGGERING_ACTOR:OWNER,GITHUB_ACTOR_ID:String(OWNER_ID),GITHUB_EVENT_NAME:"issue_comment",GITHUB_SHA:base};
@@ -195,4 +195,76 @@ test("GitHub build pilot changes trigger exact-head mandatory browser and sitema
   const pr=yaml.split("  pull_request:\n")[1]?.split(/\n  [a-z_]+:/)[0]??"";
   for(const path of paths)assert.ok(pr.includes('      - "'+path+'"'),workflow+" missing "+path);
  }
+});
+
+
+// #927 incident: the UI may show every visible check as successful while the
+// actual PR CI jobs were never delivered. This is not a publishable candidate.
+test("green partial check inventory is pending only in the read-only scan",()=>{
+ const pr={number:42,state:"open",draft:false,user,head:{sha:head,ref:"ci/reviewed",repo:{full_name:REPO}},base:{sha:base,ref:"main",repo:{full_name:REPO}},mergeable:true,mergeable_state:"blocked",changed_files:1,title:"Reviewed improvement"};
+ const files=[{filename:"site/tests/x.mjs"}];
+ for(const sharded of [false,true]){
+  const f=fixture(sharded);
+  const visible=f.checks.filter(c=>c.name==="CodeQL"||c.name==="Workers Builds: tractorvs-site"||c.name.startsWith("Analyze ("));
+  assert.equal(visible.length,5);
+  assert.ok(visible.every(c=>c.conclusion==="success"));
+  const missing=missingOwnerChecks({selection,files,checks:visible});
+  for(const name of ["Verify AGENTS and agent instructions","build","verify_production","browser-smoke","tests","preview_reconcile"])assert.ok(missing.some(x=>x.name===name),name);
+  assert.equal(ownerPRReadiness(pr,selection,files,visible),"pending");
+  assert.equal(matchesAuthorizedPR(pr,selection,files),false);
+  assert.equal(assessOwnerEvidence({...f,files,checks:visible}),false);
+  assert.deepEqual(missingOwnerChecks({selection,files,checks:f.checks}),[]);
+  assert.equal(ownerPRReadiness(pr,selection,files,f.checks),OWNER_BLOCKED_COMPLETE);
+   assert.equal(matchesAuthorizedPR(pr,selection,files),false);
+  assert.throws(()=>ownerPRReadiness(pr,selection,files,[...visible,{...f.checks[0],conclusion:"failure"}]),/Terminal technical check/);
+  assert.equal(ownerPRReadiness({...pr,draft:true},selection,files,visible),"invalid");
+  assert.equal(ownerPRReadiness({...pr,head:{...pr.head,sha:base}},selection,files,visible),"invalid");
+  assert.equal(missingOwnerChecks({selection,files,checks:[{...visible[0],head_sha:base}]}),null);
+  const wrongProvider=f.checks.map(c=>c.name==="build"?{...c,app:{id:999}}:c);
+  assert.ok(missingOwnerChecks({selection,files,checks:wrongProvider}).some(c=>c.name==="build"));
+  assert.equal(assessOwnerEvidence({...f,files,checks:wrongProvider}),false);
+  const fakeOrigin=f.runs.map(r=>r.path.endsWith("/site-build.yml")?{...r,event:"workflow_dispatch"}:r);
+  assert.deepEqual(missingOwnerChecks({selection,files,checks:f.checks}),[]);
+  assert.equal(assessOwnerEvidence({...f,files,runs:fakeOrigin}),false);
+ }
+});
+
+test("missing-inventory diagnostic preserves path-specific counts and rejects mixed browser shards",()=>{
+ const f=fixture(true),files=[{filename:"scripts/tractorvs-publication-candidate.mjs"}];
+ const missing=missingOwnerChecks({selection,checks:f.checks,files});
+ assert.deepEqual(missing.find(x=>x.name==="tests"),{name:"tests",appId:15368,required:2,observed:1});
+ assert.ok(missing.some(x=>x.name==="validate"));
+ assert.equal(assessOwnerEvidence({...f,files}),false);
+ const mix=[...f.checks,{...f.checks[0],name:LEGACY_BROWSER_NAMES[0]}];
+ assert.equal(missingOwnerChecks({selection,checks:mix,files:[]}),null);
+ assert.equal(assessOwnerEvidence({...f,checks:mix}),false);
+});
+
+// #922: a complete green check inventory is not permission to override a
+// GitHub block. The read-only loop may observe a later eligible state only.
+test("complete-green blocked PR has a short independent observation budget; repeated block never merges",async()=>{
+ const pr={number:42,state:"open",draft:false,user,head:{sha:head,ref:"ci/reviewed",repo:{full_name:REPO}},base:{sha:base,ref:"main",repo:{full_name:REPO}},mergeable:true,mergeable_state:"blocked",changed_files:1,title:"Reviewed improvement"};
+ const files=[{filename:"site/tests/x.mjs"}],f=fixture(true);
+ assert.deepEqual(missingOwnerChecks({selection,checks:f.checks,files}),[]);
+ assert.equal(assessOwnerEvidence({...f,files}),true);
+ assert.equal(ownerPRReadiness(pr,selection,files,f.checks),OWNER_BLOCKED_COMPLETE);
+ assert.equal(matchesAuthorizedPR(pr,selection,files),false);
+ const observe=p=>{const state=ownerPRReadiness(p,selection,files,f.checks);if(state==="pending")return null;if(state===OWNER_BLOCKED_COMPLETE)return OWNER_BLOCKED_COMPLETE;if(state==="invalid")throw Error("Invalid PR");return matchesAuthorizedPR(p,selection,files)&&assessOwnerEvidence({...f,files});};
+ const seen=[pr,pr,{...pr,mergeable_state:"unstable"}],pauses=[];
+ assert.equal(await waitForOwnerEvidence(async()=>observe(seen.shift()),{attempts:3,pause:async ms=>pauses.push(ms)}),true);
+ assert.deepEqual(pauses,[30000,30000]);
+ await assert.rejects(waitForOwnerEvidence(async()=>observe(pr),{attempts:2,pause:async()=>{}}),/bounded wait expired/);
+ let observations=0;const blockedPauses=[],reports=[];
+ await assert.rejects(waitForOwnerEvidence(async()=>{observations++;return observe(pr);},{pause:async ms=>blockedPauses.push(ms),report:s=>reports.push(s)}),/complete inventory remains blocked/);
+ assert.equal(observations,3);assert.deepEqual(blockedPauses,[30000,30000]);
+ assert.equal(reports.filter(s=>s.startsWith("OWNER_TEST_BLOCKED:")).length,3);
+ // A transient incomplete observation must not reset the complete-block budget.
+ const mixed=[OWNER_BLOCKED_COMPLETE,null,OWNER_BLOCKED_COMPLETE,null,OWNER_BLOCKED_COMPLETE];
+ await assert.rejects(waitForOwnerEvidence(async()=>mixed.shift(),{pause:async()=>{}}),/complete inventory remains blocked/);
+ assert.equal(mixed.length,0);
+ assert.equal(ownerPRReadiness(pr,selection,files,[{...f.checks[0],head_sha:base}]),"invalid");
+ assert.equal(ownerPRReadiness(pr,selection,files,[...f.checks,{...f.checks[0],name:LEGACY_BROWSER_NAMES[0]}]),"invalid");
+ assert.equal(ownerPRReadiness({...pr,requested_reviewers:[{}]},selection,files,f.checks),"invalid");
+ assert.equal(ownerPRReadiness({...pr,mergeable:false,mergeable_state:"dirty"},selection,files,f.checks),"invalid");
+ assert.throws(()=>ownerPRReadiness(pr,selection,files,[{...f.checks[0],conclusion:"failure"},...f.checks.slice(1)]),/Terminal technical check/);
 });
