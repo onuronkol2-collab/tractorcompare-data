@@ -40,5 +40,23 @@ test("shortlist keeps unavailable records, rejects ambiguous identities and refr
   await other.evaluate(key=>localStorage.setItem(key,"{invalid"),key);
   await expect(add).toBeDisabled();await expect(compare).toBeDisabled();
   expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe("{invalid");
+  const reset=root.locator("[data-shortlist-reset]");await expect(reset).toBeVisible();await expect(reset).toBeEnabled();
+  page.once("dialog",dialog=>dialog.dismiss());await reset.click();
+  expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe("{invalid");
+  page.once("dialog",dialog=>dialog.accept());await reset.click();
+  await expect(reset).toBeHidden();await expect(add).toBeEnabled();
+  expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe("[]");
+  await add.click();expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)).toEqual(["fixture-two"]);
  }finally{await other.close();}
+});
+
+test("buyer guide retains its six ordered steps and the separately linked ownership comparison in all ten locales",async({page})=>{
+ test.setTimeout(120000);
+ for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+  const prefix=lang==="en"?"":"/"+lang;
+  await page.goto(prefix+"/guides/choosing-a-tractor/#guide-buyer-journey");
+  const section=page.locator('section[aria-labelledby="guide-buyer-journey"]');
+  await expect(section.locator("ol a")).toHaveCount(6);
+  await expect(section.locator("[data-buyer-ownership-shortcut] a")).toHaveAttribute("href",prefix+"/guides/farm-cost-calculator/#farm-ownership-alternatives");
+ }
 });

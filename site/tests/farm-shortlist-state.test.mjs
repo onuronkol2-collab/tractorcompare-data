@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {SHORTLIST_KEY,readShortlistRaw,commitShortlist,shortlistComparisonHref} from "../src/lib/farm-shortlist-state.mjs";
+import {SHORTLIST_KEY,readShortlistRaw,commitShortlist,resetInvalidShortlist,shortlistComparisonHref} from "../src/lib/farm-shortlist-state.mjs";
 import {readFileSync} from "node:fs";
 const a="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",b="11111111-2222-3333-4444-555555555555";
 function storage(raw=null){return {raw,writes:0,getItem(key){assert.equal(key,SHORTLIST_KEY);return this.raw;},setItem(key,value){assert.equal(key,SHORTLIST_KEY);this.writes++;this.raw=value;}};}
@@ -35,4 +35,16 @@ test("model context consumes collision-safe options and preserves unresolved loc
  assert.ok(source.includes("items=readShortlistRaw(raw)"));
  assert.ok(source.includes('else label.textContent=slug+'));
  assert.ok(source.includes('window.addEventListener("storage"'));
+});
+
+test("explicit recovery can reset only the still-identical unreadable shortlist",()=>{
+ const store=storage("{invalid");
+ assert.throws(()=>resetInvalidShortlist(store,null));
+ assert.throws(()=>resetInvalidShortlist(store,'["valid"]'));
+ assert.equal(resetInvalidShortlist(store,"{other"),null);assert.equal(store.writes,0);
+ assert.deepEqual(resetInvalidShortlist(store,"{invalid").rows,[]);assert.equal(store.raw,"[]");
+ assert.equal(store.writes,1);
+ assert.throws(()=>resetInvalidShortlist(store,"[]"));
+ const changed=storage('["recovered-by-other-tab"]');
+ assert.equal(resetInvalidShortlist(changed,"{invalid"),null);assert.equal(changed.writes,0);
 });

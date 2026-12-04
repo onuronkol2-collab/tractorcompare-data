@@ -40,3 +40,13 @@ test("new buyer shortcuts leave the existing fourteen-link calculator navigation
  const first=cost.match(/<nav class="farm-tool-jump"[^>]*>([\s\S]*?)<\/nav>/);
  assert.ok(first);assert.equal([...first[1].matchAll(/<a href="#[^"]+">/g)].length,14);
 });
+
+test("buyer journey preserves its six ordered steps and places the extra ownership shortcut outside the list",()=>{
+ const selection=read("src/components/TractorSelectionGuide.astro");
+ const section=selection.match(/<section class="guide-practical" aria-labelledby="guide-buyer-journey">([\s\S]*?)<\/section>/)?.[1];
+ assert.ok(section);
+ assert.ok(section.includes('<ol>{buyerSteps.map(step=><li><a href={step.href}>{step.text}</a></li>)}</ol>'));
+ const steps=selection.match(/const buyerSteps=\[([^\n]+)\];/)?.[1];
+ assert.ok(steps);assert.equal([...steps.matchAll(/\{text:/g)].length,6);
+ assert.ok(section.includes('</ol>\n        <p data-buyer-ownership-shortcut><a href={costPath+"#farm-ownership-alternatives"}>'));
+});

@@ -46,3 +46,10 @@ test("do not substitute a very different exposure control when no comparable obs
  const x=cohort(snap([row(low,10),row(huge,1000)]),snap([row(low,10),row(huge,1)],true),[low,huge]);
  assert.deepEqual(x.targets,[huge]);assert.equal(x.counts.selectedControls,0);
 });
+
+test("decline threshold matches current main exact ratio at fractional boundary",()=>{
+ const u=url("tr","ratio-boundary",41);
+ const p=snap([row(u,100)]),n=snap([row(u,71)],true);
+ const x=cohort(p,n,[u],{lossFraction:.29,stableFraction:.1});
+ assert.equal(x.rows[0].reason,"observed-decline");
+});

@@ -12,6 +12,14 @@ export function readShortlistRaw(raw){
 export function commitShortlist(storage,expectedRaw,next){
  return commitLocalRows(storage,SHORTLIST_KEY,expectedRaw,next,readShortlistRaw);
 }
+/** Explicit user-requested repair only; never overwrite valid or changed bytes.
+ * The underlying helper verifies observable snapshots, not atomic isolation. */
+export function resetInvalidShortlist(storage,expectedRaw){
+ if(typeof expectedRaw!=="string")throw Error("Expected invalid snapshot");
+ let invalid=false;try{readShortlistRaw(expectedRaw)}catch{invalid=true}
+ if(!invalid)throw Error("Refuse resetting a readable shortlist");
+ return commitShortlist(storage,expectedRaw,[]);
+}
 export function shortlistComparisonHref(path,rows,selected,modelIds){
  if(!Array.isArray(selected)||selected.length!==2||new Set(selected).size!==2||!(modelIds instanceof Map))return null;
  let saved;try{saved=readShortlist(rows)}catch{return null}

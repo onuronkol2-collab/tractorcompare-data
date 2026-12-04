@@ -41,11 +41,11 @@ export function modelIndexInspectionCohort(previous,current,inventory,{minImpres
   const target=modelTarget(row);if(!target||row.impressions<minImpressions)continue;
   const next=currentByUrl.get(row.url);
   const loss=next?row.impressions-next.impressions:null;
-  const reason=!next?"not-returned-current":loss>=row.impressions*lossFraction?"observed-decline":null;
+  const reason=!next?"not-returned-current":loss/row.impressions>=lossFraction?"observed-decline":null;
   const evidence={url:row.url,locale:target.locale,previousImpressions:row.impressions,currentImpressions:next?.impressions??null,previousPosition:row.position,currentPosition:next?.position??null,listedInSuppliedInventory:present.has(row.url)};
   if(!present.has(row.url)){if(reason)outside.push({...evidence,reason,cohort:"outside-inventory-review"});continue}
   if(reason){affected.push({...evidence,reason,cohort:"affected"});continue}
-  if(next&&next.impressions>=minImpressions&&Math.abs(loss)<=row.impressions*stableFraction)stable.push({...evidence,reason:"observed-stable-impressions",cohort:"same-locale-control"});
+  if(next&&next.impressions>=minImpressions&&Math.abs(loss)/row.impressions<=stableFraction)stable.push({...evidence,reason:"observed-stable-impressions",cohort:"same-locale-control"});
  }
  const selectedAffected=roundRobin(affected,affectedLimit),selectedOutside=roundRobin(outside,outsideLimit);
  const controls=[],used=new Set();
