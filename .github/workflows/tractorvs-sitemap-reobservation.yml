@@ -1,0 +1,66 @@
+name: TractorVS sitemap re-observation after browser QA
+run-name: Sitemap re-observation after browser run ${{ github.event.workflow_run.id || inputs.browser_run_id }}
+on:
+  workflow_run:
+    workflows: ["TractorVS browser smoke and accessibility baseline"]
+    types: [completed]
+    branches: ["ops/publication-candidate/sitemap/**"]
+  workflow_dispatch:
+    inputs:
+      browser_run_id:
+        description: Exact successful sitemap candidate browser run ID (owner-only evidence recovery)
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  # Serialize the automatic event and manual recovery; never cancel an active proof.
+  group: tractorvs-sitemap-reobservation
+  cancel-in-progress: false
+jobs:
+  reobserve:
+    if: >-
+      github.repository == 'onuronkol2-collab/tractorcompare-data' && github.ref == 'refs/heads/main' &&
+      vars.TRACTORVS_PR_ONLY_CUTOVER == 'true' &&
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'ops/publication-candidate/sitemap/')) ||
+      (github.event_name == 'workflow_dispatch' && github.actor == 'onuronkol2-collab' && github.actor_id == '356616554' &&
+      github.triggering_actor == 'onuronkol2-collab'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify trusted revision
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+      - name: Install pinned npm
+        run: npm install --global npm@12.2.3
+      - name: Install pinned workspace dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Render trusted current main independently
+        working-directory: site
+        env:
+          SITE_URL: https://tractorvs.com
+          PUBLIC_INDEXING_ENABLED: "true"
+          WORKERS_CI_BRANCH: main
+          SUPABASE_URL: https://aaufxtcvnzgavtlintiv.supabase.co
+          SUPABASE_ANON_KEY: ${{ secrets.TRACTORVS_SUPABASE_ANON_JWT }}
+          MIN_PUBLIC_TRACTOR_PAGES: "100"
+        run: npm run build:production
+      - name: Prove unchanged immutable transition against fresh render
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUTOVER_ENABLED: ${{ vars.TRACTORVS_PR_ONLY_CUTOVER }}
+          PILOT_REFRESH_BROWSER_RUN: ${{ github.event.workflow_run.id || inputs.browser_run_id }}
+        run: node scripts/tractorvs-sitemap-reobservation.mjs

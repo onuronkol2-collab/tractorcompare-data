@@ -1,4 +1,5 @@
 ---
+import "../styles/project-tool-usability.css";
 import type {TractorRecord} from '../lib/catalog.ts';
 import {LOCALES, LOCALE_TAGS, localizedPath, type Locale} from '../lib/locales.ts';
 import {reviewedFamilyFor,reviewedFamilyDecisionNote,reviewedFamilyCurrentPower,reviewedFamilyPairLinks} from '../lib/reviewed-family-comparisons.ts';
@@ -12,7 +13,7 @@ const comparisons=reviewedFamilyPairLinks(data,tractor.tractor_id,lang);
 const c=intelligenceCopy(lang),fmt=new Intl.NumberFormat(LOCALE_TAGS[lang],{maximumSignificantDigits:15});
 const index=LOCALES.indexOf(lang);
 ---
-{data&&<section class="reviewed-family" aria-labelledby="reviewed-family-heading">
+{data&&<section data-project-tool-usability class="reviewed-family" aria-labelledby="reviewed-family-heading">
  <h2 id="reviewed-family-heading">{data.family.copy[lang][0]}</h2><p>{data.family.copy[lang][1]}</p><p>{c.researchNotice}</p>
  {currentPower&&<p class="family-current-power"><strong>{tractor.brand_name} {tractor.model_name}: {currentPower.text}</strong> · <a href={currentPower.sourceUrl} rel="noopener noreferrer">{c.source}</a></p>}
  {comparisons&&<nav class="family-pair-nav" aria-label={comparisons.heading}><p><strong>{comparisons.heading}</strong></p><ul>{comparisons.links.map(pair=><li><a href={pair.href} rel="nofollow" data-family-compare>{pair.label} <span aria-hidden="true">↗</span></a></li>)}</ul></nav>}

@@ -50,7 +50,7 @@ for(const [label,lock,name] of [
  verifyWranglerChain(lock,label);
  if(lock.name!==name||lock.lockfileVersion!==3||!lock.packages)
   fail(label+" npm lockfile missing, invalid or created with wrong npm version");
- for(const [pkg,version] of [["astro","7.4.13"],["wrangler","4.170.0"],["vite","8.4.0"],["@astrojs/sitemap","3.7.6"]]){
+ for(const [pkg,version] of [["astro","7.4.14"],["wrangler","4.170.0"],["vite","8.4.1"],["@astrojs/sitemap","3.7.7"]]){
   const resolved=lock.packages["node_modules/"+pkg]?.version;
   if(resolved!==version)fail(label+" resolved "+pkg+" version drift: "+resolved);
  }

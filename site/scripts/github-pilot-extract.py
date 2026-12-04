@@ -12,11 +12,17 @@ import tempfile
 REPO = "onuronkol2-collab/tractorcompare-data"
 WORKFLOW = REPO + "/.github/workflows/tractorvs-github-pilot-package.yml"
 FILES = {"wrangler.jsonc", "package-lock.json", "tractorvs-github-shadow.json"}
-LIMIT = 232 * 1024 * 1024
+# Keep these fixed resource ceilings in sync with pilotBudget (JS).
+# The per-file and member-count checks remain fail-closed.
+LIMIT = 680 * 1024 * 1024
+ARCHIVE_LIMIT = 256 * 1024 * 1024
+DIST_LIMIT = 640 * 1024 * 1024
+BUNDLE_LIMIT = 16 * 1024 * 1024
 
 def extract(archive, target):
     seen = set()
     total = 0
+    dist_bytes = bundle_bytes = dist_files = bundle_files = 0
     with tarfile.open(archive, "r|gz") as tar:
         for item in tar:
             name = item.name
@@ -40,6 +46,19 @@ def extract(archive, target):
             total += item.size
             if total > LIMIT:
                 raise ValueError("archive exceeds budget")
+            if parts[0] == "dist":
+                dist_bytes += item.size
+                dist_files += 1
+                if dist_bytes > DIST_LIMIT or dist_files > 20000:
+                    raise ValueError("static assets exceed budget")
+            elif parts[0] == "bundle":
+                bundle_bytes += item.size
+                bundle_files += 1
+                if (bundle_bytes > BUNDLE_LIMIT or bundle_files > 128
+                    or item.size > 10 * 1024 * 1024):
+                    raise ValueError("worker bundle exceeds budget")
+            elif name == "tractorvs-github-shadow.json" and item.size > 16 * 1024 * 1024:
+                raise ValueError("manifest exceeds budget")
             dest.parent.mkdir(parents=True, exist_ok=True)
             with tar.extractfile(item) as inp, dest.open("xb") as out:
                 shutil.copyfileobj(inp, out, length=65536)
@@ -69,7 +88,7 @@ def main():
         or (run.get("head_repository") or {}).get("full_name") != REPO
         or (run.get("repository") or {}).get("full_name") != REPO):
         raise ValueError("not an independently verified successful pilot packaging attempt")
-    if args.archive.is_symlink() or not args.archive.is_file() or args.archive.stat().st_size > 100 * 1024 * 1024:
+    if args.archive.is_symlink() or not args.archive.is_file() or args.archive.stat().st_size > ARCHIVE_LIMIT:
         raise ValueError("invalid archive")
     output = args.output.absolute()
     if output.exists() or output.is_symlink():
@@ -79,7 +98,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="tractorvs-verified-pilot-") as scratch:
         local = Path(scratch) / "pilot.tar.gz"
         shutil.copyfile(args.archive, local)
-        if local.stat().st_size > 100 * 1024 * 1024:
+        if local.stat().st_size > ARCHIVE_LIMIT:
             raise ValueError("archive exceeds budget")
         subprocess.run(["gh", "attestation", "verify", str(local), "--repo", REPO,
             "--signer-workflow", WORKFLOW, "--source-ref", "refs/heads/main",
