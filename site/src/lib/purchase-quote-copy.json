@@ -34,7 +34,10 @@
     "expired": "Past entered expiry",
     "notStarted": "Before quote date",
     "withinDates": "Within entered date range",
-    "expiryUnknown": "Expiry not entered"
+    "expiryUnknown": "Expiry not entered",
+    "parityHeading": "Net reduction needed to match the other offer",
+    "parityNote": "This is an arithmetic target for the higher net offer, assuming everything else stays unchanged. It is not a recommended discount, verified savings or a reason to accept either offer.",
+    "parityEqual": "Entered net amounts are equal."
   },
   "tr": {
     "title": "İki yazılı satın alma teklifini karşılaştır",
@@ -71,7 +74,10 @@
     "expired": "Girilen geçerlilik süresi geçmiş",
     "notStarted": "Teklif tarihinden önce",
     "withinDates": "Girilen tarih aralığında",
-    "expiryUnknown": "Son geçerlilik tarihi girilmedi"
+    "expiryUnknown": "Son geçerlilik tarihi girilmedi",
+    "parityHeading": "Diğer teklifle eşitlenmek için gereken net indirim",
+    "parityNote": "Bu, diğer tüm koşullar aynı kalırsa net tutarı daha yüksek olan teklif için hesaplanan aritmetik hedeftir. Önerilen indirim, doğrulanmış tasarruf veya herhangi bir teklifi kabul etme gerekçesi değildir.",
+    "parityEqual": "Girilen net tutarlar eşit."
   },
   "zh": {
     "title": "比较两份书面购置报价",
@@ -108,7 +114,10 @@
     "expired": "超过输入的截止日期",
     "notStarted": "早于报价日期",
     "withinDates": "在输入日期范围内",
-    "expiryUnknown": "未填写截止日期"
+    "expiryUnknown": "未填写截止日期",
+    "parityHeading": "与另一报价持平所需减少的净应付金额",
+    "parityNote": "假设其他条件均不变，这是净应付金额较高的报价所需减少的计算金额，并非建议折扣、已核实的节省金额或接受任一报价的理由。",
+    "parityEqual": "输入的净应付金额相同。"
   },
   "hi": {
     "title": "दो लिखित खरीद प्रस्तावों की तुलना करें",
@@ -145,7 +154,10 @@
     "expired": "दर्ज समाप्ति तारीख बीत गई",
     "notStarted": "प्रस्ताव की तारीख से पहले",
     "withinDates": "दर्ज तारीख सीमा में",
-    "expiryUnknown": "समाप्ति तारीख दर्ज नहीं"
+    "expiryUnknown": "समाप्ति तारीख दर्ज नहीं",
+    "parityHeading": "दूसरे प्रस्ताव के बराबर होने के लिए आवश्यक शुद्ध राशि में कमी",
+    "parityNote": "अन्य सभी शर्तें समान रहने पर अधिक शुद्ध देय राशि वाले प्रस्ताव के लिए यह केवल गणितीय लक्ष्य है। यह सुझाई गई छूट, सत्यापित बचत या किसी प्रस्ताव को स्वीकार करने का आधार नहीं है।",
+    "parityEqual": "दर्ज की गई शुद्ध देय राशियाँ समान हैं।"
   },
   "pt-br": {
     "title": "Compare duas propostas de compra por escrito",
@@ -182,7 +194,10 @@
     "expired": "Após a validade informada",
     "notStarted": "Antes da data da proposta",
     "withinDates": "Dentro do intervalo informado",
-    "expiryUnknown": "Validade não informada"
+    "expiryUnknown": "Validade não informada",
+    "parityHeading": "Redução líquida necessária para igualar a outra proposta",
+    "parityNote": "É um objetivo aritmético para a proposta com maior valor líquido, mantendo todas as outras condições. Não é um desconto recomendado, uma economia confirmada nem motivo para aceitar qualquer proposta.",
+    "parityEqual": "Os valores líquidos informados são iguais."
   },
   "fr": {
     "title": "Comparer deux offres d’achat écrites",
@@ -219,7 +234,10 @@
     "expired": "Après l’expiration saisie",
     "notStarted": "Avant la date du devis",
     "withinDates": "Dans l’intervalle saisi",
-    "expiryUnknown": "Expiration non saisie"
+    "expiryUnknown": "Expiration non saisie",
+    "parityHeading": "Réduction du montant net nécessaire pour égaler l’autre offre",
+    "parityNote": "Il s’agit d’un objectif arithmétique pour l’offre au montant net le plus élevé, à conditions inchangées. Ce n’est ni une remise conseillée, ni une économie vérifiée, ni un motif pour accepter une offre.",
+    "parityEqual": "Les montants nets saisis sont égaux."
   },
   "de": {
     "title": "Zwei schriftliche Kaufangebote vergleichen",
@@ -256,7 +274,10 @@
     "expired": "Eingegebene Gültigkeit abgelaufen",
     "notStarted": "Vor dem Angebotsdatum",
     "withinDates": "Im eingegebenen Datumsbereich",
-    "expiryUnknown": "Gültigkeitsende fehlt"
+    "expiryUnknown": "Gültigkeitsende fehlt",
+    "parityHeading": "Nötige Senkung des Nettobetrags auf das Niveau des anderen Angebots",
+    "parityNote": "Dies ist ein rechnerischer Zielbetrag für das Angebot mit dem höheren Zahlbetrag bei sonst unveränderten Bedingungen. Er ist weder eine Rabattempfehlung noch eine bestätigte Ersparnis oder ein Grund zur Annahme eines Angebots.",
+    "parityEqual": "Die eingegebenen Zahlbeträge sind gleich."
   },
   "ru": {
     "title": "Сравнить два письменных предложения о покупке",
@@ -293,7 +314,10 @@
     "expired": "После указанного срока действия",
     "notStarted": "До даты предложения",
     "withinDates": "В указанном диапазоне дат",
-    "expiryUnknown": "Срок действия не указан"
+    "expiryUnknown": "Срок действия не указан",
+    "parityHeading": "Снижение суммы к оплате до уровня другого предложения",
+    "parityNote": "Это расчётная величина для предложения с большей суммой к оплате при неизменности остальных условий. Это не рекомендуемая скидка, не подтверждённая экономия и не основание принять любое из предложений.",
+    "parityEqual": "Введённые суммы к оплате равны."
   },
   "ja": {
     "title": "2件の書面見積もりを比較",
@@ -330,7 +354,10 @@
     "expired": "入力した有効期限を過ぎている",
     "notStarted": "見積日より前",
     "withinDates": "入力した日付の範囲内",
-    "expiryUnknown": "有効期限未入力"
+    "expiryUnknown": "有効期限未入力",
+    "parityHeading": "もう一方の見積もりと同額にするために必要な支払額の減額",
+    "parityNote": "他の条件が変わらないと仮定した場合の、支払額が高い見積もりに対する計算上の目安です。推奨値引き額、確認済みの節約額、いずれかの見積もりを受け入れる理由ではありません。",
+    "parityEqual": "入力された支払額は同じです。"
   },
   "es": {
     "title": "Comparar dos ofertas de compra por escrito",
@@ -367,6 +394,9 @@
     "expired": "Después de la caducidad indicada",
     "notStarted": "Antes de la fecha de la oferta",
     "withinDates": "Dentro del intervalo indicado",
-    "expiryUnknown": "Caducidad no indicada"
+    "expiryUnknown": "Caducidad no indicada",
+    "parityHeading": "Reducción del importe neto necesaria para igualar la otra oferta",
+    "parityNote": "Es un objetivo aritmético para la oferta con mayor importe neto, si todas las demás condiciones se mantienen. No es un descuento recomendado, un ahorro confirmado ni una razón para aceptar alguna oferta.",
+    "parityEqual": "Los importes netos introducidos son iguales."
   }
 }

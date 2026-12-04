@@ -1,5 +1,6 @@
 ---
 import buyerCopy from "../lib/purchase-journey-copy.json";
+import ownershipCopy from "../lib/ownership-alternatives-copy.json";
 import "../styles/project-tool-usability.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import {practicalGuideLinks,ADVISOR_DISCOVERY_NOTE} from "../lib/practical-guide-links.ts";
@@ -295,7 +296,7 @@ const schema={
       </section>
       <section class="guide-practical" aria-labelledby="guide-buyer-journey">
         <h2 id="guide-buyer-journey" tabindex="-1">{buyer.heading}</h2><p>{buyer.intro}</p>
-        <ol>{buyerSteps.map(step=><li><a href={step.href}>{step.text}</a></li>)}</ol>
+        <ol>{buyerSteps.map(step=><li><a href={step.href}>{step.text}</a>{step.href===costPath+"#farm-ownership-plan"&&<ul><li><a href={costPath+"#farm-ownership-alternatives"}>{ownershipCopy[lang][0]}</a></li></ul>}</li>)}</ol>
       </section>
       <section class="guide-checklist" aria-labelledby="guide-checklist-heading">
         <h2 id="guide-checklist-heading" tabindex="-1">{copy.worksheetTitle}</h2>

@@ -19,7 +19,7 @@ const read=path=>readFileSync(new URL('../src/'+path,import.meta.url),'utf8');
 test('all ten UI locales complete; no unmasked values or named controls sent to URL',()=>{
  const copy=JSON.parse(read('lib/ownership-alternatives-copy.json'));
  assert.deepEqual(Object.keys(copy).sort(),['en','tr','zh','hi','pt-br','fr','de','ru','ja','es'].sort());
- for(const values of Object.values(copy)){assert.equal(values.length,17);assert.ok(values.every(s=>typeof s==='string'&&s.trim()));}
+ for(const values of Object.values(copy)){assert.equal(values.length,18);assert.ok(values.every(s=>typeof s==='string'&&s.trim()));}
  const ui=read('components/FarmOwnershipAlternatives.astro');
  assert.match(ui,/data-ownership-alternatives data-clarity-mask="true"/);
  assert.match(ui,/data-alt-controls disabled/);
@@ -40,3 +40,23 @@ test("equivalent-work cost decomposition reconciles annual and ownership-period 
  assert.equal(ownershipCostBreakdown({...input,sameWork:false}),null);
  assert.equal(ownershipCostBreakdown({...input,left:{...left,resale:null}}),null);
 });
+
+ test("equal-cost crossing gives annual machine hours and the same optional work quantity",()=>{
+ const x=compare(input);
+ assert.ok(Math.abs(x.crossingDetails.annualHoursLeft-2000/3)<1e-9);
+ assert.equal(x.crossingDetails.annualHoursRight,500);
+ assert.ok(Math.abs(x.crossingDetails.annualWorkload-500/3)<1e-9);
+ assert.equal(compare({...input,annualWorkload:null}).crossingDetails.annualWorkload,null);
+ assert.equal(compare({...input,highFactor:1.2}).crossingDetails,null);
+ assert.equal(compare({...input,right:left}).crossingDetails,null);
+ assert.equal(compare({...input,sameWork:false}).feasibleLimit,null);
+ });
+ test("infeasible scenario identifies actual limiting side and never displays partial costs",()=>{
+ const x=compare({...input,right:{...right,annualHours:5000}});
+ assert.equal(x.feasibleLimit,8760/5000);assert.deepEqual(x.scenarios[2].infeasibleSides,["right"]);
+ assert.equal(x.scenarios[2].left,null);assert.equal(x.scenarios[2].right,null);assert.equal(x.scenarios[2].difference,null);
+ assert.deepEqual(x.scenarios[1].infeasibleSides,[]);
+ assert.deepEqual(compare({...input,left:{...left,annualHours:5000},right:{...right,annualHours:5000}}).scenarios[2].infeasibleSides,["left","right"]);
+ const exact=compare({...input,highFactor:8760/5000,right:{...right,annualHours:5000}});
+ assert.equal(exact.scenarios[2].feasible,true);
+ });
