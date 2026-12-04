@@ -11,7 +11,7 @@ test("exact visible disclosure opens; unrelated and hidden disclosures stay clos
  assert.equal(target.open,true);assert.equal(other.open,false);
 });
 test("opted-in tools import scoped styles",()=>{
- for(const name of ["FarmEstimates","FarmInvestmentPlanning","FarmPartialBudgetV157","FarmOwnershipAlternatives","EquipmentReference","FarmRequest","CatalogAtlas","FarmAccounts","FarmPlanner","FarmOverview","FieldLog","Machinery","FarmBackup","ModelCitation","SourceNetwork","KnowledgePath","TractorParts","PriceObservations","ForumTopic","ForumMediaGallery","ForumMemberPanel","TestReferences","WorkCard","TractorSelectionGuide","BrandDirectory"]){
+ for(const name of ["FarmEstimates","FarmInvestmentPlanning","FarmPartialBudgetV157","FarmOwnershipAlternatives","EquipmentReference","FarmRequest","CatalogAtlas","FarmAccounts","FarmPlanner","FarmOverview","FieldLog","Machinery","FarmBackup","ModelCitation","SourceNetwork","KnowledgePath","TractorParts","PriceObservations","TractorMarketPrice","TractorIntelligencePanel","ReviewedFamilyComparison","ForumTopic","ForumMediaGallery","ForumMemberPanel","TestReferences","TractorResearchTools","WorkCard","TractorSelectionGuide","BrandDirectory"]){
   const source=readFileSync(new URL("../src/components/"+name+".astro",import.meta.url),"utf8");
   assert.match(source,/import "\.\.\/styles\/project-tool-usability\.css";/);
   assert.match(source,/<(?:section|article|div) data-project-tool-usability\b/);
@@ -121,4 +121,31 @@ test("calendar month navigation crosses years and stops at supported date bounda
 test("all project labels for reports, calendar, drafts and evidence tools are present",()=>{
  const copy=JSON.parse(readFileSync(new URL("../src/lib/project-tool-copy.json",import.meta.url),"utf8"));
  for(const [lang,item] of Object.entries(copy))for(const key of ["draftKept","draftInvalid","viewReport","reportText","enteredValues","previousMonth","nextMonth","invalidMonth","resetReading","openModel","searchBrands","downloadBrands","downloadFailed","downloadReport","reportUnavailable","calculatedResults"])assert.ok(typeof item[key]==="string"&&item[key].trim(),lang+":"+key);
+});
+
+
+test("threshold reason text retains distinct boundary values and the localized comparison direction",async()=>{
+ const {classify}=await import("../src/lib/tractor-intelligence-core.ts");
+ const {intelligenceCopy}=await import("../src/lib/tractor-intelligence-i18n.ts");
+ const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
+ const source=readFileSync(new URL("../src/components/TractorResearchTools.astro",import.meta.url),"utf8");
+ assert.match(source,/labels:Object\.fromEntries\(keys\.map\(key=>\[key,c\[key\]\]\)\)/);
+ assert.match(source,/const thresholdFmt=new Intl\.NumberFormat\(root\.dataset\.locale\|\|'en',\{maximumSignificantDigits:17\}\)/);
+ assert.match(source,/criteria\.limit\+': '\+thresholdFmt\.format\(limit\)/);
+ assert.match(source,/metric\?thresholdFmt\.format\(metric\.value\):/);
+ for(const lang of locales){
+  const fmt=new Intl.NumberFormat(lang,{maximumSignificantDigits:17});
+  const oldFmt=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
+  assert.equal(oldFmt.format(100.001),oldFmt.format(100.002));
+  assert.notEqual(fmt.format(100.001),fmt.format(100.002));
+  assert.notEqual(fmt.format(100.00000000000001),fmt.format(100));
+  const labels=intelligenceCopy(lang);
+  for(const key of ["power","width","height","wheelbase"])assert.ok(labels[key].trim());
+ }
+ const metrics={power:{value:100.001},width:{value:2000.002},height:null,wheelbase:null};
+ assert.equal(classify(metrics,{power:100.002}),"fail");
+ assert.equal(classify(metrics,{power:100.001}),"pass");
+ assert.equal(classify(metrics,{width:2000.001}),"fail");
+ assert.equal(classify(metrics,{width:2000.002}),"pass");
+ assert.equal(classify(metrics,{height:2000}),"unknownEvidence");
 });

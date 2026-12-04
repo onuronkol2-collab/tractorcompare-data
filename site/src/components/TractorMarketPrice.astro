@@ -1,9 +1,13 @@
 ---
+import buyerCopy from "../lib/purchase-journey-copy.json";
+import quoteCopy from "../lib/purchase-quote-copy.json";
+import {equipmentModelFragment} from "../lib/farm-model-fragment.mjs";
+import "../styles/project-tool-usability.css";
 import type { TractorRecord } from "../lib/catalog";
 import { advisorText as t } from "../lib/advisor-i18n";
 import { COUNTRIES_BY_LOCALE } from "../lib/farm-advisor";
 import { MARKET_COUNTRIES, matchingPrice, formatMarketPriceRange } from "../lib/market-prices";
-import type { Locale } from "../lib/locales";
+import { localizedPath,type Locale } from "../lib/locales";
 import { localizedCountryName } from "../lib/country-display";
 interface Props {tractor:TractorRecord;lang:Locale}
 const {tractor,lang} = Astro.props;
@@ -16,7 +20,7 @@ const payload=JSON.stringify({
   lang,
 }).replace(/</g,"\\u003c");
 ---
-<section class="model-market-price" data-market-price-block={tractor.tractor_id}>
+<section data-project-tool-usability class="model-market-price" data-market-price-block={tractor.tractor_id}>
   <div class="container">
     <div class="model-market-heading">
       <h2>{t(lang,"priceTitle")}</h2>
@@ -39,6 +43,7 @@ const payload=JSON.stringify({
       {price?t(lang,"source")+": "+price.sourceName+" ↗":""}
     </a></p>
     <p class="model-market-price-note">{t(lang,"priceNote")}</p>
+    <nav data-project-tool-nav aria-label={buyerCopy[lang].heading}><a href={localizedPath(lang,"/guides/farm-cost-calculator/")+equipmentModelFragment(tractor.slug)}>{buyerCopy[lang].reviewModel}</a><a href={localizedPath(lang,"/guides/farm-cost-calculator/")+"#purchase-quote-comparison"}>{quoteCopy[lang].title}</a><a href={localizedPath(lang,"/guides/choosing-a-tractor/")+"#guide-buyer-journey"}>{buyerCopy[lang].heading}</a></nav>
     <script type="application/json" data-price-model-payload set:html={payload}></script>
   </div>
 </section>
@@ -81,7 +86,7 @@ const payload=JSON.stringify({
 .model-market-price {background:linear-gradient(110deg,#edf4e9,#f5f8f1);border-block:1px solid #d7e5d0;padding:28px 0}
 .model-market-heading {display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .model-market-heading h2{font-size:clamp(20px,2.4vw,27px);line-height:1.25;margin:0;letter-spacing:-.03em}
-.model-market-heading label{font-size:14px;font-weight:800;color:#304b37}
+.model-market-heading label{min-inline-size:0;max-inline-size:100%;font-size:14px;font-weight:800;color:#304b37}
 .model-market-heading select{margin-left:8px;min-height:44px;padding:9px 13px;border:1px solid #c5d5c2;border-radius:9px;background:white;color:#203c2a;font-size:14px}
 .model-market-price-value{font-size:clamp(23px,2.7vw,32px);font-weight:850;color:#24583a;margin-top:14px}
 .model-market-price-details,.model-market-price-note{font-size:13px;color:#52665a;line-height:1.7;margin:8px 0}
