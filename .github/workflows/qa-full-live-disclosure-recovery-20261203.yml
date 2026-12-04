@@ -1,0 +1,111 @@
+name: TractorVS independent maintenance evidence (QA only, never publication)
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/qa-full-live-disclosure-recovery-20261203.yml']
+permissions:
+  contents: read
+  checks: read
+concurrency:
+  group: tractorvs-maintenance-evidence-20261203
+  cancel-in-progress: false
+jobs:
+  maintenance-full-live-evidence:
+    if: github.head_ref == 'qa/full-live-disclosure-recovery-20261203' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.sha == '472cdfc536e9a76e09a8d54b92c667c28f31f6ea'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - project: chromium
+            engine: chromium
+          - project: firefox
+            engine: firefox
+          - project: webkit
+            engine: webkit
+          - project: mobile-chromium
+            engine: chromium
+    env:
+      CI: "true"
+      COMPARE_QA_PREDEPLOY: "false"
+      EXPECTED_LIVE_SHA: 472cdfc536e9a76e09a8d54b92c667c28f31f6ea
+      HARNESS_SHA: 0e351520d732a44ebf57783f5bcc67eaec6774e6
+      BROWSER_PROJECT: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0e351520d732a44ebf57783f5bcc67eaec6774e6
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Verify separate test harness identity
+        run: |
+          test "$(git rev-parse HEAD)" = "$HARNESS_SHA"
+          test "$(git hash-object site/e2e/tractorvs-live-compare.spec.mjs)" = 27121ba7c8b68a663463c1b888cda5ade48b53da
+          echo "MAINTENANCE_HARNESS=$HARNESS_SHA EXPECTED_LIVE=$EXPECTED_LIVE_SHA"
+      - name: Install locked dependencies and existing pinned browser tools
+        run: |
+          npm install --global npm@12.2.3
+          npm ci --prefer-offline --no-audit --no-fund
+          npm install --prefer-offline --no-save --package-lock=false --ignore-scripts @playwright/test@1.65.1
+      - name: Install only required browser engine
+        env:
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: npx playwright install --with-deps "$BROWSER_ENGINE"
+      - name: Verify exact trusted production before interactions
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TRACTORVS_REQUIRE_WORKERS_BUILD: "true"
+          TRACTORVS_REQUIRE_EXACT_TARGET: "true"
+          TRACTORVS_EXACT_SNAPSHOT: "true"
+        run: |
+          node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" / /tr/ /zh/ /hi/ /pt-br/ /fr/ /de/ /ru/ /ja/ /es/
+          node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" /tr/compare/ /tr/guides/farm-cost-calculator/
+      - name: Execute unchanged full corrected public browser suite
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/tractorvs-maintenance-browser-report.json
+        run: npx playwright test --config site/playwright.live.config.mjs --project="$BROWSER_PROJECT"
+      - name: Require all 63 exact named cases with zero skips or flaky retries
+        run: |
+          node site/scripts/verify-live-browser-report.mjs "$RUNNER_TEMP/tractorvs-maintenance-browser-report.json" "$BROWSER_PROJECT" false
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const r=JSON.parse(readFileSync(process.argv[1],"utf8"));if(r.stats.expected!==63||r.stats.skipped!==0||r.stats.unexpected!==0||r.stats.flaky!==0)process.exit(1)' "$RUNNER_TEMP/tractorvs-maintenance-browser-report.json"
+      - name: Recheck exact trusted production after interactions
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TRACTORVS_REQUIRE_WORKERS_BUILD: "true"
+          TRACTORVS_REQUIRE_EXACT_TARGET: "true"
+          TRACTORVS_EXACT_SNAPSHOT: "true"
+        run: |
+          node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" / /tr/ /zh/ /hi/ /pt-br/ /fr/ /de/ /ru/ /ja/ /es/
+          node site/scripts/live-release-readiness.mjs "$EXPECTED_LIVE_SHA" /tr/compare/ /tr/guides/farm-cost-calculator/
+      - name: Save read-only maintenance evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: maintenance-evidence-${{ matrix.project }}
+          path: |
+            ${{ runner.temp }}/tractorvs-maintenance-browser-report.json
+            playwright-live-report
+            test-results-live
+            site/playwright-live-report
+            site/test-results-live
+          if-no-files-found: ignore
+          retention-days: 7
+  maintenance-review-summary:
+    needs: maintenance-full-live-evidence
+    if: always() && github.head_ref == 'qa/full-live-disclosure-recovery-20261203' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Require all four independent maintenance evidence projects
+        env:
+          MATRIX_RESULT: ${{ needs.maintenance-full-live-evidence.result }}
+        run: |
+          test "$MATRIX_RESULT" = success
+          echo "252 complete maintenance evidence cases on 472cdfc536e9a76e09a8d54b92c667c28f31f6ea, harness 0e351520d732a44ebf57783f5bcc67eaec6774e6. This PR-only run is NOT the trusted-main release-barrier receipt or independent reviewer approval. Never merge this QA-only draft." >> "$GITHUB_STEP_SUMMARY"
