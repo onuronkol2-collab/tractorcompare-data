@@ -100,3 +100,14 @@ test("browser completion wakes only the API-associated exact current sitemap can
  assert.throws(()=>validateEnvironment({...wake,PILOT_PROTECTED_EXECUTOR:"false"},"publish"));
  assert.throws(()=>validateEnvironment(wake,"verify"));
 });
+
+test("post-browser observation workflow uses trusted main and cannot publish",()=>{
+ const r=readFileSync(new URL("../../.github/workflows/tractorvs-sitemap-reobservation.yml",import.meta.url),"utf8");
+ const e=readFileSync(new URL("../../.github/workflows/tractorvs-protected-release-executor.yml",import.meta.url),"utf8");
+ assert.match(r,/workflows: \["TractorVS browser smoke and accessibility baseline"\]/);
+ assert.match(r,/ref: \$\{\{ github.sha \}\}/);
+ assert.match(r,/statuses: write/);
+ assert.doesNotMatch(r,/APP_PRIVATE_KEY|secure-publisher|contents: write|pull-requests: write/);
+ assert.match(e,/workflows: \["TractorVS sitemap re-observation after browser QA"\]/);
+ assert.match(e,/branches: \[main\]/);
+});
