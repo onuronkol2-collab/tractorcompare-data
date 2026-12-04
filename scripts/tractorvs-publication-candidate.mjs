@@ -2,6 +2,9 @@
 // minted here. Call only from the trusted main workflow after evidence validation.
 import {createHash} from "node:crypto";
 export const REPO="onuronkol2-collab/tractorcompare-data";
+// Shared immutable history horizon; not a current source-evidence TTL.
+export const SITEMAP_HISTORY_MAX_MS=2*60*60_000;
+const RECONCILE_GRACE_MS=5*60_000;
 const ALLOWED=Object.freeze({
  catalog:["site/src/data/public-catalog-sync.json"],
  forum:["site/src/data/public-forum-sync.json"],
@@ -91,10 +94,16 @@ export async function reconcileExpiredMachineCandidate({api,number,baseSha,now=D
  const head=pr.head.sha,commit=await api("/git/commits/"+head);
  assert(commit.sha===head&&commit.parents?.length===1&&shaOk(commit.parents[0].sha),"Unverified old candidate parent");
  const oldBase=commit.parents[0].sha;
+ // Post-browser re-observation can still legitimately finish for an exact
+ // current-parent sitemap candidate. Do not let a concurrent writer close it
+ // within its bounded history horizon plus the existing five-minute grace.
+ // This is retention only: it neither reuses expired evidence nor authorizes
+ // merge, and obsolete-parent candidates keep the existing recovery policy.
+ if(kind==="sitemap"&&oldBase===baseSha&&now-created<SITEMAP_HISTORY_MAX_MS+RECONCILE_GRACE_MS)return false;
  // The pull API can retain the recorded base SHA even after main advances.
  // Only the exact verified parent or the requested current main is acceptable.
  if(pr.base.sha!==baseSha&&pr.base.sha!==oldBase)return false;
- if(pr.base.sha!==baseSha){
+ if(oldBase!==baseSha){
   const ancestry=await api("/compare/"+oldBase+"..."+baseSha+"?per_page=1");
   if(ancestry.status!=="ahead"||ancestry.behind_by!==0||ancestry.merge_base_commit?.sha!==oldBase)return false;
  }
@@ -103,8 +112,9 @@ export async function reconcileExpiredMachineCandidate({api,number,baseSha,now=D
  assert(pr.head.ref===plan.branch&&pr.body===candidateBody(plan),"Unverified old candidate identity");
  const diff=await api("/compare/"+oldBase+"..."+head+"?per_page=100");
  assert(diff.status==="ahead"&&diff.ahead_by===1&&diff.behind_by===0&&diff.files?.length===plan.files.length&&plan.files.every(f=>diff.files.some(x=>x.filename===f.path&&x.status==="modified"&&x.sha===blobSha(f.content))),"Unverified old candidate bytes");
- // Source evidence expires after 20 minutes. A candidate older than 25 minutes
- // is reconciled only if it is still exactly machine-generated and untouched.
+ // Ordinary source evidence expires after 20 minutes; the existing 25-minute
+ // minimum and the current-parent sitemap retention guard above both apply.
+ // Reconcile only exact machine-generated, untouched candidates.
  const hasDiscussion=async()=>{const [reviews,comments]=await Promise.all([api("/pulls/"+number+"/reviews?per_page=100"),api("/issues/"+number+"/comments?per_page=100")]);return !Array.isArray(reviews)||!Array.isArray(comments)||reviews.length!==0||comments.length>=100||comments.some(c=>!isPreviewReceipt(c,head));};
  if(await hasDiscussion())return false;
  const fresh=await get(),ref=await api("/git/ref/heads/"+plan.branch);

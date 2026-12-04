@@ -50,7 +50,13 @@ export function ownerPRReadiness(pr,selection,files,checks){
  if(matchesAuthorizedPR(pr,selection,files))return "verified";
  if(pr.mergeable===false)return "invalid";
  if(pr.mergeable===null&&(pr.mergeable_state==="unknown"||pr.mergeable_state==null))return "pending";
- if(pr.mergeable===true&&pr.mergeable_state==="blocked"&&pendingOwnerChecks(checks))return "pending";
+ if(pr.mergeable===true&&pr.mergeable_state==="blocked"){
+  if(pendingOwnerChecks(checks))return "pending";
+  // A green partial inventory is not a complete CI suite. Wait only in the
+  // bounded read-only scan; the final exact-SHA merge gate is unchanged.
+  const missing=missingOwnerChecks({selection,checks,files});
+  if(missing&&missing.length>0)return "pending";
+ }
  return "invalid";
 }
 
@@ -87,11 +93,11 @@ export function conditionalSkipEvidence(c,runs,head,checks){
 export function allowedSkip(c,runs,head,checks){
  return conditionalSkipEvidence(c,runs,head,checks)==="verified";
 }
-export function assessOwnerEvidence({selection,checks,statuses,runs,files=[]}){
- const {head,base}=selection;
- if(!sha(head)||!sha(base)||!Array.isArray(checks)||!Array.isArray(statuses)||!Array.isArray(runs)||!browserRequiredNames(checks)||checks.some(c=>c.head_sha!==head))return false;
+function ownerRequirements(files,checks){
+ const names=browserRequiredNames(checks);
+ if(!names)return null;
  const req=requiredCandidateChecks("sitemap").filter(r=>!r.name.startsWith("browser-projects ("));
- req.push(...browserRequiredNames(checks).map(name=>({name,appId:15368,path:wf("playwright-accessibility"),event:"pull_request"})));
+ req.push(...names.map(name=>({name,appId:15368,path:wf("playwright-accessibility"),event:"pull_request"})));
  if(files.some(f=>/^(supabase\/|\.github\/workflows\/site-health-safety\.yml$)/.test(f.filename)))for(const name of ["isolated-rls (baseline)","isolated-rls (candidate)","isolated-rls (rollback)","dependency-audit","forum-clock"])req.push({name,appId:15368,path:wf("site-health-safety"),event:"pull_request"});
  const changed=files.map(f=>f.filename);
  const candidateInputs=changed.some(p=>["scripts/tractorvs-publication-candidate.mjs","site/tests/publication-candidate.test.mjs"].includes(p));
@@ -99,6 +105,26 @@ export function assessOwnerEvidence({selection,checks,statuses,runs,files=[]}){
  if(candidateInputs||changed.some(p=>[".github/workflows/tractorvs-forum-publication-autosync.yml","scripts/tractor-forum-publication-autosync.mjs","scripts/tractor-forum-publication-autosync.test.mjs","site/src/data/public-forum-sync.json"].includes(p)))req.push({name:"validate",appId:15368,path:wf("tractorvs-forum-publication-autosync"),event:"pull_request"});
  if(changed.some(p=>p==="AGENTS.md"||p===".github/workflows/tractorvs-forum-translation.yml"||/^scripts\/tractor-forum-(?:manual-translation-qa|translate-dispatch|cloudflare-smoke|cloudflare-batch)/.test(p)||p.startsWith("supabase/functions/tractor-forum-translate/")))req.push({name:"check",appId:15368,path:wf("tractorvs-forum-translation"),event:"pull_request"});
  if(files.some(f=>/^site\/src\//.test(f.filename)))req.push({name:"production-research-browser",appId:15368,path:wf("tractorvs-nonforum-research-qa"),event:"pull_request"});
+ return req;
+}
+// Diagnostic lower bound only: name/provider counts identify absent check runs,
+// never certify workflow origin, test success, or release eligibility. The
+// same canonical requirements are used by the strict final evaluator below.
+export function missingOwnerChecks({selection,checks,files=[]}){
+ const {head,base}=selection??{};
+ if(!sha(head)||!sha(base)||!Array.isArray(files)||!Array.isArray(checks)||checks.some(c=>c?.head_sha!==head||typeof c.name!=="string"||!Number.isSafeInteger(c.app?.id)))return null;
+ const req=ownerRequirements(files,checks);
+ if(!req)return null;
+ const key=r=>JSON.stringify([r.name,r.appId]);
+ const required=new Map(),observed=new Map();
+ for(const r of req){const k=key(r),old=required.get(k);required.set(k,{name:r.name,appId:r.appId,required:(old?.required??0)+1});}
+ for(const c of checks){const k=key({name:c.name,appId:c.app.id});observed.set(k,(observed.get(k)??0)+1);}
+ return [...required.entries()].flatMap(([k,r])=>{const count=observed.get(k)??0;return count<r.required?[{...r,observed:count}]:[];});
+}
+export function assessOwnerEvidence({selection,checks,statuses,runs,files=[]}){
+ const {head,base}=selection;
+ if(!sha(head)||!sha(base)||!Array.isArray(checks)||!Array.isArray(statuses)||!Array.isArray(runs)||!browserRequiredNames(checks)||checks.some(c=>c.head_sha!==head))return false;
+ const req=ownerRequirements(files,checks);
  for(const r of req){const found=checks.filter(c=>origin(c,r,runs,head));if(found.length!==1||found[0].status!=="completed"||found[0].conclusion!=="success")return false;}
  for(const c of checks)if(c.status!=="completed"||!(c.conclusion==="success"||c.conclusion==="skipped"&&allowedSkip(c,runs,head,checks)))return false;
  const latest=[...new Map(statuses.slice().reverse().map(s=>[s.context,s])).values()];

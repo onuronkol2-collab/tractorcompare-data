@@ -1,4 +1,5 @@
 // Pure fail-closed policy for the protected candidate release path.
+import {SITEMAP_REOBS_CONTEXT,trustedSitemapReobservationRun,sitemapReobservationWindow,statusRunId,statusTimeBoundToRun} from "./tractorvs-sitemap-reobservation-policy.mjs";
 export const REPO="onuronkol2-collab/tractorcompare-data";
 export const INDEPENDENT_CONTEXT="TractorVS / independent publication evidence";
 export const OLD_CONTEXT="TractorVS / verified release readiness";
@@ -75,7 +76,7 @@ export function trustedIndependentRun(status,runs,{number,head,base}){
  const matches=run.pull_requests.filter(p=>p.number===number&&p.url===repoApi+"/pulls/"+number&&p.head?.sha===head&&p.base?.sha===base&&p.base?.ref==="main"&&p.head?.repo?.url===repoApi&&p.base?.repo?.url===repoApi);
  return matches.length===1;
 }
-export function evaluateCandidateChecks({number,kind,sha,base,checks,statuses,runs,now=Date.now()}){
+export function evaluateCandidateChecks({number,kind,sha,base,checks,statuses,runs,now=Date.now(),sourceAt,associatedPRs}){
  if(!shaOk(sha)||!shaOk(base)||!Array.isArray(checks)||!Array.isArray(statuses)||!Array.isArray(runs)||checks.some(c=>c.head_sha!==sha))return {state:"failure",reason:"Invalid exact-head evidence"};
  const req=requiredCandidateChecks(kind);
  const matches=(c,r)=>c.name===r.name&&c.app?.id===r.appId&&(!r.path||verifiedRun(c,runs,sha,r.path,r.event));
@@ -98,6 +99,17 @@ export function evaluateCandidateChecks({number,kind,sha,base,checks,statuses,ru
  }
  const evidence=latest.find(s=>s.context===INDEPENDENT_CONTEXT);
  if(!evidence||!trustedIndependentRun(evidence,runs,{number,head:sha,base}))return {state:"pending",reason:"Independent trusted evidence missing"};
+ if(kind==="sitemap"){
+  const initialRun=runs.find(r=>r.id===statusRunId(evidence));
+  if(!statusTimeBoundToRun(evidence,initialRun))return {state:"failure",reason:"Initial sitemap proof timestamp untrusted"};
+  const proof=latest.find(s=>s.context===SITEMAP_REOBS_CONTEXT);
+  if(!proof)return {state:"pending",reason:"Fresh post-browser sitemap re-observation missing"};
+  const run=trustedSitemapReobservationRun(proof,runs,{number,head:sha,base,associatedPRs});
+  if(!run)return {state:"failure",reason:"Untrusted sitemap re-observation"};
+  const freshUntil=sitemapReobservationWindow({sourceAt,initialAt:evidence.updated_at??evidence.created_at,observationStartedAt:run.run_started_at,proofAt:proof.updated_at??proof.created_at,now});
+  if(freshUntil===null)return {state:"failure",reason:"Sitemap re-observation expired or invalid"};
+  return {state:"success",reason:"Exact checks and fresh independent sitemap re-observation verified; no merge authorization implied",freshUntil,reobservationRunId:run.id};
+ }
  const at=Date.parse(evidence.updated_at??evidence.created_at);
  if(!Number.isFinite(at)||at>now+1000||now-at>20*60*1000)return {state:"failure",reason:"Independent evidence expired"};
  return {state:"success",reason:"Exact category checks and independent evidence verified; no merge authorization implied"};

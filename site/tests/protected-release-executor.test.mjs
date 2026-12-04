@@ -100,3 +100,44 @@ test("browser completion wakes only the API-associated exact current sitemap can
  assert.throws(()=>validateEnvironment({...wake,PILOT_PROTECTED_EXECUTOR:"false"},"publish"));
  assert.throws(()=>validateEnvironment(wake,"verify"));
 });
+
+test("post-browser observation workflow uses trusted main and cannot publish",()=>{
+ const r=readFileSync(new URL("../../.github/workflows/tractorvs-sitemap-reobservation.yml",import.meta.url),"utf8");
+ const e=readFileSync(new URL("../../.github/workflows/tractorvs-protected-release-executor.yml",import.meta.url),"utf8");
+ assert.match(r,/workflows: \["TractorVS browser smoke and accessibility baseline"\]/);
+ assert.match(r,/ref: \$\{\{ github.sha \}\}/);
+ assert.match(r,/statuses: write/);
+ assert.match(r,/workflow_dispatch:/);
+ assert.match(r,/browser_run_id:/);
+ assert.match(r,/github\.actor_id == '356616554'/);
+ assert.match(r,/github\.triggering_actor == 'onuronkol2-collab'/);
+ assert.match(r,/group: tractorvs-sitemap-reobservation\n  cancel-in-progress: false/);
+ // Manual re-observation is consumed only by the existing scheduled scan;
+ // the automatic wake-up still requires a successful workflow_run event.
+ assert.match(e,/github\.event\.workflow_run\.event == 'workflow_run'/);
+ assert.doesNotMatch(r,/APP_PRIVATE_KEY|secure-publisher|contents: write|pull-requests: write/);
+ assert.match(e,/workflows: \["TractorVS sitemap re-observation after browser QA"\]/);
+ assert.match(e,/branches: \[main\]/);
+});
+
+test("sitemap event wake remains pinned through all three merge evidence reads",async()=>{
+ const sitemap={...selection,kind:"sitemap"},p={...pr,title:"Publication candidate: sitemap",head:{...pr.head,ref:"ops/publication-candidate/sitemap/"+base.slice(0,12)+"-"+head.slice(0,16)}};
+ function scenario(ids){
+  const m=mock();let i=0;
+  const api=async(path,method="GET",body)=>path==="/pulls/42"&&!m.writes.length?{data:p}:m.api(path,method,body);
+  const check=async()=>({state:"ready",...sitemap,freshUntil:m.now+120_000,reobservationRunId:ids[i++]});
+  return {...m,api,writeApi:api,check,count:()=>i};
+ }
+ const valid=scenario([123,123,123]);
+ assert.equal((await mergeExact({...valid,selection:sitemap,reobservationRunId:123})).mergedSha,merged);
+ assert.equal(valid.count(),3);assert.equal(valid.writes.length,1);
+ for(const ids of [[124,123,123],[123,124,123],[123,123,124],[undefined,123,123],[123,undefined,123],[123,123,undefined]]){
+  const m=scenario(ids);await assert.rejects(mergeExact({...m,selection:sitemap,reobservationRunId:123}),/RELEASE_EXACT_EVIDENCE_UNAVAILABLE/);assert.equal(m.writes.length,0);
+ }
+ for(const id of [0,-1,NaN,"123",null]){
+  const m=scenario([123,123,123]);await assert.rejects(mergeExact({...m,selection:sitemap,reobservationRunId:id}),/RELEASE_EXACT_EVIDENCE_UNAVAILABLE/);assert.equal(m.writes.length,0);
+ }
+ // Existing scheduled scan has no wake ID; it may consume a newer valid proof.
+ const scheduled=scenario([123,124,125]);assert.equal((await mergeExact({...scheduled,selection:sitemap})).mergedSha,merged);
+ const catalog=mock();await assert.rejects(mergeExact({...catalog,selection,reobservationRunId:123}),/RELEASE_EXACT_EVIDENCE_UNAVAILABLE/);assert.equal(catalog.writes.length,0);
+});
