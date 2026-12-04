@@ -18,5 +18,10 @@
     "audit:versions": "node site/scripts/dependency-version-audit.mjs",
     "prepare:latest": "node site/scripts/prepare-latest-lockfiles.mjs"
   },
-  "packageManager": "npm@12.2.3"
+  "packageManager": "npm@12.2.3",
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.1"
+    }
+  }
 }

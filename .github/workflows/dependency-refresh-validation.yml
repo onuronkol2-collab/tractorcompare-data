@@ -8,6 +8,8 @@ on:
       - "site/package.json"
       - "site/package-lock.json"
       - "site/scripts/prepare-latest-lockfiles.mjs"
+      - "site/scripts/audit-locked-dependency-graphs.mjs"
+      - "site/tests/dependency-audit-report.test.mjs"
       - ".github/workflows/dependency-refresh-validation.yml"
 permissions:
   contents: read
@@ -16,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   resolve:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/infra-latest-20261201'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/infra-latest-20261202'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -24,7 +26,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26.14.0"
           package-manager-cache: false
@@ -77,6 +79,12 @@ jobs:
               node -e 'const x=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"));if(x.error||!x.metadata?.vulnerabilities)throw Error("Incomplete audit"); console.log("AUDIT_SUMMARY "+JSON.stringify(x.metadata.vulnerabilities));if(x.metadata.vulnerabilities.high||x.metadata.vulnerabilities.critical)process.exitCode=1' "$dir/$layout-audit.json"
             )
           done
+      - name: Audit committed and separately resolved QA dependency graphs
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/latest-evidence"
+          node --test site/tests/dependency-audit-report.test.mjs
+          node site/scripts/audit-locked-dependency-graphs.mjs "$RUNNER_TEMP/latest-evidence"
       - name: Retain exact dependency evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -86,7 +94,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   python-resolve:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/infra-latest-20261201'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/infra-latest-20261202'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -95,11 +103,11 @@ jobs:
           python-version: "3.15.2"
       - name: Check image and translation Python wheel resolution
         run: |
-          python -m pip install --dry-run --ignore-installed --only-binary=:all: --report "$RUNNER_TEMP/python-deps.json" Pillow==13.0.0 PyYAML==6.0.4 transformers==5.24.1 sentencepiece==0.2.3
+          python -m pip install --dry-run --ignore-installed --only-binary=:all: --report "$RUNNER_TEMP/python-deps.json" Pillow==13.0.0 PyYAML==6.0.4 transformers==5.25.1 sentencepiece==0.2.3
           # Download only the exact CPU wheel from the official CPU index.
           python -m pip download --no-deps --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu --dest "$RUNNER_TEMP/torch-wheel" torch==2.15.0
           # Resolve ordinary dependencies on PyPI, not the restricted CPU index.
-          python -m pip install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple --report "$RUNNER_TEMP/torch-deps.json" "$RUNNER_TEMP"/torch-wheel/torch-*.whl transformers==5.24.1 sentencepiece==0.2.3
+          python -m pip install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple --report "$RUNNER_TEMP/torch-deps.json" "$RUNNER_TEMP"/torch-wheel/torch-*.whl transformers==5.25.1 sentencepiece==0.2.3
       - name: Retain wheel evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

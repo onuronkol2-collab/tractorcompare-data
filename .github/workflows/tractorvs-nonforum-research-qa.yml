@@ -55,7 +55,7 @@ jobs:
       RESEARCH_QA_PREDEPLOY: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26.14.0"
           package-manager-cache: false
@@ -76,7 +76,7 @@ jobs:
       - name: Install locked project and pinned QA tools
         run: |
           npm ci --prefer-offline --no-audit --no-fund
-          npm install --prefer-offline --no-save --package-lock=false --ignore-scripts @playwright/test@1.65.1
+          npm install --prefer-offline --no-save --package-lock=false --ignore-scripts @playwright/test@1.65.2
       - name: Test execution evidence gate (offline)
         run: node --test site/tests/research-qa-report.test.mjs
       - name: List predeployment test inventory (not a live UX pass)
