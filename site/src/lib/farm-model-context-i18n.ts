@@ -1,5 +1,5 @@
 import type {Locale} from "./locales";
-const keys=["choose","select","facts","empty","open","caution","fieldArea","operatingPerHa","operatingField","areaUnit","search","matches","noMatch"] as const;
+const keys=["choose","select","facts","empty","open","caution","fieldArea","operatingPerHa","operatingField","areaUnit","search","matches","noMatch","resetShortlist","confirmShortlistReset"] as const;
 const rows:Record<Locale,readonly string[]>={
   "en": [
     "Choose a published tractor model",
@@ -14,7 +14,9 @@ const rows:Record<Locale,readonly string[]>={
     "Area unit",
     "Search brand, model, variant or market",
     "Matching models",
-    "No matching model"
+    "No matching model",
+    "Reset unreadable shortlist",
+    "The saved shortlist cannot be read. Reset only this shortlist and start again? Existing unreadable entries will be lost."
   ],
   "tr": [
     "Yayımlanmış bir traktör modeli seç",
@@ -29,7 +31,9 @@ const rows:Record<Locale,readonly string[]>={
     "Alan birimi",
     "Marka, model, varyant veya pazar ara",
     "Eşleşen modeller",
-    "Eşleşen model yok"
+    "Eşleşen model yok",
+    "Okunamayan kısa listeyi sıfırla",
+    "Kayıtlı kısa liste okunamıyor. Yalnızca bu kısa liste sıfırlansın mı? Okunamayan kayıtlar kaybolacaktır."
   ],
   "de": [
     "Veröffentlichtes Traktormodell auswählen",
@@ -44,7 +48,9 @@ const rows:Record<Locale,readonly string[]>={
     "Flächeneinheit",
     "Marke, Modell, Variante oder Markt suchen",
     "Passende Modelle",
-    "Kein passendes Modell"
+    "Kein passendes Modell",
+    "Nicht lesbare Merkliste zurücksetzen",
+    "Die gespeicherte Merkliste ist nicht lesbar. Nur diese Liste zurücksetzen? Nicht lesbare Einträge gehen verloren."
   ],
   "fr": [
     "Choisir un modèle de tracteur publié",
@@ -59,7 +65,9 @@ const rows:Record<Locale,readonly string[]>={
     "Unité de surface",
     "Rechercher marque, modèle, variante ou marché",
     "Modèles correspondants",
-    "Aucun modèle correspondant"
+    "Aucun modèle correspondant",
+    "Réinitialiser la liste illisible",
+    "La liste enregistrée est illisible. Réinitialiser uniquement cette liste ? Les entrées illisibles seront perdues."
   ],
   "es": [
     "Elegir un modelo de tractor publicado",
@@ -74,7 +82,9 @@ const rows:Record<Locale,readonly string[]>={
     "Unidad de superficie",
     "Buscar marca, modelo, variante o mercado",
     "Modelos coincidentes",
-    "Ningún modelo coincide"
+    "Ningún modelo coincide",
+    "Restablecer la lista ilegible",
+    "No se puede leer la lista guardada. ¿Restablecer solo esta lista? Se perderán las entradas ilegibles."
   ],
   "pt-br": [
     "Escolher um modelo de trator publicado",
@@ -89,7 +99,9 @@ const rows:Record<Locale,readonly string[]>={
     "Unidade de área",
     "Pesquisar marca, modelo, versão ou mercado",
     "Modelos correspondentes",
-    "Nenhum modelo encontrado"
+    "Nenhum modelo encontrado",
+    "Redefinir lista ilegível",
+    "Não é possível ler a lista salva. Redefinir apenas esta lista? As entradas ilegíveis serão perdidas."
   ],
   "ru": [
     "Выберите опубликованную модель трактора",
@@ -104,7 +116,9 @@ const rows:Record<Locale,readonly string[]>={
     "Единица площади",
     "Поиск марки, модели, варианта или рынка",
     "Подходящие модели",
-    "Нет совпадений"
+    "Нет совпадений",
+    "Сбросить нечитаемый список",
+    "Сохранённый список невозможно прочитать. Сбросить только этот список? Нечитаемые записи будут утрачены."
   ],
   "zh": [
     "选择已发布的拖拉机型号",
@@ -119,7 +133,9 @@ const rows:Record<Locale,readonly string[]>={
     "面积单位",
     "搜索品牌、型号、版本或市场",
     "匹配型号",
-    "没有匹配的型号"
+    "没有匹配的型号",
+    "重置无法读取的收藏列表",
+    "无法读取已保存的收藏列表。仅重置此列表吗？无法读取的记录将丢失。"
   ],
   "ja": [
     "公開済みトラクター型式を選択",
@@ -134,7 +150,9 @@ const rows:Record<Locale,readonly string[]>={
     "面積単位",
     "ブランド、型式、仕様、市場を検索",
     "一致する型式",
-    "一致する型式なし"
+    "一致する型式なし",
+    "読み取れない候補リストをリセット",
+    "保存済み候補リストを読み取れません。このリストだけをリセットしますか？読み取れない記録は失われます。"
   ],
   "hi": [
     "प्रकाशित ट्रैक्टर मॉडल चुनें",
@@ -149,7 +167,9 @@ const rows:Record<Locale,readonly string[]>={
     "क्षेत्रफल इकाई",
     "ब्रांड, मॉडल, वैरिएंट या बाज़ार खोजें",
     "मिलते मॉडल",
-    "कोई मिलता मॉडल नहीं"
+    "कोई मिलता मॉडल नहीं",
+    "अपठनीय चयन सूची रीसेट करें",
+    "सहेजी गई सूची पढ़ी नहीं जा सकती। केवल इस सूची को रीसेट करें? अपठनीय रिकॉर्ड खो जाएँगे।"
   ]
 };
 export function farmModelText(lang:Locale):Record<typeof keys[number],string>{return Object.fromEntries(keys.map((key,i)=>[key,rows[lang][i]])) as Record<typeof keys[number],string>}

@@ -38,6 +38,12 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
   </div>
   <div class="alt-table" tabindex="0" role="region" aria-label={p.sameWorkBreakdown}><table data-alt-breakdown><caption>{p.sameWorkBreakdown}</caption><thead><tr><th scope="col">{projectToolCopy[lang].calculatedResults}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">{quoteCopy[lang].difference}</th></tr></thead><tbody>{breakdownFields.map(([key,label])=><tr><th scope="row">{label}</th>{["left","right","difference"].map(side=><td data-alt-breakdown-cell={key+":"+side}>—</td>)}</tr>)}</tbody></table></div><p>{p.sameWorkBreakdownNote}</p>
   <p><strong data-alt-crossing-label>{u[7]}: </strong><span data-alt-crossing>—</span></p>
+  <dl data-alt-crossing-details hidden>
+   <dt>A · {c.annualHours}</dt><dd data-alt-crossing-hours="left">—</dd>
+   <dt>B · {c.annualHours}</dt><dd data-alt-crossing-hours="right">—</dd>
+   <dt data-alt-crossing-workload-row hidden>{u[13]}</dt><dd data-alt-crossing-workload-row data-alt-crossing-workload hidden>—</dd>
+  </dl>
+  <p data-alt-limit hidden><strong data-alt-limit-label>{u[17]}: </strong><span data-alt-limit-value>—</span></p>
   <button type="button" data-alt-download disabled>{projectToolCopy[lang].downloadReport}</button><details data-project-report-preview hidden><summary>{projectToolCopy[lang].viewReport}</summary><label>{projectToolCopy[lang].reportText}<textarea rows="10" readonly data-project-report-text></textarea></label></details>
  </div>
  <p><a lang="en" href="https://www.ontario.ca/page/budgeting-farm-machinery-costs">Ontario — Budgeting farm machinery costs</a></p>
@@ -52,13 +58,16 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
   if(!form||!controls||!results||!status||!crossing)continue;
   const fmt=new Intl.NumberFormat(root.dataset.locale,{maximumSignificantDigits:12}),percent=new Intl.NumberFormat(root.dataset.locale,{style:"percent",maximumFractionDigits:3});
   const show=(n:number|null)=>n===null?"—":fmt.format(n);
+  const crossingDetails=results.querySelector<HTMLElement>("[data-alt-crossing-details]"),limit=results.querySelector<HTMLElement>("[data-alt-limit]");
+  const crossingWorkloadRows=[...results.querySelectorAll<HTMLElement>("[data-alt-crossing-workload-row]")];
+  const setText=(selector:string,value:string)=>{const el=results.querySelector(selector);if(!el)throw new Error("Missing ownership result");el.textContent=value;};
   const download=root.querySelector<HTMLButtonElement>("[data-alt-download]");
   let snapshot="",report="";
   const inputs=[...form.querySelectorAll<HTMLInputElement>("[data-alt-input]")];
   const state=()=>JSON.stringify(inputs.map(input=>[input.dataset.altInput,input.type==="checkbox"?input.checked:input.value]));
   const current=()=>!!report&&form.checkValidity()&&state()===snapshot;
   const preview=mountProjectReportPreview(root,()=>{if(current())return true;clear();return false});
-  const clear=()=>{snapshot=report="";preview.clear();if(download)download.disabled=true;results.hidden=true;status.textContent="";crossing.textContent="—";for(const row of results.querySelectorAll("[data-alt-row] th,[data-alt-row] td,[data-alt-breakdown-cell]"))row.textContent="—";};
+  const clear=()=>{snapshot=report="";preview.clear();if(download)download.disabled=true;results.hidden=true;status.textContent="";crossing.textContent="—";if(crossingDetails)crossingDetails.hidden=true;if(limit)limit.hidden=true;for(const row of crossingWorkloadRows)row.hidden=true;for(const row of results.querySelectorAll("[data-alt-row] th,[data-alt-row] td,[data-alt-breakdown-cell],[data-alt-crossing-hours],[data-alt-crossing-workload],[data-alt-limit-value]"))row.textContent="—";};
   form.addEventListener("input",clear);form.addEventListener("change",clear);form.addEventListener("reset",clear);
   form.addEventListener("submit",event=>{
    event.preventDefault();clear();
@@ -77,7 +86,7 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
     out.scenarios.forEach((s,i)=>{
      const row=results.querySelector('[data-alt-row="'+i+'"]');if(!row)throw new Error("Missing row");
      const set=(key:string,value:string)=>{const cell=row.querySelector("[data-alt-"+key+"]");if(!cell)throw new Error("Missing cell");cell.textContent=value;};
-     set("factor",percent.format(s.factor));set("left",s.feasible?show(s.left):root.dataset.infeasible||"—");set("right",show(s.right));set("difference",show(s.difference));set("per-left",show(s.perWorkloadLeft));set("per-right",show(s.perWorkloadRight));
+     set("factor",percent.format(s.factor));for(const side of ["left","right"] as const)set(side,s.infeasibleSides.some(value=>value===side)?root.dataset.infeasible||"—":show(s[side]));set("difference",show(s.difference));set("per-left",show(s.perWorkloadLeft));set("per-right",show(s.perWorkloadRight));
     });
     const breakdown=ownershipCostBreakdown(submitted);
     if(!breakdown)throw Error("Missing cost breakdown");
@@ -87,6 +96,14 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
      cell.textContent=show(values[key as keyof typeof values]);
     }
     crossing.textContent=out.crossing!==null?percent.format(out.crossing):out.crossingState==="equal-all"?root.dataset.equal||"":out.crossingState==="outside-range"?root.dataset.outside||"":root.dataset.none||"";
+    if(out.crossingDetails&&crossingDetails){
+     setText('[data-alt-crossing-hours="left"]',show(out.crossingDetails.annualHoursLeft));
+     setText('[data-alt-crossing-hours="right"]',show(out.crossingDetails.annualHoursRight));
+     setText("[data-alt-crossing-workload]",show(out.crossingDetails.annualWorkload));
+     for(const row of crossingWorkloadRows)row.hidden=out.crossingDetails.annualWorkload===null;
+     crossingDetails.hidden=false;
+    }
+    if(limit&&out.feasibleLimit!==null&&out.scenarios.some(s=>!s.feasible)){setText("[data-alt-limit-value]",percent.format(out.feasibleLimit));limit.hidden=false;}
     results.hidden=false;status.textContent=results.querySelector("caption")?.textContent||"";
     // Reporting must not invalidate a successful calculation if report generation fails.
     try{
@@ -97,6 +114,9 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
      });
      const headings=[...results.querySelectorAll(".alt-table:first-child thead th")].map(cell=>cell.textContent?.trim()||"");
      const blocks=[{title:root.dataset.altReportInputs||"",entries},...Array.from(results.querySelectorAll("[data-alt-row]"),row=>({title:root.dataset.altReportResults||"",entries:[...row.querySelectorAll("th,td")].map((cell,index)=>[headings[index],cell.textContent?.trim()||"—"])})),{title:"",entries:[[results.querySelector("[data-alt-crossing-label]")?.textContent?.trim().replace(/:$/,"")||"",crossing.textContent||"—"]]}];
+     const crossingBlock=blocks[4];
+     if(crossingDetails&&!crossingDetails.hidden){for(const dt of crossingDetails.querySelectorAll("dt:not([hidden])")){const dd=dt.nextElementSibling;if(dd&&!dd.hasAttribute("hidden"))crossingBlock.entries.push([dt.textContent?.trim()||"",dd.textContent?.trim()||"—"]);}}
+     if(limit&&!limit.hidden)crossingBlock.entries.push([limit.querySelector("[data-alt-limit-label]")?.textContent?.trim().replace(/:$/,"")||"",limit.querySelector("[data-alt-limit-value]")?.textContent?.trim()||"—"]);
      const detail=results.querySelector("[data-alt-breakdown]");
      if(detail){const columns=[...detail.querySelectorAll("thead th")].slice(1).map(cell=>cell.textContent?.trim()||"");for(const row of detail.querySelectorAll("tbody tr")){const cells=[...row.querySelectorAll("td")];blocks.push({title:row.querySelector("th")?.textContent||"",entries:cells.map((cell,i)=>[columns[i],cell.textContent?.trim()||"—"])})}}
      // One report section per scenario, plus one bounded section for all breakdown values.
@@ -116,6 +136,7 @@ const fields=[["purchase",d.purchase,0,1e12],["resale",d.resale,0,1e12],["annual
  fieldset{border:0;margin:0;padding:0;min-inline-size:0}.alt-machine{border:1px solid #708478;border-radius:.6rem;padding:1rem;display:grid;gap:.8rem}.alt-machine legend{font-weight:800;padding-inline:.4rem}
  label{display:grid;gap:.4rem;font-weight:600;min-width:0}input,button{font:inherit;color:inherit;min-height:44px;max-width:100%;box-sizing:border-box;border:1px solid #708478;border-radius:.4rem;background:transparent;padding:.5rem}input[type="number"]{width:100%}.alt-confirm{display:flex;align-items:center;gap:.65rem}.alt-confirm input{min-width:24px}
  .alt-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-block:1rem}.alt-actions button[type="submit"]{background:#245b39;color:white;font-weight:700}.alt-actions button:disabled{opacity:.55}
+ [data-alt-crossing-details]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.5rem;max-width:42rem;margin-block:1rem}[data-alt-crossing-details] dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
  .alt-table{max-width:100%;overflow-x:auto;margin-block:1rem}.alt-table table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums}.alt-table caption{text-align:start;font-weight:700;padding:.6rem 0}.alt-table th,.alt-table td{padding:.6rem;border-bottom:1px solid #708478;text-align:start;overflow-wrap:anywhere}.alt-table td{min-width:6rem}
  :focus-visible{outline:2px solid currentColor;outline-offset:3px}[hidden]{display:none!important}
 </style>

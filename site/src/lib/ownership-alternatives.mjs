@@ -28,18 +28,23 @@ export function compareOwnershipAlternatives(input){
  const left=alternative(input.left,years),right=alternative(input.right,years);
  const complete=left.missing.length===0&&right.missing.length===0;
  const blocked=!input.sameWork?"different-work":!complete?"missing-input":null;
- if(blocked)return {years,left,right,blocked,scenarios:[],crossing:null,crossingState:"unavailable"};
- const feasible=(f)=>left.annualHours*f<=8760&&right.annualHours*f<=8760;
+ if(blocked)return {years,left,right,blocked,scenarios:[],crossing:null,crossingState:"unavailable",crossingDetails:null,feasibleLimit:null};
+ const limits={left:8760/left.annualHours,right:8760/right.annualHours};
+ const feasibleLimit=Math.min(limits.left,limits.right);
+ const feasible=f=>f<=feasibleLimit;
  const scenario=(factor)=>{
-  if(!feasible(factor))return {factor,feasible:false,left:null,right:null,difference:null,perWorkloadLeft:null,perWorkloadRight:null};
+  if(!feasible(factor))return {factor,feasible:false,infeasibleSides:["left","right"].filter(side=>factor>limits[side]),left:null,right:null,difference:null,perWorkloadLeft:null,perWorkloadRight:null};
   const a=left.annualFixed+left.annualVariable*factor,b=right.annualFixed+right.annualVariable*factor;
-  return {factor,feasible:true,left:a,right:b,difference:b-a,perWorkloadLeft:workload===null?null:a/(workload*factor),perWorkloadRight:workload===null?null:b/(workload*factor)};
+  return {factor,feasible:true,infeasibleSides:[],left:a,right:b,difference:b-a,perWorkloadLeft:workload===null?null:a/(workload*factor),perWorkloadRight:workload===null?null:b/(workload*factor)};
  };
  const dFixed=right.annualFixed-left.annualFixed,dVariable=right.annualVariable-left.annualVariable;
  let crossing=null,crossingState="none";
  if(dVariable===0){if(dFixed===0)crossingState="equal-all";}
  else {const f=-dFixed/dVariable;if(Number.isFinite(f)&&f>0&&f>=low&&f<=high&&feasible(f)){crossing=f;crossingState="within-range";}else if(Number.isFinite(f)&&f>0){crossingState="outside-range";}}
- return {years,left,right,blocked:null,scenarios:[scenario(low),scenario(1),scenario(high)],crossing,crossingState};
+ // A finite crossing within the selected feasible range is an arithmetic
+ // workload point, not an endorsement of either tractor or actual capacity.
+ const crossingDetails=crossing===null?null:{annualHoursLeft:left.annualHours*crossing,annualHoursRight:right.annualHours*crossing,annualWorkload:workload===null?null:workload*crossing};
+ return {years,left,right,blocked:null,scenarios:[scenario(low),scenario(1),scenario(high)],crossing,crossingState,crossingDetails,feasibleLimit};
 }
 
 /** Breakdown at the original equivalent workload; do not add these totals again.
