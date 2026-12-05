@@ -50,19 +50,17 @@ export function comparisonShareUrl(href, left, right, view = "all") {
   } catch { return null; }
 }
 
-/** Resolve only real, distinct published IDs. An explicit right-only link
- * must not be overwritten merely because the default left happens to match. */
+/** A link from a model page has one chosen model. Keep the other slot open.
+ * A clean entry or filter-only URL keeps the server-rendered example pair. */
 export function readComparisonRoute(params,modelIds){
  const ids=[...new Set(modelIds)];
  if(ids.length<2)throw Error("Two published models required");
  const allowed=new Set(ids);
  const requestedLeft=singleQueryValue(params,"left",id=>allowed.has(id));
  const requestedRight=singleQueryValue(params,"right",id=>allowed.has(id));
- let left=requestedLeft||ids[0],right=requestedRight||ids[1];
- if(left===right){
-  if(requestedRight&&!requestedLeft)left=ids.find(id=>id!==right);
-  else right=ids.find(id=>id!==left);
- }
+ const hasSelection=params.has("left")||params.has("right");
+ const left=hasSelection?(requestedLeft||""):ids[0];
+ const right=hasSelection?(requestedRight&&requestedRight!==left?requestedRight:""):ids[1];
  const view=singleQueryValue(params,"view",v=>["shared","different"].includes(v))||"all";
  return {left,right,view,explicit:["left","right","view"].some(key=>params.has(key))};
 }

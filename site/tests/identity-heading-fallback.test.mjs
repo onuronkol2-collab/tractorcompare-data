@@ -4,8 +4,8 @@ import {reviewedIdentityFallback,reviewedIdentityFallbackHeadings} from "../src/
 import {specLabel} from "../src/lib/catalog.ts";
 const locales=["tr","zh","hi","pt-br","fr","de","ru","ja","es"];
 test("every reviewed stable-ID English display heading has a native fallback in all nine target languages",()=>{
- assert.equal(reviewedIdentityFallbackHeadings.length,327);
- assert.equal(new Set(reviewedIdentityFallbackHeadings).size,327);
+ assert.equal(reviewedIdentityFallbackHeadings.length,331);
+ assert.equal(new Set(reviewedIdentityFallbackHeadings).size,331);
  for(const heading of reviewedIdentityFallbackHeadings){
   for(const lang of locales){
    assert.notEqual(reviewedIdentityFallback(heading,heading,lang),heading,lang+" "+heading);
@@ -82,4 +82,14 @@ test("sixth batch preserves drive, exact units, conditions and manufacturer scop
   for(const [label,pattern] of [["Maximum Engine Power With PowerPlus For Eligible Hydraulic, Mobile PTO And Haulage Work",/PowerPlus/],["Height With Maximum Tyre SRI",/SRI/],["Height With Minimum Tyre SRI",/SRI/],["Manufacturer ROPS/Cabin Weight Range Boundary, Load Status Unspecified",/ROPS/],["Manufacturer Cab/ROPS Weight Boundary (Load Condition Unstated)",/ROPS/],["Length, CVT",/CVT/],["Length, Powershift",/Powershift/],["Engine Max Power Cv Iso",/CV.*ISO/],["Engine Max Power Kw Iso",/(kW|кВт).*ISO/],["Rear Lift Capacity At 24 Inches Behind Link Ends",/24/],["Front Hitch Lift Option Kg",/kg|кг/],["Front Steering Angle Deg",/°/],["Ground Clearance Mm",/mm|мм/],["PTO Power (KW)",/kW|кВт/]])assert.match(t(label),pattern,lang+" "+label);
   for(const [a,b] of [["Height With Maximum Tyre SRI","Height With Minimum Tyre SRI"],["Length, CVT","Length, Powershift"],["Working Weight – CVT","Working Weight – Powershift"],["Minimum Speed","Minimum Speed With Creeper"],["Engine Max Power Cv Iso","Engine Max Power Kw Iso"],["Transmission Gears – Standard","Transmission Gears – Creeper Option"],["Largest Manufacturer-Listed Front Tire Size","Largest Manufacturer-Listed Rear Tire Size"],["PTO Rated Power","PTO Power (KW)"],["Maximum Height","Maximum Width"]])assert.notEqual(t(a),t(b),lang);
  }
+});
+
+test("TYM comparison labels retain the lift measurement position and electrical rating",()=>{
+ const qualified="Hydraulic Lift Capacity At 24 Inches Behind Link Ends";
+ for(const lang of locales){
+  const label=heading=>reviewedIdentityFallback(heading,heading,lang);
+  assert.match(label(qualified),/24/);
+  assert.notEqual(label(qualified),label("Lift Capacity"));
+ }
+ assert.equal(reviewedIdentityFallback("Alternator Rating","Alternator Rating","tr"),"Alternatör anma değeri");
 });

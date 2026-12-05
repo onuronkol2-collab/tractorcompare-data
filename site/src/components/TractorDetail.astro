@@ -9,6 +9,8 @@ import { reviewedFamilies, reviewedFamilyFor, reviewedFamilySearchDescription } 
 import TractorResearchTools from "./TractorResearchTools.astro";
 import { exactVariants, passport, evidenceDifferences } from "../lib/tractor-intelligence.ts";
 import "../styles/model-research-toc.css";
+import Swaraj744ModelLinks from "./Swaraj744ModelLinks.astro";
+import {isSwaraj744Model} from "../lib/swaraj-744-models.ts";
 import TractorMarketPrice from "./TractorMarketPrice.astro";
 import {modelSourceIndex, MODEL_SOURCE_COPY} from "../lib/model-source-index.ts";
 import {discoveryText} from "../lib/site-discovery-copy.ts";
@@ -129,6 +131,7 @@ const summaryItems = [
       <span class="model-compare-copy"><strong>{cx(lang,"cta")}</strong><small>{cx(lang,"ctaHint")}</small></span>
       <span class="model-compare-arrow" aria-hidden="true">↗</span>
     </a>
+    {isSwaraj744Model(tractor) && <Swaraj744ModelLinks lang={lang} tractor={tractor} catalog={(await getPublicCatalog()).tractors} />}
     <TractorPhoto tractor={tractor} lang={lang} mode="hero" />
     {summaryItems.length>0&&<>
       <div class="model-summary-grid">{summaryItems.map((item)=>

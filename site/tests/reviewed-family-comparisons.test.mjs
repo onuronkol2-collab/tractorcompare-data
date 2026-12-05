@@ -46,7 +46,13 @@ test('a complete exact-source family renders and changed facts fail closed',()=>
   const spec=(key,value,unit)=>({spec_id:m.id+key,canonical_key:key,spec_name:key,spec_value:value,unit,measurement_standard:'J27 '+m.variant+' factory specification',rated_rpm:null,verified_at:'2026-11-29T12:00:00Z',source_url:f.sources[0],source_type:'official_product_page',evidence_text:'Synthetic regression fixture'});
   return {...t,specifications:[...f.fields.map(field=>spec(field.key,field.values[i],field.unit)),spec('transmission_type',i===0?'HST':'Mechanical',null)]};
  });
- assert.ok(reviewedFamilyFor(models[0],models));
+ const verified=reviewedFamilyFor(models[0],models);
+ assert.ok(verified);
+ assert.match(reviewedFamilySearchDescription("J27 HST",verified,"de",models[0].tractor_id), /J27 HST mit Hydrostatgetriebe: LS nennt 830 kg ohne Ballast/);
+ assert.match(reviewedFamilySearchDescription("J27 GEAR",verified,"de",models[1].tractor_id), /J27 GEAR mit Schaltgetriebe: LS nennt 845 kg ohne Ballast/);
+ assert.equal(reviewedFamilySearchDescription("J27 GEAR",null,"de",models[1].tractor_id),"J27 GEAR");
+ assert.doesNotMatch(reviewedFamilySearchDescription("J27",verified,"de","unrelated"), /ohne Ballast/);
+ assert.doesNotMatch(reviewedFamilySearchDescription("J27",verified,"en",models[0].tractor_id), /ohne Ballast/);
  for(const patch of [{measurement_standard:'Other measurement'},{rated_rpm:2000},{source_url:'https://example.org/other'},{verified_at:null},{spec_value:'999'}]){
   const altered={...models[1],specifications:models[1].specifications.map((s,i)=>i===0?{...s,...patch}:s)};
   assert.equal(reviewedFamilyFor(models[0],[models[0],altered]),null);

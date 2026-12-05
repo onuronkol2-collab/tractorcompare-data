@@ -2,6 +2,8 @@ import { isLocale, localizedPath, unlocalizedPath } from "../src/lib/locales.ts"
 import {resolveApprovedPhotoSource,isLocalOnly480PhotoRoute} from "../src/lib/tractor-photos.ts";
 import {approvedLocalMobileAsset} from "../src/lib/approved-mobile-photo-assets.mjs";
 
+import {notFoundDocument} from "../src/lib/not-found.ts";
+
 const cookieName = "tractorvs_locale";
 const oneYear = 60 * 60 * 24 * 365;
 
@@ -227,7 +229,21 @@ const routes = {
     // stable static HTML for both people and crawlers. Country/User-Agent
     // detection must NOT redirect first-time visits or cloak search engines.
     // Language changes remain explicit via /language/{locale}/.
-    return env.ASSETS.fetch(request);
+    const asset=await env.ASSETS.fetch(request);
+    if(asset.status!==404 || !["GET","HEAD"].includes(method))return asset;
+    // Serve recovery links only to HTML navigation on page-like paths.
+    // API, dataset, static file and verification clients keep their original response.
+    const wantsPage=request.headers.get("sec-fetch-mode")==="navigate" ||
+      (request.headers.get("accept")||"").split(",").some(part=>/^text\/html(?:\s*;|$)/i.test(part.trim()) && !/;\s*q=0(?:\.0*)?\s*(?:;|$)/i.test(part));
+    const pagePath=unlocalizedPath(url.pathname);
+    if(!wantsPage || /(?:^|\/)\.[^/]|\.[^/]+\/?$/.test(pagePath) ||
+        /^\/(?:api|comparison-data|images|_astro|\.well-known)(?:\/|$)/.test(pagePath))return asset;
+    const {html,languageTag}=notFoundDocument(url.pathname);
+    return new Response(method==="HEAD"?null:html,{
+      status:404,
+      headers:{"Content-Type":"text/html; charset=utf-8","Content-Language":languageTag,"X-Robots-Tag":"noindex",
+        "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"},
+    });
   }
 };
 

@@ -1,22 +1,16 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import {notFoundContent} from "../lib/not-found";
+const {heading,description,links}=notFoundContent("en");
 ---
-
-<SiteLayout
-  indexable={false}
-  lang="en"
-  title="Page not found | TractorVS"
-  description="The page you are looking for could not be found."
->
+<SiteLayout indexable={false} lang="en" title={heading+" | TractorVS"} description={description}>
   <section class="not-found-section">
     <div class="container">
-      <p class="eyebrow"><span class="eyebrow-mark"></span> ERROR / 404</p>
-      <h1>This page is<br /><em>off the map.</em></h1>
-      <p>The address may have changed, or the page may not exist yet.</p>
+      <p class="eyebrow"><span class="eyebrow-mark"></span>404</p>
+      <h1>{heading}</h1>
+      <p>{description}</p>
       <nav class="task-jumps" aria-label="Find another page">
-        <a href="/explore/">Search models and tools</a>
-        <a href="/tractors/">Tractor catalogue</a>
-        <a href="/">Home</a>
+        {links.map(({href,label})=><a href={href}>{label}</a>)}
       </nav>
     </div>
   </section>

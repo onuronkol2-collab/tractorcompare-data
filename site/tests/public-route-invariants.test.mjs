@@ -14,10 +14,13 @@ test("comparison route matrix preserves explicit distinct published selections w
   const original=p.toString(),route=readComparisonRoute(p,ids);
   const valid=values=>values.length===1&&ids.includes(values[0])?values[0]:null;
   const l=valid(left),r=valid(right);
-  assert.ok(ids.includes(route.left)&&ids.includes(route.right));
-  assert.notEqual(route.left,route.right);
-  if(l)assert.equal(route.left,l);
-  if(r&&(!l||l!==r))assert.equal(route.right,r);
+  if(left.length||right.length){
+   assert.equal(route.left,l||"");
+   assert.equal(route.right,r&&r!==l?r:"");
+   if(!route.left||!route.right)assert.equal(comparisonShareUrl("https://tractorvs.com/compare/",route.left,route.right),null);
+  }else{
+   assert.equal(route.left,ids[0]);assert.equal(route.right,ids[1]);
+  }
   assert.equal(route.view,view.length===1&&["shared","different"].includes(view[0])?view[0]:"all");
   assert.equal(route.explicit,Boolean(left.length+right.length+view.length));
   assert.equal(p.toString(),original);

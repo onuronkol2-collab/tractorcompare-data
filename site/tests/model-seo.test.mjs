@@ -872,6 +872,23 @@ test("nominal search facts use manufacturer-reviewed capacity, not guessed speci
 });
 
 
+test("Turkish 8095 prioritizes reviewed fuel capacity and falls back on ambiguous evidence", () => {
+ const source={...tractor.specifications[0],source_url:"https://www.tumosan.com.tr/tr/urunler/8095",
+   source_publisher:"Tümosan",measurement_standard:null,unit:"L"};
+ const tank={...source,spec_id:"tank",canonical_key:"fuel_tank_capacity",spec_name:"Fuel tank capacity",spec_value:"115"};
+ const displacement={...source,spec_id:"engine",canonical_key:"engine_displacement_l",spec_name:"Engine displacement",spec_value:"3.9"};
+ const row={...tractor,tractor_id:"163f043b-3592-4fd8-8d71-a2a6fc5d6a7a",slug:"tumosan-8095-163f043b",
+   brand_name:"Tümosan",model_name:"8095",variant:null,market:"Türkiye",horsepower:null,specifications:[displacement,tank]};
+ assert.match(modelSeoMetadata(row,"tr").searchDescription,/115 L yakıt deposu/);
+ assert.match(modelSeoMetadata(row,"en").searchDescription,/engine displacement/);
+ assert.match(modelSeoMetadata({...row,market:"Other"},"tr").searchDescription,/motor hacmi/);
+ for(const invalid of [{...tank,verified_at:null},{...tank,source_url:null},{...tank,measurement_standard:"Optional tank"}]){
+   assert.match(modelSeoMetadata({...row,specifications:[displacement,invalid]},"tr").searchDescription,/motor hacmi/);
+ }
+ const conflicting={...tank,spec_id:"other-tank",spec_value:"125"};
+ assert.doesNotMatch(modelSeoMetadata({...row,specifications:[displacement,tank,conflicting]},"tr").searchDescription,/yakıt deposu/);
+});
+
 test("Valtra A75 A85 A95: ES and PT-BR nominal displacement descriptions are distinct and retain exact source identity",()=>{
  const base={...tractor.specifications[0],canonical_key:"engine_displacement_l",spec_name:"Engine displacement",spec_value:"3.3",unit:"l",measurement_standard:"Official brochure",source_publisher:"Valtra",source_url:"https://www.valtra.com/a-series.html",evidence_text:"Reviewed manufacturer displacement fixture"};
  for(const model_name of ["A75","A85","A95"]){

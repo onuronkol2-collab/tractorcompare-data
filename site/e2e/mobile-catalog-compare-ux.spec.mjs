@@ -162,9 +162,9 @@ function replacePayload(html,id,data){
 }
 const fixturePicker=()=>{
   const controls=["left","right"].map((side,index)=>
-    '<div class="tc-picker-side"><div class="tc-searchbox"><input class="tc-combo-input" id="tc-'+side+'-search" aria-label="'+side+'" role="combobox" aria-expanded="false" aria-controls="tc-'+side+'-results" aria-autocomplete="list"><div class="tc-picker-results" id="tc-'+side+'-results" role="listbox" hidden></div></div><select class="tc-native-select" id="tc-'+side+'"><option value="qa-a" '+(index===0?"selected":"")+'>QA Tractor A</option><option value="qa-b" '+(index===1?"selected":"")+'>QA Tractor B</option><option value="qa-c">QA Tractor C</option></select></div>'
+    '<div class="tc-picker-side"><div class="tc-searchbox"><input class="tc-combo-input" id="tc-'+side+'-search" aria-label="'+side+'" role="combobox" aria-expanded="false" aria-controls="tc-'+side+'-results" aria-autocomplete="list"><div class="tc-picker-results" id="tc-'+side+'-results" role="listbox" hidden></div></div><select class="tc-native-select" id="tc-'+side+'"><option value="qa-a" '+(index===0?"selected":"")+'>QA Tractor A</option><option value="qa-b" '+(index===1?"selected":"")+'>QA Tractor B</option><option value="qa-c">QA Tractor C</option></select><a id="tc-'+side+'-preview" class="tc-selected-preview" href="/tr/tractors/"><span><strong>QA Tractor</strong><em></em></span></a></div>'
   ).join("");
-  return '<section class="tc-section"><div id="tc-picker" class="tc-picker" data-directory="/comparison-data/tr/">'+controls+'</div><div class="tc-table-bar"><div class="tc-table-bar-title"><h2>QA comparison</h2></div><div class="tc-filters" role="group" aria-label="Comparison filters"><button id="tc-all" type="button" aria-pressed="true">All</button><button id="tc-shared" type="button" aria-pressed="false">Shared</button><button id="tc-different" type="button" aria-pressed="false" hidden>Different</button><button id="tc-print" type="button" hidden disabled>Print</button><button id="tc-export-csv" type="button" data-retry="Retry" hidden disabled>CSV</button><button id="tc-share" type="button" aria-controls="tc-share-panel" hidden disabled>Copy</button></div></div><div id="tc-share-panel" hidden><label for="tc-share-url">Link</label><input id="tc-share-url" readonly><p id="tc-share-status" role="status"></p></div><p id="tc-export-format" hidden>CSV</p><p id="tc-export-status" role="status"></p><p id="tc-different-note" hidden>Different published entries only</p><p id="tc-no-shared" hidden></p><p id="tc-summary"></p><p id="tc-load-error" role="alert" hidden></p><button type="button" id="tc-retry" hidden>Retry</button><table class="tc-table"><tbody id="tc-rows"></tbody></table></section>';
+  return '<section class="tc-section"><div id="tc-picker" class="tc-picker" data-directory="/comparison-data/tr/">'+controls+'<button id="tc-swap" type="button">Swap</button></div><div class="tc-table-bar"><div class="tc-table-bar-title"><h2>QA comparison</h2></div><div class="tc-filters" role="group" aria-label="Comparison filters"><button id="tc-all" type="button" aria-pressed="true">All</button><button id="tc-shared" type="button" aria-pressed="false">Shared</button><button id="tc-different" type="button" aria-pressed="false" hidden>Different</button><button id="tc-print" type="button" hidden disabled>Print</button><button id="tc-export-csv" type="button" data-retry="Retry" hidden disabled>CSV</button><button id="tc-share" type="button" aria-controls="tc-share-panel" hidden disabled>Copy</button></div></div><div id="tc-share-panel" hidden><label for="tc-share-url">Link</label><input id="tc-share-url" readonly><p id="tc-share-status" role="status"></p></div><p id="tc-export-format" hidden>CSV</p><p id="tc-export-status" role="status"></p><p id="tc-different-note" hidden>Different published entries only</p><p id="tc-no-shared" hidden></p><p id="tc-summary"></p><p id="tc-load-error" role="alert" hidden></p><button type="button" id="tc-retry" hidden>Retry</button><table class="tc-table"><tbody id="tc-rows"></tbody></table></section>';
 };
 test("comparison combobox retains input focus and differing-data view is shareable",async({page})=>{
   await page.addInitScript(()=>{
@@ -315,4 +315,60 @@ test("home search suggestions keep DOM focus and leave the Tab sequence",async({
   await expect(options.first()).toHaveAttribute("tabindex","-1");
   await input.press("Tab");
   await expect(input).toHaveAttribute("aria-expanded","false");
+});
+
+
+// Test the actual bundled client, against inert local data only. Never add
+// the candidate behavior to the exact-current-production browser suite.
+test("explicit model selection never invents a second tractor; recovery restores actions",async({page})=>{
+  await page.route(url=>url.origin==="http://127.0.0.1:4173"&&url.pathname==="/tr/compare/",async route=>{
+    const response=await route.fetch();
+    let html=await response.text();
+    if(!html.includes('id="tc-picker"')){
+      html=replacePayload(html,"tc-payload",fixtureModels);
+      html=html.replace("</body>",fixturePicker()+"</body>");
+    }
+    await route.fulfill({response,body:html});
+  });
+  await page.goto("/tr/compare/",{waitUntil:"load"});
+  const consent=page.locator("#tractorvs-analytics-banner");
+  if(await consent.isVisible())await page.locator("#tractorvs-analytics-reject").click();
+  await expect(page.locator("#tc-picker")).toHaveClass(/tc-js-ready/);
+  const ids=await page.locator("#tc-left option").evaluateAll(opts=>opts.map(o=>o.value));
+  expect(ids.length).toBeGreaterThanOrEqual(2);
+  const models=JSON.parse(await page.locator("#tc-payload").textContent());
+  const [a,b]=ids;
+  const base="/tr/compare/";
+  const actions=["#tc-share","#tc-export-csv","#tc-print","#tc-swap","#tc-shared","#tc-different","#tc-all"];
+  async function incomplete(query,left,right){
+    await page.goto(base+query,{waitUntil:"load"});
+    await expect(page.locator("#tc-picker")).toHaveClass(/tc-js-ready/);
+    await expect(page.locator("#tc-left")).toHaveValue(left);
+    await expect(page.locator("#tc-right")).toHaveValue(right);
+    await expect(page.locator("#tc-rows tr")).toHaveCount(0);
+    await expect(page.locator(".tc-table")).toBeHidden();
+    for(const selector of actions)await expect(page.locator(selector)).toBeDisabled();
+    if(!left)await expect(page.locator("#tc-left-preview")).toBeHidden();
+    if(!right)await expect(page.locator("#tc-right-preview")).toBeHidden();
+  }
+  await incomplete("?right="+encodeURIComponent(b),"",b);
+  await incomplete("?left="+encodeURIComponent(a)+"&right="+encodeURIComponent(a),a,"");
+  await incomplete("?left=qa-unpublished&right=qa-unpublished","","");
+  await page.reload({waitUntil:"load"});
+  await expect(page.locator("#tc-left")).toHaveValue("");
+  await expect(page.locator("#tc-right")).toHaveValue("");
+  await incomplete("?left="+encodeURIComponent(a),a,"");
+  await expect(page.locator("#tc-summary")).toContainText("ikinci");
+  const right=page.locator("#tc-right-search");
+  await right.fill(models[1].title);
+  await page.locator("#tc-right-results .tc-result").filter({hasText:models[1].title}).first().click();
+  await expect(page.locator("#tc-right")).toHaveValue(b);
+  await expect(page.locator("#tc-share")).toBeEnabled();
+  await expect(page.locator(".tc-table")).toBeVisible();
+  await expect(page.locator("#tc-rows tr").first()).toBeVisible();
+  await expect.poll(()=>new URL(page.url()).searchParams.get("right")).toBe(b);
+  await page.reload({waitUntil:"load"});
+  await expect(page.locator("#tc-left")).toHaveValue(a);
+  await expect(page.locator("#tc-right")).toHaveValue(b);
+  await expect(page.locator("#tc-share")).toBeEnabled();
 });
