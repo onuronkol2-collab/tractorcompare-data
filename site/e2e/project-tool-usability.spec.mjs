@@ -14,9 +14,12 @@ test("private farm task links resolve uniquely and controls fit a narrow viewpor
    await expect(root).toBeVisible();
    const links=root.locator("[data-project-tool-nav] a");
    expect(await links.count()).toBeGreaterThan(0);
-   for(const href of await links.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href")))){
-    expect(href).toMatch(/^#[a-z0-9-]+$/);
-    await expect(page.locator(href)).toHaveCount(1);
+   const hrefs=await links.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href")));
+   for(const href of hrefs)expect(href).toMatch(/^#[a-z0-9-]+$/);
+   // Same read-only document and exact uniqueness assertion for every link.
+   // Limit parallel protocol reads; do not combine navigation or mutations.
+   for(let i=0;i<hrefs.length;i+=4){
+    await Promise.all(hrefs.slice(i,i+4).map(href=>expect(page.locator(href)).toHaveCount(1)));
    }
    const fit=await root.evaluate(el=>{
     const b=el.getBoundingClientRect();

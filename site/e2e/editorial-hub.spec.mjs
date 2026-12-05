@@ -1,5 +1,6 @@
 import {test,expect} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import {partitionTenLocales,TEN_LOCALES} from "./support/locale-test-cohorts.mjs";
 
 // The preview is a local, deliberately nonindexable static build. Never fire third-party analytics.
 // Actual production graph checks are mandatory in verify-built-sitemap-html.mjs.
@@ -15,13 +16,15 @@ test.beforeEach(async ({page})=>{
  });
 });
 
-test("ten authentic article hubs expose only real source-backed pages with correct language tags",async ({page})=>{
- for(const [path,lang] of [
+const articleHubLocaleCases=[
   ["/articles/","en"],["/tr/articles/","tr"],["/zh/articles/","zh-Hans"],
   ["/hi/articles/","hi"],["/pt-br/articles/","pt-BR"],
   ["/fr/articles/","fr"],["/de/articles/","de"],["/ru/articles/","ru"],
   ["/ja/articles/","ja"],["/es/articles/","es"]
- ]){
+];
+const hubLocale=([path])=>path==="/articles/"?"en":path.split("/")[1];
+for(const cohort of partitionTenLocales(articleHubLocaleCases,hubLocale)) test("ten authentic article hubs expose only real source-backed pages with correct language tags: "+cohort.map(hubLocale).join(","),async ({page})=>{
+ for(const [path,lang] of cohort){
   const response=await page.goto(path,{waitUntil:"domcontentloaded"});
   expect(response?.status(),path).toBe(200);
   await expect(page.locator("html")).toHaveAttribute("lang",lang);
@@ -132,9 +135,9 @@ test("the six published articles expose clickable editorial breadcrumbs without 
 });
 
 
-test("all ten homepages offer real native-language editorial links in visible content",async ({page,browserName,isMobile})=>{
+for(const cohort of partitionTenLocales(TEN_LOCALES)) test("all ten homepages offer real native-language editorial links in visible content: "+cohort.join(","),async ({page,browserName,isMobile})=>{
  test.skip(browserName!=="chromium"||isMobile,"ten-language editorial discovery checked on desktop Chromium");
- for(const locale of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+ for(const locale of cohort){
   const prefix=locale==="en"?"":"/"+locale;
   const response=await page.goto(prefix+"/",{waitUntil:"domcontentloaded"});
   expect(response?.status(),locale+" homepage").toBe(200);
@@ -360,7 +363,7 @@ test("all published article links and coverage remain accessible without JavaScr
 });
 
 
-for(const locales of [["en","tr","zh","hi","pt-br"],["fr","de","ru","ja","es"]]) test("full-text guide and model review offer localized source and section jumps: "+locales.join(","),async({page})=>{
+for(const locales of partitionTenLocales(TEN_LOCALES)) test("full-text guide and model review offer localized source and section jumps: "+locales.join(","),async({page})=>{
  test.setTimeout(120000);
  await page.setViewportSize({width:390,height:844});
  for(const lang of locales){

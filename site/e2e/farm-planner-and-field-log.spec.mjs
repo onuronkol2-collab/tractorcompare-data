@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {partitionTenLocales} from "./support/locale-test-cohorts.mjs";
 import {readFile} from "node:fs/promises";
 const plannerKey="tractorvs-farm-planner-v1";
 const locales=["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"];
@@ -40,9 +41,9 @@ test("invalid planner storage fails closed without overwriting",async({page})=>{
  await expect(root.locator("[data-planner-status]")).not.toBeEmpty();
  expect(await page.evaluate(key=>localStorage.getItem(key),plannerKey)).toBe("{");
 });
-test("all ten locale home links lead to an enabled same-language planner",async({page})=>{
+for(const cohort of partitionTenLocales(locales)) test("all ten locale home links lead to an enabled same-language planner: "+cohort.join(","),async({page})=>{
  test.setTimeout(120000);
- for(const lang of locales){
+ for(const lang of cohort){
   const prefix=lang==="en"?"":"/"+lang;
   await page.goto(prefix+"/");
   const link=page.locator('a[href="'+prefix+'/field-lab/#farm-planner"]');

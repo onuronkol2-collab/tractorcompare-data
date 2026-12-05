@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "source": "GitHub Actions logs; stage durations approximate seconds between step-start markers; successful #933 exact candidate; no post-optimization comparison",
+  "head": "d1a62643c192c0ee0f504034c87f21b3c5aa67ec",
+  "run": 47146096145,
+  "jobs": [
+    {
+      "name": "mobile-chromium",
+      "id": 144394411692,
+      "totalSec": 322,
+      "installSec": 51,
+      "buildSec": 2,
+      "testSec": 236
+    },
+    {
+      "name": "chromium",
+      "id": 144394412096,
+      "totalSec": 358,
+      "installSec": 30,
+      "buildSec": 4,
+      "testSec": 279
+    },
+    {
+      "name": "firefox",
+      "id": 144394412130,
+      "totalSec": 338,
+      "installSec": 50,
+      "buildSec": 2,
+      "testSec": 242
+    },
+    {
+      "name": "webkit-shard-1",
+      "id": 144394412645,
+      "totalSec": 622,
+      "installSec": 256,
+      "preBrowserDownloadSec": 253,
+      "buildSec": 3,
+      "testSec": 318,
+      "passed": 182,
+      "skipped": 9
+    },
+    {
+      "name": "webkit-shard-2",
+      "id": 144394412238,
+      "totalSec": 294,
+      "installSec": 87,
+      "preBrowserDownloadSec": 84,
+      "buildSec": 2,
+      "testSec": 165,
+      "passed": 157,
+      "skipped": 33
+    }
+  ],
+  "other": [
+    {
+      "name": "site-build",
+      "id": 144394409697,
+      "totalSec": 53
+    },
+    {
+      "name": "standalone-runtime-parity",
+      "id": 144394410357,
+      "totalSec": 60
+    },
+    {
+      "name": "sitemap-preview",
+      "id": 144394785864,
+      "totalSec": 147
+    },
+    {
+      "name": "protected-scan",
+      "id": 144405605161,
+      "totalSec": 294
+    },
+    {
+      "name": "protected-merge",
+      "id": 144409151153,
+      "totalSec": 44
+    },
+    {
+      "name": "live-proof",
+      "id": 144409772404,
+      "totalSec": 169
+    }
+  ]
+}

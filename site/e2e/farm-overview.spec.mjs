@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {partitionTenLocales} from "./support/locale-test-cohorts.mjs";
 import {readFile} from "node:fs/promises";
 test.beforeEach(async({page})=>{
  await page.route("**/*",r=>["127.0.0.1","localhost"].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
@@ -20,9 +21,9 @@ test("overview reflects today's saved tasks, calendar and storage failures",asyn
  await expect(root.locator("[data-overview-status]")).not.toBeEmpty();
  expect(await page.evaluate(()=>localStorage.getItem("tractorvs-machinery-v1"))).toBe("{");
 });
-test("ten languages expose navigation to actual private farm sections",async({page})=>{
+for(const cohort of partitionTenLocales(["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]))test("ten languages expose navigation to actual private farm sections: "+cohort.join(","),async({page})=>{
  test.setTimeout(120000);
- for(const lang of ["en","tr","zh","hi","pt-br","fr","de","ru","ja","es"]){
+ for(const lang of cohort){
   const prefix=lang==="en"?"":"/"+lang;
   await page.goto(prefix+"/field-lab/");
   const root=page.locator("#farm-overview");await expect(root).toBeVisible();

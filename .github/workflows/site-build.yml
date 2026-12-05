@@ -138,6 +138,8 @@ jobs:
         with:
           node-version-file: site/.node-version
           package-manager-cache: false
+          cache: npm
+          cache-dependency-path: site/package-lock.json
       - name: Install exact npm
         run: npm install --global npm@12.2.3 --no-audit --no-fund
       - name: Validate exact Cloudflare runtime
@@ -145,7 +147,7 @@ jobs:
       - name: Verify standalone Cloudflare installation, tests and preview bundle
         working-directory: site
         run: |
-          npm ci --workspaces=false --no-audit --no-fund
+          npm ci --workspaces=false --prefer-offline --no-audit --no-fund
           npm run test
           npm run build
           npx --no-install wrangler deploy --dry-run --outdir ../.wrangler-runtime-parity

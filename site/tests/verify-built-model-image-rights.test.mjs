@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {inspectModelImageRights,MODEL_PHOTO_LOCALES} from "../scripts/verify-built-model-image-rights.mjs";
+import {inspectModelImageRights,MODEL_PHOTO_LOCALES,indexApprovedPhotos} from "../scripts/verify-built-model-image-rights.mjs";
 
 const origin="https://tractorvs.example";
 const photo={
@@ -70,4 +70,22 @@ test("built image gate accepts exact registry-backed small image in every locale
  for(const contentUrl of [origin+photo.fullUrl,origin+small.fullUrl.replace("-480.jpg","-960.jpg"),origin+small.fullUrl+"?x=1",origin+"/images/tractors/unknown-480.jpg"])assert.notEqual(inspectModelImageRights(html(small,{contentUrl}),[small],origin).issues.length,0);
  assert.notEqual(inspectModelImageRights(html(small,{license:"https://creativecommons.org/licenses/by/2.0/"}),[small],origin).issues.length,0);
  assert.notEqual(inspectModelImageRights(html(small),[{...small,localOnly480:false}],origin).issues.length,0);
+});
+
+test("indexed registry preserves first matching photo and exact raw small-route policy",()=>{
+ const small={...photo,localOnly480:true,fullUrl:photo.fullUrl.replace("-1920.jpg","-480.jpg")};
+ const wrong={...photo,fileId:"second",photographer:"Wrong"};
+ const index=indexApprovedPhotos([photo,wrong,small],origin);
+ assert.equal(index.find(new URL(photo.fullUrl,origin).href),photo);
+ assert.equal(index.find(new URL(small.fullUrl,origin).href),small);
+ assert.equal(index.approvedSmallRoute(small.fullUrl),true);
+ assert.equal(index.approvedSmallRoute(new URL(small.fullUrl,origin).href),false);
+ assert.equal(index.approvedSmallRoute(photo.fullUrl),false);
+ assert.deepEqual(inspectModelImageRights(html(),[photo,wrong],origin).issues,[]);
+ assert.notEqual(inspectModelImageRights(html(),[wrong,photo],origin).issues.length,0);
+});
+test("one JSON-LD parse still rejects duplicate ImageObjects and unrelated invalid JSON-LD",()=>{
+ const duplicate=html()+html();
+ assert.match(inspectModelImageRights(duplicate,[photo],origin).issues.join(" "),/exactly one/);
+ assert.match(inspectModelImageRights(html()+'<script type="application/ld+json">{invalid}</script>',[photo],origin).issues.join(" "),/Invalid JSON-LD/);
 });

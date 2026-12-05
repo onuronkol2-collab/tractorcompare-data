@@ -23,3 +23,25 @@ test("candidate snapshots trigger their own PR checks without enabling scheduled
  assert.ok(w.includes('git diff --exit-code HEAD -- seo/sitemap-content-history.json site/src/data/sitemap-lastmod.json'));
  assert.ok(w.split("  push:\n")[1].split("  pull_request:")[0].includes("!site/src/data/sitemap-lastmod.json"));
 });
+
+
+test("irrelevant completion events cannot enter the per-PR readiness queue",()=>{
+ const w=read("tractorvs-release-readiness");
+ assert.doesNotMatch(w,/^concurrency:/m);
+ const job=w.slice(w.indexOf("  readiness:\n"));
+ const condition=job.slice(job.indexOf("    if:"),job.indexOf("    concurrency:"));
+ for(const event of ["workflow_run","check_run"]){
+  assert.ok(condition.includes("github.event."+event+".pull_requests[0].number > 0"));
+  assert.ok(condition.includes("!github.event."+event+".pull_requests[1].number"));
+ }
+ assert.ok(condition.includes("github.event.workflow_run.event == 'pull_request'"));
+ assert.ok(condition.includes("github.event.workflow_run.head_repository.full_name == github.repository"));
+ assert.ok(condition.includes("github.event.check_run.app.id == 85455"));
+ assert.ok(condition.includes("github.event.check_run.head_sha == github.sha"));
+ assert.ok(condition.includes("github.event.check_run.app.slug == 'cloudflare-workers-and-pages'"));
+ assert.ok(job.includes("group: tractorvs-readiness-"));
+ assert.ok(job.includes("cancel-in-progress: false"));
+ assert.ok(job.includes("ref: ${{ github.sha }}"));
+ assert.ok(job.includes("persist-credentials: false"));
+ assert.ok(job.includes("node scripts/tractorvs-release-readiness.mjs"));
+});
